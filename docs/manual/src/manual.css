@@ -1,0 +1,341 @@
+/* R.HA 사용자 매뉴얼 공통 스타일 (A4 인쇄용) */
+@font-face {
+  font-family: "Pretendard";
+  src: url("../../../frontend/node_modules/pretendard/dist/web/variable/woff2/PretendardVariable.woff2") format("woff2-variations");
+  font-weight: 45 920;
+}
+
+:root {
+  --brand: #4f6b5f;
+  --brand-dark: #1f5135;
+  --brand-soft: #e8efeb;
+  --ink: #232826;
+  --muted: #646c68;
+  --line: #dfe4e1;
+  --accent: #e5484d;
+  --tip-bg: #eef5f1;
+  --warn-bg: #fdf3ec;
+  --warn-line: #e3a06b;
+}
+
+@page {
+  size: A4;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+body {
+  margin: 0;
+  font-family: "Pretendard", "WenQuanYi Zen Hei", sans-serif;
+  color: var(--ink);
+  font-size: 10.5pt;
+  line-height: 1.7;
+  word-break: keep-all;
+  background: #fff;
+}
+
+/* ── 표지 ── */
+.cover {
+  height: 255mm;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  page-break-after: always;
+}
+.cover-top {
+  padding-top: 40mm;
+  text-align: center;
+}
+.cover-logo {
+  width: 62mm;
+}
+.cover-role {
+  display: inline-block;
+  margin-top: 18mm;
+  padding: 2mm 6mm;
+  border-radius: 99px;
+  background: var(--brand-soft);
+  color: var(--brand-dark);
+  font-weight: 700;
+  font-size: 12pt;
+}
+.cover h1 {
+  margin: 6mm 0 3mm;
+  font-size: 30pt;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+.cover-sub {
+  color: var(--muted);
+  font-size: 12pt;
+}
+.cover-meta {
+  border-top: 1px solid var(--line);
+  padding-top: 4mm;
+  color: var(--muted);
+  font-size: 9.5pt;
+  display: flex;
+  justify-content: space-between;
+}
+
+/* ── 목차 ── */
+.toc {
+  page-break-after: always;
+}
+.toc > ol {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  counter-reset: toc;
+}
+.toc > ol > li {
+  counter-increment: toc;
+  display: flex;
+  gap: 4mm;
+  padding: 3mm 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 11.5pt;
+}
+.toc > ol > li::before {
+  content: counter(toc, decimal-leading-zero);
+  color: var(--brand);
+  font-weight: 800;
+  width: 9mm;
+}
+.toc > ol > li span {
+  color: var(--muted);
+  font-size: 9.5pt;
+  margin-left: auto;
+}
+.toc a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* ── 본문 ── */
+h2.page-title {
+  margin: 0 0 6mm;
+  font-size: 18pt;
+}
+section.chapter {
+  page-break-before: always;
+  counter-increment: chapter;
+}
+section.chapter > h2 {
+  margin: 0 0 2mm;
+  font-size: 19pt;
+  letter-spacing: -0.01em;
+  padding-bottom: 3mm;
+  border-bottom: 2.5px solid var(--brand);
+}
+section.chapter > h2::before {
+  content: counter(chapter, decimal-leading-zero) "  ";
+  color: var(--brand);
+}
+body {
+  counter-reset: chapter;
+}
+.lead {
+  color: var(--muted);
+  margin: 3mm 0 6mm;
+}
+h3 {
+  margin: 8mm 0 2mm;
+  font-size: 13pt;
+  color: var(--brand-dark);
+  page-break-after: avoid;
+}
+h4 {
+  margin: 5mm 0 1mm;
+  font-size: 11pt;
+  page-break-after: avoid;
+}
+p {
+  margin: 1.5mm 0;
+}
+strong {
+  font-weight: 700;
+}
+
+/* 버튼·메뉴 이름 표시 */
+.ui {
+  display: inline-block;
+  padding: 0 2mm;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: #f6f7f6;
+  font-weight: 600;
+  font-size: 9.5pt;
+  line-height: 1.6;
+  white-space: nowrap;
+}
+
+/* 단계 */
+ol.steps {
+  list-style: none;
+  counter-reset: step;
+  padding: 0;
+  margin: 3mm 0;
+}
+ol.steps > li {
+  counter-increment: step;
+  position: relative;
+  padding: 0 0 2.5mm 10mm;
+}
+ol.steps > li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: 0.4mm;
+  width: 6.5mm;
+  height: 6.5mm;
+  border-radius: 50%;
+  background: var(--brand);
+  color: #fff;
+  font-weight: 700;
+  font-size: 9pt;
+  line-height: 6.5mm;
+  text-align: center;
+}
+
+/* 그림 */
+figure {
+  margin: 4mm 0 5mm;
+  page-break-inside: avoid;
+}
+figure img {
+  display: block;
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+figure.narrow img {
+  width: 62%;
+  margin: 0 auto;
+}
+figure.small img {
+  width: 45%;
+  margin: 0 auto;
+}
+figcaption {
+  margin-top: 1.5mm;
+  text-align: center;
+  color: var(--muted);
+  font-size: 9pt;
+}
+.pair {
+  display: flex;
+  gap: 5mm;
+  align-items: flex-start;
+  page-break-inside: avoid;
+}
+.pair figure {
+  flex: 1;
+}
+
+/* 그림의 빨간 번호 설명 */
+ol.callouts {
+  list-style: none;
+  padding: 0;
+  margin: 2mm 0 4mm;
+  page-break-inside: avoid;
+}
+ol.callouts li {
+  display: flex;
+  gap: 3mm;
+  padding: 1.2mm 0;
+  border-bottom: 1px dashed var(--line);
+}
+ol.callouts li b.n {
+  flex: none;
+  width: 5.5mm;
+  height: 5.5mm;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  font-size: 8.5pt;
+  text-align: center;
+  line-height: 5.5mm;
+  margin-top: 0.8mm;
+}
+
+/* 안내 상자 */
+.box {
+  margin: 4mm 0;
+  padding: 3mm 4mm;
+  border-radius: 6px;
+  border-left: 4px solid var(--brand);
+  background: var(--tip-bg);
+  page-break-inside: avoid;
+}
+.box.warn {
+  border-left-color: var(--warn-line);
+  background: var(--warn-bg);
+}
+.box-title {
+  font-weight: 800;
+  margin-bottom: 1mm;
+}
+.box ul {
+  margin: 1mm 0 0;
+  padding-left: 5mm;
+}
+
+/* 표 */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 3mm 0 5mm;
+  font-size: 9.5pt;
+  page-break-inside: avoid;
+}
+th,
+td {
+  border: 1px solid var(--line);
+  padding: 2mm 3mm;
+  text-align: left;
+  vertical-align: top;
+}
+th {
+  background: var(--brand-soft);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* 자주 묻는 질문 */
+.faq dt {
+  font-weight: 700;
+  margin-top: 4mm;
+  page-break-after: avoid;
+}
+.faq dt::before {
+  content: "Q. ";
+  color: var(--brand);
+}
+.faq dd {
+  margin: 1mm 0 0;
+  padding-left: 6mm;
+  color: #3b423f;
+}
+.faq dd::before {
+  content: "A. ";
+  margin-left: -6mm;
+  color: var(--accent);
+  font-weight: 700;
+}
+
+/* 화면 미리보기용 (브라우저로 열었을 때) */
+@media screen {
+  body {
+    max-width: 190mm;
+    margin: 10mm auto;
+    padding: 0 8mm;
+  }
+}

@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <title>R.HA 회원 사용자 매뉴얼</title>
+    <link rel="stylesheet" href="manual.css" />
+  </head>
+  <body>
+    <!-- 표지 -->
+    <div class="cover">
+      <div class="cover-top">
+        <img class="cover-logo" src="../../R.ha_logo_2.png" alt="R.HA Pilates Center" />
+        <div><span class="cover-role">회원용</span></div>
+        <h1>사용자 매뉴얼</h1>
+        <div class="cover-sub">수업 예약부터 이용권 확인까지, 처음 오신 분을 위한 안내서</div>
+      </div>
+      <div class="cover-meta">
+        <span>R.HA Pilates Center</span>
+        <span>버전 0.1 · 2026년 11월</span>
+      </div>
+    </div>
+
+    <!-- 목차 -->
+    <div class="toc">
+      <h2 class="page-title">목차</h2>
+      <ol>
+        <li><a href="#start">시작하기 전에</a><span>준비물 · 접속 방법</span></li>
+        <li><a href="#signup">회원가입</a><span>이메일 인증 · 정보 입력</span></li>
+        <li><a href="#login">로그인과 비밀번호 찾기</a></li>
+        <li><a href="#layout">화면 둘러보기</a><span>메뉴 · 알림 · 휴대폰 사용</span></li>
+        <li><a href="#home">홈</a></li>
+        <li><a href="#reserve">수업 찾기와 예약하기</a></li>
+        <li><a href="#reservations">예약 확인과 취소</a></li>
+        <li><a href="#passes">내 이용권</a></li>
+        <li><a href="#notifications">알림</a></li>
+        <li><a href="#account">내 계정</a><span>정보 수정 · 비밀번호 변경 · 탈퇴</span></li>
+        <li><a href="#faq">자주 묻는 질문</a></li>
+      </ol>
+      <div class="box" style="margin-top: 10mm">
+        <div class="box-title">이 매뉴얼 보는 법</div>
+        <ul>
+          <li>화면 그림의 <b style="color: var(--accent)">빨간 상자와 번호</b>는 눌러야 하거나 살펴볼 곳입니다. 그림 아래에 번호별 설명이 있습니다.</li>
+          <li><span class="ui">회색 상자</span> 안의 글자는 화면에 보이는 버튼이나 메뉴 이름입니다.</li>
+          <li>그림 속 이름·날짜·수업은 설명을 위한 예시입니다. 실제 화면에는 내 정보와 센터 수업이 보입니다.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- 1. 시작하기 전에 -->
+    <section class="chapter" id="start">
+      <h2>시작하기 전에</h2>
+      <p class="lead">R.HA는 필라테스 센터의 수업을 예약하고, 남은 이용권 횟수와 출석 기록을 언제든 확인할 수 있는 서비스입니다.</p>
+
+      <h3>이런 일을 할 수 있어요</h3>
+      <table>
+        <tr><th>하고 싶은 일</th><th>사용하는 메뉴</th></tr>
+        <tr><td>수업 시간표를 보고 예약하기</td><td><span class="ui">수업</span></td></tr>
+        <tr><td>예약한 수업을 확인하거나 취소하기</td><td><span class="ui">내 예약·출결</span></td></tr>
+        <tr><td>이용권이 몇 회 남았는지, 언제 끝나는지 보기</td><td><span class="ui">내 이용권</span></td></tr>
+        <tr><td>센터에서 보낸 안내 확인하기</td><td>화면 위쪽 <span class="ui">알림</span></td></tr>
+        <tr><td>연락처·비밀번호 바꾸기</td><td><span class="ui">내 계정</span></td></tr>
+      </table>
+
+      <h3>준비물</h3>
+      <ul>
+        <li><strong>자주 확인하는 이메일 주소</strong> — 가입할 때 인증 코드가 이 주소로 발송됩니다.</li>
+        <li><strong>인터넷 브라우저</strong> — 컴퓨터, 휴대폰, 태블릿 어디서나 사용할 수 있습니다. 따로 설치할 앱은 없습니다. (크롬, 사파리, 엣지 등 최신 브라우저 권장)</li>
+        <li><strong>센터에서 발급받은 이용권</strong> — 수업 예약은 이용권이 있어야 할 수 있습니다. 이용권은 센터에서 결제 후 등록해 드립니다.</li>
+      </ul>
+
+      <div class="box">
+        <div class="box-title">접속 주소</div>
+        센터에서 안내받은 R.HA 주소를 브라우저 주소창에 입력하세요. 휴대폰의 경우 홈 화면에 바로가기를 추가해 두면 앱처럼 편하게 열 수 있습니다.
+      </div>
+    </section>
+
+    <!-- 2. 회원가입 -->
+    <section class="chapter" id="signup">
+      <h2>회원가입</h2>
+      <p class="lead">회원가입은 ① 이메일 인증, ② 회원 정보 입력의 두 단계로 진행됩니다. 3분 정도면 끝나요.</p>
+
+      <h3>1단계 · 이메일 인증</h3>
+      <ol class="steps">
+        <li>로그인 화면 아래쪽의 <span class="ui">이메일 인증 후 회원가입</span>을 누릅니다.</li>
+        <li>이메일 주소를 입력하고 <span class="ui">인증 코드 받기</span>를 누릅니다.</li>
+      </ol>
+      <div class="pair">
+        <figure>
+          <img src="../images/common/signup-email.jpg" alt="" />
+          <figcaption>이메일 입력(1) 후 인증 코드 받기(2)</figcaption>
+        </figure>
+        <figure>
+          <img src="../images/common/signup-code.jpg" alt="" />
+          <figcaption>메일로 받은 6자리 코드 입력</figcaption>
+        </figure>
+      </div>
+      <ol class="steps" start="3" style="counter-reset: step 2">
+        <li>메일함에서 R.HA가 보낸 <strong>6자리 인증 코드</strong>를 확인해 <span class="ui">인증 코드</span> 칸에 입력합니다.</li>
+        <li><span class="ui">인증 코드 확인</span>을 누르면 2단계로 넘어갑니다.</li>
+      </ol>
+      <div class="box warn">
+        <div class="box-title">메일이 오지 않나요?</div>
+        <ul>
+          <li>스팸함(정크 메일함)을 확인해 주세요.</li>
+          <li>인증 코드는 <strong>5분 동안만</strong> 유효합니다. 시간이 지났다면 <span class="ui">인증 코드 다시 받기</span>를 누르세요.</li>
+          <li>이메일 주소를 잘못 입력했다면 <span class="ui">이메일 변경</span>을 눌러 다시 입력하세요.</li>
+          <li>“이미 가입된 이메일입니다”라고 나오면 이미 계정이 있는 것입니다. 로그인하거나 비밀번호를 재설정하세요.</li>
+        </ul>
+      </div>
+
+      <h3>2단계 · 회원 정보 입력</h3>
+      <div class="pair">
+        <figure>
+          <img src="../images/common/signup-form.jpg" alt="" />
+          <figcaption>회원 정보 입력 화면</figcaption>
+        </figure>
+        <div style="flex: 1">
+          <ol class="steps">
+            <li><strong>이름</strong>, <strong>생년월일</strong>, <strong>휴대전화</strong>를 입력합니다. 주소는 선택 사항입니다.</li>
+            <li><strong>비밀번호</strong>를 8~64자로 정하고, <strong>비밀번호 확인</strong> 칸에 한 번 더 입력합니다.</li>
+            <li><span class="ui">회원가입</span>을 누르면 가입이 완료되고 바로 이용할 수 있습니다.</li>
+          </ol>
+          <div class="box">
+            <div class="box-title">가입 후 할 일</div>
+            센터에 방문하거나 연락해 이용권 등록을 요청하세요. 이용권이 등록되어야 수업을 예약할 수 있습니다.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 로그인 -->
+    <section class="chapter" id="login">
+      <h2>로그인과 비밀번호 찾기</h2>
+      <h3>로그인하기</h3>
+      <div class="pair">
+        <figure>
+          <img src="../images/common/login.jpg" alt="" />
+          <figcaption>로그인 화면</figcaption>
+        </figure>
+        <div style="flex: 1">
+          <ol class="callouts">
+            <li><b class="n">1</b><span>가입한 <strong>이메일</strong>을 입력합니다.</span></li>
+            <li><b class="n">2</b><span><strong>비밀번호</strong>를 입력합니다.</span></li>
+            <li><b class="n">3</b><span><span class="ui">로그인</span>을 누르면 홈 화면으로 이동합니다.</span></li>
+            <li><b class="n">4</b><span>비밀번호가 기억나지 않으면 여기를 누르세요.</span></li>
+            <li><b class="n">5</b><span>아직 계정이 없다면 회원가입을 시작합니다.</span></li>
+          </ol>
+        </div>
+      </div>
+
+      <h3>비밀번호를 잊었을 때</h3>
+      <div class="pair">
+        <figure>
+          <img src="../images/common/password-reset.jpg" alt="" />
+          <figcaption>비밀번호 재설정 요청</figcaption>
+        </figure>
+        <div style="flex: 1">
+          <ol class="steps">
+            <li>로그인 화면에서 <span class="ui">비밀번호를 잊으셨나요?</span>를 누릅니다.</li>
+            <li>가입한 이메일을 입력하고 <span class="ui">재설정 안내 요청</span>을 누릅니다.</li>
+            <li>메일로 받은 링크를 열어 새 비밀번호를 설정합니다.</li>
+            <li>새 비밀번호로 다시 로그인합니다.</li>
+          </ol>
+        </div>
+      </div>
+
+      <h3>로그아웃</h3>
+      <p>화면 오른쪽 위의 <span class="ui">(내 이름) · 계정 메뉴</span>를 누르고 <span class="ui">로그아웃</span>을 선택합니다. 여러 사람이 함께 쓰는 컴퓨터라면 사용 후 꼭 로그아웃해 주세요.</p>
+      <figure class="narrow">
+        <img src="../images/member/account-menu.jpg" alt="" />
+        <figcaption>계정 메뉴의 로그아웃</figcaption>
+      </figure>
+    </section>
+
+    <!-- 4. 화면 둘러보기 -->
+    <section class="chapter" id="layout">
+      <h2>화면 둘러보기</h2>
+      <p class="lead">로그인하면 모든 화면에 같은 틀이 보입니다. 이 세 곳만 알면 어디든 찾아갈 수 있어요.</p>
+      <figure>
+        <img src="../images/member/header.jpg" alt="" />
+        <figcaption>기본 화면 구성</figcaption>
+      </figure>
+      <ol class="callouts">
+        <li><b class="n">1</b><span><strong>메뉴</strong> — 홈, 수업, 내 예약·출결, 내 이용권, 내 계정으로 이동합니다. 지금 보고 있는 메뉴는 진하게 표시됩니다.</span></li>
+        <li><b class="n">2</b><span><strong>알림</strong> — 숫자는 아직 읽지 않은 알림 개수입니다. 누르면 알림 목록이 열립니다.</span></li>
+        <li><b class="n">3</b><span><strong>계정 메뉴</strong> — 로그아웃할 때 사용합니다.</span></li>
+      </ol>
+
+      <h3>휴대폰에서 사용하기</h3>
+      <p>휴대폰처럼 화면이 좁으면 왼쪽 메뉴가 숨겨집니다. 왼쪽 위 <span class="ui">메뉴 열기</span>를 누르면 메뉴가 나타나고, 원하는 메뉴를 누르거나 <span class="ui">메뉴 닫기</span>로 닫을 수 있습니다.</p>
+      <div class="pair">
+        <figure>
+          <img src="../images/common/mobile-home.jpg" alt="" />
+          <figcaption>휴대폰 화면 — 메뉴 열기</figcaption>
+        </figure>
+        <figure>
+          <img src="../images/common/mobile-menu.jpg" alt="" />
+          <figcaption>메뉴가 열린 모습</figcaption>
+        </figure>
+      </div>
+      <div class="box">
+        <div class="box-title">표가 화면에 다 안 보일 때</div>
+        휴대폰에서는 표가 화면보다 넓을 수 있습니다. 표를 손가락으로 왼쪽으로 밀면 나머지 내용이 보입니다.
+      </div>
+    </section>
+
+    <!-- 5. 홈 -->
+    <section class="chapter" id="home">
+      <h2>홈</h2>
+      <p class="lead">로그인하면 가장 먼저 보이는 화면입니다. 내 예약과 이용권 상황을 한눈에 확인할 수 있어요.</p>
+      <figure>
+        <img src="../images/member/home.jpg" alt="" />
+        <figcaption>회원 홈 화면</figcaption>
+      </figure>
+      <ol class="callouts">
+        <li><b class="n">1</b><span><strong>요약 카드</strong> — 예약 완료 수, 보유 이용권 수, 이용권 잔여 횟수, 전체 예약 내역 수를 보여 줍니다. 카드를 누르면 해당 화면으로 이동합니다.</span></li>
+        <li><b class="n">2</b><span><strong>수업 목록</strong> — 예약할 수 있는 가까운 수업입니다. <span class="ui">예약 가능</span>/<span class="ui">예약 마감</span> 상태와 남은 자리(예약 / 정원)를 확인하고 <span class="ui">상세 보기</span>로 예약할 수 있습니다.</span></li>
+        <li><b class="n">3</b><span><strong>내가 예약한 수업</strong> — 다가오는 내 예약입니다. <span class="ui">내역 보기</span>로 예약 상세를 엽니다.</span></li>
+        <li><b class="n">4</b><span><strong>사용 중인 이용권</strong> — 남은 횟수, 담당 강사, 시작일·만료일, 사용률을 보여 줍니다. <span class="ui">담당 강사 수업 보기</span>를 누르면 담당 강사의 수업만 모아 볼 수 있습니다.</span></li>
+      </ol>
+    </section>
+
+    <!-- 6. 예약 -->
+    <section class="chapter" id="reserve">
+      <h2>수업 찾기와 예약하기</h2>
+      <p class="lead">왼쪽 메뉴의 <span class="ui">수업</span>에서 일주일 단위 시간표를 보고 원하는 수업을 예약합니다.</p>
+
+      <h3>시간표 살펴보기</h3>
+      <figure>
+        <img src="../images/member/timetable.jpg" alt="" />
+        <figcaption>수업 시간표</figcaption>
+      </figure>
+      <ol class="callouts">
+        <li><b class="n">1</b><span><strong>보기 방식</strong> — <span class="ui">시간표</span>(달력처럼 보기)와 <span class="ui">목록</span>(줄 단위로 보기) 중 편한 방식을 고릅니다.</span></li>
+        <li><b class="n">2</b><span><strong>조회 월</strong> — 다른 달의 수업을 보려면 눌러서 월을 바꿉니다.</span></li>
+        <li><b class="n">3</b><span><strong>필터</strong> — 수업 범위, 수업 유형, 담당 강사, 룸을 골라 원하는 수업만 볼 수 있습니다.</span></li>
+        <li><b class="n">4</b><span><strong>주 이동</strong> — 화살표로 이전/다음 주로 이동하고, <span class="ui">이번주</span>를 누르면 오늘이 있는 주로 돌아옵니다.</span></li>
+      </ol>
+      <p>시간표 위쪽의 색 점(예: ● 김강사)은 강사별 색상입니다. 수업 칸의 왼쪽 띠 색으로 담당 강사를 구분할 수 있어요. 오늘 날짜는 진한 색으로 표시됩니다.</p>
+
+      <h3>수업 예약하기</h3>
+      <ol class="steps">
+        <li>시간표에서 원하는 수업 칸을 누릅니다. 오른쪽 <strong>선택한 수업</strong>에 날짜, 시간, 강사, 룸, 남은 자리가 표시됩니다.</li>
+        <li>내용을 확인하고 <span class="ui">수업 신청하기</span>를 누릅니다.</li>
+      </ol>
+      <figure>
+        <img src="../images/member/timetable-selected.jpg" alt="" />
+        <figcaption>수업 선택(1) 후 수업 신청하기(2)</figcaption>
+      </figure>
+      <ol class="steps" style="counter-reset: step 2">
+        <li>확인 창에서 수업 정보를 다시 확인하고 <span class="ui">신청하기</span>를 누릅니다.</li>
+        <li>예약이 끝나면 선택한 수업 아래에 <strong>“이미 신청한 수업입니다.”</strong>가 표시되고, 예약 인원이 1명 늘어납니다.</li>
+      </ol>
+      <div class="pair">
+        <figure>
+          <img src="../images/member/reserve-dialog.jpg" alt="" />
+          <figcaption>수업 신청 확인 창</figcaption>
+        </figure>
+        <figure>
+          <img src="../images/member/reserve-done.jpg" style="object-fit: cover; object-position: right top; aspect-ratio: 4/5" alt="" />
+          <figcaption>예약 완료 후 표시</figcaption>
+        </figure>
+      </div>
+      <div class="box warn">
+        <div class="box-title">꼭 알아 두세요</div>
+        <ul>
+          <li>예약하면 사용 중인 이용권에서 <strong>1회가 바로 차감</strong>됩니다. 출석하거나 결석(노쇼)해도 추가로 차감되지 않습니다.</li>
+          <li>정원이 다 찬 수업은 <span class="ui">예약 마감</span>으로 표시되며 신청할 수 없습니다.</li>
+          <li>수업 날짜에 사용할 수 있는 이용권이 없으면 예약할 수 없습니다. 이용권 만료일을 확인해 주세요.</li>
+        </ul>
+      </div>
+
+      <h3>목록으로 보기</h3>
+      <p><span class="ui">목록</span> 탭을 누르면 이번 주 수업이 날짜·시간 순서로 나열됩니다. 휴대폰처럼 화면이 작을 때 보기 편합니다. 줄을 누르면 오른쪽에 수업 정보와 <span class="ui">수업 신청하기</span> 버튼이 나타납니다.</p>
+      <figure>
+        <img src="../images/member/lesson-list.jpg" alt="" />
+        <figcaption>목록 보기</figcaption>
+      </figure>
+    </section>
+
+    <!-- 7. 예약 확인·취소 -->
+    <section class="chapter" id="reservations">
+      <h2>예약 확인과 취소</h2>
+      <p class="lead">왼쪽 메뉴의 <span class="ui">내 예약·출결</span>에서 예약한 수업과 지난 수업의 출석 기록을 확인합니다.</p>
+      <figure>
+        <img src="../images/member/reservations.jpg" alt="" />
+        <figcaption>내 예약·출결</figcaption>
+      </figure>
+      <ol class="callouts">
+        <li><b class="n">1</b><span><span class="ui">예약 완료</span>는 앞으로 들을 수업, <span class="ui">전체 내역</span>은 지난 수업과 취소한 예약까지 모두 보여 줍니다.</span></li>
+        <li><b class="n">2</b><span><span class="ui">예약 취소</span> — 취소 마감 전인 예약에만 나타납니다.</span></li>
+      </ol>
+
+      <h3>예약 상태 읽는 법</h3>
+      <table>
+        <tr><th>상태</th><th>뜻</th></tr>
+        <tr><td>예약 완료</td><td>예약이 확정되었습니다. 수업 시간에 센터로 오세요.</td></tr>
+        <tr><td>출석 완료</td><td>수업에 출석한 것으로 기록되었습니다.</td></tr>
+        <tr><td>노쇼</td><td>예약했지만 수업에 오지 않은 것으로 기록되었습니다.</td></tr>
+        <tr><td>취소</td><td>예약을 취소했습니다. 이용권 횟수는 복구됩니다.</td></tr>
+      </table>
+
+      <h3>예약 취소하기</h3>
+      <ol class="steps">
+        <li>취소할 예약 줄의 <span class="ui">예약 취소</span>를 누릅니다.</li>
+        <li>확인 창에서 수업과 일시를 확인하고 <span class="ui">예약 취소하기</span>를 누릅니다.</li>
+        <li>예약이 해제되고 이용권 1회가 다시 돌아옵니다.</li>
+      </ol>
+      <figure class="narrow">
+        <img src="../images/member/cancel-dialog.jpg" alt="" />
+        <figcaption>예약 취소 확인 창</figcaption>
+      </figure>
+      <div class="box warn">
+        <div class="box-title">취소 마감 시간</div>
+        센터가 정한 <strong>취소 마감 시간</strong>(예: 수업 시작 몇 시간 전)이 지나면 <span class="ui">예약 취소</span> 버튼이 사라지고 직접 취소할 수 없습니다. 부득이한 경우 센터에 연락해 주세요.
+      </div>
+
+      <h3>예약 상세 보기</h3>
+      <p>목록에서 수업 이름을 누르면 수업 일시, 담당 강사, 사용한 이용권, 예약한 시각과 현재 상태를 볼 수 있습니다. <span class="ui">내 예약으로</span>를 누르면 목록으로 돌아갑니다.</p>
+      <figure>
+        <img src="../images/member/reservation-detail.jpg" alt="" />
+        <figcaption>예약 상세</figcaption>
+      </figure>
+    </section>
+
+    <!-- 8. 이용권 -->
+    <section class="chapter" id="passes">
+      <h2>내 이용권</h2>
+      <p class="lead">왼쪽 메뉴의 <span class="ui">내 이용권</span>에서 가지고 있는 이용권과 남은 횟수, 이용 기간을 확인합니다.</p>
+      <figure>
+        <img src="../images/member/passes.jpg" alt="" />
+        <figcaption>내 이용권 목록</figcaption>
+      </figure>
+      <table>
+        <tr><th>항목</th><th>설명</th></tr>
+        <tr><td>남은 횟수 (원형 그래프)</td><td>앞으로 예약할 수 있는 횟수입니다. 아래에 총 횟수와 사용 횟수가 함께 표시됩니다.</td></tr>
+        <tr><td>담당 강사</td><td>이용권을 담당하는 강사입니다.</td></tr>
+        <tr><td>시작일 · 만료일</td><td>이용 가능한 기간입니다. <strong>만료일 당일까지</strong> 이용할 수 있습니다.</td></tr>
+        <tr><td>사용률</td><td>총 횟수 중 사용한 비율입니다.</td></tr>
+        <tr><td>상태</td><td>이용 중, 시작 전, 홀딩 중, 만료 등 현재 상태입니다.</td></tr>
+      </table>
+
+      <h3>이용권 상세 — 횟수가 언제 차감되었나요?</h3>
+      <p><span class="ui">이용권 상세</span>를 누르면 맨 아래 <strong>예약·출결 및 횟수 내역</strong>에서 언제, 어떤 수업 때문에 횟수가 차감(−1회)되거나 복구(+1회)되었는지 확인할 수 있습니다.</p>
+      <figure>
+        <img src="../images/member/pass-detail.jpg" alt="" />
+        <figcaption>이용권 상세와 횟수 내역</figcaption>
+      </figure>
+      <div class="box">
+        <div class="box-title">횟수 계산 방법</div>
+        <ul>
+          <li>예약할 때 1회 차감되고, 취소하면 1회 복구됩니다.</li>
+          <li>출석·노쇼는 추가로 차감되지 않습니다.</li>
+          <li>센터에서 횟수를 직접 조정한 경우 이 목록에는 나오지 않을 수 있습니다. 궁금한 점은 센터에 문의해 주세요.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 9. 알림 -->
+    <section class="chapter" id="notifications">
+      <h2>알림</h2>
+      <p class="lead">화면 오른쪽 위 <span class="ui">알림</span>을 누르면 내 계정으로 온 알림을 모아 볼 수 있습니다.</p>
+      <figure>
+        <img src="../images/member/notifications.jpg" alt="" />
+        <figcaption>내 알림</figcaption>
+      </figure>
+      <ol class="callouts">
+        <li><b class="n">1</b><span><span class="ui">읽지 않은 알림만 보기</span>를 켜면 아직 확인하지 않은 알림만 남습니다. 알림 유형으로도 거를 수 있습니다.</span></li>
+        <li><b class="n">2</b><span><span class="ui">모두 읽음 처리</span>를 누르면 모든 알림을 읽은 것으로 표시합니다.</span></li>
+      </ol>
+      <p>알림 제목을 누르면 내용을 자세히 보고, 관련 화면으로 바로 이동할 수 있습니다. 읽지 않은 알림 앞에는 점(•)이 표시됩니다.</p>
+    </section>
+
+    <!-- 10. 내 계정 -->
+    <section class="chapter" id="account">
+      <h2>내 계정</h2>
+      <p class="lead">왼쪽 메뉴의 <span class="ui">내 계정</span>에서 내 정보와 비밀번호를 관리합니다.</p>
+      <figure>
+        <img src="../images/member/account.jpg" alt="" />
+        <figcaption>내 계정</figcaption>
+      </figure>
+      <ol class="callouts">
+        <li><b class="n">1</b><span><span class="ui">프로필 수정</span> — 이름, 휴대전화, 생년월일, 주소를 바꿉니다. 이메일은 바꿀 수 없습니다.</span></li>
+        <li><b class="n">2</b><span><span class="ui">비밀번호 변경</span> — 현재 비밀번호와 새 비밀번호를 입력해 바꿉니다.</span></li>
+        <li><b class="n">3</b><span><span class="ui">회원 탈퇴</span> — 계정을 삭제합니다. 아래 주의 사항을 꼭 읽어 주세요.</span></li>
+      </ol>
+      <div class="pair">
+        <figure>
+          <img src="../images/member/profile-edit.jpg" alt="" />
+          <figcaption>프로필 수정 — 고친 뒤 <b>저장</b></figcaption>
+        </figure>
+        <figure>
+          <img src="../images/member/password-change.jpg" alt="" />
+          <figcaption>비밀번호 변경 — 입력 후 <b>변경</b></figcaption>
+        </figure>
+      </div>
+      <div class="box warn">
+        <div class="box-title">회원 탈퇴 전에 확인하세요</div>
+        <ul>
+          <li>탈퇴하면 <strong>남은 이용권을 사용할 수 없습니다.</strong></li>
+          <li>같은 이메일로 <strong>다시 가입할 수 없습니다.</strong></li>
+          <li>아직 시작하지 않은 예약이 있다면 먼저 취소해야 탈퇴할 수 있습니다.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 11. FAQ -->
+    <section class="chapter" id="faq">
+      <h2>자주 묻는 질문</h2>
+      <dl class="faq">
+        <dt>수업 신청 버튼이 보이지 않아요.</dt>
+        <dd>정원이 다 찼거나(예약 마감), 이미 신청한 수업이거나, 수업 날짜에 쓸 수 있는 이용권이 없는 경우입니다. 내 이용권의 남은 횟수와 만료일을 확인해 주세요.</dd>
+
+        <dt>예약 취소 버튼이 없어요.</dt>
+        <dd>센터가 정한 취소 마감 시간이 지난 예약입니다. 이 경우 센터에 직접 연락해 주세요.</dd>
+
+        <dt>수업에 빠지면 횟수가 또 차감되나요?</dt>
+        <dd>아니요. 횟수는 예약할 때 1회만 차감됩니다. 다만 노쇼로 기록되며, 취소하지 않았으므로 횟수는 돌아오지 않습니다.</dd>
+
+        <dt>이용권 횟수가 생각과 달라요.</dt>
+        <dd><span class="ui">내 이용권</span> → <span class="ui">이용권 상세</span>의 횟수 내역에서 차감·복구 기록을 확인할 수 있습니다. 센터의 횟수 조정은 이 목록에 없을 수 있으니 센터에 문의해 주세요.</dd>
+
+        <dt>시간표에 수업이 하나도 없어요.</dt>
+        <dd>선택한 주에 열린 수업이 없거나, 필터(수업 유형·강사·룸)가 걸려 있을 수 있습니다. 필터를 ‘전체’로 바꾸거나 다른 주로 이동해 보세요.</dd>
+
+        <dt>인증 메일이 오지 않아요.</dt>
+        <dd>스팸함을 확인하고, 5분이 지났다면 인증 코드를 다시 받으세요. 그래도 오지 않으면 이메일 주소에 오타가 없는지 확인해 주세요.</dd>
+
+        <dt>휴대폰에서도 쓸 수 있나요?</dt>
+        <dd>네. 휴대폰 브라우저로 같은 주소에 접속하면 됩니다. 왼쪽 위 <span class="ui">메뉴 열기</span>로 메뉴를 열 수 있습니다.</dd>
+
+        <dt>그 밖에 문제가 있어요.</dt>
+        <dd>화면에 나온 안내 문구를 확인하고, 해결되지 않으면 센터 데스크로 문의해 주세요.</dd>
+      </dl>
+    </section>
+  </body>
+</html>

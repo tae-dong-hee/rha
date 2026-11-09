@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <title>R.HA 강사 사용자 매뉴얼</title>
+    <link rel="stylesheet" href="manual.css" />
+  </head>
+  <body>
+    <div class="cover">
+      <div class="cover-top">
+        <img class="cover-logo" src="../../R.ha_logo_2.png" alt="R.HA Pilates Center" />
+        <div><span class="cover-role">강사용</span></div>
+        <h1>사용자 매뉴얼</h1>
+        <div class="cover-sub">담당 수업 확인, 출결 처리, 부재 신청 안내서</div>
+      </div>
+      <div class="cover-meta">
+        <span>R.HA Pilates Center</span>
+        <span>버전 0.1 · 2026년 11월</span>
+      </div>
+    </div>
+
+    <div class="toc">
+      <h2 class="page-title">목차</h2>
+      <ol>
+        <li><a href="#start">시작하기</a><span>계정 받기 · 로그인</span></li>
+        <li><a href="#layout">화면 둘러보기</a></li>
+        <li><a href="#home">홈 — 오늘의 담당 수업</a></li>
+        <li><a href="#lessons">수업과 예약자 확인</a></li>
+        <li><a href="#attendance">출결 처리와 정정</a></li>
+        <li><a href="#absence">부재 신청</a></li>
+        <li><a href="#notifications">알림</a></li>
+        <li><a href="#faq">자주 묻는 질문</a></li>
+      </ol>
+      <div class="box" style="margin-top: 10mm">
+        <div class="box-title">이 매뉴얼 보는 법</div>
+        <ul>
+          <li>화면 그림의 <b style="color: var(--accent)">빨간 상자와 번호</b>는 눌러야 하거나 살펴볼 곳입니다.</li>
+          <li><span class="ui">회색 상자</span> 안의 글자는 화면에 보이는 버튼이나 메뉴 이름입니다.</li>
+          <li>그림 속 이름·날짜·수업은 설명을 위한 예시입니다.</li>
+        </ul>
+      </div>
+    </div>
+
+    <section class="chapter" id="start">
+      <h2>시작하기</h2>
+      <p class="lead">강사 계정은 센터 관리자가 직접 등록합니다. 따로 회원가입할 필요가 없어요.</p>
+
+      <h3>처음 로그인하기</h3>
+      <ol class="steps">
+        <li>관리자가 강사로 등록하면 등록한 이메일로 <strong>비밀번호 설정 링크</strong>가 발송됩니다.</li>
+        <li>메일의 링크를 열어 비밀번호(8~64자)를 정합니다.</li>
+        <li>센터에서 안내받은 R.HA 주소에 접속해 이메일과 비밀번호로 로그인합니다.</li>
+      </ol>
+      <div class="pair">
+        <figure>
+          <img src="../images/common/login.jpg" alt="" />
+          <figcaption>로그인 화면</figcaption>
+        </figure>
+        <div style="flex: 1">
+          <ol class="callouts">
+            <li><b class="n">1</b><span>등록된 <strong>이메일</strong>을 입력합니다.</span></li>
+            <li><b class="n">2</b><span><strong>비밀번호</strong>를 입력합니다.</span></li>
+            <li><b class="n">3</b><span><span class="ui">로그인</span>을 누릅니다.</span></li>
+            <li><b class="n">4</b><span>비밀번호를 잊었거나 설정 링크가 만료되었다면 여기서 재설정 메일을 받으세요.</span></li>
+          </ol>
+          <div class="box warn">
+            <div class="box-title">회원가입 버튼은 누르지 마세요</div>
+            로그인 화면의 회원가입은 <strong>회원(수강생) 전용</strong>입니다. 강사 계정이 없거나 메일을 받지 못했다면 관리자에게 등록을 요청해 주세요.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter" id="layout">
+      <h2>화면 둘러보기</h2>
+      <p class="lead">왼쪽에는 메뉴, 오른쪽 위에는 알림과 계정 메뉴가 있습니다.</p>
+      <table>
+        <tr><th>메뉴</th><th>하는 일</th></tr>
+        <tr><td><span class="ui">홈</span></td><td>오늘 담당 수업, 예약·출결 현황, 처리할 일을 한눈에 봅니다.</td></tr>
+        <tr><td><span class="ui">수업</span></td><td>시간표에서 수업과 예약자를 확인하고 출결을 처리합니다.</td></tr>
+        <tr><td><span class="ui">부재 신청</span></td><td>휴가·교육 등으로 수업을 못 하는 기간을 신청하고 결과를 확인합니다.</td></tr>
+        <tr><td><span class="ui">알림</span> (오른쪽 위)</td><td>받은 알림을 확인합니다. 숫자는 읽지 않은 개수입니다.</td></tr>
+        <tr><td><span class="ui">계정 메뉴</span> (오른쪽 위)</td><td>로그아웃합니다.</td></tr>
+      </table>
+      <p>휴대폰에서는 왼쪽 위 <span class="ui">메뉴 열기</span>를 눌러 메뉴를 엽니다.</p>
+      <div class="pair">
+        <figure class="narrow">
+          <img src="../images/common/mobile-home.jpg" alt="" />
+          <figcaption>휴대폰 — 메뉴 열기</figcaption>
+        </figure>
+        <figure class="narrow">
+          <img src="../images/common/mobile-menu.jpg" alt="" />
+          <figcaption>메뉴가 열린 모습</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="chapter" id="home">
+      <h2>홈 — 오늘의 담당 수업</h2>
+      <p class="lead">출근하면 홈 화면부터 확인하세요. 오늘 할 일이 모여 있습니다.</p>
+      <figure>
+        <img src="../images/instructor/home.jpg" alt="" />
+        <figcaption>강사 홈 화면</figcaption>
+      </figure>
+      <table>
+        <tr><th>영역</th><th>설명</th></tr>
+        <tr><td>오늘 담당 수업</td><td>오늘 내가 맡은 수업 수입니다.</td></tr>
+        <tr><td>오늘 예약 · 출석 · 노쇼</td><td>오늘 담당 수업의 전체 예약 인원과 지금까지 처리한 출석·노쇼 인원입니다.</td></tr>
+        <tr><td>출결 처리 대기</td><td>수업이 끝났는데 아직 출결을 입력하지 않은 건수입니다. <strong>0건이 되도록</strong> 처리해 주세요.</td></tr>
+        <tr><td>읽지 않은 알림</td><td>아직 확인하지 않은 알림 수입니다.</td></tr>
+        <tr><td>오늘 담당 수업 표</td><td>룸, 시간, 예약/정원, 출결 현황을 보여 주며 <span class="ui">상세 보기</span>로 수업 상세를 엽니다.</td></tr>
+        <tr><td>내 부재 승인 대기</td><td>신청했지만 아직 관리자가 처리하지 않은 부재 신청입니다.</td></tr>
+        <tr><td>최근 알림</td><td>가장 최근 알림 몇 건입니다. <span class="ui">전체 보기</span>로 알림 화면으로 이동합니다.</td></tr>
+      </table>
+      <p>위쪽 요약 카드를 누르면 해당 목록 화면으로 바로 이동합니다.</p>
+    </section>
+
+    <section class="chapter" id="lessons">
+      <h2>수업과 예약자 확인</h2>
+      <p class="lead">왼쪽 메뉴의 <span class="ui">수업</span>에서 일주일 시간표를 보고, 수업을 눌러 예약자를 확인합니다.</p>
+      <figure>
+        <img src="../images/instructor/timetable-selected.jpg" alt="" />
+        <figcaption>시간표에서 수업을 선택한 모습</figcaption>
+      </figure>
+      <ol class="callouts">
+        <li><b class="n">1</b><span>시간표에서 수업 칸을 누르면 오른쪽에 수업 정보와 <strong>예약자 명단</strong>이 나타납니다.</span></li>
+        <li><b class="n">2</b><span><span class="ui">수업 상세 보기</span> — 수업 정보와 예약자를 넓은 화면으로 봅니다.</span></li>
+        <li><b class="n">3</b><span><span class="ui">출결 처리</span> — 아직 출결을 입력하지 않은 예약자에게 나타납니다.</span></li>
+        <li><b class="n">4</b><span><span class="ui">출결 정정</span> — 이미 입력한 출결을 고칠 때 사용합니다.</span></li>
+      </ol>
+      <p>시간표 위쪽에서 <span class="ui">시간표</span>/<span class="ui">목록</span> 보기를 바꾸고, 조회 월·수업 범위·수업 유형·담당 강사·룸으로 거를 수 있습니다. 화살표와 <span class="ui">이번주</span>로 주를 이동합니다.</p>
+
+      <h3>목록으로 보기</h3>
+      <p><span class="ui">목록</span> 탭에서는 이번 주 수업이 날짜순으로 나오고, 수업 상태(공개·개설 등)도 함께 볼 수 있습니다.</p>
+      <figure>
+        <img src="../images/instructor/lesson-list.jpg" alt="" />
+        <figcaption>목록 보기</figcaption>
+      </figure>
+
+      <h3>수업 상세</h3>
+      <figure>
+        <img src="../images/instructor/lesson-detail.jpg" alt="" />
+        <figcaption>수업 상세 — 수업 정보와 예약자 목록</figcaption>
+      </figure>
+      <p>수업명, 유형, 상태, 룸, 시작·종료 시각, 예약/정원과 예약자별 이용권, 예약·출결 상태를 확인할 수 있습니다. <span class="ui">수업으로</span>를 누르면 시간표로 돌아갑니다.</p>
+
+      <h3>회원·예약 정보 보기</h3>
+      <div class="pair">
+        <figure>
+          <img src="../images/instructor/member-info.jpg" alt="" />
+          <figcaption>정보 보기 창</figcaption>
+        </figure>
+        <div style="flex: 1">
+          <p>예약자 줄의 <span class="ui">정보 보기</span>를 누르면 회원 번호, 예약 번호, 수업, 사용한 이용권, 현재 예약·출결 상태를 한 번에 확인할 수 있습니다.</p>
+          <div class="box">
+            <div class="box-title">팁</div>
+            관리자에게 특정 예약에 대해 문의할 때 <strong>예약 번호</strong>를 함께 알려 주면 빠르게 찾을 수 있습니다.
+          </div>
+      </div>
+    </section>
+
+    <section class="chapter" id="attendance">
+      <h2>출결 처리와 정정</h2>
+      <p class="lead">수업이 끝나면 예약자마다 출석 또는 노쇼를 기록합니다. 출결 기록은 회원의 이력과 강사 정산에 쓰이므로 꼭 입력해 주세요.</p>
+
+      <h3>출결 입력하기</h3>
+      <ol class="steps">
+        <li><span class="ui">수업</span> 시간표에서 해당 수업을 누릅니다. (또는 홈의 <span class="ui">출결 처리 대기</span> 카드를 누릅니다.)</li>
+        <li>예약자 줄의 <span class="ui">출결 처리</span>를 누릅니다.</li>
+        <li><strong>출석</strong> 또는 <strong>노쇼</strong>를 고르고 <span class="ui">출결 저장</span>을 누릅니다.</li>
+        <li>예약자의 상태가 <span class="ui">출석 완료</span> 또는 <span class="ui">노쇼</span>로 바뀌고, 위쪽 출석·노쇼 인원이 갱신됩니다.</li>
+      </ol>
+      <figure class="narrow">
+        <img src="../images/instructor/attendance-dialog.jpg" alt="" />
+        <figcaption>출결 처리 창</figcaption>
+      </figure>
+
+      <h3>출결 고치기 (출결 정정)</h3>
+      <p>잘못 입력했다면 해당 예약자의 <span class="ui">출결 정정</span>을 눌러 올바른 출결로 다시 저장합니다.</p>
+
+      <table>
+        <tr><th>출결</th><th>언제 고르나요?</th><th>이용권 횟수</th></tr>
+        <tr><td>출석</td><td>회원이 수업에 참여했을 때</td><td rowspan="2">추가 차감 없음 (예약할 때 이미 1회 차감)</td></tr>
+        <tr><td>노쇼</td><td>취소 없이 수업에 오지 않았을 때</td></tr>
+      </table>
+      <div class="box">
+        <div class="box-title">팁</div>
+        수업이 끝난 직후 입력하는 습관을 들이면 홈의 <strong>출결 처리 대기</strong>가 쌓이지 않습니다. 출결이 처리되지 않은 수업이 있으면 관리자가 정산을 계산할 수 없습니다.
+      </div>
+    </section>
+
+    <section class="chapter" id="absence">
+      <h2>부재 신청</h2>
+      <p class="lead">휴가, 교육, 개인 일정 등으로 수업을 할 수 없는 기간을 미리 신청합니다. 관리자가 겹치는 수업을 조정한 뒤 승인합니다.</p>
+      <figure>
+        <img src="../images/instructor/absences.jpg" alt="" />
+        <figcaption>부재 신청 화면</figcaption>
+      </figure>
+      <ol class="callouts">
+        <li><b class="n">1</b><span><span class="ui">부재 신청하기</span> — 새 부재를 신청합니다.</span></li>
+        <li><b class="n">2</b><span><span class="ui">상세 보기</span> — 신청 내용과 처리 결과(반려 사유 등)를 봅니다.</span></li>
+        <li><b class="n">3</b><span><span class="ui">신청 철회</span> — <strong>승인 대기</strong> 중인 신청만 철회할 수 있습니다.</span></li>
+      </ol>
+
+      <h3>신청하는 방법</h3>
+      <div class="pair">
+        <figure>
+          <img src="../images/instructor/absence-dialog.jpg" alt="" />
+          <figcaption>부재 신청 창</figcaption>
+        </figure>
+        <div style="flex: 1">
+          <ol class="steps">
+            <li><span class="ui">부재 신청하기</span>를 누릅니다.</li>
+            <li><strong>시작 일시</strong>와 <strong>종료 일시</strong>의 날짜와 시간을 고릅니다. (서울 시간 기준)</li>
+            <li>필요하면 <strong>신청 사유</strong>를 적습니다. (선택)</li>
+            <li><span class="ui">부재 신청</span>을 누르면 목록에 <span class="ui">승인 대기</span>로 추가됩니다.</li>
+          </ol>
+        </div>
+      </div>
+
+      <h3>처리 상태</h3>
+      <table>
+        <tr><th>상태</th><th>뜻</th></tr>
+        <tr><td>승인 대기</td><td>관리자가 아직 확인하지 않았습니다. 이 상태에서만 철회할 수 있습니다.</td></tr>
+        <tr><td>승인</td><td>부재가 확정되었습니다. 겹치는 수업은 관리자가 조정합니다.</td></tr>
+        <tr><td>반려</td><td>승인되지 않았습니다. 상세 보기에서 반려 사유를 확인하세요.</td></tr>
+        <tr><td>취소</td><td>신청을 철회했습니다.</td></tr>
+      </table>
+      <p>목록 위쪽의 신청 사유, 시작일·종료일, 처리 상태로 지난 신청을 찾을 수 있고 <span class="ui">초기화</span>로 조건을 지웁니다.</p>
+    </section>
+
+    <section class="chapter" id="notifications">
+      <h2>알림</h2>
+      <p class="lead">오른쪽 위 <span class="ui">알림</span>에서 내 계정으로 온 알림을 확인합니다.</p>
+      <figure>
+        <img src="../images/member/notifications.jpg" alt="" />
+        <figcaption>알림 화면 (회원·강사·관리자 공통)</figcaption>
+      </figure>
+      <ol class="callouts">
+        <li><b class="n">1</b><span><span class="ui">읽지 않은 알림만 보기</span>로 확인하지 않은 알림만 볼 수 있습니다.</span></li>
+        <li><b class="n">2</b><span><span class="ui">모두 읽음 처리</span>로 한 번에 읽음 표시합니다.</span></li>
+      </ol>
+      <p>알림을 누르면 관련 화면(예: 부재 신청 결과)으로 이동합니다.</p>
+    </section>
+
+    <section class="chapter" id="faq">
+      <h2>자주 묻는 질문</h2>
+      <dl class="faq">
+        <dt>시간표에 다른 강사 수업도 보여요.</dt>
+        <dd>센터 전체 시간표가 함께 보입니다. <span class="ui">담당 강사</span> 필터에서 내 이름을 고르면 내 수업만 볼 수 있습니다.</dd>
+        <dt>출결 처리 버튼이 없어요.</dt>
+        <dd>이미 출결이 입력된 예약자에게는 <span class="ui">출결 정정</span>만 나타납니다. 출결은 내가 담당한 수업에서만 처리할 수 있습니다.</dd>
+        <dt>출결을 잘못 눌렀어요.</dt>
+        <dd><span class="ui">출결 정정</span>으로 다시 저장하면 됩니다.</dd>
+        <dt>부재 신청을 수정하고 싶어요.</dt>
+        <dd>승인 대기 상태라면 <span class="ui">신청 철회</span> 후 다시 신청하세요. 이미 승인된 신청은 관리자에게 문의해 주세요.</dd>
+        <dt>수업을 새로 만들거나 시간을 바꾸고 싶어요.</dt>
+        <dd>수업 개설·수정은 관리자 권한이 필요합니다. 관리자에게 요청해 주세요.</dd>
+        <dt>비밀번호를 바꾸고 싶어요.</dt>
+        <dd>로그아웃 후 로그인 화면의 <span class="ui">비밀번호를 잊으셨나요?</span>로 재설정 메일을 받아 변경할 수 있습니다.</dd>
+      </dl>
+    </section>
+  </body>
+</html>
