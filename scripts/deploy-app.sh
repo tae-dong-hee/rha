@@ -105,8 +105,13 @@ set_target_image() {
 
 set_target_image "$NEW_IMAGE"
 
+compose_files=(-f "$COMPOSE_FILE")
+if [[ ${RHA_STAGE:-dev} == prod ]]; then
+  compose_files+=(-f /opt/rha/compose.override.yaml)
+fi
+
 compose() {
-  docker compose -f "$COMPOSE_FILE" "$@"
+  docker compose "${compose_files[@]}" "$@"
 }
 
 # ==========================================

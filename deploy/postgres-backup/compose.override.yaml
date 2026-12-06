@@ -1,0 +1,12 @@
+services:
+  postgres:
+    build: /opt/rha/postgres-backup/image
+    image: rha-postgres-backup:16.16-br2.58.0-v1
+    command:
+      - postgres
+      - -c
+      - archive_mode=on
+      - -c
+      - archive_command=pgbackrest --stanza=rha archive-push %p
+      - -c
+      - archive_timeout=60s

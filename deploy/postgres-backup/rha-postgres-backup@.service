@@ -1,0 +1,10 @@
+[Unit]
+Description=RHA PostgreSQL %i backup to S3
+Requires=docker.service
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/flock -w 7200 /run/rha-postgres-backup.lock /usr/bin/docker exec --user postgres rha-postgres pgbackrest --stanza=rha --type=%i backup
+TimeoutStartSec=6h

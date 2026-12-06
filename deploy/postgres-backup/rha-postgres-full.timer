@@ -1,0 +1,10 @@
+[Unit]
+Description=RHA PostgreSQL full backup schedule
+
+[Timer]
+OnCalendar=Sun *-*-* 03:00:00 Asia/Seoul
+Persistent=true
+Unit=rha-postgres-backup@full.service
+
+[Install]
+WantedBy=timers.target
