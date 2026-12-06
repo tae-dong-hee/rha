@@ -239,6 +239,7 @@ function App({
         className={`main-content${screen === "home" ? ` home-main${user.role === "MEMBER" ? " member-home-main" : ""}` : ""}`}
       >
         <AppHeader
+          userId={user.id}
           location={
             <>
               <MobileMenuButton />

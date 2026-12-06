@@ -504,6 +504,45 @@ paths:
         '403':
           $ref: '#/components/responses/ForbiddenError'
 
+  /historical-members/pass-balance-imports:
+    post:
+      tags: [MemberAdmin]
+      operationId: importHistoricalPassBalances
+      summary: 확인 필요 회원의 기존 이용권 일괄 입력
+      description: 관리자 화면이 엑셀에서 두 입력 칸을 모두 채운 행만 전송한다. 회원번호, 이름, 연락처 끝 4자리를 대조한 후 확인 필요 회원만 하나의 트랜잭션으로 반영한다. 동일한 입력은 건너뛰고 충돌 또는 오류가 있으면 전체 요청을 취소한다.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [rows]
+              properties:
+                rows:
+                  type: array
+                  minItems: 1
+                  maxItems: 5000
+                  items: { $ref: '#/components/schemas/HistoricalBalanceImportRow' }
+      responses:
+        '200':
+          description: 저장된 회원 수와 이미 같은 값인 회원 수
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [saved, unchanged]
+                properties:
+                  saved: { type: integer, example: 2 }
+                  unchanged: { type: integer, example: 0 }
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '403':
+          $ref: '#/components/responses/ForbiddenError'
+        '409':
+          $ref: '#/components/responses/ConflictError'
+
   /historical-members/{id}/pass-balance:
     put:
       tags: [MemberAdmin]
@@ -3790,6 +3829,16 @@ components:
       type: string
       enum: [CURRENT, ENDED, UNKNOWN]
       example: CURRENT
+    HistoricalBalanceImportRow:
+      type: object
+      required: [rowNumber, historicalId, name, phoneSuffix, endDate, remainingCount]
+      properties:
+        rowNumber: { type: integer, minimum: 5, example: 5 }
+        historicalId: { type: integer, format: int64, minimum: 1, example: 1 }
+        name: { type: string, example: 예시회원 }
+        phoneSuffix: { type: string, pattern: '^[0-9]{4}$', example: '0012' }
+        endDate: { type: string, format: date, example: '2026-12-31' }
+        remainingCount: { type: integer, minimum: 0, maximum: 2147483647, example: 4 }
     HistoricalPassBalance:
       type: object
       required: [endDate, remainingCount]

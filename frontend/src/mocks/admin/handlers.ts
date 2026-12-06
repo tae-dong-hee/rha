@@ -300,6 +300,27 @@ export const adminHandlers = [
         }
         rows.sort((a, b) => a.name.localeCompare(b.name) || a.id - b.id);
         result = { ...page(rows, url), counts };
+      } else if (path === "/historical-members/pass-balance-imports" && method === "POST") {
+        if (authPreview.session?.role !== "ADMIN")
+          fail("PERMISSION_DENIED", "관리자 권한이 필요합니다.", 403);
+        const { rows } = payload<{ rows: API.HistoricalBalanceImportRow[] }>();
+        if (rows.length !== 1)
+          fail("INVALID_INPUT", "모의 양식의 회원 한 명만 입력해 주세요.", 400);
+        const [row] = rows;
+        if (
+          row.historicalId !== archiveMember.id ||
+          row.name !== archiveMember.name ||
+          row.phoneSuffix !== archiveMember.phone.slice(-4)
+        )
+          fail("PASS_IMPORT_CONFLICT", "회원 정보가 일치하지 않습니다.");
+        if (
+          archiveBalance &&
+          (archiveBalance.endDate !== row.endDate ||
+            archiveBalance.remainingCount !== row.remainingCount)
+        )
+          fail("PASS_IMPORT_CONFLICT", "이미 이용권 정보가 있는 회원입니다.");
+        result = { saved: archiveBalance ? 0 : 1, unchanged: archiveBalance ? 1 : 0 };
+        archiveBalance = { endDate: row.endDate, remainingCount: row.remainingCount };
       } else if (
         parts[0] === "historical-members" &&
         parts[2] === "pass-balance" &&

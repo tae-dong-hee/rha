@@ -48,6 +48,22 @@ export const DirectoryGroup = {
   UNKNOWN: 'UNKNOWN',
 } as const;
 
+export interface HistoricalBalanceImportRow {
+  /** @minimum 5 */
+  rowNumber: number;
+  /** @minimum 1 */
+  historicalId: number;
+  name: string;
+  /** @pattern ^[0-9]{4}$ */
+  phoneSuffix: string;
+  endDate: string;
+  /**
+     * @minimum 0
+     * @maximum 2147483647
+     */
+  remainingCount: number;
+}
+
 export interface HistoricalPassBalance {
   endDate: string;
   /**
@@ -1653,6 +1669,19 @@ size?: SizeQueryParameter;
  * @maxLength 100
  */
 keyword?: string;
+};
+
+export type ImportHistoricalPassBalancesBody = {
+  /**
+     * @minItems 1
+     * @maxItems 5000
+     */
+  rows: HistoricalBalanceImportRow[];
+};
+
+export type ImportHistoricalPassBalances200 = {
+  saved: number;
+  unchanged: number;
 };
 
 export type GetHistoricalSalesParams = {
@@ -3572,6 +3601,95 @@ export function useGetHistoricalMembers<TData = Awaited<ReturnType<typeof getHis
 
 
 
+
+export const getImportHistoricalPassBalancesUrl = () => {
+
+
+
+
+  return `/historical-members/pass-balance-imports`
+}
+
+/**
+ * 관리자 화면이 엑셀에서 두 입력 칸을 모두 채운 행만 전송한다. 회원번호, 이름, 연락처 끝 4자리를 대조한 후 확인 필요 회원만 하나의 트랜잭션으로 반영한다. 동일한 입력은 건너뛰고 충돌 또는 오류가 있으면 전체 요청을 취소한다.
+ * @summary 확인 필요 회원의 기존 이용권 일괄 입력
+ */
+export const importHistoricalPassBalances = async (importHistoricalPassBalancesBody: ImportHistoricalPassBalancesBody, options?: Parameters<typeof apiRequest>[1]): Promise<ImportHistoricalPassBalances200> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return apiRequest<ImportHistoricalPassBalances200>(getImportHistoricalPassBalancesUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(importHistoricalPassBalancesBody)
+  }
+);}
+
+
+
+
+
+export const getImportHistoricalPassBalancesMutationKey = () => ['importHistoricalPassBalances'] as const;
+
+export const getImportHistoricalPassBalancesMutationOptions = <TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | ConflictErrorResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof importHistoricalPassBalances>>, TError,ImportHistoricalPassBalancesMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof importHistoricalPassBalances>>, TError,ImportHistoricalPassBalancesMutationVariables, TContext> => {
+
+const mutationKey = getImportHistoricalPassBalancesMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof importHistoricalPassBalances>>, ImportHistoricalPassBalancesMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  importHistoricalPassBalances(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ImportHistoricalPassBalancesMutationResult = NonNullable<Awaited<ReturnType<typeof importHistoricalPassBalances>>>
+    export type ImportHistoricalPassBalancesMutationBody = ImportHistoricalPassBalancesBody
+    export type ImportHistoricalPassBalancesMutationError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | ConflictErrorResponse
+    export type ImportHistoricalPassBalancesMutationVariables = {data: ImportHistoricalPassBalancesBody}
+
+    /**
+ * @summary 확인 필요 회원의 기존 이용권 일괄 입력
+ */
+export const useImportHistoricalPassBalances = <TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | ConflictErrorResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof importHistoricalPassBalances>>, TError,ImportHistoricalPassBalancesMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof importHistoricalPassBalances>>,
+        TError,
+        ImportHistoricalPassBalancesMutationVariables,
+        TContext
+      > => {
+      return useMutation(getImportHistoricalPassBalancesMutationOptions(options), queryClient);
+    }
 
 export const getSaveHistoricalPassBalanceUrl = (id: number,) => {
 
