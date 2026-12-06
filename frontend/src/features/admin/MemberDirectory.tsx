@@ -1,3 +1,4 @@
+import { PassBalanceImport } from "./PassBalanceImport";
 import { useEffect, useState } from "react";
 import {
   useGetMemberDirectory,
@@ -85,6 +86,7 @@ export function MemberDirectory({
                 이용권 기록이 없어 잔여 횟수와 만료일을 확인할 수 없는 회원입니다.
               </p>
             )}
+            {group === "UNKNOWN" && <PassBalanceImport />}
             <Filters
               fields={[{ name: "keyword", label: "이름, 연락처 또는 이메일" }]}
               initial={{ keyword }}
