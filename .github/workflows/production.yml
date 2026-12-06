@@ -1,0 +1,47 @@
+name: RHA Production Release
+
+on:
+  push:
+    branches: [production]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: rha-production-release
+  cancel-in-progress: false
+
+jobs:
+  backend:
+    if: github.ref == 'refs/heads/production'
+    uses: ./.github/workflows/backend-push.yml
+    with:
+      production_build: true
+
+  frontend:
+    if: github.ref == 'refs/heads/production'
+    uses: ./.github/workflows/ecr-push.yml
+    with:
+      production_build: true
+
+  deploy:
+    needs: [backend, frontend]
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    env:
+      RHA_STAGE: prod
+      BACKEND: ${{ needs.backend.outputs.image }}
+      FRONTEND: ${{ needs.frontend.outputs.image }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aws-actions/configure-aws-credentials@v6.3.0
+        with:
+          role-to-assume: arn:aws:iam::710911221548:role/rha-prod-github-deploy
+          allowed-account-ids: '710911221548'
+          aws-region: ap-northeast-2
+      - name: Deploy and check backend
+        run: bash scripts/ssm-deploy.sh backend "$BACKEND"
+      - name: Deploy and check frontend
+        run: bash scripts/ssm-deploy.sh frontend "$FRONTEND"

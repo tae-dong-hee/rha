@@ -12,9 +12,19 @@ on:
       - '.github/workflows/ecr-push.yml'
       - 'scripts/deploy-app.sh'
       - 'scripts/ssm-deploy.sh'
+      - 'scripts/deployment-target.sh'
       - 'deploy/compose.yaml'
 
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      production_build:
+        type: boolean
+        required: true
+    outputs:
+      image:
+        description: Production image pinned to its ECR digest
+        value: ${{ jobs.build.outputs.image }}
 
 permissions:
   id-token: write
@@ -23,17 +33,20 @@ permissions:
 # Frontend / Backend 배포 동시 실행 방지
 # Backend 워크플로와 동일한 그룹 사용
 concurrency:
-  group: rha-dev-app-deploy
+  group: ${{ inputs.production_build && 'rha-prod-build-frontend' || 'rha-dev-app-deploy' }}
   cancel-in-progress: false
 
 env:
   AWS_REGION: ap-northeast-2
-  ECR_REPOSITORY: r.ha_dev
+  ECR_REPOSITORY: ${{ inputs.production_build && 'r.ha_prod' || 'r.ha_dev' }}
 
   EC2_INSTANCE_ID: i-0d4ab82e506bfbac9
 
 jobs:
   build:
+    if: (inputs.production_build && github.ref == 'refs/heads/production') || (!inputs.production_build && github.ref != 'refs/heads/production')
+    outputs:
+      image: ${{ steps.pinned.outputs.image }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
 
@@ -72,7 +85,8 @@ jobs:
       - name: Configure AWS Credentials
         uses: aws-actions/configure-aws-credentials@v6.3.0
         with:
-          role-to-assume: arn:aws:iam::592193418739:role/r.ha_github_access
+          role-to-assume: ${{ inputs.production_build && 'arn:aws:iam::710911221548:role/rha-prod-github-deploy' || 'arn:aws:iam::592193418739:role/r.ha_github_access' }}
+          allowed-account-ids: ${{ inputs.production_build && '710911221548' || '592193418739' }}
           aws-region: ${{ env.AWS_REGION }}
 
       # ==========================================
@@ -144,7 +158,19 @@ jobs:
       # ==========================================
       # 8. AWS SSM Frontend 자동 배포
       # ==========================================
+      - name: Resolve production image digest
+        if: inputs.production_build
+        id: pinned
+        env:
+          IMAGE: ${{ steps.image.outputs.uri }}
+          TAG: ${{ steps.image.outputs.tag }}
+        run: |
+          digest=$(aws ecr describe-images --repository-name "$ECR_REPOSITORY" --image-ids imageTag="$TAG" --query 'imageDetails[0].imageDigest' --output text)
+          [[ $digest =~ ^sha256:[0-9a-f]{64}$ ]]
+          echo "image=$IMAGE@$digest" >> "$GITHUB_OUTPUT"
+
       - name: Deploy Frontend via SSM
+        if: ${{ !inputs.production_build }}
         env:
           IMAGE: ${{ steps.image.outputs.uri }}
         shell: bash

@@ -11,12 +11,11 @@ SERVICE="${1:?Service required}"
 NEW_IMAGE="${2:?Image required}"
 COMPOSE_FILE="${3:?Compose file required}"
 
-REGION="ap-northeast-2"
-ECR_REGISTRY="592193418739.dkr.ecr.ap-northeast-2.amazonaws.com"
+source "$(dirname "${BASH_SOURCE[0]}")/deployment-target.sh"
 
-DB_PARAMETER="/rha/dev/postgres/password"
-JWT_PARAMETER="/rha/dev/jwt/secret"
-MAIL_PARAMETER_PREFIX="/rha/dev/mail"
+DB_PARAMETER="$PARAMETER_PREFIX/postgres/password"
+JWT_PARAMETER="$PARAMETER_PREFIX/jwt/secret"
+MAIL_PARAMETER_PREFIX="$PARAMETER_PREFIX/mail"
 
 case "$SERVICE" in
   backend)
@@ -33,13 +32,7 @@ esac
 
 test -f "$COMPOSE_FILE"
 
-case "$NEW_IMAGE" in
-  "$ECR_REGISTRY/r.ha_dev:$SERVICE-"*) ;;
-  *)
-    echo "Invalid ECR image: $NEW_IMAGE"
-    exit 1
-    ;;
-esac
+validate_image "$SERVICE" "$NEW_IMAGE" || { echo "Invalid image for deployment target" >&2; exit 1; }
 
 # ==========================================
 # 1. Parameter Store 비밀정보 조회
@@ -243,6 +236,10 @@ docker pull "$NEW_IMAGE"
 # ==========================================
 
 echo "[5/6] Deploy $SERVICE"
+
+if [[ ${RHA_STAGE:-dev} == prod && $SERVICE == backend ]]; then
+  compose up -d --no-deps --no-recreate --wait --wait-timeout 100 postgres
+fi
 
 if ! compose up -d \
   --no-deps \

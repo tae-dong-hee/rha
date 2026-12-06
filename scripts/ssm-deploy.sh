@@ -10,8 +10,12 @@ set -euo pipefail
 SERVICE="${1:?Service required}"
 IMAGE="${2:?ECR image required}"
 
-REGION="ap-northeast-2"
-INSTANCE="i-0d4ab82e506bfbac9"
+source "$(dirname "${BASH_SOURCE[0]}")/deployment-target.sh"
+validate_image "$SERVICE" "$IMAGE" || { echo "Invalid image for deployment target" >&2; exit 1; }
+if [[ ${RHA_STAGE:-dev} == prod ]]; then
+  [[ ${GITHUB_REF:-} == refs/heads/production ]] || { echo "Production branch required" >&2; exit 1; }
+  [[ $(aws sts get-caller-identity --query Account --output text) == "$ACCOUNT" ]] || exit 1
+fi
 
 # 1. 서비스 검증
 case "$SERVICE" in
@@ -32,6 +36,7 @@ echo "=================================="
 
 # 2. 배포 파일 Base64 인코딩
 SCRIPT_B64=$(base64 -w0 scripts/deploy-app.sh)
+TARGET_B64=$(base64 -w0 scripts/deployment-target.sh)
 COMPOSE_B64=$(base64 -w0 deploy/compose.yaml)
 
 # 3. EC2에서 실행할 명령 생성
@@ -43,6 +48,8 @@ install -d -m 700 /opt/rha
 WORK_DIR=\$(mktemp -d /opt/rha/.deploy.XXXXXX)
 trap 'rm -rf "\$WORK_DIR"' EXIT
 
+printf '%s' '$TARGET_B64' | base64 -d > "\$WORK_DIR/deployment-target.sh"
+export RHA_STAGE='${RHA_STAGE:-dev}'
 printf '%s' '$SCRIPT_B64' | base64 -d > "\$WORK_DIR/deploy-app.sh"
 printf '%s' '$COMPOSE_B64' | base64 -d > "\$WORK_DIR/compose.yaml"
 
