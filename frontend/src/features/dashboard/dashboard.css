@@ -521,3 +521,98 @@
     font-weight: 500;
   }
 }
+@layer utilities {
+  .dashboard-page[data-admin="true"] .dashboard-side {
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .dashboard-page .dashboard-side [data-slot="card-content"]:has(.notification-feed) {
+    display: grid;
+    overflow: hidden;
+    min-height: 0;
+  }
+  .notification-feed {
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    scrollbar-gutter: stable;
+    padding: 0 0.35rem 0.25rem 0;
+    max-height: 65dvh;
+    min-height: 0;
+  }
+  .notification-feed:focus-visible,
+  .notification-feed-item:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+  }
+  .notification-day {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    padding: 0.65rem 0;
+    color: var(--primary);
+    font-size: 0.8rem;
+    font-weight: 650;
+  }
+  .notification-day::before,
+  .notification-day::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: color-mix(in srgb, var(--primary) 45%, var(--card));
+  }
+  .notification-feed-item {
+    width: 100%;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.3rem 0.6rem;
+    text-align: left;
+    align-items: center;
+    padding: 0.8rem 0.45rem;
+    border-block-end: 1px solid var(--border);
+    overflow-wrap: anywhere;
+  }
+  .notification-feed-item:hover {
+    background: var(--muted);
+  }
+  .notification-feed-meta {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    font-size: 0.77rem;
+    color: var(--muted-foreground);
+    font-variant-numeric: tabular-nums;
+  }
+  .notification-feed-item strong,
+  .notification-feed-message {
+    grid-column: 1;
+  }
+  .notification-feed-item strong {
+    font-size: 0.9rem;
+  }
+  .notification-feed-message {
+    color: var(--muted-foreground);
+    font-size: 0.8rem;
+  }
+  .notification-feed-item svg {
+    grid-column: 2;
+    grid-row: 1 / 4;
+    color: var(--muted-foreground);
+  }
+  .notification-feed-empty {
+    padding: 1rem;
+    text-align: center;
+    color: var(--muted-foreground);
+  }
+  @media (min-width: 768px) {
+    .dashboard-page[data-admin="true"] .dashboard-metrics {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 1100px) {
+    .dashboard-page[data-admin="true"] .dashboard-columns {
+      grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+    }
+    .notification-feed {
+      max-height: 100%;
+    }
+  }
+}
