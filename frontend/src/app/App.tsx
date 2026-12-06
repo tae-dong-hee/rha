@@ -70,6 +70,8 @@ import { PassDetailPage, PassesPage } from "../features/member/pages/PassesPage"
 import { ReservationsPage, ReservationDetailPage } from "../features/member/pages/ReservationsPage";
 import { NOTIFICATION_POLL_MS } from "../features/member/pages/NotificationDetail";
 import { NotificationsPage } from "../features/member/pages/NotificationsPage";
+import { useScreenHistory } from "./useScreenHistory";
+import { initialDirectory, type DirectoryView } from "@/features/admin/MemberDirectory";
 import type { Screen } from "./routes";
 import { DashboardError, DashboardLoading } from "@/features/dashboard/DashboardState";
 import type { HomeView } from "@/features/dashboard/viewState";
@@ -125,10 +127,17 @@ function App({
   initialHomeView?: HomeView;
 }) {
   const [homeView, setHomeView] = useState(initialHomeView);
-  const [screen, setScreen] = useState<Screen>("home");
-  const [selectedId, setSelectedId] = useState(101);
-  // 회원이 홈에서 담당 강사 수업으로 이동할 때 시간표에 미리 걸 강사 필터
-  const [timetableInstructorId, setTimetableInstructorId] = useState<number>();
+  const history = useScreenHistory<{
+    screen: Screen;
+    selectedId: number;
+    timetableInstructorId?: number;
+    directory: DirectoryView;
+  }>({
+    screen: "home",
+    selectedId: 101,
+    directory: initialDirectory,
+  });
+  const { screen, selectedId, timetableInstructorId, directory } = history.route;
   const data = { lessons: [], reservations: [], absences: [], notifications: [] };
   const [instructorChanges, setInstructorChanges] = useState<AttendanceChange[]>([]);
   const admin = useAdminDashboard(user.role === "ADMIN");
@@ -180,12 +189,35 @@ function App({
       if (next === "absence-requests") next = "absences";
     }
     if (!canAccessScreen(next, user.role, authenticatedPermissions)) return;
-    // 회원 시간표의 id는 수업이 아니라 담당 강사다.
-    if (user.role === "MEMBER" && next === "timetable") setTimetableInstructorId(id);
-    else if (id !== undefined) setSelectedId(id);
-    else if (user.role === "INSTRUCTOR" && next === "timetable") setSelectedId(0);
-    else if (next === "admin-settlement-create") setSelectedId(0);
-    setScreen(next);
+    if (
+      screen === "admin-member-detail" &&
+      next === "admin-members" &&
+      history.previous?.screen === next
+    ) {
+      window.history.back();
+      return;
+    }
+    const memberTimetable = user.role === "MEMBER" && next === "timetable";
+    const nextId = memberTimetable
+      ? selectedId
+      : (id ??
+        ((user.role === "INSTRUCTOR" && next === "timetable") || next === "admin-settlement-create"
+          ? 0
+          : selectedId));
+    const instructorId = memberTimetable ? id : timetableInstructorId;
+    if (
+      next === screen &&
+      nextId === selectedId &&
+      instructorId === timetableInstructorId &&
+      !directory.saleMember
+    )
+      return;
+    history.navigate({
+      screen: next,
+      selectedId: nextId,
+      timetableInstructorId: instructorId,
+      directory: initialDirectory,
+    });
     window.scrollTo(0, 0);
   };
 
@@ -283,9 +315,13 @@ function App({
               </QueryState>
             ) : (
               <AdminWorkspace
-                key={`${screen}-${selectedId}`}
+                key={`${screen}-${selectedId}-${screen === "admin-members" ? history.position : ""}`}
                 screen={screen}
                 id={selectedId}
+                directory={directory}
+                changeDirectory={(view, replace) =>
+                  history.navigate({ ...history.route, directory: view }, replace)
+                }
                 onNavigate={go}
               />
             )

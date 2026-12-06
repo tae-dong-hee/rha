@@ -444,6 +444,39 @@ paths:
           $ref: '#/components/responses/InternalServerError'
 
   # ===== 회원 관리 (관리자 전용) =====
+  /member-directory:
+    get:
+      tags: [MemberAdmin]
+      operationId: getMemberDirectory
+      summary: 이용권 상태별 회원 목록
+      description: |
+        활성 관리자 전용. 현재는 서울 날짜 기준 만료일이 지나지 않은 미환불 이용권에 잔여 횟수가 있는 회원이다.
+        확인된 이용권이 모두 만료, 소진 또는 환불된 회원은 종료, 이용권 기록이 없는 회원은 확인 필요이다.
+        기존 판매 회원과 이름, 연락처가 일치하는 단일 가입 회원은 한 번만 표시한다.
+        counts는 검색 조건에 해당하는 단계별 회원 수다.
+      parameters:
+        - $ref: '#/components/parameters/PageQuery'
+        - $ref: '#/components/parameters/SizeQuery'
+        - name: group
+          in: query
+          required: true
+          schema: { $ref: '#/components/schemas/DirectoryGroup' }
+        - name: keyword
+          in: query
+          schema: { type: string, maxLength: 100 }
+      responses:
+        '200':
+          description: 회원 목록
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DirectoryPage' }
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '403':
+          $ref: '#/components/responses/ForbiddenError'
+
   /historical-members:
     get:
       tags: [MemberAdmin]
@@ -3725,6 +3758,38 @@ components:
 
   schemas:
     # 1. 페이지네이션 메타데이터
+    DirectoryGroup:
+      type: string
+      enum: [CURRENT, ENDED, UNKNOWN]
+      example: CURRENT
+    DirectoryMember:
+      type: object
+      required: [id, memberId, historicalId, name, phone, email, saleCount, remainingCount, endDate]
+      properties:
+        id: { type: integer, format: int64, description: 목록 행 식별자. 계정 없는 기존 회원은 음수, example: -1 }
+        memberId: { type: integer, format: int64, nullable: true, example: 1 }
+        historicalId: { type: integer, format: int64, nullable: true, example: 1 }
+        name: { type: string, example: 홍길동 }
+        phone: { type: string, example: '01000000000' }
+        email: { type: string, nullable: true, example: 'member@example.com' }
+        saleCount: { type: integer, example: 2 }
+        remainingCount: { type: integer, nullable: true, description: 유효한 이용권의 잔여 횟수 합계, example: 5 }
+        endDate: { type: string, format: date, nullable: true, description: 유효한 이용권 중 가장 늦은 만료일, example: '2026-12-31' }
+    DirectoryPage:
+      type: object
+      required: [content, pageInfo, counts]
+      properties:
+        content:
+          type: array
+          items: { $ref: '#/components/schemas/DirectoryMember' }
+        pageInfo: { $ref: '#/components/schemas/PageInfo' }
+        counts:
+          type: object
+          required: [CURRENT, ENDED, UNKNOWN]
+          properties:
+            CURRENT: { type: integer, example: 10 }
+            ENDED: { type: integer, example: 3 }
+            UNKNOWN: { type: integer, example: 1 }
     HistoricalMember:
       type: object
       required: [id, name, phone, saleCount]
