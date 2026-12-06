@@ -552,3 +552,26 @@ TableGroup log {
   notifications
   activity_logs
 }
+
+Table historical_members {
+  id bigint [pk, increment]
+  name text [not null]
+  phone text [not null]
+  indexes { (name, phone) [unique] }
+}
+
+Table historical_sales {
+  id bigint [pk, increment]
+  member_id bigint [not null, ref: > historical_members.id]
+  source_month date [not null]
+  source_row integer [not null]
+  sale_number bigint [not null]
+  paid_at timestamptz [not null]
+  product text [not null]
+  status text [not null]
+  category text [not null]
+  method text [not null]
+  payment_amount bigint
+  refund_amount bigint [note: '원본 부호 보존. 미기재는 NULL']
+  indexes { (source_month, source_row) [unique] }
+}
