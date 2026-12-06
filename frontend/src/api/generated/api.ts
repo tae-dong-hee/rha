@@ -39,11 +39,57 @@ import type {
 } from '@tanstack/react-query';
 
 import { apiRequest } from '../client';
+export interface HistoricalMember {
+  id: number;
+  name: string;
+  phone: string;
+  saleCount: number;
+}
+
+export interface HistoricalSale {
+  id: number;
+  memberId: number;
+  name: string;
+  phone: string;
+  sourceMonth: string;
+  sourceRow: number;
+  saleNumber: number;
+  paidAt: string;
+  product: string;
+  status: string;
+  category: string;
+  method: string;
+  /**
+     * 원본 결제액. 미기재는 null
+     * @nullable
+     */
+  paymentAmount: number | null;
+  /**
+     * 원본 부호의 환불지급액. 미기재는 null
+     * @nullable
+     */
+  refundAmount: number | null;
+}
+
 export interface PageInfo {
   page: number;
   size: number;
   totalElements: number;
   totalPages: number;
+}
+
+export interface HistoricalMemberPage {
+  content: HistoricalMember[];
+  pageInfo: PageInfo;
+}
+
+export interface HistoricalSalePage {
+  content: HistoricalSale[];
+  pageInfo: PageInfo;
+  /** 조회 조건 전체의 원본 기재액 합계 */
+  paymentTotal: number;
+  /** 조회 조건 전체의 원본 기재액 합계 */
+  refundTotal: number;
 }
 
 export interface InvalidParamDetail {
@@ -1506,6 +1552,44 @@ export type PageQueryParameter = number;
  * 한 페이지에 표시할 항목 수
  */
 export type SizeQueryParameter = number;
+
+export type GetHistoricalMembersParams = {
+/**
+ * 조회할 페이지 번호 (1부터 시작)
+ * @minimum 1
+ */
+page?: PageQueryParameter;
+/**
+ * 한 페이지에 표시할 항목 수
+ * @minimum 1
+ * @maximum 100
+ */
+size?: SizeQueryParameter;
+/**
+ * 이름 또는 연락처 부분 검색
+ * @maxLength 100
+ */
+keyword?: string;
+};
+
+export type GetHistoricalSalesParams = {
+/**
+ * 조회할 페이지 번호 (1부터 시작)
+ * @minimum 1
+ */
+page?: PageQueryParameter;
+/**
+ * 한 페이지에 표시할 항목 수
+ * @minimum 1
+ * @maximum 100
+ */
+size?: SizeQueryParameter;
+/**
+ * 기존 회원 목록에서 받은 회원 ID
+ * @minimum 1
+ */
+memberId?: number;
+};
 
 export type GetMembersParams = {
 /**
@@ -3184,6 +3268,224 @@ export const useChangeMyPassword = <TError = BadRequestErrorResponse | Unauthori
       > => {
       return useMutation(getChangeMyPasswordMutationOptions(options), queryClient);
     }
+
+export const getGetHistoricalMembersUrl = (params?: GetHistoricalMembersParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/historical-members?${stringifiedParams}` : `/historical-members`
+}
+
+/**
+ * 활성 관리자 전용. 원본 월과 행 번호로 구별되는 기존 거래를 기준으로 조회한다.
+ * @summary 기존 회원 목록
+ */
+export const getHistoricalMembers = async (params?: GetHistoricalMembersParams, options?: Parameters<typeof apiRequest>[1]): Promise<HistoricalMemberPage> => {
+
+  return apiRequest<HistoricalMemberPage>(getGetHistoricalMembersUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetHistoricalMembersQueryKey = (params?: GetHistoricalMembersParams,) => {
+    return [
+    `/historical-members`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetHistoricalMembersQueryOptions = <TData = Awaited<ReturnType<typeof getHistoricalMembers>>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse>(params?: GetHistoricalMembersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHistoricalMembers>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetHistoricalMembersQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getHistoricalMembers>>> = ({ signal }) => getHistoricalMembers(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getHistoricalMembers>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetHistoricalMembersQueryResult = NonNullable<Awaited<ReturnType<typeof getHistoricalMembers>>>
+export type GetHistoricalMembersQueryError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse
+
+
+export function useGetHistoricalMembers<TData = Awaited<ReturnType<typeof getHistoricalMembers>>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse>(
+ params: undefined |  GetHistoricalMembersParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHistoricalMembers>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getHistoricalMembers>>,
+          TError,
+          Awaited<ReturnType<typeof getHistoricalMembers>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetHistoricalMembers<TData = Awaited<ReturnType<typeof getHistoricalMembers>>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse>(
+ params?: GetHistoricalMembersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHistoricalMembers>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getHistoricalMembers>>,
+          TError,
+          Awaited<ReturnType<typeof getHistoricalMembers>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetHistoricalMembers<TData = Awaited<ReturnType<typeof getHistoricalMembers>>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse>(
+ params?: GetHistoricalMembersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHistoricalMembers>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary 기존 회원 목록
+ */
+
+export function useGetHistoricalMembers<TData = Awaited<ReturnType<typeof getHistoricalMembers>>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse>(
+ params?: GetHistoricalMembersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHistoricalMembers>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetHistoricalMembersQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetHistoricalSalesUrl = (params?: GetHistoricalSalesParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/historical-sales?${stringifiedParams}` : `/historical-sales`
+}
+
+/**
+ * 활성 관리자 전용. 원본 월과 행 번호로 구별되는 기존 거래를 기준으로 조회한다.
+ * @summary 기존 판매내역 목록
+ */
+export const getHistoricalSales = async (params?: GetHistoricalSalesParams, options?: Parameters<typeof apiRequest>[1]): Promise<HistoricalSalePage> => {
+
+  return apiRequest<HistoricalSalePage>(getGetHistoricalSalesUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetHistoricalSalesQueryKey = (params?: GetHistoricalSalesParams,) => {
+    return [
+    `/historical-sales`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetHistoricalSalesQueryOptions = <TData = Awaited<ReturnType<typeof getHistoricalSales>>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse>(params?: GetHistoricalSalesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHistoricalSales>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetHistoricalSalesQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getHistoricalSales>>> = ({ signal }) => getHistoricalSales(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getHistoricalSales>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetHistoricalSalesQueryResult = NonNullable<Awaited<ReturnType<typeof getHistoricalSales>>>
+export type GetHistoricalSalesQueryError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse
+
+
+export function useGetHistoricalSales<TData = Awaited<ReturnType<typeof getHistoricalSales>>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse>(
+ params: undefined |  GetHistoricalSalesParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHistoricalSales>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getHistoricalSales>>,
+          TError,
+          Awaited<ReturnType<typeof getHistoricalSales>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetHistoricalSales<TData = Awaited<ReturnType<typeof getHistoricalSales>>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse>(
+ params?: GetHistoricalSalesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHistoricalSales>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getHistoricalSales>>,
+          TError,
+          Awaited<ReturnType<typeof getHistoricalSales>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetHistoricalSales<TData = Awaited<ReturnType<typeof getHistoricalSales>>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse>(
+ params?: GetHistoricalSalesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHistoricalSales>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary 기존 판매내역 목록
+ */
+
+export function useGetHistoricalSales<TData = Awaited<ReturnType<typeof getHistoricalSales>>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse>(
+ params?: GetHistoricalSalesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHistoricalSales>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetHistoricalSalesQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export const getGetMembersUrl = (params?: GetMembersParams,) => {
   const normalizedParams = new URLSearchParams();

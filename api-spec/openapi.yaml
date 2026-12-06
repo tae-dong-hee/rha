@@ -444,6 +444,60 @@ paths:
           $ref: '#/components/responses/InternalServerError'
 
   # ===== 회원 관리 (관리자 전용) =====
+  /historical-members:
+    get:
+      tags: [MemberAdmin]
+      operationId: getHistoricalMembers
+      summary: 기존 회원 목록
+      description: 활성 관리자 전용. 원본 월과 행 번호로 구별되는 기존 거래를 기준으로 조회한다.
+      parameters:
+        - $ref: '#/components/parameters/PageQuery'
+        - $ref: '#/components/parameters/SizeQuery'
+        - name: keyword
+          in: query
+          description: 이름 또는 연락처 부분 검색
+          schema: { type: string, maxLength: 100 }
+      responses:
+        '200':
+          description: 기존 회원 목록 조회 성공
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HistoricalMemberPage'
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '403':
+          $ref: '#/components/responses/ForbiddenError'
+
+  /historical-sales:
+    get:
+      tags: [MemberAdmin]
+      operationId: getHistoricalSales
+      summary: 기존 판매내역 목록
+      description: 활성 관리자 전용. 원본 월과 행 번호로 구별되는 기존 거래를 기준으로 조회한다.
+      parameters:
+        - $ref: '#/components/parameters/PageQuery'
+        - $ref: '#/components/parameters/SizeQuery'
+        - name: memberId
+          in: query
+          description: 기존 회원 목록에서 받은 회원 ID
+          schema: { type: integer, format: int64, minimum: 1 }
+      responses:
+        '200':
+          description: 기존 판매내역 목록 조회 성공
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HistoricalSalePage'
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '403':
+          $ref: '#/components/responses/ForbiddenError'
+
   /members:
     get:
       tags: [MemberAdmin]
@@ -3671,6 +3725,54 @@ components:
 
   schemas:
     # 1. 페이지네이션 메타데이터
+    HistoricalMember:
+      type: object
+      required: [id, name, phone, saleCount]
+      properties:
+        id: { type: integer, format: int64, example: 1 }
+        name: { type: string, example: 홍길동 }
+        phone: { type: string, example: '01000000000' }
+        saleCount: { type: integer, example: 2 }
+    HistoricalSale:
+      type: object
+      required: [id, memberId, name, phone, sourceMonth, sourceRow, saleNumber, paidAt, product, status, category, method, paymentAmount, refundAmount]
+      properties:
+        id: { type: integer, format: int64, example: 1 }
+        memberId: { type: integer, format: int64, example: 1 }
+        name: { type: string, example: 홍길동 }
+        phone: { type: string, example: '01000000000' }
+        sourceMonth: { type: string, example: '2024-03' }
+        sourceRow: { type: integer, example: 2 }
+        saleNumber: { type: integer, format: int64, example: 1 }
+        paidAt: { type: string, format: date-time, example: '2024-03-01T00:00:00Z' }
+        product: { type: string, example: 개인 레슨 }
+        status: { type: string, example: 판매 }
+        category: { type: string, example: 결제 }
+        method: { type: string, example: 카드 }
+        paymentAmount: { type: integer, format: int64, nullable: true, description: 원본 결제액. 미기재는 null, example: 44000 }
+        refundAmount: { type: integer, format: int64, nullable: true, description: 원본 부호의 환불지급액. 미기재는 null, example: -44000 }
+    HistoricalMemberPage:
+      type: object
+      required: [content, pageInfo]
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/HistoricalMember'
+        pageInfo:
+          $ref: '#/components/schemas/PageInfo'
+    HistoricalSalePage:
+      type: object
+      required: [content, pageInfo, paymentTotal, refundTotal]
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/HistoricalSale'
+        pageInfo:
+          $ref: '#/components/schemas/PageInfo'
+        paymentTotal: { type: integer, format: int64, description: 조회 조건 전체의 원본 기재액 합계, example: 0 }
+        refundTotal: { type: integer, format: int64, description: 조회 조건 전체의 원본 기재액 합계, example: 0 }
     PageInfo:
       type: object
       required: [page, size, totalElements, totalPages]
