@@ -212,6 +212,9 @@ const permissions = () => [
     ]),
 ];
 
+const archiveMember = { id: 1, name: "기존 예시회원", phone: "01000000000" };
+let archiveBalance: API.HistoricalPassBalance | undefined;
+
 export const adminHandlers = [
   http.all("*/v1/*", async ({ request }) => {
     await delay(100);
@@ -274,8 +277,50 @@ export const adminHandlers = [
                   .pop() ?? null,
             });
         }
+        if (keyword(archiveMember.name) || (digits && archiveMember.phone.includes(digits))) {
+          const current =
+            archiveBalance &&
+            archiveBalance.endDate >= previewToday &&
+            archiveBalance.remainingCount > 0;
+          const group = current ? "CURRENT" : archiveBalance ? "ENDED" : "UNKNOWN";
+          counts[group]++;
+          if (q.get("group") === group)
+            rows.push({
+              ...archiveMember,
+              id: -archiveMember.id,
+              memberId: null,
+              historicalId: archiveMember.id,
+              email: null,
+              saleCount: 0,
+              remainingCount: current ? archiveBalance!.remainingCount : archiveBalance ? 0 : null,
+              endDate: current ? archiveBalance!.endDate : null,
+              historicalEndDate: archiveBalance?.endDate ?? null,
+              historicalRemainingCount: archiveBalance?.remainingCount ?? null,
+            });
+        }
         rows.sort((a, b) => a.name.localeCompare(b.name) || a.id - b.id);
         result = { ...page(rows, url), counts };
+      } else if (
+        parts[0] === "historical-members" &&
+        parts[2] === "pass-balance" &&
+        method === "PUT"
+      ) {
+        if (authPreview.session?.role !== "ADMIN")
+          fail("PERMISSION_DENIED", "관리자 권한이 필요합니다.", 403);
+        if (id !== archiveMember.id) fail("NOT_FOUND", "회원을 찾을 수 없습니다.", 404);
+        const balance = payload<API.HistoricalPassBalance>();
+        if (
+          !/^\d{4}-\d{2}-\d{2}$/.test(balance.endDate) ||
+          !Number.isInteger(balance.remainingCount) ||
+          balance.remainingCount < 0 ||
+          balance.remainingCount > 2147483647
+        )
+          fail("INVALID_INPUT", "만료일과 남은 횟수를 확인해 주세요.", 400);
+        archiveBalance = balance;
+      } else if (path === "/historical-sales" && method === "GET") {
+        if (authPreview.session?.role !== "ADMIN")
+          fail("PERMISSION_DENIED", "관리자 권한이 필요합니다.", 403);
+        result = { ...page([], url), paymentTotal: 0, refundTotal: 0 };
       } else if (path === "/members" && method === "GET")
         result = page(
           db.members.filter(
