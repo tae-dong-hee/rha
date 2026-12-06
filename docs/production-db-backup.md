@@ -32,6 +32,12 @@ journalctl -u rha-postgres-backup@full -u rha-postgres-backup@diff
 - `pg_stat_archiver`의 새 전송 실패 또는 120초 이상 대기한 완료 WAL 파일(`.ready`)이 경보 조건이다. 마지막 업로드 이후 경과 시간만으로 경보를 보내지 않는다. 실패 후 보관이 성공하고 대기가 해소되면 복구 메일을 보낸다.
 - DB 상태 조회 자체가 실패한 경우는 별도 항목이다. 같은 장애가 계속되는 동안 중복 경보를 보내지 않는다.
 - 전환 기록과 발송 대기 메일은 `/var/lib/rha-backup-monitor/prod/events.sqlite`에 저장한다. SMTP 오류 시 60초 이상 지난 다음 점검부터 순서대로 재시도한다. 발송 비밀은 전송할 때 운영 Parameter Store에서 읽는다.
-- 감시기와 SMTP가 동작하는 동안 메일을 보낼 수 있다. EC2가 정지하거나 네트워크가 완전히 끊기면 장애 발생 시점의 실시간 통지는 불가능하다.
+- 감시기와 SMTP가 동작하는 동안 메일을 보낼 수 있다. EC2가 정지하거나 네트워크가 완전히 끊기면 서버에서 보내는 메일은 전송이 재개될 때까지 대기한다.
 
 호스트 재구성 시 `deploy/postgres-backup/backup-monitor.py`를 `/opt/rha/postgres-backup/`에, 해당 디렉터리의 systemd 파일을 `/etc/systemd/system/`에 설치한다. `/etc/rha-backup-monitor/prod.env`에 `DB_CONTAINER=rha-postgres`와 승인된 `ALERT_TO` 주소를 지정한다. `systemctl daemon-reload` 후 `systemctl enable --now rha-backup-monitor@prod.timer`로 활성화한다. 상태 및 발송 기록은 `journalctl -u rha-backup-monitor@prod.service`로 확인한다.
+
+## CloudWatch 외부 감시와 장애 문자
+
+운영 환경 파일에 `RHA_HEALTH_INSTANCE_ID=i-0f7d70096621fa386`를 지정하면 감시기가 서울 리전 `RHA/Production`의 `BackupMonitorHealthy` 지표에 분당 한 번 상태를 기록한다. 정상은 1, 백업이나 WAL 또는 DB 조회 장애는 0이다. 두 번의 점검 사이에 해소된 백업 장애도 다음 신호에 반영한다. 운영 인스턴스를 교체하면 환경 파일과 경보의 `InstanceId`를 함께 갱신한다.
+
+CloudWatch 경보 `rha-prod-backup-monitor`는 60초 최솟값이 1 미만이거나 감시 데이터가 끊기면 장애로 전환한다. 데이터 누락 시 이전 관측값을 평가할 수 있어 감지까지 몇 분 걸릴 수 있다. EventBridge 규칙 `rha-prod-backup-monitor-sms`가 이 경보의 ALARM 진입 시에만 SNS 주제 `rha-prod-db-incident-sms`로 짧은 문자를 전달한다. 여러 오류가 겹쳐 경보가 계속 ALARM인 동안에는 새 전환이 발생하지 않는다. 각 백업 장애와 복구의 세부 내역은 메일에서 확인한다. 신호 전송이 180초 이상 끊겼다가 재개되면 감시기가 전송 재개 메일을 보낸다.

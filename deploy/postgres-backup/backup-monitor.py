@@ -19,7 +19,8 @@ KST = ZoneInfo("Asia/Seoul")
 WAL_LIMIT = 120
 GRACE = timedelta(minutes=30)
 MAIL_PREFIX = "/rha/prod/mail/"
-LABELS = {"full": "전체 백업", "diff": "차등 백업", "wal": "WAL 전송", "probe": "DB 감시 연결"}
+LABELS = {"full": "전체 백업", "diff": "차등 백업", "wal": "WAL 전송", "probe": "DB 감시 연결",
+          "heartbeat": "CloudWatch 감시 신호"}
 SQL = """
 SELECT json_build_object(
  'enabled', current_setting('archive_mode') IN ('on','always')
@@ -61,7 +62,13 @@ def transition(db, kind, active, detail):
     previous = db.execute("SELECT active FROM incident WHERE kind=?", (kind,)).fetchone()
     if bool(previous and previous[0]) == active:
         return
+    if active:
+        save(db, "last_incident", time.time())
     db.execute("INSERT OR REPLACE INTO incident VALUES (?,?)", (kind, int(active)))
+    enqueue(db, kind, active, detail)
+
+
+def enqueue(db, kind, active, detail):
     db.execute("INSERT INTO outbox(kind,active,detail,occurred,message_id) VALUES (?,?,?,?,?)",
                (kind, int(active), detail, time.time(), make_msgid(domain="rha-backup.local")))
 
@@ -115,6 +122,36 @@ def check_wal(db):
         transition(db, "wal", True, f"완료된 WAL {wal['waiting']}개 대기, 가장 오래된 대기 {wal['age']}초.")
     if wal["enabled"] and wal["waiting"] == 0 and wal["last_success"] >= failure:
         transition(db, "wal", False, "전송 대기 WAL이 0개이고 미복구 전송 실패가 없습니다.")
+
+
+def publish_health(db, profile):
+    instance = os.environ.get("RHA_HEALTH_INSTANCE_ID")
+    if profile != "prod" or not instance:
+        return
+    now = time.time()
+    last_sent = value(db, "metric_last_sent")
+    last_incident = value(db, "last_incident")
+    new_incident = last_incident > value(db, "metric_last_incident")
+    if int(now // 60) == int(last_sent // 60) and not new_incident:
+        return
+    active = db.execute("SELECT 1 FROM incident WHERE active=1 LIMIT 1").fetchone()
+    sample = {"MetricName": "BackupMonitorHealthy", "Unit": "Count",
+              "Value": int(not (active or new_incident)),
+              "Dimensions": [{"Name": "InstanceId", "Value": instance}]}
+    try:
+        subprocess.run(["aws", "cloudwatch", "put-metric-data", "--region", "ap-northeast-2",
+                        "--namespace", "RHA/Production", "--metric-data", json.dumps([sample]),
+                        "--cli-connect-timeout", "3", "--cli-read-timeout", "5"],
+                       check=True, timeout=12, env={**os.environ, "AWS_MAX_ATTEMPTS": "1"})
+    except (OSError, subprocess.SubprocessError) as exc:
+        print("CloudWatch publish failed:", type(exc).__name__, flush=True)
+        return
+    with db:
+        save(db, "metric_last_sent", now)
+        save(db, "metric_last_incident", last_incident)
+        if last_sent and now - last_sent >= 180:
+            gap = int(now - last_sent)
+            enqueue(db, "heartbeat", False, f"감시 신호 전송이 {gap}초 만에 재개됐습니다.")
 
 
 def mail_config():
@@ -171,4 +208,5 @@ if __name__ == "__main__":
             check_schedule(conn)
             check_wal(conn)
     if not args.kind:
+        publish_health(conn, args.profile)
         deliver(conn, args.profile)
