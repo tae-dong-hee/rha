@@ -522,9 +522,6 @@
   }
 }
 @layer utilities {
-  .dashboard-page[data-admin="true"] .dashboard-side {
-    grid-template-rows: minmax(0, 1fr);
-  }
   .dashboard-page .dashboard-side [data-slot="card-content"]:has(.notification-feed) {
     display: grid;
     overflow: hidden;
@@ -615,4 +612,8 @@
       max-height: 100%;
     }
   }
+}
+
+.dashboard-page[data-admin="true"] .dashboard-side {
+  grid-template-rows: minmax(0, 1fr);
 }
