@@ -156,6 +156,13 @@
   .member-preview .topbar [data-slot="button"] {
     color: var(--header-foreground);
   }
+  .member-preview .topbar .notification-bell[aria-pressed="false"] {
+    color: var(--muted-foreground);
+  }
+  .member-preview .topbar .notification-bell[aria-pressed="true"] {
+    color: var(--color-emerald-700, #047857);
+    background: var(--success-soft);
+  }
   .member-preview .topbar [data-slot="button"]:hover {
     background: var(--accent);
   }
