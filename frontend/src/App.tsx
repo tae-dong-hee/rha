@@ -5,6 +5,7 @@ import { mocksEnabled } from "@/api/runtime";
 import { DashboardLoading } from "@/features/dashboard/DashboardState";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { useScreenHistory } from "./app/useScreenHistory";
 import { App as MemberApp } from "./app/App";
 import { Toaster } from "@/components/ui/sonner";
 import {
@@ -24,10 +25,9 @@ import { NewPasswordPage, PasswordResetRequestPage } from "@/features/auth/pages
 import { authPreview, type PreviewMember, type VerifiedEmail } from "@/features/auth/preview";
 import type { HomeView } from "@/features/dashboard/viewState";
 
-type Screen = "login" | "verify" | "signup" | "reset-request" | "new-password" | "member";
+type Screen = "login" | "verify" | "signup" | "reset-request" | "new-password";
 export function App() {
   const queryClient = useQueryClient();
-  const [screen, setScreen] = useState<Screen>("login");
   const [verified, setVerified] = useState<VerifiedEmail | null>(null);
   const [resetToken, setResetToken] = useState("");
   const [loginEmail, setLoginEmail] = useState("");
@@ -35,6 +35,10 @@ export function App() {
   const [homeView, setHomeView] = useState<HomeView>("normal");
   const [logoutOpen, setLogoutOpen] = useState(false);
   const [restoring, setRestoring] = useState(!mocksEnabled);
+  const { route: screen, navigate: setScreen } = useScreenHistory<Screen>(
+    "login",
+    !member && !restoring,
+  );
   const login = api.useLogin(),
     refresh = api.useRefreshToken(),
     logout = api.useLogout();
@@ -47,7 +51,8 @@ export function App() {
         () => {
           queryClient.clear();
           setMember(null);
-          setScreen("login");
+          setVerified(null);
+          setResetToken("");
         },
       ),
     [refresh.mutateAsync, queryClient],
@@ -62,7 +67,6 @@ export function App() {
       .then((user) => {
         if (active && user) {
           setMember(user);
-          setScreen("member");
         }
       })
       .catch(() => {
@@ -95,7 +99,7 @@ export function App() {
     queryClient.clear();
     setHomeView(view);
     setMember(user);
-    navigate("member");
+    window.scrollTo(0, 0);
   };
   const authenticate = async (email: string, password: string) => {
     const tokens = await login.mutateAsync({ data: { email, password } });
@@ -114,12 +118,13 @@ export function App() {
     authPreview.logout();
     queryClient.clear();
     setMember(null);
-    loginScreen();
+    setVerified(null);
+    setResetToken("");
   };
   let page;
   if (restoring) {
     page = <DashboardLoading />;
-  } else if (screen === "member" && member) {
+  } else if (member) {
     page = (
       <div className="member-preview">
         <MemberApp
@@ -157,7 +162,7 @@ export function App() {
         }}
       />
     );
-  } else if (screen === "reset-request") {
+  } else if (screen === "reset-request" || (screen === "new-password" && !resetToken)) {
     page = (
       <PasswordResetRequestPage
         onLogin={loginScreen}

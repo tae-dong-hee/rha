@@ -1,98 +1,40 @@
 import { useState, type ReactNode } from "react";
 import {
-  useGetHistoricalMembers,
   useGetHistoricalSales,
   type HistoricalMember,
   type HistoricalSale,
 } from "@/api/generated/api";
 import { mocksEnabled } from "@/api/runtime";
-import { ArrowLeft, ChevronDown, Phone } from "lucide-react";
+import { ChevronDown, Phone } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Pagination } from "@/components/ui/Pagination";
-import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { DataTable, Filters, QueryState, dateTime, money } from "./AdminUI";
+import { QueryState, dateTime, money } from "./AdminUI";
 
 const pageSize = 25;
 
-function displayPhone(phone: string) {
+export function displayPhone(phone: string) {
   if (phone.startsWith("02")) return phone.replace(/^(02)(\d{3,4})(\d{4})$/, "$1-$2-$3");
   return phone.replace(/^(\d{3})(\d{3,4})(\d{4})$/, "$1-$2-$3");
 }
 
-export function HistoricalLedgerTabs({
-  members,
-  children,
-}: {
-  members?: boolean;
-  children: ReactNode;
-}) {
+export function HistoricalLedgerTabs({ children }: { children: ReactNode }) {
   return (
     <Tabs defaultValue={mocksEnabled ? "current" : "history"}>
-      <TabsList aria-label={members ? "회원 목록 구분" : "결제 내역 구분"}>
-        <TabsTrigger value="history">{members ? "기존 회원" : "기존 판매내역"}</TabsTrigger>
-        <TabsTrigger value="current">{members ? "가입 회원" : "이용권 결제"}</TabsTrigger>
+      <TabsList aria-label="결제 내역 구분">
+        <TabsTrigger value="history">기존 판매내역</TabsTrigger>
+        <TabsTrigger value="current">이용권 결제</TabsTrigger>
       </TabsList>
       <TabsContent value="history">
-        {members ? <HistoricalMembers /> : <HistoricalSales />}
+        <HistoricalSales />
       </TabsContent>
       <TabsContent value="current">{children}</TabsContent>
     </Tabs>
   );
 }
 
-function HistoricalMembers() {
-  const [page, setPage] = useState(1);
-  const [keyword, setKeyword] = useState("");
-  const [selected, setSelected] = useState<HistoricalMember | null>(null);
-  const search = /^[\d\s-]+$/.test(keyword) ? keyword.replace(/[\s-]/g, "") : keyword;
-  const query = useGetHistoricalMembers({ page, size: pageSize, keyword: search });
-  if (selected)
-    return (
-      <HistoricalSales
-        member={selected}
-        onBack={() => setSelected(null)}
-      />
-    );
-  return (
-    <div className="grid min-w-0 gap-5 pt-2">
-      <Filters
-        fields={[{ name: "keyword", label: "이름 또는 연락처" }]}
-        initial={{ keyword }}
-        onApply={(v) => {
-          setKeyword(String(v.keyword ?? "").trim());
-          setPage(1);
-        }}
-      />
-      <QueryState query={query}>
-        <DataTable
-          rows={query.data?.content ?? []}
-          pageInfo={query.data?.pageInfo}
-          onPage={setPage}
-          columns={[
-            { label: "이름", render: (r) => r.name },
-            { label: "연락처", render: (r) => displayPhone(r.phone) },
-            { label: "판매 건수", render: (r) => `${r.saleCount}건` },
-            {
-              label: "상세",
-              render: (r) => (
-                <Button
-                  variant="outline"
-                  onClick={() => setSelected(r)}
-                >
-                  판매내역 보기
-                </Button>
-              ),
-            },
-          ]}
-        />
-      </QueryState>
-    </div>
-  );
-}
-
-function HistoricalSales({ member, onBack }: { member?: HistoricalMember; onBack?: () => void }) {
+export function HistoricalSales({ member }: { member?: HistoricalMember }) {
   const [page, setPage] = useState(1);
   const query = useGetHistoricalSales({ memberId: member?.id, page, size: pageSize });
   const data = query.data;
@@ -101,16 +43,6 @@ function HistoricalSales({ member, onBack }: { member?: HistoricalMember; onBack
       aria-label={member ? "회원별 판매내역" : "전체 판매내역"}
       className="grid min-w-0 gap-5 pt-2"
     >
-      {onBack && (
-        <Button
-          variant="ghost"
-          size="sm"
-          className="justify-self-start text-muted-foreground"
-          onClick={onBack}
-        >
-          <ArrowLeft aria-hidden="true" /> 기존 회원 목록으로
-        </Button>
-      )}
       <Card className="gap-0 py-0">
         {member && (
           <header className="grid gap-2 border-b bg-muted/40 px-5 py-5 sm:px-6">

@@ -233,7 +233,50 @@ export const adminHandlers = [
       (!q.get(from) || value >= q.get(from)!) && (!q.get(to) || value < q.get(to)!);
     try {
       let result: unknown;
-      if (path === "/members" && method === "GET")
+      if (path === "/member-directory" && method === "GET") {
+        if (authPreview.session?.role !== "ADMIN")
+          fail("PERMISSION_DENIED", "관리자 권한이 필요합니다.", 403);
+        const counts = { CURRENT: 0, ENDED: 0, UNKNOWN: 0 };
+        const rows: API.DirectoryMember[] = [];
+        const digits = q.get("keyword")?.replace(/[\s-]/g, "");
+        for (const member of db.members) {
+          if (
+            member.role !== "MEMBER" ||
+            !(
+              keyword(member.name) ||
+              keyword(member.email) ||
+              (digits && member.phoneNumber.includes(digits))
+            )
+          )
+            continue;
+          const passes = db.passes.filter((p) => p.member.id === member.id);
+          const valid = passes.filter(
+            (p) => p.status !== "REFUNDED" && p.remainingCount > 0 && p.endDate >= previewToday,
+          );
+          const group = valid.length ? "CURRENT" : passes.length ? "ENDED" : "UNKNOWN";
+          counts[group]++;
+          if (group === q.get("group"))
+            rows.push({
+              id: member.id,
+              memberId: member.id,
+              historicalId: null,
+              name: member.name,
+              phone: member.phoneNumber,
+              email: member.email,
+              saleCount: 0,
+              remainingCount: passes.length
+                ? valid.reduce((sum, p) => sum + p.remainingCount, 0)
+                : null,
+              endDate:
+                valid
+                  .map((p) => p.endDate)
+                  .sort()
+                  .pop() ?? null,
+            });
+        }
+        rows.sort((a, b) => a.name.localeCompare(b.name) || a.id - b.id);
+        result = { ...page(rows, url), counts };
+      } else if (path === "/members" && method === "GET")
         result = page(
           db.members.filter(
             (m) =>

@@ -5,6 +5,7 @@ import { useAllLessons, useAllReservations, useAllAbsences } from "./queries";
 import { Button } from "@/components/ui/button";
 import type { Screen } from "@/app/routes";
 import type { DashboardData } from "@/features/dashboard/model";
+import { MemberDirectory, type DirectoryView } from "./MemberDirectory";
 import { MembersPage, MemberDetail, type Navigate } from "./MemberPages";
 import { AbsencesPage, AbsenceDetail, ResignationsPage } from "./InstructorPages";
 import { LessonsPage, LessonDetail, LessonEditor } from "./LessonPages";
@@ -69,17 +70,27 @@ export function useAdminDashboard(enabled: boolean) {
 }
 export function AdminWorkspace({
   screen,
+  directory,
+  changeDirectory,
   id,
   onNavigate,
 }: {
   screen: Screen;
+  directory: DirectoryView;
+  changeDirectory: (view: DirectoryView, replace?: boolean) => void;
   id: number;
   onNavigate: Navigate;
 }) {
   let content;
   switch (screen) {
     case "admin-members":
-      content = <MembersPage onNavigate={onNavigate} />;
+      content = (
+        <MemberDirectory
+          view={directory}
+          onChange={changeDirectory}
+          onNavigate={onNavigate}
+        />
+      );
       break;
     case "admin-member-detail":
       content = (
