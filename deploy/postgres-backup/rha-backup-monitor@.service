@@ -1,0 +1,10 @@
+[Unit]
+Description=Check RHA PostgreSQL backup health (%i)
+After=network-online.target
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/rha-backup-monitor/%i.env
+ExecStart=/usr/bin/python3 /opt/rha/postgres-backup/backup-monitor.py %i
+UMask=0077
+TimeoutStartSec=120

@@ -1,0 +1,10 @@
+[Unit]
+Description=Check RHA PostgreSQL backups every 30 seconds (%i)
+
+[Timer]
+OnBootSec=20s
+OnUnitActiveSec=30s
+AccuracySec=1s
+
+[Install]
+WantedBy=timers.target

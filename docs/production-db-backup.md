@@ -23,3 +23,15 @@ journalctl -u rha-postgres-backup@full -u rha-postgres-backup@diff
 ```
 
 시점 복원은 빈 시험 볼륨에 같은 이미지를 사용한다. `postgres` 사용자 소유의 빈 PGDATA에 `pgbackrest --stanza=rha --type=time --target='UTC 시각과 오프셋' --target-action=pause restore`를 실행한다. 복원된 인스턴스는 외부 포트를 열지 않고 `archive_mode=off`로 시작한다. 목표 시각에서 재생이 정지했는지 확인하고, 운영 데이터와 시험 레코드를 대조한다. 목표 시점에 미완료 DDL이 잠금을 보유하면 검증용 인스턴스에서만 복구를 종료해 잠금을 해제한 뒤 조회한다.
+
+## 장애 및 복구 메일
+
+운영 EC2의 `rha-backup-monitor@prod.timer`가 30초마다 로컬 PostgreSQL을 점검한다. 백업 서비스는 종료 직후 같은 감시기에 성공 또는 실패를 기록한다.
+
+- 전체 또는 차등 백업 실패 시 메일을 보내고, 정상 백업이 완료되면 복구 메일을 보낸다. 03:30 KST까지 예정된 백업의 성공 기록이 없어도 장애로 처리한다.
+- `pg_stat_archiver`의 새 전송 실패 또는 120초 이상 대기한 완료 WAL 파일(`.ready`)이 경보 조건이다. 마지막 업로드 이후 경과 시간만으로 경보를 보내지 않는다. 실패 후 보관이 성공하고 대기가 해소되면 복구 메일을 보낸다.
+- DB 상태 조회 자체가 실패한 경우는 별도 항목이다. 같은 장애가 계속되는 동안 중복 경보를 보내지 않는다.
+- 전환 기록과 발송 대기 메일은 `/var/lib/rha-backup-monitor/prod/events.sqlite`에 저장한다. SMTP 오류 시 60초 이상 지난 다음 점검부터 순서대로 재시도한다. 발송 비밀은 전송할 때 운영 Parameter Store에서 읽는다.
+- 감시기와 SMTP가 동작하는 동안 메일을 보낼 수 있다. EC2가 정지하거나 네트워크가 완전히 끊기면 장애 발생 시점의 실시간 통지는 불가능하다.
+
+호스트 재구성 시 `deploy/postgres-backup/backup-monitor.py`를 `/opt/rha/postgres-backup/`에, 해당 디렉터리의 systemd 파일을 `/etc/systemd/system/`에 설치한다. `/etc/rha-backup-monitor/prod.env`에 `DB_CONTAINER=rha-postgres`와 승인된 `ALERT_TO` 주소를 지정한다. `systemctl daemon-reload` 후 `systemctl enable --now rha-backup-monitor@prod.timer`로 활성화한다. 상태 및 발송 기록은 `journalctl -u rha-backup-monitor@prod.service`로 확인한다.

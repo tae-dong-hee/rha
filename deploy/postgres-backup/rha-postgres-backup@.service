@@ -8,3 +8,5 @@ Wants=network-online.target
 Type=oneshot
 ExecStart=/usr/bin/flock -w 7200 /run/rha-postgres-backup.lock /usr/bin/docker exec --user postgres rha-postgres pgbackrest --stanza=rha --type=%i backup
 TimeoutStartSec=6h
+ExecStopPost=-/usr/bin/python3 /opt/rha/postgres-backup/backup-monitor.py prod %i
+ExecStopPost=-/usr/bin/systemctl --no-block start rha-backup-monitor@prod.service
