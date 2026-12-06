@@ -24,7 +24,7 @@ const statuses = {
     REJECTED: ["반려", "destructive"],
     CANCELED: ["취소", "neutral"],
   },
-  notification: { UNREAD: ["읽지 않음", "warning"], READ: ["읽음", "neutral"] },
+  notification: { UNREAD: ["읽지 않음", "destructive"], READ: ["읽음", "neutral"] },
   pass: {
     UPCOMING: ["시작 전", "warning"],
     ACTIVE: ["이용 중", "success"],

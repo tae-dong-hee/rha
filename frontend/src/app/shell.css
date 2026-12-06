@@ -379,3 +379,20 @@
     overflow: visible;
   }
 }
+
+@layer components {
+  .notification-unread-count {
+    display: inline-grid;
+    place-items: center;
+    min-width: 1.3rem;
+    height: 1.3rem;
+    padding-inline: 0.32rem;
+    border-radius: 99px;
+    background: #b83242;
+    color: #fff;
+    font-size: 0.73rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
+}
