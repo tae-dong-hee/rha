@@ -1,3 +1,4 @@
+import { HistoricalLedgerTabs } from "./HistoricalLedger";
 import { useAllInstructors, useAllMembers, useAllPassProducts } from "./queries";
 import { todayInSeoul, yesterdayInSeoul } from "@/api/runtime";
 import { PAGE_SIZE } from "@/components/ui/Pagination";
@@ -870,7 +871,9 @@ export function PaymentsPage({ onNavigate }: { onNavigate: Navigate }) {
       title="결제 내역"
       description="전체 회원의 오프라인 결제·환불 기록을 조회합니다."
     >
-      <PaymentsList onNavigate={onNavigate} />
+      <HistoricalLedgerTabs>
+        <PaymentsList onNavigate={onNavigate} />
+      </HistoricalLedgerTabs>
     </AdminPage>
   );
 }

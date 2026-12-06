@@ -1,3 +1,4 @@
+import { HistoricalLedgerTabs } from "./HistoricalLedger";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { WeeklyHoursForm, weekDays } from "./WeeklyHoursForm";
@@ -114,11 +115,8 @@ export function MembersPage({
         onNavigate("admin-instructor-detail", created.id);
       },
     });
-  return (
-    <AdminPage
-      title={`${label} 관리`}
-      description={`${label}의 계정 정보와 이용 현황을 한곳에서 확인합니다.`}
-    >
+  const content = (
+    <>
       <Filters
         fields={[
           { name: "keyword", label: "이름·이메일 검색" },
@@ -280,6 +278,14 @@ export function MembersPage({
           </div>
         </Dialog>
       )}
+    </>
+  );
+  return (
+    <AdminPage
+      title={`${label} 관리`}
+      description={`${label}의 계정 정보와 이용 현황을 한곳에서 확인합니다.`}
+    >
+      {instructor ? content : <HistoricalLedgerTabs members>{content}</HistoricalLedgerTabs>}
     </AdminPage>
   );
 }
