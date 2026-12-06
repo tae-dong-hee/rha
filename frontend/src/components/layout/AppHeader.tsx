@@ -1,3 +1,4 @@
+import { NotificationBell } from "./NotificationBell";
 import { useRef } from "react";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
@@ -11,13 +12,21 @@ import {
 
 type AppHeaderProps = {
   location: ReactNode;
+  userId: number;
   name: string;
   unreadCount: number;
   onNotificationClick: () => void;
   onLogout: (trigger?: HTMLElement) => void;
 };
 
-function AppHeader({ location, name, unreadCount, onNotificationClick, onLogout }: AppHeaderProps) {
+function AppHeader({
+  location,
+  userId,
+  name,
+  unreadCount,
+  onNotificationClick,
+  onLogout,
+}: AppHeaderProps) {
   const accountTrigger = useRef<HTMLButtonElement>(null);
   return (
     <header className="topbar">
@@ -28,6 +37,7 @@ function AppHeader({ location, name, unreadCount, onNotificationClick, onLogout 
       >
         알림 <Badge variant="outline">{unreadCount}</Badge>
       </Button>
+      <NotificationBell userId={userId} />
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button
