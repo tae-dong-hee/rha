@@ -39,6 +39,58 @@ import type {
 } from '@tanstack/react-query';
 
 import { apiRequest } from '../client';
+export type DirectoryGroup = typeof DirectoryGroup[keyof typeof DirectoryGroup];
+
+
+export const DirectoryGroup = {
+  CURRENT: 'CURRENT',
+  ENDED: 'ENDED',
+  UNKNOWN: 'UNKNOWN',
+} as const;
+
+export interface DirectoryMember {
+  /** 목록 행 식별자. 계정 없는 기존 회원은 음수 */
+  id: number;
+  /** @nullable */
+  memberId: number | null;
+  /** @nullable */
+  historicalId: number | null;
+  name: string;
+  phone: string;
+  /** @nullable */
+  email: string | null;
+  saleCount: number;
+  /**
+     * 유효한 이용권의 잔여 횟수 합계
+     * @nullable
+     */
+  remainingCount: number | null;
+  /**
+     * 유효한 이용권 중 가장 늦은 만료일
+     * @nullable
+     */
+  endDate: string | null;
+}
+
+export type DirectoryPageCounts = {
+  CURRENT: number;
+  ENDED: number;
+  UNKNOWN: number;
+};
+
+export interface PageInfo {
+  page: number;
+  size: number;
+  totalElements: number;
+  totalPages: number;
+}
+
+export interface DirectoryPage {
+  content: DirectoryMember[];
+  pageInfo: PageInfo;
+  counts: DirectoryPageCounts;
+}
+
 export interface HistoricalMember {
   id: number;
   name: string;
@@ -69,13 +121,6 @@ export interface HistoricalSale {
      * @nullable
      */
   refundAmount: number | null;
-}
-
-export interface PageInfo {
-  page: number;
-  size: number;
-  totalElements: number;
-  totalPages: number;
 }
 
 export interface HistoricalMemberPage {
@@ -1552,6 +1597,25 @@ export type PageQueryParameter = number;
  * 한 페이지에 표시할 항목 수
  */
 export type SizeQueryParameter = number;
+
+export type GetMemberDirectoryParams = {
+/**
+ * 조회할 페이지 번호 (1부터 시작)
+ * @minimum 1
+ */
+page?: PageQueryParameter;
+/**
+ * 한 페이지에 표시할 항목 수
+ * @minimum 1
+ * @maximum 100
+ */
+size?: SizeQueryParameter;
+group: DirectoryGroup;
+/**
+ * @maxLength 100
+ */
+keyword?: string;
+};
 
 export type GetHistoricalMembersParams = {
 /**
@@ -3268,6 +3332,118 @@ export const useChangeMyPassword = <TError = BadRequestErrorResponse | Unauthori
       > => {
       return useMutation(getChangeMyPasswordMutationOptions(options), queryClient);
     }
+
+export const getGetMemberDirectoryUrl = (params: GetMemberDirectoryParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/member-directory?${stringifiedParams}` : `/member-directory`
+}
+
+/**
+ * 활성 관리자 전용. 현재는 서울 날짜 기준 만료일이 지나지 않은 미환불 이용권에 잔여 횟수가 있는 회원이다.
+ * 확인된 이용권이 모두 만료, 소진 또는 환불된 회원은 종료, 이용권 기록이 없는 회원은 확인 필요이다.
+ * 기존 판매 회원과 이름, 연락처가 일치하는 단일 가입 회원은 한 번만 표시한다.
+ * counts는 검색 조건에 해당하는 단계별 회원 수다.
+ * @summary 이용권 상태별 회원 목록
+ */
+export const getMemberDirectory = async (params: GetMemberDirectoryParams, options?: Parameters<typeof apiRequest>[1]): Promise<DirectoryPage> => {
+
+  return apiRequest<DirectoryPage>(getGetMemberDirectoryUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetMemberDirectoryQueryKey = (params?: GetMemberDirectoryParams,) => {
+    return [
+    `/member-directory`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetMemberDirectoryQueryOptions = <TData = Awaited<ReturnType<typeof getMemberDirectory>>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse>(params: GetMemberDirectoryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMemberDirectory>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetMemberDirectoryQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getMemberDirectory>>> = ({ signal }) => getMemberDirectory(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMemberDirectory>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetMemberDirectoryQueryResult = NonNullable<Awaited<ReturnType<typeof getMemberDirectory>>>
+export type GetMemberDirectoryQueryError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse
+
+
+export function useGetMemberDirectory<TData = Awaited<ReturnType<typeof getMemberDirectory>>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse>(
+ params: GetMemberDirectoryParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMemberDirectory>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getMemberDirectory>>,
+          TError,
+          Awaited<ReturnType<typeof getMemberDirectory>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetMemberDirectory<TData = Awaited<ReturnType<typeof getMemberDirectory>>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse>(
+ params: GetMemberDirectoryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMemberDirectory>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getMemberDirectory>>,
+          TError,
+          Awaited<ReturnType<typeof getMemberDirectory>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetMemberDirectory<TData = Awaited<ReturnType<typeof getMemberDirectory>>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse>(
+ params: GetMemberDirectoryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMemberDirectory>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary 이용권 상태별 회원 목록
+ */
+
+export function useGetMemberDirectory<TData = Awaited<ReturnType<typeof getMemberDirectory>>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse>(
+ params: GetMemberDirectoryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMemberDirectory>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetMemberDirectoryQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export const getGetHistoricalMembersUrl = (params?: GetHistoricalMembersParams,) => {
   const normalizedParams = new URLSearchParams();
