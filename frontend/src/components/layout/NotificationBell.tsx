@@ -81,7 +81,7 @@ export function NotificationBell({ userId }: { userId: number }) {
       aria-label={label}
       title={label}
       aria-pressed={enabled}
-      className={enabled ? "text-emerald-700 dark:text-emerald-400" : "text-muted-foreground"}
+      className="notification-bell"
       onClick={() => {
         if (!enabled) unlock();
         last.current = null;
