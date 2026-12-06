@@ -557,6 +557,8 @@ Table historical_members {
   id bigint [pk, increment]
   name text [not null]
   phone text [not null]
+  pass_end_date date
+  pass_remaining_count integer
   indexes { (name, phone) [unique] }
 }
 

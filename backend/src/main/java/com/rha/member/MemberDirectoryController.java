@@ -29,7 +29,8 @@ public class MemberDirectoryController {
 
     public enum Group { CURRENT, ENDED, UNKNOWN }
     public record Entry(long id, Long memberId, Long historicalId, String name, String phone,
-                        String email, int saleCount, Integer remainingCount, LocalDate endDate) {}
+                        String email, int saleCount, Long remainingCount, LocalDate endDate,
+                        LocalDate historicalEndDate, Integer historicalRemainingCount) {}
     public record DirectoryPage(List<Entry> content, PageInfo pageInfo, Map<Group, Long> counts) {}
 
     @GetMapping("/member-directory")
@@ -54,7 +55,8 @@ public class MemberDirectoryController {
                 .query((rs, i) -> Map.entry(Group.valueOf(rs.getString(1)), rs.getLong(2)))
                 .list().forEach(row -> counts.put(row.getKey(), row.getValue()));
         var rows = jdbc.sql("""
-                SELECT id, member_id, historical_id, name, phone, email, sale_count, remaining_count, end_date
+                SELECT id, member_id, historical_id, name, phone, email, sale_count, remaining_count, end_date,
+                       historical_end_date, historical_remaining_count
                 """ + filter + " AND pass_group=:group ORDER BY name, id LIMIT :size OFFSET :offset")
                 .params(args).param("group", group.name()).param("size", size)
                 .param("offset", (long) (page - 1) * size).query(Entry.class).list();

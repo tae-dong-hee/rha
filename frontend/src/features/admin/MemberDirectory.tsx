@@ -1,11 +1,22 @@
+import { useEffect, useState } from "react";
 import {
   useGetMemberDirectory,
+  useSaveHistoricalPassBalance,
+  type DirectoryMember,
   type DirectoryGroup,
   type HistoricalMember,
 } from "@/api/generated/api";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { AdminPage, DataTable, Filters, QueryState } from "./AdminUI";
+import {
+  ActionDialog,
+  AdminPage,
+  DataTable,
+  Filters,
+  QueryState,
+  numValue,
+  textValue,
+} from "./AdminUI";
 import { displayPhone, HistoricalSales } from "./HistoricalLedger";
 import type { Navigate } from "./MemberPages";
 
@@ -28,12 +39,20 @@ export function MemberDirectory({
   onNavigate: Navigate;
 }) {
   const { group, keyword, page, saleMember } = view;
+  const [editing, setEditing] = useState<DirectoryMember | null>(null);
+  const save = useSaveHistoricalPassBalance();
   const query = useGetMemberDirectory(
     { group, keyword, page, size: 25 },
     {
       query: { enabled: !saleMember, refetchInterval: 60_000 },
     },
   );
+  const totalPages = query.data?.pageInfo.totalPages;
+  useEffect(() => {
+    if (!saleMember && totalPages !== undefined && page > Math.max(1, totalPages)) {
+      onChange({ ...view, page: Math.max(1, totalPages) }, true);
+    }
+  }, [onChange, page, saleMember, totalPages, view]);
   return (
     <AdminPage
       title="회원 관리"
@@ -110,6 +129,14 @@ export function MemberDirectory({
                         {row.historicalId !== null && (
                           <Button
                             variant="outline"
+                            onClick={() => setEditing(row)}
+                          >
+                            {row.historicalEndDate ? "이용권 수정" : "이용권 입력"}
+                          </Button>
+                        )}
+                        {row.historicalId !== null && (
+                          <Button
+                            variant="outline"
                             onClick={() =>
                               onChange({
                                 ...view,
@@ -133,6 +160,40 @@ export function MemberDirectory({
             </QueryState>
           </TabsContent>
         </Tabs>
+      )}
+      {editing && editing.historicalId !== null && (
+        <ActionDialog
+          onClose={() => setEditing(null)}
+          action={{
+            title: editing.name + " 기존 이용권",
+            description:
+              "만료일까지 1회 이상 남으면 현재 회원으로 표시됩니다. 가입 후 발급한 이용권도 함께 반영됩니다.",
+            submitLabel: "저장",
+            fields: [
+              { name: "endDate", label: "만료일", type: "date", required: true },
+              {
+                name: "remainingCount",
+                label: "남은 횟수",
+                type: "number",
+                required: true,
+                min: 0,
+                max: 2147483647,
+              },
+            ],
+            initial: {
+              endDate: editing.historicalEndDate ?? "",
+              remainingCount: String(editing.historicalRemainingCount ?? ""),
+            },
+            onSubmit: (values) =>
+              save.mutateAsync({
+                id: editing.historicalId!,
+                data: {
+                  endDate: textValue(values, "endDate"),
+                  remainingCount: numValue(values, "remainingCount"),
+                },
+              }),
+          }}
+        />
       )}
     </AdminPage>
   );

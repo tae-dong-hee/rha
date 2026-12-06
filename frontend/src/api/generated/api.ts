@@ -48,6 +48,15 @@ export const DirectoryGroup = {
   UNKNOWN: 'UNKNOWN',
 } as const;
 
+export interface HistoricalPassBalance {
+  endDate: string;
+  /**
+     * @minimum 0
+     * @maximum 2147483647
+     */
+  remainingCount: number;
+}
+
 export interface DirectoryMember {
   /** 목록 행 식별자. 계정 없는 기존 회원은 음수 */
   id: number;
@@ -70,6 +79,16 @@ export interface DirectoryMember {
      * @nullable
      */
   endDate: string | null;
+  /**
+     * 관리자가 확인한 기존 이용권 만료일
+     * @nullable
+     */
+  historicalEndDate?: string | null;
+  /**
+     * 관리자가 입력한 기존 이용권 잔여 횟수
+     * @nullable
+     */
+  historicalRemainingCount?: number | null;
 }
 
 export type DirectoryPageCounts = {
@@ -3350,7 +3369,7 @@ export const getGetMemberDirectoryUrl = (params: GetMemberDirectoryParams,) => {
 
 /**
  * 활성 관리자 전용. 현재는 서울 날짜 기준 만료일이 지나지 않은 미환불 이용권에 잔여 횟수가 있는 회원이다.
- * 확인된 이용권이 모두 만료, 소진 또는 환불된 회원은 종료, 이용권 기록이 없는 회원은 확인 필요이다.
+ * 관리자가 입력한 기존 이용권과 계정에 발급된 이용권을 함께 평가한다. 모두 만료, 소진 또는 환불된 회원은 종료, 어느 쪽에도 기록이 없는 회원은 확인 필요이다.
  * 기존 판매 회원과 이름, 연락처가 일치하는 단일 가입 회원은 한 번만 표시한다.
  * counts는 검색 조건에 해당하는 단계별 회원 수다.
  * @summary 이용권 상태별 회원 목록
@@ -3553,6 +3572,96 @@ export function useGetHistoricalMembers<TData = Awaited<ReturnType<typeof getHis
 
 
 
+
+export const getSaveHistoricalPassBalanceUrl = (id: number,) => {
+
+
+
+
+  return `/historical-members/${id}/pass-balance`
+}
+
+/**
+ * 활성 관리자가 확인한 기존 이용권의 만료일과 잔여 횟수를 등록하거나 수정한다. 만료일은 서울 날짜 기준으로 당일까지 유효하며, 가입 계정에 별도 발급한 이용권도 회원 분류에 포함한다.
+ * @summary 기존 회원의 이용권 잔여 정보 저장
+ */
+export const saveHistoricalPassBalance = async (id: number,
+    historicalPassBalance: HistoricalPassBalance, options?: Parameters<typeof apiRequest>[1]): Promise<void> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return apiRequest<void>(getSaveHistoricalPassBalanceUrl(id),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(historicalPassBalance)
+  }
+);}
+
+
+
+
+
+export const getSaveHistoricalPassBalanceMutationKey = () => ['saveHistoricalPassBalance'] as const;
+
+export const getSaveHistoricalPassBalanceMutationOptions = <TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveHistoricalPassBalance>>, TError,SaveHistoricalPassBalanceMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof saveHistoricalPassBalance>>, TError,SaveHistoricalPassBalanceMutationVariables, TContext> => {
+
+const mutationKey = getSaveHistoricalPassBalanceMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof saveHistoricalPassBalance>>, SaveHistoricalPassBalanceMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  saveHistoricalPassBalance(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SaveHistoricalPassBalanceMutationResult = NonNullable<Awaited<ReturnType<typeof saveHistoricalPassBalance>>>
+    export type SaveHistoricalPassBalanceMutationBody = HistoricalPassBalance
+    export type SaveHistoricalPassBalanceMutationError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse
+    export type SaveHistoricalPassBalanceMutationVariables = {id: number;data: HistoricalPassBalance}
+
+    /**
+ * @summary 기존 회원의 이용권 잔여 정보 저장
+ */
+export const useSaveHistoricalPassBalance = <TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveHistoricalPassBalance>>, TError,SaveHistoricalPassBalanceMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof saveHistoricalPassBalance>>,
+        TError,
+        SaveHistoricalPassBalanceMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSaveHistoricalPassBalanceMutationOptions(options), queryClient);
+    }
 
 export const getGetHistoricalSalesUrl = (params?: GetHistoricalSalesParams,) => {
   const normalizedParams = new URLSearchParams();
