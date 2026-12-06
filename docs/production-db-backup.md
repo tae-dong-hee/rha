@@ -38,6 +38,8 @@ journalctl -u rha-postgres-backup@full -u rha-postgres-backup@diff
 
 ## CloudWatch 외부 감시와 장애 문자
 
-운영 환경 파일에 `RHA_HEALTH_INSTANCE_ID=i-0f7d70096621fa386`를 지정하면 감시기가 서울 리전 `RHA/Production`의 `BackupMonitorHealthy` 지표에 분당 한 번 상태를 기록한다. 정상은 1, 백업이나 WAL 또는 DB 조회 장애는 0이다. 두 번의 점검 사이에 해소된 백업 장애도 다음 신호에 반영한다. 운영 인스턴스를 교체하면 환경 파일과 경보의 `InstanceId`를 함께 갱신한다.
+운영 환경 파일에 `RHA_HEALTH_INSTANCE_ID=i-0f7d70096621fa386`를 지정하면 감시기가 서울 리전 `RHA/Production`의 `BackupMonitorHealthy` 지표에 분당 한 번 상태를 기록한다. 정상은 1, 백업이나 WAL 경고는 0, DB 조회 장애는 -1이다. 여러 조건이 겹치면 가장 심각한 단계를 보낸다. 두 번의 점검 사이에 해소된 백업 장애도 다음 신호에 반영한다. 운영 인스턴스를 교체하면 환경 파일과 경보의 `InstanceId`를 함께 갱신한다.
 
-CloudWatch 경보 `rha-prod-backup-monitor`는 60초 최솟값이 1 미만이거나 감시 데이터가 끊기면 장애로 전환한다. 데이터 누락 시 이전 관측값을 평가할 수 있어 감지까지 몇 분 걸릴 수 있다. EventBridge 규칙 `rha-prod-backup-monitor-sms`가 이 경보의 ALARM 진입 시에만 SNS 주제 `rha-prod-db-incident-sms`로 짧은 문자를 전달한다. 여러 오류가 겹쳐 경보가 계속 ALARM인 동안에는 새 전환이 발생하지 않는다. 각 백업 장애와 복구의 세부 내역은 메일에서 확인한다. 신호 전송이 180초 이상 끊겼다가 재개되면 감시기가 전송 재개 메일을 보낸다.
+CloudWatch는 동일 지표의 60초 최솟값을 기준으로 세 단계를 판정한다. `rha-prod-backup-monitor`는 음수 또는 감시 신호 누락 시 장애, `rha-prod-backup-monitor-warning`은 최솟값이 0일 때 경고, `rha-prod-backup-monitor-normal`은 최솟값이 1일 때 정상이다. 신호 누락은 이전 관측값의 평가가 끝날 때까지 몇 분 걸릴 수 있다.
+
+EventBridge 규칙 `rha-prod-backup-monitor-sms`는 각 경보가 ALARM으로 **진입**할 때 해당 경보 설명을 짧은 문자로 SNS 주제 `rha-prod-db-incident-sms`에 전달한다. 정상 경보에서 ALARM은 정상 단계 진입을 뜻한다. 같은 단계가 계속되면 추가 전환이 생기지 않는다. 한 분 안에 여러 단계가 관측되면 가장 심각한 단계가 적용된다. 각 백업 장애와 복구의 세부 내역은 메일에서 확인한다. 신호 전송이 180초 이상 끊겼다가 재개되면 감시기가 전송 재개 메일을 보낸다.

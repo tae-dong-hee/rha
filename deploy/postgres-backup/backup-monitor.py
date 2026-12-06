@@ -63,7 +63,7 @@ def transition(db, kind, active, detail):
     if bool(previous and previous[0]) == active:
         return
     if active:
-        save(db, "last_incident", time.time())
+        save(db, "last_probe_failure" if kind == "probe" else "last_incident", time.time())
     db.execute("INSERT OR REPLACE INTO incident VALUES (?,?)", (kind, int(active)))
     enqueue(db, kind, active, detail)
 
@@ -132,11 +132,18 @@ def publish_health(db, profile):
     last_sent = value(db, "metric_last_sent")
     last_incident = value(db, "last_incident")
     new_incident = last_incident > value(db, "metric_last_incident")
-    if int(now // 60) == int(last_sent // 60) and not new_incident:
+    last_probe = value(db, "last_probe_failure")
+    new_probe = last_probe > value(db, "metric_last_probe")
+    if int(now // 60) == int(last_sent // 60) and not (new_incident or new_probe):
         return
-    active = db.execute("SELECT 1 FROM incident WHERE active=1 LIMIT 1").fetchone()
+    active = {kind for kind, in db.execute("SELECT kind FROM incident WHERE active=1")}
+    health = 1
+    if new_probe or "probe" in active:
+        health = -1
+    elif active or new_incident:
+        health = 0
     sample = {"MetricName": "BackupMonitorHealthy", "Unit": "Count",
-              "Value": int(not (active or new_incident)),
+              "Value": health,
               "Dimensions": [{"Name": "InstanceId", "Value": instance}]}
     try:
         subprocess.run(["aws", "cloudwatch", "put-metric-data", "--region", "ap-northeast-2",
@@ -149,6 +156,7 @@ def publish_health(db, profile):
     with db:
         save(db, "metric_last_sent", now)
         save(db, "metric_last_incident", last_incident)
+        save(db, "metric_last_probe", last_probe)
         if last_sent and now - last_sent >= 180:
             gap = int(now - last_sent)
             enqueue(db, "heartbeat", False, f"감시 신호 전송이 {gap}초 만에 재개됐습니다.")
