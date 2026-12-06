@@ -8,6 +8,7 @@
   },
   "scripts": {
     "test": "playwright test",
+    "test:timetable": "playwright test --config playwright.timetable.config.ts",
     "test:smoke": "playwright test tests/smoke.spec.ts",
     "report": "playwright show-report",
     "typecheck": "tsc --noEmit"

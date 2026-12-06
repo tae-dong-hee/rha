@@ -1,0 +1,192 @@
+import { expect, test, type Page } from "@playwright/test";
+
+const classes = [
+  {
+    title: "리포머 그룹 기초",
+    teacher: "이서윤알렉산드라",
+    members: [
+      "김봄",
+      "이하늘",
+      "박가을",
+      "서지우",
+      "오은별",
+      "한지민",
+      "송나래",
+      "정예진",
+      "최다니엘알렉산더",
+      "장유리",
+      "배소라",
+      "강푸른하늘",
+    ],
+  },
+  {
+    title: "체어 밸런스",
+    teacher: "김마리아엘리자베스",
+    members: ["이유진", "오다온", "한윤슬"],
+  },
+  {
+    title: "개인 기구 레슨",
+    teacher: "박도현Alexander",
+    members: ["최서연마리안느"],
+  },
+];
+
+const lessons = classes.map(({ title, teacher, members }, index) => ({
+  id: 811 + index,
+  title,
+  instructor: { id: [101, 107, 103][index], name: teacher },
+  room: { id: index + 1, name: "기구 " + (index + 1) + "실" },
+  lessonType: { id: 1, name: "필라테스", code: "PILATES" },
+  startAt: "2026-12-06T01:00:00Z",
+  endAt: "2026-12-06T01:50:00Z",
+  status: "PUBLISHED",
+  capacity: 12,
+  reservedCount: members.length,
+}));
+
+const reservations = classes.flatMap(({ members }, i) =>
+  members.map((name, j) => ({
+    id: lessons[i].id * 100 + j,
+    lesson: lessons[i],
+    member: { id: 100 * i + j + 1, name },
+    pass: { id: 1, name: "기구 이용권" },
+    status: "RESERVED",
+    createdAt: "2026-12-01T00:00:00Z",
+  })),
+);
+reservations.push({
+  ...reservations[0],
+  id: 99999,
+  status: "CANCELED",
+  member: { id: 501, name: "취소검증회원" },
+});
+
+async function serveFixtures(page: Page) {
+  await page.route("**/v1/**", async (route) => {
+    const url = new URL(route.request().url());
+    const path = url.pathname.split("/v1/")[1];
+    const pageNumber = Number(url.searchParams.get("page") ?? "1");
+    function paged(
+      content: unknown[],
+      totalPages = 1,
+      totalElements = content.length,
+    ) {
+      return {
+        content,
+        pageInfo: { page: pageNumber, size: 100, totalPages, totalElements },
+      };
+    }
+    let json: unknown = paged([]);
+    if (path === "auth/refresh") json = { accessToken: "test-session" };
+    if (path === "members/me") json = { id: 40, name: "관리자", role: "ADMIN" };
+    if (path === "notifications/unread-count") json = { unreadCount: 0 };
+    if (path === "lessons") json = paged(lessons);
+    if (path === "reservations") {
+      const content =
+        pageNumber === 1 ? reservations.slice(0, 6) : reservations.slice(6);
+      json = paged(content, 2, reservations.length);
+    }
+    for (const lesson of lessons) {
+      if (path === "lessons/" + lesson.id) json = lesson;
+      if (path === "lessons/" + lesson.id + "/reservations") {
+        json = paged(reservations.filter((r) => r.lesson.id === lesson.id));
+      }
+    }
+    await route.fulfill({ json });
+  });
+}
+
+// Check painted text fragments, including wrapped lines. textContent alone also passes for clipped names.
+function namesFit(row: Element) {
+  const bounds = row.getBoundingClientRect();
+  const cells = row.querySelectorAll(
+    ".admin-class-teacher, .admin-class-roster strong",
+  );
+  if (
+    cells.length !== 2 ||
+    bounds.left < -1 ||
+    bounds.right > window.innerWidth + 1
+  )
+    return false;
+  const fragments = Array.from(cells, (cell) => {
+    const range = document.createRange();
+    range.selectNodeContents(cell);
+    return Array.from(range.getClientRects()).filter((r) => r.width > 0);
+  });
+  for (const [index, rects] of fragments.entries()) {
+    const box = cells[index].getBoundingClientRect();
+    if (
+      !rects.length ||
+      rects.some(
+        (r) =>
+          r.left < Math.max(bounds.left, box.left) - 2 ||
+          r.right > Math.min(bounds.right, box.right) + 2 ||
+          r.top < Math.max(bounds.top, box.top) - 2 ||
+          r.bottom > Math.min(bounds.bottom, box.bottom) + 2,
+      )
+    )
+      return false;
+  }
+  return !fragments[0].some((a) =>
+    fragments[1].some(
+      (b) =>
+        Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1 &&
+        Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1,
+    ),
+  );
+}
+
+test("동시 수업의 강사와 예약 회원이 잘리지 않고 상세 명단과 일치한다", async ({
+  page,
+}) => {
+  await serveFixtures(page);
+  await page.clock.setFixedTime(new Date("2026-12-06T08:00:00+09:00"));
+  await page.goto("/");
+  await expect(page.getByRole("button", { name: /계정 메뉴/ })).toBeVisible();
+  const menu = page.getByRole("button", { name: /수업 조회/ });
+  if (!(await menu.isVisible()))
+    await page.getByRole("button", { name: "메뉴 열기" }).tap();
+  await menu.tap();
+  const week = page.getByRole("region", { name: "관리자 주간 시간표" });
+  const rows = week.locator(".admin-schedule-row");
+  await expect(rows).toHaveCount(classes.length);
+  await page.evaluate(() => document.fonts.ready);
+  await expect(week.getByText("동시 진행", { exact: true })).toHaveCount(
+    classes.length,
+  );
+  const colors = new Set<string>();
+  for (const lesson of classes) {
+    const row = rows.filter({ hasText: lesson.title });
+    await expect(row.locator(".admin-class-time b")).toHaveText("10:00");
+    await expect(row.locator(".admin-class-teacher")).toHaveText(
+      lesson.teacher,
+    );
+    await expect(row.locator(".admin-class-roster strong")).toHaveText(
+      lesson.members.join(", "),
+    );
+    expect(await row.evaluate(namesFit), lesson.title).toBe(true);
+    colors.add(
+      await row
+        .locator(".admin-class-teacher i")
+        .evaluate((dot) => getComputedStyle(dot).backgroundColor),
+    );
+    await row.tap();
+    await expect(row).toHaveAttribute("aria-pressed", "true");
+    await week.getByRole("button", { name: "수업 상세 보기" }).tap();
+    await expect(
+      page.getByRole("heading", { name: lesson.title, exact: true }).first(),
+    ).toBeVisible();
+    const roster = page.locator(".admin-lesson-roster");
+    for (const member of lesson.members)
+      await expect(
+        roster.getByText(member, { exact: true }).first(),
+      ).toBeVisible();
+    for (const other of classes.filter((c) => c !== lesson)) {
+      await expect(
+        roster.getByText(other.members[0], { exact: true }),
+      ).toHaveCount(0);
+    }
+    await page.getByRole("button", { name: "목록으로", exact: true }).tap();
+  }
+  expect(colors.size).toBe(classes.length);
+});
