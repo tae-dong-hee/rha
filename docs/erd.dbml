@@ -575,3 +575,6 @@ Table historical_sales {
   refund_amount bigint [note: '원본 부호 보존. 미기재는 NULL']
   indexes { (source_month, source_row) [unique] }
 }
+
+// member_directory 뷰는 회원 계정과 기존 판매 회원을 이름, 연락처로 연결한다.
+// 동일한 계정 후보가 여럿이면 별도 행으로 보존한다. 이용권 상태는 서울 날짜로 조회 시 계산한다.
