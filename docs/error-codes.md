@@ -58,6 +58,7 @@
 
 | 코드 | 의미 | 발생하는 API |
 |---|---|---|
+| `PASS_IMPORT_CONFLICT` | 기존 회원 식별 정보 또는 이용권 상태가 변경됨 | 기존 이용권 일괄 입력 |
 | `ABSENCE_HAS_RESERVATIONS` | 부재 기간에 예약이 있는 수업이 있어 승인할 수 없음 | `approveAbsence` |
 | `ABSENCE_PERIOD_OVERLAP` | 같은 강사의 승인 대기 또는 승인된 부재와 기간이 겹침 | `createAbsence` |
 | `ALREADY_RESERVED` | 이미 같은 수업을 예약 중 | `createReservation` |

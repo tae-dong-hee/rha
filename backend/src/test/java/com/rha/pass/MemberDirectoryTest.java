@@ -4,6 +4,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
 import java.time.LocalDate;
 import org.junit.jupiter.api.Test;
@@ -95,6 +96,39 @@ class MemberDirectoryTest extends PassTestSupport {
         saveBalance(token, 100, today(), 1).andExpect(status().isNotFound());
         saveBalance(memberToken(), 100, today(), 1).andExpect(status().isForbidden());
         saveBalance(instructorToken(), 100, today(), 1).andExpect(status().isForbidden());
+    }
+
+    @Test
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.NOT_SUPPORTED)
+    @org.springframework.test.context.jdbc.Sql(statements = "DELETE FROM historical_members WHERE name='예시' AND phone IN ('01010001111','01010002222')", executionPhase = org.springframework.test.context.jdbc.Sql.ExecutionPhase.AFTER_TEST_METHOD)
+    void 일괄_입력은_충돌하면_롤백하고_같은_파일은_중복_저장하지_않는다() throws Exception {
+        String token = adminToken();
+        long one = jdbc.queryForObject("INSERT INTO historical_members(name,phone) VALUES ('예시','01010001111') RETURNING id", Long.class);
+        long two = jdbc.queryForObject("INSERT INTO historical_members(name,phone) VALUES ('예시','01010002222') RETURNING id", Long.class);
+        String first = importRow(one, 5, "1111", 3);
+        String second = importRow(two, 6, "2222", 0);
+        bulk(token, first, importRow(two, 6, "1111", 0)).andExpect(status().isConflict());
+        listAt("/member-directory",token,"group","UNKNOWN","keyword","예시").andExpect(jsonPath("$.pageInfo.totalElements").value(2));
+        bulk(token, first, first).andExpect(status().isBadRequest());
+        bulk(memberToken(),first,second).andExpect(status().isForbidden());
+        bulk(token,first,second).andExpect(status().isOk()).andExpect(jsonPath("$.saved").value(2));
+        bulk(token,first,second).andExpect(status().isOk()).andExpect(jsonPath("$.unchanged").value(2));
+        bulk(token,importRow(one,5,"1111",0)).andExpect(status().isConflict());
+        for (String group : new String[]{"CURRENT","ENDED"}) {
+            listAt("/member-directory", token, "group",group,"keyword","예시").andExpect(jsonPath("$.pageInfo.totalElements").value(1));
+        }
+    }
+
+    private String importRow(long id, int row, String suffix, int count) {
+        return """
+                {"rowNumber":%d,"historicalId":%d,"name":"예시","phoneSuffix":"%s","endDate":"%s","remainingCount":%d}
+                """.formatted(row, id, suffix, today(), count);
+    }
+
+    private ResultActions bulk(String token, String... rows) throws Exception {
+        return mockMvc.perform(post("/historical-members/pass-balance-imports")
+                .header(HttpHeaders.AUTHORIZATION,"Bearer " + token).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"rows\":[" + String.join(",",rows) + "]}"));
     }
 
     private void assertGroup(String token, String group, long member, long historical) throws Exception {
