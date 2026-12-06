@@ -1,3 +1,6 @@
+import { CalendarDays } from "lucide-react";
+import { dateInSeoul, timeInSeoul } from "@/features/timetable/model";
+import "./notification-detail.css";
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -103,25 +106,85 @@ export function useNotificationDetail(role: UserRole, onNavigate: Navigate) {
         ]
       : null
     : selected && notificationDestination(role, selected);
+  const lesson = reservationLink ? reservation.data?.lesson : undefined;
+  const category = selected && (notificationCategories[selected.type] ?? "안내");
   const dialog = selected && (
     <Dialog
       dialog={{
         title: selected.title,
-        body: `${selected.message}\n\n분류: ${notificationCategories[selected.type] ?? "안내"}\n받은 시간: ${dateTime(selected.createdAt)}`,
-        action: destination ? "관련 페이지로 이동" : undefined,
-        actionVariant: "ghost",
+        body: selected.message,
+        action: destination
+          ? reservationLink
+            ? "수업 상세 보기"
+            : "관련 페이지로 이동"
+          : undefined,
       }}
       onClose={() => setSelected(null)}
       onConfirm={() => {
         if (destination) onNavigate(...destination);
       }}
     >
-      {reservationLink && reservation.isPending && (
-        <p className="menu-muted">관련 예약을 확인하는 중입니다.</p>
-      )}
-      {reservationLink && reservation.isError && (
-        <p className="menu-note">관련 예약을 조회할 수 없습니다. 예약 목록에서 확인해 주세요.</p>
-      )}
+      <article className="notification-detail">
+        <div className="notification-detail-meta">
+          <span>{category}</span>
+          <time dateTime={selected.createdAt}>받은 시간 {dateTime(selected.createdAt)}</time>
+        </div>
+        <p>{selected.message}</p>
+        {lesson && reservation.data && (
+          <div className="notification-lesson">
+            <div className="notification-lesson-title">
+              <CalendarDays
+                size={18}
+                aria-hidden
+              />
+              <strong>{lesson.title}</strong>
+            </div>
+            <dl>
+              <div>
+                <dt>예약 회원</dt>
+                <dd>{reservation.data.member.name}</dd>
+              </div>
+              <div>
+                <dt>수업 시간</dt>
+                <dd>
+                  {dateTime(lesson.startAt)} ~{" "}
+                  {dateInSeoul(lesson.startAt) === dateInSeoul(lesson.endAt)
+                    ? timeInSeoul(lesson.endAt)
+                    : dateTime(lesson.endAt)}
+                </dd>
+              </div>
+              {lesson.instructor && (
+                <div>
+                  <dt>담당 강사</dt>
+                  <dd>{lesson.instructor.name}</dd>
+                </div>
+              )}
+              {lesson.room && (
+                <div>
+                  <dt>수업 장소</dt>
+                  <dd>{lesson.room.name}</dd>
+                </div>
+              )}
+            </dl>
+          </div>
+        )}
+        {reservationLink && reservation.isPending && (
+          <p
+            role="status"
+            className="menu-muted"
+          >
+            관련 예약을 확인하는 중입니다.
+          </p>
+        )}
+        {reservationLink && reservation.isError && (
+          <p
+            role="status"
+            className="menu-note"
+          >
+            관련 예약을 조회할 수 없습니다.
+          </p>
+        )}
+      </article>
     </Dialog>
   );
 

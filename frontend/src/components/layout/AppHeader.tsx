@@ -2,7 +2,7 @@ import { NotificationBell } from "./NotificationBell";
 import { useRef } from "react";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
+
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -33,9 +33,18 @@ function AppHeader({
       <div className="app-header-location">{location}</div>
       <Button
         variant="ghost"
+        aria-label={`알림함, 읽지 않은 알림 ${unreadCount}건`}
         onClick={onNotificationClick}
       >
-        알림 <Badge variant="outline">{unreadCount}</Badge>
+        알림
+        {unreadCount > 0 && (
+          <span
+            className="notification-unread-count"
+            aria-hidden
+          >
+            {unreadCount > 99 ? "99+" : unreadCount}
+          </span>
+        )}
       </Button>
       <NotificationBell userId={userId} />
       <DropdownMenu>

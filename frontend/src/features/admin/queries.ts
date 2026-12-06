@@ -39,11 +39,15 @@ export function useAllLessons(params: api.GetLessonsParams = {}, enabled = true)
   );
 }
 
-export function useAllReservations(params: api.GetReservationsParams = {}, enabled = true) {
+export function useAllReservations(
+  params: api.GetReservationsParams = {},
+  enabled = true,
+  refetchInterval?: number,
+) {
   return useAllPages<api.ReservationPageResponse>(
     api.useGetReservationsInfinite<InfiniteData<api.ReservationPageResponse, number | undefined>>(
       { ...params, size: 100 },
-      { query: { ...paging, enabled } },
+      { query: { ...paging, enabled, refetchInterval } },
     ),
   );
 }

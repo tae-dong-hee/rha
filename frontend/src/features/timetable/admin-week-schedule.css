@@ -1,0 +1,223 @@
+@layer components {
+  .admin-week {
+    display: grid;
+    min-width: 0;
+    gap: 1rem;
+  }
+  .admin-week-title,
+  .admin-day > header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  .admin-week-title h2 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: -0.035em;
+  }
+  .admin-week-title button {
+    padding: 0.3rem 0.7rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--muted-foreground);
+    font-size: 0.85rem;
+  }
+  .admin-week-title button[aria-pressed="true"] {
+    background: var(--primary);
+    color: var(--primary-foreground);
+  }
+  .admin-week-days {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--card);
+  }
+  .admin-week-days button {
+    padding: 0.65rem 0.3rem;
+    display: grid;
+    justify-items: center;
+    gap: 0.2rem;
+    font-size: 0.85rem;
+    border-inline-start: 1px solid var(--border);
+  }
+  .admin-week-days button:first-child {
+    border: 0;
+  }
+  .admin-week-days b {
+    font-size: 1rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .admin-week-days small,
+  .admin-day header > span {
+    color: var(--muted-foreground);
+    font-size: 0.78rem;
+  }
+  .admin-week-days button[data-today="true"] {
+    box-shadow: inset 0 -3px var(--primary);
+  }
+  .admin-week-days button:is(:hover, [aria-pressed="true"]) {
+    background: var(--accent);
+  }
+  .admin-week button:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -3px;
+  }
+  .admin-day {
+    min-width: 0;
+    background: var(--card);
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+  .admin-day > header {
+    padding: 0.9rem 1rem;
+    background: var(--accent);
+  }
+  .admin-day h3 {
+    font-weight: 700;
+    font-size: 1.05rem;
+  }
+  .admin-day h3 span {
+    font-size: 0.85rem;
+    margin-left: 0.35rem;
+  }
+  .admin-week-columns,
+  .admin-schedule-row {
+    display: grid;
+    grid-template-columns: 6rem minmax(9rem, 1fr) minmax(6rem, 0.55fr) minmax(10rem, 1.15fr) 1rem;
+    align-items: center;
+    column-gap: 1rem;
+    padding: 0.9rem 1rem;
+    width: 100%;
+    text-align: left;
+  }
+  .admin-week-columns {
+    padding-block: 0.45rem;
+    color: var(--muted-foreground);
+    font-size: 0.75rem;
+  }
+  .admin-schedule-entry {
+    border-top: 1px solid var(--border);
+  }
+  .admin-schedule-entry[data-selected="true"],
+  .admin-schedule-row:hover {
+    background: var(--muted);
+  }
+  .admin-schedule-row {
+    min-height: 5rem;
+    font-size: 0.9rem;
+    cursor: pointer;
+  }
+  .admin-class-time,
+  .admin-class-info,
+  .admin-class-roster {
+    display: grid;
+    gap: 0.2rem;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .admin-class-time {
+    font-variant-numeric: tabular-nums;
+  }
+  .admin-class-time b {
+    font-size: 1rem;
+  }
+  .admin-class-time span,
+  .admin-class-info > span,
+  .admin-class-roster > span,
+  .admin-class-arrow {
+    color: var(--muted-foreground);
+    font-size: 0.8rem;
+  }
+  .admin-class-time small {
+    color: var(--primary);
+    font-size: 0.7rem;
+  }
+  .admin-class-info > span,
+  .admin-class-roster > span,
+  .admin-class-teacher {
+    display: inline-flex;
+    gap: 0.35rem;
+    align-items: center;
+  }
+  .admin-class-teacher {
+    width: fit-content;
+    max-width: 100%;
+    padding: 0.2rem 0.55rem;
+    font-weight: 600;
+    border-radius: var(--radius);
+    background: color-mix(in srgb, var(--lesson-color) 13%, var(--card));
+    overflow-wrap: anywhere;
+  }
+  .admin-class-teacher i {
+    flex: none;
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 50%;
+    background: var(--lesson-color);
+  }
+  .admin-class-roster strong {
+    font-weight: 500;
+  }
+  .admin-class-actions {
+    display: flex;
+    justify-content: flex-end;
+    padding: 0 1rem 0.7rem;
+  }
+  .admin-week-empty,
+  .admin-week-error {
+    padding: 1rem;
+    font-size: 0.9rem;
+    color: var(--muted-foreground);
+  }
+  @media (max-width: 900px) {
+    .admin-week-columns {
+      display: none;
+    }
+    .admin-schedule-row {
+      grid-template-columns: 4rem minmax(0, 1fr) auto;
+      gap: 0.45rem 0.65rem;
+    }
+    .admin-class-time {
+      grid-column: 1;
+      grid-row: 1 / 3;
+      align-self: start;
+    }
+    .admin-class-info {
+      grid-column: 2;
+      grid-row: 1;
+    }
+    .admin-class-teacher {
+      grid-column: 3;
+      grid-row: 1;
+    }
+    .admin-class-roster {
+      grid-column: 2 / 4;
+      grid-row: 2;
+    }
+    .admin-class-arrow {
+      display: none;
+    }
+  }
+  @media (max-width: 480px) {
+    .admin-schedule-row {
+      grid-template-columns: 3.3rem minmax(0, 1fr);
+      padding: 0.8rem;
+    }
+    .admin-class-teacher {
+      grid-column: 2;
+      grid-row: 2;
+      justify-self: start;
+    }
+    .admin-class-roster {
+      grid-column: 2;
+      grid-row: 3;
+    }
+    .admin-week-days button > span {
+      display: grid;
+    }
+  }
+}

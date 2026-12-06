@@ -1,6 +1,6 @@
 import { currentTime } from "@/api/runtime";
 import { useState, type ReactNode } from "react";
-import { Eye } from "lucide-react";
+import { NotificationFeed } from "./NotificationFeed";
 import * as api from "@/api/generated/api";
 import { PaginatedList } from "@/components/ui/PaginatedList";
 import type { Screen } from "@/app/routes";
@@ -18,7 +18,6 @@ import {
 } from "@/components/ui/table";
 import {
   getDashboardSnapshot,
-  seoulDate,
   seoulTime,
   type DashboardData,
   type DashboardLesson,
@@ -31,7 +30,6 @@ import {
   NOTIFICATION_POLL_MS,
   useNotificationDetail,
 } from "@/features/member/pages/NotificationDetail";
-import { QueryState } from "@/features/admin/AdminUI";
 import { AttendanceActions, type RecordAttendance } from "../instructor/AttendanceActions";
 import { attendanceRestriction } from "../instructor/model";
 import "./dashboard.css";
@@ -82,66 +80,6 @@ function DashboardEmpty({ title, description }: { title: string; description: st
   );
 }
 
-function NotificationList({
-  items,
-  detail,
-}: {
-  items: api.Notification[];
-  detail: ReturnType<typeof useNotificationDetail>;
-}) {
-  return items.length ? (
-    <div
-      className="dashboard-notification-scroll"
-      role="region"
-      aria-label="최근 알림 목록"
-      tabIndex={0}
-    >
-      <ul className="dashboard-short-list dashboard-dated-list">
-        {items.map((item) => (
-          <li key={item.id}>
-            <h3>
-              <button
-                type="button"
-                className="dashboard-list-title-button"
-                onClick={() => void detail.open(item)}
-              >
-                {item.title}
-              </button>
-            </h3>
-            <time
-              className="dashboard-list-date"
-              dateTime={item.createdAt}
-            >
-              <span>{seoulDate(item.createdAt)}</span>
-              <span>{seoulTime(item.createdAt)}</span>
-            </time>
-            <div className="dashboard-row-actions">
-              <StatusBadge
-                domain="notification"
-                status={item.read ? "READ" : "UNREAD"}
-              />
-              <Button
-                variant="outline"
-                size="icon-sm"
-                aria-label={`${item.title} 알림 바로 보기`}
-                title="알림 바로 보기"
-                onClick={() => void detail.open(item)}
-              >
-                <Eye aria-hidden="true" />
-              </Button>
-            </div>
-          </li>
-        ))}
-      </ul>
-    </div>
-  ) : (
-    <DashboardEmpty
-      title="새로운 알림이 없습니다"
-      description="새 알림이 도착하면 여기에서 확인할 수 있습니다."
-    />
-  );
-}
-
 export function DashboardPage({
   user,
   data,
@@ -151,15 +89,6 @@ export function DashboardPage({
   empty = false,
 }: Props) {
   const snapshot = getDashboardSnapshot(data, user, currentTime());
-  const notificationQuery = api.useGetMyNotifications(
-    { page: 1, size: 100 },
-    {
-      query: {
-        enabled: screen === "home" && user.role !== "MEMBER" && !empty,
-        refetchInterval: NOTIFICATION_POLL_MS,
-      },
-    },
-  );
   const unreadQuery = api.useGetMyUnreadNotificationCount({
     query: {
       enabled: screen === "home" && user.role !== "MEMBER" && !empty,
@@ -167,7 +96,6 @@ export function DashboardPage({
     },
   });
   const detail = useNotificationDetail(user.role, onNavigate);
-  const recentNotifications = empty ? [] : (notificationQuery.data?.content ?? []);
   const member = user.role === "MEMBER";
   const admin = user.role === "ADMIN";
   const [selectedLessonId, setSelectedLessonId] = useState<number | null>(null);
@@ -506,21 +434,23 @@ export function DashboardPage({
       target: "attendance-overview" as const,
       id: admin ? undefined : snapshot.todayLessons[0]?.id,
     },
-    {
-      label: admin ? "부재 승인 대기" : "출결 처리 대기",
-      value: `${admin ? snapshot.absences.length : snapshot.attendancePending}건`,
-      target: (admin ? "absence-requests" : "attendance") as Screen,
-      id: admin
-        ? undefined
-        : snapshot.todayLessons.find((lesson) =>
-            snapshot.reservations.some(
-              (reservation) =>
-                reservation.lessonId === lesson.id &&
-                reservation.status === "RESERVED" &&
-                Date.parse(lesson.endAt) <= Date.parse(currentTime()),
-            ),
-          )?.id,
-    },
+    ...(admin
+      ? []
+      : [
+          {
+            label: "출결 처리 대기",
+            value: `${snapshot.attendancePending}건`,
+            target: "attendance" as Screen,
+            id: snapshot.todayLessons.find((lesson) =>
+              snapshot.reservations.some(
+                (reservation) =>
+                  reservation.lessonId === lesson.id &&
+                  reservation.status === "RESERVED" &&
+                  Date.parse(lesson.endAt) <= Date.parse(currentTime()),
+              ),
+            )?.id,
+          },
+        ]),
     {
       label: "읽지 않은 알림",
       value: `${empty ? 0 : (unreadQuery.data?.unreadCount ?? 0)}건`,
@@ -528,7 +458,10 @@ export function DashboardPage({
     },
   ];
   return (
-    <div className="dashboard-page">
+    <div
+      className="dashboard-page"
+      data-admin={admin}
+    >
       <div className="dashboard-heading">
         <h1>{admin ? "오늘의 센터 운영" : "오늘의 담당 수업"}</h1>
       </div>
@@ -586,35 +519,32 @@ export function DashboardPage({
           {lessonList(snapshot.todayLessons, true)}
         </DashboardPanel>
         <div className="dashboard-side">
-          <DashboardPanel
-            title={admin ? "부재 승인 대기" : "내 부재 승인 대기"}
-            action={
-              <Button
-                variant="ghost"
-                onClick={() => onNavigate("absence-requests")}
-              >
-                전체 보기
-              </Button>
-            }
-          >
-            {absenceList}
-          </DashboardPanel>
+          {!admin && (
+            <DashboardPanel
+              title="내 부재 승인 대기"
+              action={
+                <Button
+                  variant="ghost"
+                  onClick={() => onNavigate("absence-requests")}
+                >
+                  전체 보기
+                </Button>
+              }
+            >
+              {absenceList}
+            </DashboardPanel>
+          )}
           <DashboardPanel
             title="최근 알림"
             action={notificationAction}
           >
             {empty ? (
-              <NotificationList
-                items={[]}
-                detail={detail}
+              <DashboardEmpty
+                title="새로운 알림이 없습니다"
+                description="새 알림이 도착하면 여기에서 확인할 수 있습니다."
               />
             ) : (
-              <QueryState query={notificationQuery}>
-                <NotificationList
-                  items={recentNotifications}
-                  detail={detail}
-                />
-              </QueryState>
+              <NotificationFeed onOpen={detail.open} />
             )}
           </DashboardPanel>
         </div>

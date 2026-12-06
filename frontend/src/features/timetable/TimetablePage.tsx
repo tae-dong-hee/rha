@@ -4,6 +4,7 @@ import {
   useAllRooms,
   useAllMyReservations,
 } from "@/features/admin/queries";
+import { AdminWeekSchedule } from "./AdminWeekSchedule";
 import { LessonEditor } from "@/features/admin/LessonPages";
 import type { Values } from "@/features/admin/AdminUI";
 import {
@@ -333,7 +334,7 @@ function Schedule({
   view,
 }: ScheduleProps & { lessons: Lesson[] }) {
   const client = useQueryClient();
-  const instructorColors = useInstructorColors();
+  const savedColors = useInstructorColors();
   const reserve = useCreateReservation();
   const catalogTypes = useAllLessonTypes();
   const catalogRooms = useAllRooms();
@@ -366,6 +367,18 @@ function Schedule({
   const instructorOptions = [
     ...new Map(lessons.map((lesson) => [lesson.instructor.id, lesson.instructor])).values(),
   ].sort((a, b) => a.name.localeCompare(b.name, "ko"));
+  const instructorColors = { ...savedColors };
+  const usedColors = new Set(Object.values(savedColors));
+  for (const id of instructorOptions.map((item) => item.id).sort((a, b) => a - b)) {
+    if (instructorColors[id]) continue;
+    let color = fallbackInstructorColor(id);
+    for (let offset = 1; usedColors.has(color) && offset < 6; offset++) {
+      color = fallbackInstructorColor(id + offset);
+    }
+    if (usedColors.has(color)) color = `hsl(${(id * 137.508) % 360} 55% 42%)`;
+    instructorColors[id] = color;
+    usedColors.add(color);
+  }
   const selected = visibleRows.find((lesson) => lesson.id === selectedId);
   const dates = Array.from({ length: 7 }, (_, i) => shiftDate(start, i));
   const days = dates.map((date) => layoutDayItems(visibleRows, date));
@@ -632,6 +645,16 @@ function Schedule({
             description="다른 주를 선택하거나 수업 유형·범위·룸을 변경해 주세요."
           />
         </MenuPanel>
+      ) : user.role === "ADMIN" && view === "calendar" && !editing ? (
+        <AdminWeekSchedule
+          start={start}
+          today={today}
+          lessons={visibleRows}
+          colors={instructorColors}
+          selectedId={selectedId}
+          onSelect={onSelect}
+          onDetail={(id) => onNavigate("admin-lesson-detail", id)}
+        />
       ) : (
         <div
           ref={layoutRef}

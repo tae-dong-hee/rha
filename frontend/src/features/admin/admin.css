@@ -338,7 +338,8 @@
     background: transparent;
   }
   .admin-notification-summary.is-unread .admin-notification-indicator {
-    background: var(--warning);
+    background: var(--destructive);
+    box-shadow: 0 0 0 3px var(--destructive-soft);
   }
   .admin-notification-type-filters legend {
     margin-bottom: 0;
