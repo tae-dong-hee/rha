@@ -12,7 +12,7 @@ import { Badge } from "@/components/ui/badge";
 import { Pagination } from "@/components/ui/Pagination";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { DataTable, Facts, Filters, QueryState, dateTime, money } from "./AdminUI";
+import { DataTable, Filters, QueryState, dateTime, money } from "./AdminUI";
 
 const pageSize = 25;
 
@@ -50,7 +50,7 @@ function HistoricalMembers() {
   const query = useGetHistoricalMembers({ page, size: pageSize, keyword: search });
   if (selected)
     return (
-      <MemberLedger
+      <HistoricalSales
         member={selected}
         onBack={() => setSelected(null)}
       />
@@ -92,79 +92,38 @@ function HistoricalMembers() {
   );
 }
 
-function HistoricalSales() {
+function HistoricalSales({ member, onBack }: { member?: HistoricalMember; onBack?: () => void }) {
   const [page, setPage] = useState(1);
-  const query = useGetHistoricalSales({ page, size: pageSize });
-  const data = query.data;
-  return (
-    <QueryState query={query}>
-      {data && (
-        <Facts
-          items={[
-            ["판매 건수", `${data.pageInfo.totalElements}건`],
-            ["결제액 합계", money(data.paymentTotal)],
-            ["기재된 환불지급액 합계", money(Math.abs(data.refundTotal))],
-          ]}
-        />
-      )}
-      <DataTable
-        rows={data?.content ?? []}
-        pageInfo={data?.pageInfo}
-        onPage={setPage}
-        columns={[
-          { label: "결제일시", render: (r) => dateTime(r.paidAt) },
-          { label: "회원명", render: (r) => r.name },
-          { label: "연락처", render: (r) => displayPhone(r.phone) },
-          { label: "상품", render: (r) => r.product },
-          { label: "판매상태", render: (r) => r.status },
-          { label: "결제분류", render: (r) => r.category },
-          { label: "결제수단", render: (r) => r.method },
-          {
-            label: "결제액",
-            money: true,
-            render: (r) => (r.paymentAmount == null ? "미기재" : money(r.paymentAmount)),
-          },
-          {
-            label: "환불지급액",
-            money: true,
-            render: (r) => (r.refundAmount == null ? "미기재" : money(r.refundAmount)),
-          },
-          { label: "판매번호", render: (r) => r.saleNumber },
-          { label: "원본 위치", render: (r) => `${r.sourceMonth} / ${r.sourceRow}행` },
-        ]}
-      />
-    </QueryState>
-  );
-}
-
-function MemberLedger({ member, onBack }: { member: HistoricalMember; onBack: () => void }) {
-  const [page, setPage] = useState(1);
-  const query = useGetHistoricalSales({ memberId: member.id, page, size: pageSize });
+  const query = useGetHistoricalSales({ memberId: member?.id, page, size: pageSize });
   const data = query.data;
   return (
     <section
-      aria-label="회원별 판매내역"
+      aria-label={member ? "회원별 판매내역" : "전체 판매내역"}
       className="grid min-w-0 gap-5 pt-2"
     >
-      <Button
-        variant="ghost"
-        size="sm"
-        className="justify-self-start text-muted-foreground"
-        onClick={onBack}
-      >
-        <ArrowLeft aria-hidden="true" /> 기존 회원 목록으로
-      </Button>
+      {onBack && (
+        <Button
+          variant="ghost"
+          size="sm"
+          className="justify-self-start text-muted-foreground"
+          onClick={onBack}
+        >
+          <ArrowLeft aria-hidden="true" /> 기존 회원 목록으로
+        </Button>
+      )}
       <Card className="gap-0 py-0">
-        <header className="grid gap-2 border-b bg-muted/40 px-5 py-5 sm:px-6">
-          <h2 className="text-xl font-semibold tracking-tight">{member.name} 판매내역</h2>
-          <div className="flex items-center gap-2 text-sm text-muted-foreground">
-            <Phone
-              aria-hidden="true"
-              className="size-3.5"
-            />
-            {displayPhone(member.phone)}
-          </div>
-        </header>
+        {member && (
+          <header className="grid gap-2 border-b bg-muted/40 px-5 py-5 sm:px-6">
+            <h2 className="text-xl font-semibold tracking-tight">{member.name} 판매내역</h2>
+            <div className="flex items-center gap-2 text-sm text-muted-foreground">
+              <Phone
+                aria-hidden="true"
+                className="size-3.5"
+              />
+              {displayPhone(member.phone)}
+            </div>
+          </header>
+        )}
         <QueryState query={query}>
           {data && (
             <dl className="grid grid-cols-1 gap-4 px-5 py-5 min-[420px]:grid-cols-2 sm:px-6">
@@ -195,14 +154,19 @@ function MemberLedger({ member, onBack }: { member: HistoricalMember; onBack: ()
               {data.pageInfo.totalElements}건
             </span>
           </h3>
-          <Card className="gap-0 divide-y py-0">
-            {data.content.map((sale) => (
-              <SaleEntry
-                key={sale.id}
-                sale={sale}
-              />
-            ))}
-          </Card>
+          {data.content.length === 0 ? (
+            <p className="text-sm text-muted-foreground">표시할 판매내역이 없습니다.</p>
+          ) : (
+            <Card className="gap-0 divide-y py-0">
+              {data.content.map((sale) => (
+                <SaleEntry
+                  key={sale.id}
+                  sale={sale}
+                  showMember={!member}
+                />
+              ))}
+            </Card>
+          )}
           {data.pageInfo.totalPages > 1 && (
             <Pagination
               page={page}
@@ -217,19 +181,27 @@ function MemberLedger({ member, onBack }: { member: HistoricalMember; onBack: ()
   );
 }
 
-function SaleEntry({ sale }: { sale: HistoricalSale }) {
+function SaleEntry({ sale, showMember }: { sale: HistoricalSale; showMember: boolean }) {
   const isPayout = sale.refundAmount !== null;
   const amount = isPayout ? sale.refundAmount : sale.paymentAmount;
   return (
     <details className="group/entry">
       <summary className="grid cursor-pointer list-none grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 px-5 py-4 hover:bg-muted/40 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring sm:grid-cols-[minmax(0,1fr)_auto_auto] sm:px-6 [&::-webkit-details-marker]:hidden">
         <div className="grid min-w-0 gap-1.5">
-          <time
-            className="text-xs text-muted-foreground tabular-nums"
-            dateTime={sale.paidAt}
-          >
-            {dateTime(sale.paidAt)}
-          </time>
+          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-xs text-muted-foreground">
+            {showMember && (
+              <span className="inline-flex flex-wrap items-baseline gap-x-2">
+                <span className="text-sm font-semibold text-foreground">{sale.name}</span>
+                <span className="tabular-nums">{displayPhone(sale.phone)}</span>
+              </span>
+            )}
+            <time
+              className="text-xs text-muted-foreground tabular-nums"
+              dateTime={sale.paidAt}
+            >
+              {dateTime(sale.paidAt)}
+            </time>
+          </div>
           <strong className="break-words text-base font-semibold">{sale.product}</strong>
           <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
             <Badge variant="secondary">{sale.status}</Badge>
