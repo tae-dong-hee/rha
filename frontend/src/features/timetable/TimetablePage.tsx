@@ -391,28 +391,21 @@ function Schedule({
     if (view !== "calendar" || !layout) return;
     const scroll = layout.querySelector<HTMLElement>(".timetable-scroll");
     const header = layout.querySelector<HTMLElement>(".timetable-header");
-    const content = layout.closest<HTMLElement>(".content");
-    const footer = content?.parentElement?.querySelector<HTMLElement>(".app-footer");
-    if (!scroll || !header || !content) return;
+    const workspace = layout.closest<HTMLElement>(".lesson-workspace");
+    const tab = layout.closest<HTMLElement>('[role="tabpanel"]');
+    const toolbar = tab?.querySelector(".timetable-main-toolbar");
+    if (!scroll || !header || !workspace || !tab) return;
     const fitHours = () => {
       const styles = getComputedStyle(layout);
       const token = (name: string) => Number.parseFloat(styles.getPropertyValue(name));
-      const contentBottom = Number.parseFloat(getComputedStyle(content).paddingBottom);
-      const scrollBorder =
-        Number.parseFloat(getComputedStyle(scroll).borderTopWidth) +
-        Number.parseFloat(getComputedStyle(scroll).borderBottomWidth);
-      const available =
-        window.innerHeight -
-        (scroll.getBoundingClientRect().top + window.scrollY) -
-        header.offsetHeight -
-        contentBottom -
-        (footer?.offsetHeight ?? 0) -
-        scrollBorder -
-        token("--timetable-fit-bottom-gap");
-      const hourHeight = Math.min(
-        token("--timetable-fit-hour-max"),
-        Math.max(token("--timetable-fit-hour-min"), Math.floor(available / hours.length)),
-      );
+      const top =
+        scroll.getBoundingClientRect().top -
+        workspace.getBoundingClientRect().top +
+        workspace.scrollTop +
+        tab.scrollTop;
+      const borders = scroll.offsetHeight - scroll.clientHeight;
+      const available = workspace.clientHeight - top - header.offsetHeight - borders;
+      const hourHeight = Math.max(token("--timetable-fit-hour-min"), available / hours.length);
       const value = `${hourHeight}px`;
       if (layout.style.getPropertyValue("--timetable-hour-height") !== value)
         layout.style.setProperty("--timetable-hour-height", value);
@@ -420,12 +413,11 @@ function Schedule({
     };
     fitHours();
     const observer = new ResizeObserver(fitHours);
-    observer.observe(layout.closest(".timetable-page") ?? layout);
-    window.addEventListener("resize", fitHours);
-    return () => {
-      observer.disconnect();
-      window.removeEventListener("resize", fitHours);
-    };
+    observer.observe(workspace);
+    if (toolbar) observer.observe(toolbar);
+    const viewHeader = workspace.querySelector(".lesson-view-header");
+    if (viewHeader) observer.observe(viewHeader);
+    return () => observer.disconnect();
   });
   const lessonTypes = [
     ...new Map(
