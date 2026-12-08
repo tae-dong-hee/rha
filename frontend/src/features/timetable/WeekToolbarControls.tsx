@@ -1,11 +1,13 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { Dialog } from "@/components/ui/Dialog";
 import { Button } from "@/components/ui/button";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { MonthPicker } from "@/components/ui/month-picker";
 import { shiftDate } from "./model";
 
 export function WeekToolbarControls({
+  compact = false,
   monthId,
   date,
   start,
@@ -15,6 +17,7 @@ export function WeekToolbarControls({
   navigationPrefix,
   navigationSuffix,
 }: {
+  compact?: boolean;
   monthId: string;
   date: string;
   start: string;
@@ -24,6 +27,7 @@ export function WeekToolbarControls({
   navigationPrefix?: ReactNode;
   navigationSuffix?: ReactNode;
 }) {
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const dayLabel = (value: string) => value.slice(5).replace("-", ".");
   const navigation = (
     <div className="timetable-main-navigation">
@@ -56,7 +60,7 @@ export function WeekToolbarControls({
           <ChevronRight aria-hidden="true" />
         </Button>
       </div>
-      {!filters && navigationSuffix}
+      {!compact && !filters && navigationSuffix}
     </div>
   );
   const monthControls = (
@@ -86,6 +90,34 @@ export function WeekToolbarControls({
     </div>
   );
 
+  if (compact) {
+    return (
+      <div className="timetable-compact-controls">
+        <span className="timetable-period">
+          {dayLabel(start)} – {dayLabel(shiftDate(start, 6))}
+        </span>
+        {navigation}
+        <Button
+          variant="outline"
+          onClick={() => setFiltersOpen(true)}
+        >
+          조회 설정
+        </Button>
+        {filtersOpen && (
+          <Dialog
+            dialog={{ title: "시간표 조회 설정", body: "조회 월과 필터 선택" }}
+            onClose={() => setFiltersOpen(false)}
+          >
+            <div className="menu-stack">
+              {monthControls}
+              {filters}
+              {navigationSuffix}
+            </div>
+          </Dialog>
+        )}
+      </div>
+    );
+  }
   return (
     <div className="timetable-main-controls">
       {filters ? (

@@ -723,3 +723,56 @@
     overflow: auto;
   }
 }
+
+.timetable-compact-controls {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-control);
+  flex-wrap: wrap;
+}
+.timetable-compact-controls .timetable-main-navigation {
+  margin: 0;
+}
+.lesson-workspace[data-compact="true"] .lesson-views > [role="tabpanel"]:has(> .timetable-page) {
+  overflow: hidden;
+}
+.lesson-workspace[data-compact="true"] .timetable-page {
+  min-height: 0;
+  flex: 1 1 0;
+}
+.lesson-workspace[data-compact="true"] .timetable-layout {
+  height: auto;
+  min-height: 0;
+  flex: 1 1 0;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  align-items: stretch;
+}
+.lesson-workspace[data-compact="true"]
+  :is(.timetable-scroll, .timetable-list-panel [data-slot="table-container"]) {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.lesson-workspace[data-compact="true"] .timetable-list-panel,
+.lesson-workspace[data-compact="true"] .timetable-list-panel > [data-slot="card-content"],
+.lesson-workspace[data-compact="true"] .paginated-list {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1;
+}
+.lesson-workspace[data-compact="true"] .timetable-list-panel [data-slot="table-container"] {
+  flex: 1;
+  max-height: none;
+}
+@media (max-height: 520px) {
+  .lesson-workspace[data-compact="true"] .timetable-list-panel > .menu-panel-heading {
+    padding-block: var(--space-tight);
+    min-height: 0;
+  }
+  .lesson-workspace[data-compact="true"] .paginated-list > .menu-pagination {
+    padding-block: var(--space-tight);
+  }
+}

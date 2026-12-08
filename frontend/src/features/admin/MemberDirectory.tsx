@@ -79,7 +79,7 @@ export function MemberDirectory({
           </TabsList>
           <TabsContent
             value={group}
-            className="grid min-w-0 gap-5 pt-2"
+            className="member-directory-results grid min-w-0 gap-5 pt-2"
           >
             {group === "UNKNOWN" && (
               <p className="text-sm text-muted-foreground">

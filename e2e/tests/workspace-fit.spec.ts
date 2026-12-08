@@ -63,3 +63,48 @@ for (const role of ["MEMBER", "INSTRUCTOR", "ADMIN"]) {
     }
   });
 }
+
+for (const role of ["MEMBER", "INSTRUCTOR"]) {
+  test(`${role} 태블릿과 휴대폰에서 수업 목록 끝까지 탭을 고정한다`, async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.clock.setFixedTime(new Date("2026-12-06T08:00:00+09:00"));
+    const lessons = Array.from({ length: 30 }, (_, index) => ({
+      id: index + 1, title: `수업 ${index + 1}`, status: "PUBLISHED",
+      startAt: "2026-12-06T01:00:00Z", endAt: "2026-12-06T01:50:00Z",
+      instructor: { id: 40, name: "강사" }, room: { id: 1, name: "1호" },
+      lessonType: { id: 1, code: "PILATES", name: "기구" }, capacity: 5, reservedCount: 0,
+    }));
+    await page.route("**/v1/**", async (route) => {
+      const path = new URL(route.request().url()).pathname.split("/v1/")[1];
+      const responses: Record<string, unknown> = {
+        "auth/refresh": { accessToken: "layout-test" },
+        "members/me": { id: 40, name: "검증", role },
+        "notifications/unread-count": { unreadCount: 0 },
+      };
+      const content = path === "lessons" ? lessons : [];
+      await route.fulfill({ json: responses[path] ?? {
+        content, pageInfo: { page: 1, size: 100, totalPages: 1, totalElements: content.length },
+      } });
+    });
+    await page.goto("/");
+    await page.getByRole("navigation").getByRole("button", { name: "수업", exact: true }).click();
+    const tab = page.getByRole("tab", { name: "목록", exact: true });
+    await tab.click();
+    const panel = page.locator(".timetable-list-panel");
+    const rows = panel.locator('[data-slot="table-container"]');
+    await panel.getByRole("button", { name: "다음" }).click();
+    await panel.getByRole("button", { name: "다음" }).click();
+    await expect(rows.locator("tbody tr")).toHaveCount(10);
+    for (const [width, height] of [[834, 1112], [390, 844], [844, 390]]) {
+      await page.setViewportSize({ width, height });
+      await expect.poll(() => panel.evaluate(el =>
+        Math.abs(el.getBoundingClientRect().bottom - el.closest(".lesson-workspace")!.getBoundingClientRect().bottom)
+      )).toBeLessThan(2);
+      const tabTop = (await tab.boundingBox())!.y;
+      await rows.evaluate(el => { el.scrollTop = el.scrollHeight; });
+      await expect(rows.locator("tbody tr").last()).toBeInViewport();
+      expect((await tab.boundingBox())!.y).toBe(tabTop);
+      expect(await panel.evaluate(el => [window.scrollY, el.closest('[role="tabpanel"]')!.scrollTop])).toEqual([0, 0]);
+    }
+  });
+}
