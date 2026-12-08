@@ -103,6 +103,14 @@ for (const role of ["MEMBER", "INSTRUCTOR"]) {
       const tabTop = (await tab.boundingBox())!.y;
       await rows.evaluate(el => { el.scrollTop = el.scrollHeight; });
       await expect(rows.locator("tbody tr").last()).toBeInViewport();
+      const lastRow = rows.locator("tbody tr").last();
+      expect(await lastRow.evaluate(el => {
+        const row = el.getBoundingClientRect();
+        const table = el.closest('[data-slot="table-container"]')!.getBoundingClientRect();
+        const x = table.left + 24;
+        const y = (Math.max(row.top, table.top) + Math.min(row.bottom, table.bottom)) / 2;
+        return el.contains(document.elementFromPoint(x, y));
+      })).toBe(true);
       expect((await tab.boundingBox())!.y).toBe(tabTop);
       expect(await panel.evaluate(el => [window.scrollY, el.closest('[role="tabpanel"]')!.scrollTop])).toEqual([0, 0]);
     }
