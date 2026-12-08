@@ -28,7 +28,7 @@ import { MenuEmpty, MenuPanel } from "@/components/layout/MenuPanel";
 import { Dialog } from "@/components/ui/Dialog";
 import type { DialogState } from "@/app/routes";
 import { Button } from "@/components/ui/button";
-import { PaginatedList } from "@/components/ui/PaginatedList";
+import { WeekLessonList } from "./WeekLessonList";
 import { Field, FieldLabel } from "@/components/ui/field";
 import {
   Select,
@@ -37,17 +37,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { StatusBadge, getStatusLabel } from "@/components/ui/StatusBadge";
+import { getStatusLabel } from "@/components/ui/StatusBadge";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 import { Skeleton } from "@/components/ui/skeleton";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { ApiError } from "@/api/client";
 import { fallbackInstructorColor, useInstructorColors } from "@/features/instructor/colors";
 import { LessonSelectionCard } from "./LessonSelectionCard";
@@ -152,10 +144,10 @@ export function TimetablePage({
       data-view={view}
     >
       <WeekToolbarControls
-        compact={compact || view === "calendar"}
-        calendarHeading={view === "calendar"}
+        compact
+        calendarHeading
         viewActions={viewActions}
-        inlineActions={!compact && view === "calendar"}
+        inlineActions={!compact}
         monthId="timetable-month"
         date={date}
         start={start}
@@ -188,7 +180,6 @@ export function TimetablePage({
   );
   return (
     <section className="menu-page timetable-page" data-studio={view === "calendar"}>
-      {view === "list" && <h1 className="sr-only">수업 목록</h1>}
       <WeekSchedule
         key={`${user.role}-${user.id}-${start}`}
         compact={compact}
@@ -982,108 +973,5 @@ function Schedule({
         </Dialog>
       )}
     </>
-  );
-}
-
-function WeekLessonList({
-  lessons,
-  selectedId,
-  onSelect,
-  showStatus,
-}: {
-  lessons: Lesson[];
-  selectedId: number | null;
-  onSelect: (id: number) => void;
-  /** 수업 공개 상태. 회원에게는 공개된 수업만 보이므로 표시하지 않는다. */
-  showStatus: boolean;
-}) {
-  return (
-    <MenuPanel
-      variant="table"
-      className="timetable-list-panel"
-      title="이번 주 수업"
-      action={<span className="timetable-list-count">{lessons.length}개</span>}
-    >
-      <PaginatedList items={[...lessons].sort((a, b) => a.startAt.localeCompare(b.startAt))}>
-        {(pageLessons) => (
-          <Table
-            variant="management"
-            aria-label="이번 주 수업 목록"
-            className="timetable-list-table"
-          >
-            <TableHeader>
-              <TableRow>
-                {["일시", "수업", "강사·룸", "예약", ...(showStatus ? ["상태"] : [])].map(
-                  (label) => (
-                    <TableHead key={label}>{label}</TableHead>
-                  ),
-                )}
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {pageLessons.map((lesson) => {
-                const day = dateInSeoul(lesson.startAt);
-                const weekday = weekdays[(new Date(`${day}T00:00:00Z`).getUTCDay() + 6) % 7];
-                return (
-                  <TableRow
-                    key={lesson.id}
-                    data-selected={selectedId === lesson.id}
-                    data-selectable="true"
-                    aria-selected={selectedId === lesson.id}
-                    tabIndex={0}
-                    onClick={() => onSelect(lesson.id)}
-                    onKeyDown={(event) => {
-                      if (
-                        event.target === event.currentTarget &&
-                        (event.key === "Enter" || event.key === " ")
-                      ) {
-                        event.preventDefault();
-                        onSelect(lesson.id);
-                      }
-                    }}
-                  >
-                    <TableCell>
-                      <div className="timetable-list-primary">
-                        <strong>
-                          {day.slice(5).replace("-", ".")} ({weekday})
-                        </strong>
-                        <span>
-                          {timeInSeoul(lesson.startAt)}–
-                          {dateInSeoul(lesson.endAt) !== day ? "익일 " : ""}
-                          {timeInSeoul(lesson.endAt)}
-                        </span>
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <div className="timetable-list-primary">
-                        <strong>{lesson.title}</strong>
-                        <span>{lesson.lessonType.name}</span>
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <div className="timetable-list-primary">
-                        <strong>{lesson.instructor.name}</strong>
-                        <span>{lesson.room.name}</span>
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      {lesson.reservedCount} / {lesson.capacity}명
-                    </TableCell>
-                    {showStatus && (
-                      <TableCell>
-                        <StatusBadge
-                          domain="lesson"
-                          status={lesson.status}
-                        />
-                      </TableCell>
-                    )}
-                  </TableRow>
-                );
-              })}
-            </TableBody>
-          </Table>
-        )}
-      </PaginatedList>
-    </MenuPanel>
   );
 }
