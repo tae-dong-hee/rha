@@ -839,9 +839,8 @@
 .studio-lesson-copy span { font-size: .85rem; }
 .studio-lesson-location { display: flex; gap: .45rem; align-items: baseline; flex-wrap: wrap; }
 .studio-lesson-copy .studio-teacher-name, .studio-list-table .studio-teacher-name {
-  color: white;
-  background-color: color-mix(in srgb, var(--teacher-ink) 45%, black);
-  background-color: oklch(from var(--teacher-ink) min(l, .49) c h);
+  color: color-mix(in srgb, var(--teacher-ink) 28%, var(--foreground));
+  background-color: color-mix(in srgb, var(--teacher-ink) 18%, var(--card));
   border-radius: .3rem;
   padding-inline: .35rem;
   font-weight: 650;
