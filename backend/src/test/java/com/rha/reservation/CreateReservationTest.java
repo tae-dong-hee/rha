@@ -67,6 +67,8 @@ class CreateReservationTest extends ReservationTestSupport {
                 .andExpect(jsonPath("$.member.id").value(memberId))
                 .andExpect(jsonPath("$.member.name").value("김회원"))
                 .andExpect(jsonPath("$.pass.id").value(passId))
+                .andExpect(jsonPath("$.pass.totalCount").value(10))
+                .andExpect(jsonPath("$.pass.remainingCount").value(9))
                 .andExpect(jsonPath("$.pass.passProduct.name").value("필라테스 10회권"))
                 .andExpect(jsonPath("$.status").value("RESERVED"))
                 .andExpect(jsonPath("$.attendanceConfirmedAt").doesNotExist())

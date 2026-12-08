@@ -21,6 +21,6 @@ public record ReservationResponse(Long id, LessonSummary lesson, PersonSummary m
     public record PersonSummary(Long id, String name) {
     }
 
-    public record PassSummary(Long id, IdName passProduct, LocalDate endDate) {
+    public record PassSummary(Long id, IdName passProduct, LocalDate endDate, int totalCount, int remainingCount) {
     }
 }
