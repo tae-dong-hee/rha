@@ -162,11 +162,8 @@ export function MembersPage({
                       >
                         <span
                           className="admin-instructor-swatch"
-                          data-color={r.id % 6}
                           style={
-                            instructorColors[r.id]
-                              ? ({ "--instructor-color": instructorColors[r.id] } as CSSProperties)
-                              : undefined
+                            { "--instructor-color": instructorColors[r.id] ?? fallbackInstructorColor(r.id) } as CSSProperties
                           }
                           aria-hidden="true"
                         />

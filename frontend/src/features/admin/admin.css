@@ -239,24 +239,6 @@
     outline: 2px solid var(--ring);
     outline-offset: var(--space-tight);
   }
-  .admin-instructor-swatch[data-color="0"] {
-    --instructor-color: var(--instructor-0);
-  }
-  .admin-instructor-swatch[data-color="1"] {
-    --instructor-color: var(--instructor-1);
-  }
-  .admin-instructor-swatch[data-color="2"] {
-    --instructor-color: var(--instructor-2);
-  }
-  .admin-instructor-swatch[data-color="3"] {
-    --instructor-color: var(--instructor-3);
-  }
-  .admin-instructor-swatch[data-color="4"] {
-    --instructor-color: var(--instructor-4);
-  }
-  .admin-instructor-swatch[data-color="5"] {
-    --instructor-color: var(--instructor-5);
-  }
   .admin-absence-detail-card > [data-slot="card-content"] {
     display: flex;
     flex-direction: column;
