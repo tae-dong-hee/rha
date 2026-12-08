@@ -20,6 +20,23 @@ import { notificationCategories, useNotificationDetail } from "./NotificationDet
 
 type Navigate = (screen: Screen, id?: number) => void;
 
+const pinnedTypes: Record<UserRole, string[]> = {
+  ADMIN: [
+    "RESERVATION_CREATED_BY_MEMBER",
+    "RESERVATION_CANCELED_BY_MEMBER",
+    "LESSON_CANCELED",
+    "ABSENCE_REQUESTED",
+  ],
+  INSTRUCTOR: [
+    "RESERVATION_CREATED_BY_MEMBER",
+    "LESSON_CANCELED",
+    "ABSENCE_APPROVED",
+    "ABSENCE_REJECTED",
+    "ABSENCE_CANCELED",
+  ],
+  MEMBER: ["LESSON_CANCELED", "RESERVATION_CANCELED"],
+};
+
 export function NotificationsPage({ role, onNavigate }: { role: UserRole; onNavigate: Navigate }) {
   const [page, setPage] = useState(1);
   const [unreadOnly, setUnreadOnly] = useState(false);
@@ -31,7 +48,9 @@ export function NotificationsPage({ role, onNavigate }: { role: UserRole; onNavi
   const readAll = api.useReadAllNotifications();
   const unreadCount = unread.data?.unreadCount ?? 0;
   const notifications = query.data?.content ?? [];
-  const types = [...new Set(notifications.map((notification) => notification.type))];
+  const types = [
+    ...new Set([...pinnedTypes[role], ...notifications.map((notification) => notification.type)]),
+  ];
   const filtered = notifications.filter(
     (notification) =>
       (!unreadOnly || !notification.read) &&

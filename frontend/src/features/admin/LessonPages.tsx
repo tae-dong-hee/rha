@@ -638,8 +638,15 @@ export function LessonEditor({
     </AdminPage>
   );
 }
-function MemberInfoDialog({ memberId, onClose }: { memberId: number; onClose: () => void }) {
-  const query = api.useGetMember(memberId);
+function MemberInfoDialog({
+  reservation,
+  onClose,
+}: {
+  reservation: api.Reservation;
+  onClose: () => void;
+}) {
+  const query = api.useGetMember(reservation.member.id);
+  const pass = api.useGetPass(reservation.pass.id);
   const member = query.data;
   return (
     <Dialog
@@ -651,6 +658,14 @@ function MemberInfoDialog({ memberId, onClose }: { memberId: number; onClose: ()
           <Facts
             items={[
               ["이름", member.name],
+              ["예약 이용권", reservation.pass.passProduct.name],
+              [
+                "이용권 횟수",
+                <QueryState query={pass}>
+                  {pass.data &&
+                    `총 ${pass.data.totalCount}회 중 ${pass.data.remainingCount}회 남음`}
+                </QueryState>,
+              ],
               [
                 "계정 상태",
                 <StatusBadge
@@ -685,7 +700,7 @@ export function ReservationsList({
   const [page, setPage] = useState(1);
   const [action, setAction] = useState<Action | null>(null);
   const [selected, setSelected] = useState<api.Reservation | null>(null);
-  const [selectedMemberId, setSelectedMemberId] = useState<number | null>(null);
+  const [memberReservation, setMemberReservation] = useState<api.Reservation | null>(null);
   const params = {
     status: filterValue(filters, "status") as api.ReservationStatus | undefined,
     page,
@@ -762,7 +777,7 @@ export function ReservationsList({
                     render: (r: api.Reservation) => (
                       <Button
                         variant="outline"
-                        onClick={() => setSelectedMemberId(r.member.id)}
+                        onClick={() => setMemberReservation(r)}
                       >
                         회원 정보
                       </Button>
@@ -886,10 +901,10 @@ export function ReservationsList({
           />
         </Dialog>
       )}
-      {selectedMemberId !== null && (
+      {memberReservation !== null && (
         <MemberInfoDialog
-          memberId={selectedMemberId}
-          onClose={() => setSelectedMemberId(null)}
+          reservation={memberReservation}
+          onClose={() => setMemberReservation(null)}
         />
       )}
     </div>
