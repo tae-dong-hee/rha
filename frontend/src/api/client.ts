@@ -12,8 +12,7 @@ function invalidResponse(status: number): ApiError {
   return new ApiError({ status, detail });
 }
 
-// Only the generated API client calls this transport. Screens use generated hooks.
-export async function apiRequest<T>(url: string, options: RequestInit): Promise<T> {
+async function authenticatedFetch(url: string, options: RequestInit): Promise<Response> {
   const token = getAccessToken();
   const sessionVersion = getSessionVersion();
   const send = (accessToken: string | null) => {
@@ -42,6 +41,11 @@ export async function apiRequest<T>(url: string, options: RequestInit): Promise<
     if (renewed) response = await send(renewed);
     if (response.status === 401 && sessionVersion === getSessionVersion()) expireSession();
   }
+  return response;
+}
+
+export async function apiRequest<T>(url: string, options: RequestInit): Promise<T> {
+  const response = await authenticatedFetch(url, options);
   if (
     !/(?:\/json|\+json)(?:;|$)/i.test(response.headers.get("content-type") ?? "") &&
     response.status !== 204
@@ -61,4 +65,12 @@ export async function apiRequest<T>(url: string, options: RequestInit): Promise<
   } catch {
     throw invalidResponse(response.status);
   }
+}
+
+export async function getProfileImage(path: string, signal: AbortSignal): Promise<Blob> {
+  const response = await authenticatedFetch(path, { signal });
+  if (!response.ok || !response.headers.get("content-type")?.startsWith("image/")) {
+    throw new Error("프로필 사진을 불러오지 못했습니다.");
+  }
+  return response.blob();
 }

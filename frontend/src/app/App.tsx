@@ -79,6 +79,7 @@ import { AdminWorkspace, useAdminDashboard } from "@/features/admin/AdminWorkspa
 import { LessonsPage as AdminLessonsPage, ReservationsList } from "@/features/admin/LessonPages";
 import { QueryState } from "@/features/admin/AdminUI";
 import { TimetablePage } from "@/features/timetable/TimetablePage";
+import { InstructorProfiles } from "@/features/member/pages/InstructorProfiles";
 import "./legacy.css";
 import "./shell.css";
 
@@ -86,6 +87,7 @@ const menuIcons: Record<MenuScreen, LucideIcon> = {
   home: House,
   timetable: CalendarDays,
   passes: Ticket,
+  "instructor-profiles": GraduationCap,
   reservations: ClipboardCheck,
   profile: UserRound,
   "admin-members": UsersRound,
@@ -273,6 +275,8 @@ function App({
               onRecorded={onApiAttendanceRecorded}
               onBack={() => go("timetable", selectedId)}
             />
+          ) : user.role === "MEMBER" && screen === "instructor-profiles" ? (
+            <InstructorProfiles />
           ) : screen === "notifications" ? (
             <NotificationsPage
               role={user.role}

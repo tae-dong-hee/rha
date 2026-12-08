@@ -56,6 +56,12 @@ export const menuItems = [
     roles: ["MEMBER"],
     permission: "reservation.read",
   },
+  {
+    screen: "instructor-profiles",
+    label: "강사 소개",
+    roles: ["MEMBER"],
+    permission: "profile.read",
+  },
   { screen: "passes", label: "내 이용권", roles: ["MEMBER"], permission: "pass.read" },
   { screen: "profile", label: "내 계정", roles: ["MEMBER"], permission: "profile.read" },
   { screen: "admin-members", label: "회원 관리", roles: ["ADMIN"], permission: "profile.read" },
