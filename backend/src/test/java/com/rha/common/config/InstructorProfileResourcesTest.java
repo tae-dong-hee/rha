@@ -35,7 +35,7 @@ class InstructorProfileResourcesTest {
     }
 
     @Test
-    void onlyMembersCanReadProfileFiles() throws Exception {
+    void onlyMembersAndAdminsCanReadProfileFiles() throws Exception {
         byte[] bytes = {1, 2, 3};
         Files.write(media.resolve("sample.webp"), bytes);
         for (MemberRole role : MemberRole.values()) {
@@ -43,10 +43,11 @@ class InstructorProfileResourcesTest {
         }
         String path = "/instructor-media/sample.webp";
         mvc.perform(get(path)).andExpect(status().isUnauthorized());
-        mvc.perform(get(path).header("Authorization", "Bearer ADMIN")).andExpect(status().isForbidden());
         mvc.perform(get(path).header("Authorization", "Bearer INSTRUCTOR")).andExpect(status().isForbidden());
-        mvc.perform(get(path).header("Authorization", "Bearer MEMBER")).andExpect(status().isOk())
-                .andExpect(content().contentType("image/webp")).andExpect(content().bytes(bytes))
-                .andExpect(header().string("Cache-Control", "no-store"));
+        for (MemberRole role : new MemberRole[]{MemberRole.MEMBER, MemberRole.ADMIN}) {
+            mvc.perform(get(path).header("Authorization", "Bearer " + role.name()))
+                    .andExpect(status().isOk()).andExpect(content().contentType("image/webp"))
+                    .andExpect(content().bytes(bytes)).andExpect(header().string("Cache-Control", "no-store"));
+        }
     }
 }

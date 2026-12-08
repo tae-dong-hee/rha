@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { DatePicker } from "@/components/ui/date-picker";
 import { DateTimePicker } from "@/components/ui/date-time-picker";
 import { Textarea } from "@/components/ui/textarea";
-import { PageTitle } from "@/components/ui/PageTitle";
+import { WorkspacePage } from "@/components/layout/WorkspacePage";
 import { StatusBadge, getStatusLabel } from "@/components/ui/StatusBadge";
 import {
   seoulDate,
@@ -61,12 +61,12 @@ export function InstructorAbsencesPage({ user, data, state, onCreate, onWithdraw
     );
   const selectedDetail = detail && state.absenceDetails[detail.id];
   return (
-    <div className="menu-page instructor-page">
-      <PageTitle
-        title="부재 신청"
-        description="부재 일정을 신청하고 승인 결과를 확인하세요."
-        action={<Button onClick={() => setCreating(true)}>부재 신청하기</Button>}
-      />
+    <WorkspacePage
+      className="instructor-page"
+      title="부재 신청"
+      description="부재 일정을 신청하고 승인 결과를 확인하세요."
+      action={<Button onClick={() => setCreating(true)}>부재 신청하기</Button>}
+    >
       <MenuPanel variant="filter">
         <div className="menu-filters">
           <Field>
@@ -262,7 +262,7 @@ export function InstructorAbsencesPage({ user, data, state, onCreate, onWithdraw
           }}
         />
       )}
-    </div>
+    </WorkspacePage>
   );
 }
 

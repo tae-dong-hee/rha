@@ -19,7 +19,7 @@ import {
 import { Checkbox } from "@/components/ui/checkbox";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 import { Skeleton } from "@/components/ui/skeleton";
-import { PageTitle } from "@/components/ui/PageTitle";
+import { WorkspacePage } from "@/components/layout/WorkspacePage";
 import { MenuPanel, MenuEmpty } from "@/components/layout/MenuPanel";
 import {
   AlertDialog,
@@ -45,14 +45,14 @@ export function AdminPage({
   children: ReactNode;
 }) {
   return (
-    <section className="menu-page admin-page">
-      <PageTitle
-        title={title}
-        description={description}
-        action={action}
-      />
+    <WorkspacePage
+      className="admin-page"
+      title={title}
+      description={description}
+      action={action}
+    >
       {children}
-    </section>
+    </WorkspacePage>
   );
 }
 export function AdminLinks({ items }: { items: { label: string; onClick: () => void }[] }) {

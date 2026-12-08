@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useGetMyPasses, type Pass } from "@/api/generated/api";
-import { PageTitle } from "@/components/ui/PageTitle";
+import { WorkspacePage } from "@/components/layout/WorkspacePage";
 import { Pagination, PAGE_SIZE } from "@/components/ui/Pagination";
 import { MenuEmpty, MenuPanel } from "@/components/layout/MenuPanel";
 import { Button } from "@/components/ui/button";
@@ -25,11 +25,10 @@ export function PassesPage({ onOpen }: { onOpen: (id: number) => void }) {
   const passes = query.data?.content ?? [];
 
   return (
-    <div className="menu-page">
-      <PageTitle
-        title="내 이용권"
-        description="보유한 이용권과 남은 횟수, 이용 기간을 확인합니다."
-      />
+    <WorkspacePage
+      title="내 이용권"
+      description="보유한 이용권과 남은 횟수, 이용 기간을 확인합니다."
+    >
       {query.isPending ? (
         <MenuEmpty
           title="이용권을 불러오는 중입니다"
@@ -91,7 +90,7 @@ export function PassesPage({ onOpen }: { onOpen: (id: number) => void }) {
           onPageChange={setPage}
         />
       )}
-    </div>
+    </WorkspacePage>
   );
 }
 
@@ -108,19 +107,18 @@ export function PassDetailPage({ passId, onBack }: { passId: number; onBack: () 
   }, [query.data, pass, page, lastPage]);
 
   return (
-    <div className="menu-page">
-      <PageTitle
-        title="이용권 상세"
-        description={pass?.passProduct.name ?? "이용권 정보"}
-        action={
-          <Button
-            variant="outline"
-            onClick={onBack}
-          >
-            목록으로
-          </Button>
-        }
-      />
+    <WorkspacePage
+      title="이용권 상세"
+      description={pass?.passProduct.name ?? "이용권 정보"}
+      action={
+        <Button
+          variant="outline"
+          onClick={onBack}
+        >
+          목록으로
+        </Button>
+      }
+    >
       {pass ? (
         <>
           <MenuPanel
@@ -196,6 +194,6 @@ export function PassDetailPage({ passId, onBack }: { passId: number; onBack: () 
           다시 시도
         </Button>
       )}
-    </div>
+    </WorkspacePage>
   );
 }
