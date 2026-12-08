@@ -906,6 +906,13 @@ export interface PassSummary {
   endDate: string;
 }
 
+export type ReservationPassSummary = PassSummary & {
+  /** 예약에 사용한 이용권의 현재 총 횟수 */
+  totalCount?: number;
+  /** 예약 시 확보한 횟수를 제외하고 현재 사용 가능한 잔여 횟수 */
+  remainingCount?: number;
+};
+
 /**
  * 취소 주체. 상태가 CANCELED일 때만 값이 있다.
  * - MEMBER: 회원 본인
@@ -926,7 +933,7 @@ export interface Reservation {
   id: number;
   lesson: LessonSummary;
   member: MemberSummary;
-  pass: PassSummary;
+  pass: ReservationPassSummary;
   status: ReservationStatus;
   /**
      * 출결을 마지막으로 기록(정정 포함)한 시각

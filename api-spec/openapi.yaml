@@ -5110,6 +5110,20 @@ components:
           description: 만료일 (센터 현지 날짜)
           example: "2026-11-03"
 
+    ReservationPassSummary:
+      allOf:
+        - $ref: '#/components/schemas/PassSummary'
+        - type: object
+          properties:
+            totalCount:
+              type: integer
+              description: 예약에 사용한 이용권의 현재 총 횟수
+              example: 10
+            remainingCount:
+              type: integer
+              description: 예약 시 확보한 횟수를 제외하고 현재 사용 가능한 잔여 횟수
+              example: 3
+
     Reservation:
       type: object
       required: [id, lesson, member, pass, status, createdAt]
@@ -5123,7 +5137,7 @@ components:
         member:
           $ref: '#/components/schemas/MemberSummary'
         pass:
-          $ref: '#/components/schemas/PassSummary'
+          $ref: '#/components/schemas/ReservationPassSummary'
         status:
           $ref: '#/components/schemas/ReservationStatus'
         attendanceConfirmedAt:
