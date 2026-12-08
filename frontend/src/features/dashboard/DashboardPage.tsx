@@ -1,3 +1,5 @@
+import { StudioLessonRow } from "../timetable/StudioLessonRow";
+import { useInstructorColors, fallbackInstructorColor } from "../instructor/colors";
 import { currentTime } from "@/api/runtime";
 import { useState, type ReactNode } from "react";
 import { NotificationFeed } from "./NotificationFeed";
@@ -88,6 +90,7 @@ export function DashboardPage({
   onRecordAttendance,
   empty = false,
 }: Props) {
+  const colors = useInstructorColors();
   const snapshot = getDashboardSnapshot(data, user, currentTime());
   const unreadQuery = api.useGetMyUnreadNotificationCount({
     query: {
@@ -114,73 +117,21 @@ export function DashboardPage({
   );
 
   const lessonTable = (pageItems: DashboardLesson[]) => (
-    <Table
-      variant="management"
-      className="dashboard-lessons-table dashboard-lessons-schedule"
-    >
-      <TableHeader>
-        <TableRow>
-          <TableHead>룸</TableHead>
-          <TableHead>시간</TableHead>
-          <TableHead>수업</TableHead>
-          <TableHead>강사</TableHead>
-          <TableHead>예약 / 정원</TableHead>
-          <TableHead>출결</TableHead>
-          <TableHead>상세</TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {pageItems.map((lesson) => {
-          const roster = snapshot.reservations.filter((item) => item.lessonId === lesson.id);
-          const recorded = roster.filter(
-            (item) => item.status === "ATTENDED" || item.status === "NO_SHOW",
-          ).length;
-          return (
-            <TableRow
-              key={lesson.id}
-              data-state={selectedLesson?.id === lesson.id ? "selected" : undefined}
-            >
-              <TableCell>{lesson.room}</TableCell>
-              <TableCell>
-                {seoulTime(lesson.startAt)}–{seoulTime(lesson.endAt)}
-              </TableCell>
-              <TableCell>
-                <strong>{lesson.title}</strong>
-              </TableCell>
-              <TableCell>{lesson.instructor}</TableCell>
-              <TableCell>
-                {roster.length} / {lesson.capacity}명
-              </TableCell>
-              <TableCell>
-                {recorded} / {roster.length}명
-              </TableCell>
-              <TableCell>
-                <Button
-                  variant="outline"
-                  size="table-action"
-                  onClick={() => {
-                    if (admin) {
-                      onNavigate("admin-lesson-detail", lesson.id);
-                      return;
-                    }
-                    onNavigate("timetable", lesson.id);
-                  }}
-                  aria-label={`${lesson.title} ${admin ? "예약자 보기" : "상세 보기"}`}
-                  aria-expanded={
-                    screen === "today-lessons" ? selectedLesson?.id === lesson.id : undefined
-                  }
-                  aria-controls={
-                    selectedLesson?.id === lesson.id ? "today-lesson-roster" : undefined
-                  }
-                >
-                  {admin ? "예약자 보기" : "상세 보기"}
-                </Button>
-              </TableCell>
-            </TableRow>
-          );
-        })}
-      </TableBody>
-    </Table>
+    <div className="studio-home-lessons">
+      {pageItems.map((lesson) => {
+        const roster = snapshot.reservations.filter((item) => item.lessonId === lesson.id);
+        const recorded = roster.filter((item) => item.status === "ATTENDED" || item.status === "NO_SHOW").length;
+        return (
+          <StudioLessonRow key={lesson.id} title={lesson.title} startAt={lesson.startAt} endAt={lesson.endAt}
+            instructor={lesson.instructor} room={lesson.room}
+            color={colors[lesson.instructorId] ?? fallbackInstructorColor(lesson.instructorId)}
+            action={admin ? "예약자 보기" : "상세 보기"}
+            onClick={() => onNavigate(admin ? "admin-lesson-detail" : "timetable", lesson.id)}>
+            예약 {lesson.reservedCount ?? roster.length}/{lesson.capacity}명　출결 {recorded}/{roster.length}명
+          </StudioLessonRow>
+        );
+      })}
+    </div>
   );
 
   const lessonList = (items: DashboardLesson[], preview = false) =>

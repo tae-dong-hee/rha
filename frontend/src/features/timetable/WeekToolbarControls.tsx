@@ -8,6 +8,7 @@ import { shiftDate } from "./model";
 
 export function WeekToolbarControls({
   compact = false,
+  inlineActions = false,
   monthId,
   date,
   start,
@@ -18,6 +19,7 @@ export function WeekToolbarControls({
   navigationSuffix,
 }: {
   compact?: boolean;
+  inlineActions?: boolean;
   monthId: string;
   date: string;
   start: string;
@@ -103,6 +105,7 @@ export function WeekToolbarControls({
         >
           조회 설정
         </Button>
+        {inlineActions && navigationSuffix}
         {filtersOpen && (
           <Dialog
             dialog={{ title: "시간표 조회 설정", body: "조회 월과 필터 선택" }}
@@ -111,7 +114,7 @@ export function WeekToolbarControls({
             <div className="menu-stack">
               {monthControls}
               {filters}
-              {navigationSuffix}
+              {!inlineActions && navigationSuffix}
             </div>
           </Dialog>
         )}

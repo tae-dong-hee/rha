@@ -6,19 +6,13 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { useGetLessons, useGetMyReservations } from "@/api/generated/api";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { StudioLessonRow } from "../timetable/StudioLessonRow";
+import { useInstructorColors, fallbackInstructorColor } from "../instructor/colors";
 import { currentTime } from "@/api/runtime";
 import { useAllMyPasses } from "@/features/admin/queries";
 import { seoulDate, seoulTime } from "./model";
 import { HOME_LESSON_LIMIT, homeLessonStatus, upcomingLessons } from "./homeLessons";
-import { dateInSeoul, timeInSeoul } from "@/features/timetable/model";
+import { dateInSeoul } from "@/features/timetable/model";
 import { PassUsage } from "@/features/member/PassUsage";
 import { passUsage } from "@/features/member/pages/PassesPage";
 import { nextPass } from "@/features/member/nextPass";
@@ -82,6 +76,7 @@ export function MemberHomePage({
     { page: 1, size: 1 },
     { query: { enabled: !empty } },
   );
+  const colors = useInstructorColors();
   const pass = nextPass(passQuery.data?.content ?? []);
   const reserved = reservedQuery.data?.content ?? [];
   // 화면을 연 시각 이후에 시작하는 공개 수업. 조회 키가 매번 바뀌지 않도록 연 시각을 고정한다.
@@ -170,70 +165,17 @@ export function MemberHomePage({
           }
         >
           {publicLessons.length ? (
-            <Table
-              variant="management"
-              className="home-public-table"
-              aria-label="예정된 수업 목록"
-            >
-              <TableHeader>
-                <TableRow>
-                  {[
-                    "날짜",
-                    "시간",
-                    "수업명",
-                    "담당 강사",
-                    "룸",
-                    "예약 / 정원",
-                    "예약 상태",
-                    "상세",
-                  ].map((label) => (
-                    <TableHead
-                      key={label}
-                      scope="col"
-                    >
-                      {label}
-                    </TableHead>
-                  ))}
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {publicLessons.map((lesson) => (
-                  <TableRow key={lesson.id}>
-                    <TableCell>
-                      {dateInSeoul(lesson.startAt).slice(5).replace("-", ".")} (
-                      {weekdayFormatter.format(new Date(lesson.startAt))})
-                    </TableCell>
-                    <TableCell>
-                      {timeInSeoul(lesson.startAt)}–{timeInSeoul(lesson.endAt)}
-                    </TableCell>
-                    <TableCell>
-                      <strong>{lesson.title}</strong>
-                    </TableCell>
-                    <TableCell>{lesson.instructor.name}</TableCell>
-                    <TableCell>{lesson.room.name}</TableCell>
-                    <TableCell>
-                      {lesson.reservedCount} / {lesson.capacity}명
-                    </TableCell>
-                    <TableCell>
-                      <StatusBadge
-                        domain="lesson"
-                        status={homeLessonStatus(lesson, now)}
-                      />
-                    </TableCell>
-                    <TableCell>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => onNavigate("lesson-detail", lesson.id)}
-                        aria-label={`${lesson.title} 상세 보기`}
-                      >
-                        상세 보기
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+            <div className="studio-home-lessons" aria-label="예정된 수업 목록">
+              {publicLessons.map((lesson) => (
+                <StudioLessonRow key={lesson.id} title={lesson.title} startAt={lesson.startAt} endAt={lesson.endAt}
+                  dateLabel={dateInSeoul(lesson.startAt).slice(5).replace("-", ".") + " " + weekdayFormatter.format(new Date(lesson.startAt))}
+                  instructor={lesson.instructor.name} room={lesson.room.name}
+                  color={colors[lesson.instructor.id] ?? fallbackInstructorColor(lesson.instructor.id)}
+                  action="상세 보기" onClick={() => onNavigate("lesson-detail", lesson.id)}>
+                  예약 {lesson.reservedCount}/{lesson.capacity}명　<StatusBadge domain="lesson" status={homeLessonStatus(lesson, now)} />
+                </StudioLessonRow>
+              ))}
+            </div>
           ) : (
             <Empty>
               <EmptyHeader>
@@ -283,7 +225,7 @@ export function MemberHomePage({
                         />
                         <Button
                           variant="ghost"
-                          onClick={() => onNavigate("reservations")}
+                          onClick={() => onNavigate("reservation-detail", item.id)}
                         >
                           내역 보기
                         </Button>

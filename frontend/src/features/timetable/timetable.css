@@ -853,3 +853,45 @@
 .lesson-workspace[data-compact="true"] .timetable-page:has(.admin-week) {
   flex: 1 0 auto;
 }
+
+.studio-view-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: var(--space-control);
+}
+.studio-view-actions button[aria-pressed="true"] { background: var(--accent); }
+@media (min-width: 1200px) {
+  .lesson-views .timetable-layout:has(.studio-agenda) {
+    height: auto;
+    min-height: 0;
+    align-items: start;
+  }
+  .lesson-views .timetable-layout:has(.studio-agenda):not(:has(.timetable-preview)) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .studio-agenda { border: 1px solid var(--border); }
+  .studio-days { padding: .65rem 1rem; }
+  .studio-days button { padding-block: .5rem; }
+  .studio-days button[aria-pressed="true"] { justify-self: center; width: min(100%, 5rem); }
+  .studio-days b { font-size: 1.65rem; }
+  .studio-day-heading { padding: 1.4rem 2rem .9rem; }
+  .studio-day-heading h2 { font-size: 1.2rem; }
+  .studio-lesson { padding: 1.1rem 2rem; grid-template-columns: 5.5rem minmax(0, 1fr) 1rem; }
+  .studio-lesson-copy { padding-left: 1.2rem; }
+  .studio-lesson-copy strong { font-size: 1.1rem; }
+  .studio-time b { font-size: 1.65rem; }
+}
+
+.studio-row-action { display: inline-flex; align-items: center; gap: .25rem; color: var(--primary); }
+.studio-home-lessons { flex: 1; min-width: 0; min-height: 0; overflow-y: auto; background: var(--card); }
+.studio-home-lessons .studio-lesson {
+  grid-template-columns: 4.5rem minmax(0, 1fr) auto;
+  padding: 1rem;
+}
+.studio-home-lessons .studio-lesson-copy { padding-left: .85rem; }
+.studio-home-lessons .studio-row-action { font-size: var(--font-size-caption); }
+.studio-home-lessons .studio-lesson:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
+@media (max-width: 600px) {
+  .studio-home-lessons .studio-row-action > span { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+}

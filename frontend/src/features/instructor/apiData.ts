@@ -20,6 +20,7 @@ export function instructorDashboardData(
       startAt: lesson.startAt,
       endAt: lesson.endAt,
       capacity: lesson.capacity,
+      reservedCount: lesson.reservedCount,
       status: lesson.status,
     })),
     reservations: reservations

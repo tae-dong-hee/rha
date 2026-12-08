@@ -40,6 +40,7 @@ export function useAdminDashboard(enabled: boolean) {
       startAt: l.startAt,
       endAt: l.endAt,
       capacity: l.capacity,
+      reservedCount: l.reservedCount,
       status: l.status,
     })),
     reservations: (reservations.data?.content ?? []).map((r) => ({
