@@ -1,4 +1,5 @@
 import { useState, type CSSProperties } from "react";
+import { getStatusLabel } from "@/components/ui/StatusBadge";
 import { ChevronRight } from "lucide-react";
 import type { Lesson } from "@/api/generated/api";
 import { layoutDay, shiftDate, timeInSeoul } from "./model";
@@ -36,7 +37,7 @@ export function MemberDaySchedule({ start, today, lessons, colors, onSelect }: {
           <span className="studio-lesson-copy" style={{ "--teacher-ink": colors[lesson.instructor.id] } as CSSProperties}>
             <strong>{lesson.title}</strong>
             <span>{lesson.instructor.name} 강사 <i aria-hidden="true">/</i> {lesson.room.name}</span>
-            <small>예약 {lesson.reservedCount}/{lesson.capacity}명</small>
+            <small>예약 {lesson.reservedCount}/{lesson.capacity}명{lesson.status !== "PUBLISHED" && " / " + getStatusLabel({ domain: "lesson", status: lesson.status })}</small>
           </span>
           <ChevronRight size={16} aria-hidden />
         </button>

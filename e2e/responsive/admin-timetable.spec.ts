@@ -148,6 +148,8 @@ test("동시 수업의 강사와 예약 회원이 잘리지 않고 상세 명단
     await page.getByRole("button", { name: "메뉴 열기" }).tap();
   await menu.tap();
   const week = page.getByRole("region", { name: "관리자 주간 시간표" });
+  const showRoster = page.getByRole("button", { name: "예약 명단 보기" });
+  await showRoster.tap();
   const rows = week.locator(".admin-schedule-row");
   await expect(rows).toHaveCount(classes.length);
   await page.evaluate(() => document.fonts.ready);
@@ -156,6 +158,7 @@ test("동시 수업의 강사와 예약 회원이 잘리지 않고 상세 명단
   );
   const colors = new Set<string>();
   for (const lesson of classes) {
+    if (!(await week.isVisible())) await showRoster.tap();
     const row = rows.filter({ hasText: lesson.title });
     await expect(row.locator(".admin-class-time b")).toHaveText("10:00");
     await expect(row.locator(".admin-class-teacher")).toHaveText(

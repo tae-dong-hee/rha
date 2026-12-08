@@ -389,7 +389,6 @@ function LessonViews({
   ) => void;
 }) {
   const narrow = useMediaQuery("(max-width: 1199px)");
-  const compact = narrow && user.role !== "ADMIN";
   const initialLesson = api.useGetLesson(initialLessonId, {
     query: { enabled: user.role === "INSTRUCTOR" && initialLessonId > 0 },
   });
@@ -398,6 +397,7 @@ function LessonViews({
       ? "list"
       : "calendar",
   );
+  const compact = narrow && (user.role !== "ADMIN" || view === "calendar");
   const [selectedLessonId, setSelectedLessonId] = useState<number | null>(
     initialLessonId > 0 ? initialLessonId : null,
   );
