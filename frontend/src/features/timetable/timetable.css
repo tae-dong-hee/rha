@@ -826,14 +826,30 @@
 .studio-day-heading h2 { font-weight: 700; }
 .studio-day-heading > span, .studio-lesson-copy span, .studio-time small, .studio-lesson-copy small { color: var(--muted-foreground); }
 .studio-lesson { display: grid; width: 100%; grid-template-columns: 3.5rem minmax(0, 1fr) 1rem; align-items: center; text-align: left; padding: .5rem .75rem; gap: .55rem; cursor: pointer; }
-.studio-lesson:hover { background: var(--accent); }
+.studio-lesson { background: color-mix(in srgb, var(--teacher-ink) 5%, var(--card)); }
+.studio-lesson:hover { background: color-mix(in srgb, var(--teacher-ink) 13%, var(--card)); }
 .studio-time, .studio-lesson-copy { display: grid; gap: .05rem; }
 .studio-time { align-self: start; }
 .studio-time b { color: var(--primary); font-weight: 400; font-size: 1.35rem; line-height: 1.15; }
-.studio-lesson-copy { padding-left: .7rem; border-left: 2px solid var(--teacher-ink); overflow-wrap: anywhere; }
+.studio-lesson-copy { padding-left: .7rem; border-left: 5px solid var(--teacher-ink); overflow-wrap: anywhere; }
 .studio-lesson-copy strong { font-size: 1rem; line-height: 1.45; }
 .studio-lesson-copy span { font-size: .85rem; }
-.studio-lesson-copy i { font-style: normal; margin-inline: .15rem; }
+.studio-lesson-location { display: flex; gap: .45rem; align-items: baseline; flex-wrap: wrap; }
+.studio-lesson-copy .studio-teacher-name {
+  color: color-mix(in srgb, var(--teacher-ink) 64%, black);
+  background: color-mix(in srgb, var(--teacher-ink) 18%, white);
+  border-radius: .3rem;
+  padding-inline: .35rem;
+  font-weight: 650;
+}
+.studio-teacher-name::before {
+  content: ""; display: inline-block; width: .5rem; height: .5rem;
+  border-radius: 50%; margin-right: .3rem; background: var(--teacher-ink);
+}
+.schedule-preview-notice {
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
+  gap: .5rem; padding: .5rem .75rem; background: var(--accent); font-size: .85rem;
+}
 .studio-empty { padding: 2rem 1rem; text-align: center; }
 @media (min-width: 1000px) {
   .timetable-page[data-studio="true"] .timetable-compact-controls { justify-content: end; }

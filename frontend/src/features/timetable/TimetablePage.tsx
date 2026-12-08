@@ -4,11 +4,13 @@ import {
   useAllRooms,
   useAllMyReservations,
 } from "@/features/admin/queries";
+import { SchedulePreview, isSchedulePreviewLink } from "./SchedulePreview";
 import { MemberDaySchedule } from "./MemberDaySchedule";
 import { AdminWeekSchedule } from "./AdminWeekSchedule";
 import { LessonEditor } from "@/features/admin/LessonPages";
 import type { Values } from "@/features/admin/AdminUI";
 import {
+  useCallback,
   useEffect,
   useLayoutEffect,
   useRef,
@@ -82,6 +84,8 @@ export function TimetablePage({
   legendHost?: HTMLElement | null;
 }) {
   const today = dateInSeoul();
+  const [preview, setPreview] = useState(() => user.role === "MEMBER" && view === "calendar" && isSchedulePreviewLink());
+  const closePreview = useCallback(() => setPreview(false), []);
   const [date, setDate] = useState(initialDate ?? today);
   const [room, setRoom] = useState("all");
   const [lessonType, setLessonType] = useState("all");
@@ -119,6 +123,8 @@ export function TimetablePage({
       },
     });
   };
+  if (preview && user.role === "MEMBER" && view === "calendar")
+    return <SchedulePreview start={start} today={today} onClose={closePreview} />;
   if (editor && canEdit)
     return (
       <LessonEditor
