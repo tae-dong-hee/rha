@@ -79,6 +79,7 @@ import type { HomeView } from "@/features/dashboard/viewState";
 import { AdminWorkspace, useAdminDashboard } from "@/features/admin/AdminWorkspace";
 import { LessonsPage as AdminLessonsPage, ReservationsList } from "@/features/admin/LessonPages";
 import { QueryState } from "@/features/admin/AdminUI";
+import { isSchedulePreviewLink } from "@/features/timetable/SchedulePreview";
 import { TimetablePage } from "@/features/timetable/TimetablePage";
 import { InstructorProfiles } from "@/features/member/pages/InstructorProfiles";
 import "./legacy.css";
@@ -138,7 +139,7 @@ function App({
     timetableInstructorId?: number;
     directory: DirectoryView;
   }>({
-    screen: "home",
+    screen: user.role === "MEMBER" && isSchedulePreviewLink() ? "timetable" : "home",
     selectedId: 101,
     directory: initialDirectory,
   });

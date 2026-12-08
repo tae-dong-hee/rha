@@ -17,14 +17,14 @@ type Props = {
 
 export function StudioLessonRow({ title, startAt, endAt, instructor, room, color, dateLabel, action, children, onClick }: Props) {
   return (
-    <button type="button" className="studio-lesson" onClick={onClick}>
+    <button type="button" className="studio-lesson" style={{ "--teacher-ink": color } as CSSProperties} onClick={onClick}>
       <span className="studio-time">
         {dateLabel && <small>{dateLabel}</small>}
         <b>{timeInSeoul(startAt)}</b><small>{timeInSeoul(endAt)}</small>
       </span>
-      <span className="studio-lesson-copy" style={{ "--teacher-ink": color } as CSSProperties}>
+      <span className="studio-lesson-copy">
         <strong>{title}</strong>
-        <span>{instructor} 강사 <i aria-hidden="true">/</i> {room}</span>
+        <span className="studio-lesson-location"><span className="studio-teacher-name">{instructor} 강사</span><span>{room}</span></span>
         <small>{children}</small>
       </span>
       <span className="studio-row-action">{action && <span>{action}</span>}<ChevronRight size={16} aria-hidden /></span>
