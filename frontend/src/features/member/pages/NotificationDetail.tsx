@@ -25,7 +25,7 @@ function notificationDestination(
           ? "admin-lesson-detail"
           : role === "MEMBER"
             ? "lesson-detail"
-            : "today-lessons",
+            : "instructor-lesson-detail",
         id,
       ];
     case "RESERVATION":
@@ -63,7 +63,7 @@ function notificationDestination(
 }
 
 export const notificationCategories: Record<string, string> = {
-  ABSENCE_REQUESTED: "부재 신청",
+  ABSENCE_REQUESTED: "강사 부재 신청",
   ABSENCE_APPROVED: "부재 승인",
   ABSENCE_REJECTED: "부재 반려",
   ABSENCE_CANCELED: "부재 승인 취소",
