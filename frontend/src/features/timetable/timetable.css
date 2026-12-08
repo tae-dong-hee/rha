@@ -781,26 +781,31 @@
   }
 }
 
-.studio-heading {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 1rem;
-  border-top: 3px solid var(--primary);
-  padding-top: .45rem;
-  color: var(--primary);
+@font-face {
+  font-family: "Gowun Batang Schedule";
+  src: url("../../assets/fonts/gowun-batang/schedule-bold.ttf") format("truetype");
+  font-weight: 700;
+  font-display: swap;
 }
-.studio-heading h1 {
-  font-size: clamp(1.35rem, 2.3vw, 1.85rem);
-  line-height: 1.2;
-  font-weight: 650;
-  letter-spacing: -.055em;
-}
-.studio-heading > span, .studio-days b, .studio-time b {
-  font-family: Georgia, "Times New Roman", serif;
+.studio-week-title, .studio-days b, .studio-time b {
+  font-family: "Gowun Batang Schedule", Georgia, serif;
   font-variant-numeric: lining-nums tabular-nums;
+  font-weight: 700;
 }
-.studio-heading > span { font-size: 1.25rem; }
+.studio-week-title {
+  margin-right: auto;
+  color: var(--primary);
+  font-size: clamp(1.15rem, 2vw, 1.6rem);
+  line-height: 1.3;
+}
+.timetable-page[data-studio="true"] .timetable-main-toolbar {
+  border-top: 2px solid var(--primary);
+  padding-block: var(--space-control);
+}
+.studio-day-count { font: inherit; font-size: .72rem; }
+@media (max-width: 600px) {
+  .studio-week-title { flex-basis: 100%; }
+}
 .timetable-page[data-studio="true"] .timetable-layout:has(.timetable-scroll):not(:has(.timetable-preview)) {
   grid-template-columns: minmax(0, 1fr);
 }
@@ -819,18 +824,16 @@
 .studio-days button { display: grid; justify-items: center; gap: 0; padding: .2rem 0; min-height: 44px; cursor: pointer; }
 .studio-days button[aria-pressed="true"] { background: var(--card); color: var(--primary); border-radius: var(--radius); }
 .studio-days button[aria-current="date"] span { text-decoration: underline; text-underline-offset: .2em; }
-.studio-days span, .studio-day-heading > span, .studio-lesson-copy small, .studio-time small { font-size: var(--font-size-caption); }
-.studio-days b { font-size: 1.35rem; font-weight: 400; }
-.studio-day-heading, .studio-lesson { border-bottom: 1px solid var(--border); }
-.studio-day-heading { display: flex; justify-content: space-between; align-items: baseline; padding: .65rem .85rem .45rem; }
-.studio-day-heading h2 { font-weight: 700; }
-.studio-day-heading > span, .studio-lesson-copy span, .studio-time small, .studio-lesson-copy small { color: var(--muted-foreground); }
+.studio-days span, .studio-lesson-copy small, .studio-time small { font-size: var(--font-size-caption); }
+.studio-days b { font-size: 1.35rem; }
+.studio-lesson { border-bottom: 1px solid var(--border); }
+.studio-lesson-copy span, .studio-time small, .studio-lesson-copy small { color: var(--muted-foreground); }
 .studio-lesson { display: grid; width: 100%; grid-template-columns: 3.5rem minmax(0, 1fr) 1rem; align-items: center; text-align: left; padding: .5rem .75rem; gap: .55rem; cursor: pointer; }
 .studio-lesson { background: color-mix(in srgb, var(--teacher-ink) 5%, var(--card)); }
 .studio-lesson:hover { background: color-mix(in srgb, var(--teacher-ink) 13%, var(--card)); }
 .studio-time, .studio-lesson-copy { display: grid; gap: .05rem; }
 .studio-time { align-self: start; }
-.studio-time b { color: var(--primary); font-weight: 400; font-size: 1.35rem; line-height: 1.15; }
+.studio-time b { color: var(--primary); font-size: 1.35rem; line-height: 1.15; }
 .studio-lesson-copy { padding-left: .7rem; border-left: 5px solid var(--teacher-ink); overflow-wrap: anywhere; }
 .studio-lesson-copy strong { font-size: 1rem; line-height: 1.45; }
 .studio-lesson-copy span { font-size: .85rem; }
@@ -891,8 +894,6 @@
   .studio-days button { padding-block: .2rem; }
   .studio-days button[aria-pressed="true"] { justify-self: center; width: min(100%, 5rem); }
   .studio-days b { font-size: 1.3rem; }
-  .studio-day-heading { padding: .65rem 1rem .45rem; }
-  .studio-day-heading h2 { font-size: 1rem; }
   .studio-lesson { padding: .45rem 1rem; grid-template-columns: 4.8rem minmax(0, 1fr) 1rem; }
   .studio-lesson-copy { padding-left: .75rem; }
   .studio-lesson-copy strong { font-size: 1rem; }

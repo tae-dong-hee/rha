@@ -6,9 +6,25 @@ import { Field, FieldLabel } from "@/components/ui/field";
 import { MonthPicker } from "@/components/ui/month-picker";
 import { shiftDate } from "./model";
 
+export function WeekDateHeading({ start }: { start: string }) {
+  const end = shiftDate(start, 6);
+  const [year, month, day] = start.split("-").map(Number);
+  const [endYear, endMonth, endDay] = end.split("-").map(Number);
+  const yearSuffix = year !== endYear ? endYear + "년 " : "";
+  const monthSuffix = month !== endMonth ? endMonth + "월 " : "";
+  return (
+    <h1 className="studio-week-title" aria-live="polite">
+      <span className="sr-only">수업 시간표 </span>
+      {year}년 {month}월 {day}일 – {yearSuffix}{monthSuffix}{endDay}일
+    </h1>
+  );
+}
+
 export function WeekToolbarControls({
   compact = false,
   inlineActions = false,
+  calendarHeading = false,
+  viewActions,
   monthId,
   date,
   start,
@@ -20,6 +36,8 @@ export function WeekToolbarControls({
 }: {
   compact?: boolean;
   inlineActions?: boolean;
+  calendarHeading?: boolean;
+  viewActions?: ReactNode;
   monthId: string;
   date: string;
   start: string;
@@ -95,9 +113,9 @@ export function WeekToolbarControls({
   if (compact) {
     return (
       <div className="timetable-compact-controls">
-        <span className="timetable-period">
+        {calendarHeading ? <WeekDateHeading start={start} /> : <span className="timetable-period">
           {dayLabel(start)} – {dayLabel(shiftDate(start, 6))}
-        </span>
+        </span>}
         {navigation}
         <Button
           variant="outline"
@@ -106,6 +124,7 @@ export function WeekToolbarControls({
           조회 설정
         </Button>
         {inlineActions && navigationSuffix}
+        {viewActions}
         {filtersOpen && (
           <Dialog
             dialog={{ title: "시간표 조회 설정", body: "조회 월과 필터 선택" }}

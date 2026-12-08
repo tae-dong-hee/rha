@@ -145,7 +145,7 @@ export function TimetablePage({
         }}
       />
     );
-  const renderToolbar = (filters?: ReactNode) => (
+  const renderToolbar = (filters?: ReactNode, viewActions?: ReactNode) => (
     <div
       className="timetable-toolbar timetable-main-toolbar"
       data-editing={editing}
@@ -153,6 +153,8 @@ export function TimetablePage({
     >
       <WeekToolbarControls
         compact={compact || view === "calendar"}
+        calendarHeading={view === "calendar"}
+        viewActions={viewActions}
         inlineActions={!compact && view === "calendar"}
         monthId="timetable-month"
         date={date}
@@ -186,12 +188,7 @@ export function TimetablePage({
   );
   return (
     <section className="menu-page timetable-page" data-studio={view === "calendar"}>
-      {view === "calendar" ? (
-        <header className="studio-heading">
-          <h1>{Number(start.slice(5, 7))}월 수업 시간표</h1>
-          <span>{start.slice(0, 4)}</span>
-        </header>
-      ) : <h1 className="sr-only">{view === "list" ? "수업 목록" : "시간표"}</h1>}
+      {view === "list" && <h1 className="sr-only">수업 목록</h1>}
       <WeekSchedule
         key={`${user.role}-${user.id}-${start}`}
         compact={compact}
@@ -255,7 +252,7 @@ type ScheduleProps = {
   status: string;
   setStatus: (value: string) => void;
   legendHost?: HTMLElement | null;
-  renderToolbar: (filters?: ReactNode) => ReactNode;
+  renderToolbar: (filters?: ReactNode, viewActions?: ReactNode) => ReactNode;
 };
 
 function WeekSchedule({
@@ -713,8 +710,7 @@ function Schedule({
   return (
     <>
       {!dayView && legendHost && legend && createPortal(legend, legendHost)}
-      {renderToolbar(filtersPanel)}
-      {view === "calendar" && !editing && (!compact || user.role === "ADMIN") && (
+      {renderToolbar(filtersPanel, view === "calendar" && !editing && (!compact || user.role === "ADMIN") && (
         <div className="studio-view-actions">
           {!compact && (
             <Button variant="ghost" size="sm" aria-pressed={weekGrid && !showRoster} onClick={() => {
@@ -734,7 +730,7 @@ function Schedule({
             </Button>
           )}
         </div>
-      )}
+      ))}
       {!visibleRows.length && !editing && view === "list" ? (
         <MenuPanel>
           <MenuEmpty
