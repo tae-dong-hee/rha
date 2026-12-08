@@ -447,6 +447,7 @@
     line-height: 1.3;
   }
   .timetable-layout[data-view="calendar"][data-compact="true"] .timetable-event {
+    padding-block: 0;
     gap: 0;
   }
   .timetable-layout[data-view="calendar"][data-compact="true"]
@@ -778,4 +779,70 @@
   .lesson-workspace[data-compact="true"] .paginated-list > .menu-pagination {
     padding-block: var(--space-tight);
   }
+}
+
+.studio-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  border-top: 3px solid var(--primary);
+  padding-top: .7rem;
+  color: var(--primary);
+}
+.studio-heading h1 {
+  font-size: clamp(1.5rem, 3vw, 2.5rem);
+  line-height: 1.2;
+  font-weight: 650;
+  letter-spacing: -.055em;
+}
+.studio-heading > span, .studio-days b, .studio-time b {
+  font-family: Georgia, "Times New Roman", serif;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.studio-heading > span { font-size: 1.25rem; }
+.timetable-page[data-studio="true"] .timetable-layout:has(.timetable-scroll):not(:has(.timetable-preview)) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.timetable-page[data-studio="true"] .timetable-header {
+  background: var(--card);
+  border-bottom: 2px solid var(--primary);
+}
+.timetable-page[data-studio="true"] .timetable-header[data-today="true"] {
+  background: var(--primary);
+}
+.studio-agenda { min-height: 0; overflow-y: auto; background: var(--card); }
+.studio-days {
+  position: sticky; top: 0; z-index: 1; display: grid; grid-template-columns: repeat(7, 1fr);
+  background: var(--primary); color: var(--primary-foreground); padding: .5rem;
+}
+.studio-days button { display: grid; justify-items: center; gap: .15rem; padding: .4rem 0; cursor: pointer; }
+.studio-days button[aria-pressed="true"] { background: var(--card); color: var(--primary); border-radius: var(--radius); }
+.studio-days button[aria-current="date"] span { text-decoration: underline; text-underline-offset: .2em; }
+.studio-days span, .studio-day-heading > span, .studio-lesson-copy small, .studio-time small { font-size: var(--font-size-caption); }
+.studio-days b { font-size: 1.35rem; font-weight: 400; }
+.studio-day-heading, .studio-lesson { border-bottom: 1px solid var(--border); }
+.studio-day-heading { display: flex; justify-content: space-between; align-items: baseline; padding: 1.25rem .85rem .65rem; }
+.studio-day-heading h2 { font-weight: 700; }
+.studio-day-heading > span, .studio-lesson-copy span, .studio-time small, .studio-lesson-copy small { color: var(--muted-foreground); }
+.studio-lesson { display: grid; width: 100%; grid-template-columns: 3.5rem minmax(0, 1fr) 1rem; align-items: center; text-align: left; padding: .95rem .85rem; gap: .55rem; cursor: pointer; }
+.studio-lesson:hover { background: var(--accent); }
+.studio-time, .studio-lesson-copy { display: grid; gap: .18rem; }
+.studio-time { align-self: start; }
+.studio-time b { color: var(--primary); font-weight: 400; font-size: 1.35rem; line-height: 1.15; }
+.studio-lesson-copy { padding-left: .7rem; border-left: 2px solid var(--teacher-ink); overflow-wrap: anywhere; }
+.studio-lesson-copy strong { font-size: 1rem; line-height: 1.45; }
+.studio-lesson-copy span { font-size: .85rem; }
+.studio-lesson-copy i { font-style: normal; margin-inline: .15rem; }
+.studio-empty { padding: 2rem 1rem; text-align: center; }
+@media (min-width: 1000px) {
+  .timetable-page[data-studio="true"] .timetable-compact-controls { justify-content: end; }
+  .timetable-page[data-studio="true"] .timetable-period { margin-right: auto; font-variant-numeric: tabular-nums; }
+}
+@media (max-height: 520px) {
+  .lesson-workspace[data-compact="true"] .lesson-views > [role="tabpanel"]:has(.studio-agenda) { overflow-y: auto; }
+  .lesson-workspace[data-compact="true"] .timetable-page:has(.studio-agenda),
+  .lesson-workspace[data-compact="true"] .timetable-layout:has(.studio-agenda) { flex: none; }
+  .studio-agenda { overflow: visible; }
+  .studio-days { position: static; }
 }

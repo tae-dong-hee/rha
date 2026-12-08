@@ -4,6 +4,7 @@ import {
   useAllRooms,
   useAllMyReservations,
 } from "@/features/admin/queries";
+import { MemberDaySchedule } from "./MemberDaySchedule";
 import { AdminWeekSchedule } from "./AdminWeekSchedule";
 import { LessonEditor } from "@/features/admin/LessonPages";
 import type { Values } from "@/features/admin/AdminUI";
@@ -145,7 +146,7 @@ export function TimetablePage({
       data-view={view}
     >
       <WeekToolbarControls
-        compact={compact}
+        compact={compact || (user.role === "MEMBER" && view === "calendar")}
         monthId="timetable-month"
         date={date}
         start={start}
@@ -177,8 +178,13 @@ export function TimetablePage({
     </div>
   );
   return (
-    <section className="menu-page timetable-page">
-      <h1 className="sr-only">{view === "list" ? "수업 목록" : "시간표"}</h1>
+    <section className="menu-page timetable-page" data-studio={user.role === "MEMBER" && view === "calendar"}>
+      {user.role === "MEMBER" && view === "calendar" ? (
+        <header className="studio-heading">
+          <h1>{Number(start.slice(5, 7))}월 수업 시간표</h1>
+          <span>{start.slice(0, 4)}</span>
+        </header>
+      ) : <h1 className="sr-only">{view === "list" ? "수업 목록" : "시간표"}</h1>}
       <WeekSchedule
         key={`${user.role}-${user.id}-${start}`}
         compact={compact}
@@ -704,7 +710,7 @@ function Schedule({
   );
   return (
     <>
-      {legendHost && legend && createPortal(legend, legendHost)}
+      {!(compact && user.role === "MEMBER" && view === "calendar") && legendHost && legend && createPortal(legend, legendHost)}
       {renderToolbar(filtersPanel)}
       {!visibleRows.length && !editing ? (
         <MenuPanel>
@@ -740,6 +746,8 @@ function Schedule({
               onSelect={onSelect}
               showStatus={user.role !== "MEMBER"}
             />
+          ) : compact && user.role === "MEMBER" && !editing ? (
+            <MemberDaySchedule start={start} today={today} lessons={visibleRows} colors={instructorColors} onSelect={onSelect} />
           ) : (
             <div
               className="timetable-scroll"
@@ -884,7 +892,7 @@ function Schedule({
                 {compactRoster}
               </Dialog>
             )
-          ) : (
+          ) : user.role === "MEMBER" && view === "calendar" && !selected ? null : (
             <aside
               className="timetable-preview"
               aria-label="선택한 수업 요약"

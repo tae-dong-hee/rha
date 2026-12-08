@@ -613,8 +613,8 @@
   --timetable-mobile-height: 32rem;
   --timetable-hour-height: 5.25rem;
   --timetable-member-hour-height: 5.25rem;
-  --timetable-fit-hour-min: 36px;
-  --timetable-fit-compact-at: 60px;
+  --timetable-fit-hour-min: 56px;
+  --timetable-fit-compact-at: 88px;
   --timetable-standard-hours: 12;
   --timetable-header-height: 2.5rem;
   --timetable-time-width: 3.5rem;
