@@ -70,3 +70,28 @@
   width: min(58rem, calc(100vw - 2rem));
   max-width: calc(100vw - 2rem);
 }
+
+.profile-gallery-heading,
+.profile-edit-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-control);
+}
+.profile-gallery-heading {
+  justify-content: space-between;
+}
+.profile-edit-actions {
+  justify-content: flex-end;
+  padding-block: var(--space-control);
+}
+.profile-edit-actions > :first-child {
+  margin-inline-end: auto;
+}
+.profile-photo-form,
+.profile-photo-form label {
+  display: grid;
+  gap: var(--space-control);
+}
+.profile-photo-form {
+  gap: var(--space-detail);
+}

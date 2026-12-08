@@ -4,6 +4,7 @@ import org.springframework.http.HttpStatus;
 
 public enum ErrorCode {
 
+    INSTRUCTOR_PROFILE_CONFLICT(HttpStatus.CONFLICT, "강사 소개가 변경되었습니다. 최신 목록을 확인해 주세요."),
     PASS_IMPORT_CONFLICT(HttpStatus.CONFLICT, "회원 정보나 이용권이 변경되었습니다. 최신 양식을 확인해 주세요."),
     INVALID_INPUT(HttpStatus.BAD_REQUEST, "요청 필드 형식이 올바르지 않습니다."),
     INVALID_CURRENT_PASSWORD(HttpStatus.BAD_REQUEST, "현재 비밀번호가 올바르지 않습니다."),

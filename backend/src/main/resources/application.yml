@@ -26,6 +26,10 @@ spring:
   flyway:
     enabled: true
     locations: classpath:db/migration
+  servlet:
+    multipart:
+      max-file-size: 8MB
+      max-request-size: 9MB
   mvc:
     problemdetails:
       enabled: true

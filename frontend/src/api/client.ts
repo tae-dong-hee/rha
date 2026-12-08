@@ -17,7 +17,7 @@ async function authenticatedFetch(url: string, options: RequestInit): Promise<Re
   const sessionVersion = getSessionVersion();
   const send = (accessToken: string | null) => {
     const headers = new Headers(options.headers);
-    if (options.body != null) headers.set("Content-Type", "application/json");
+    if (options.body != null && !(options.body instanceof FormData)) headers.set("Content-Type", "application/json");
     if (accessToken) headers.set("Authorization", `Bearer ${accessToken}`);
     return fetch(`${(import.meta.env.VITE_API_BASE_URL ?? "/v1").replace(/\/$/, "")}${url}`, {
       ...options,

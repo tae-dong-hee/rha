@@ -39,6 +39,7 @@ public class SecurityConfig {
                         // 오류 디스패치(/error)는 인증 정보가 없어, 막으면 404·500이 401로 바뀐다.
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                         .requestMatchers(HttpMethod.POST, PUBLIC_POST_PATHS).permitAll()
+                        .requestMatchers("/instructor-profiles", "/instructor-profiles/**").hasRole("ADMIN")
                         .requestMatchers(InstructorProfileResources.PATTERN).hasAnyRole("MEMBER", "ADMIN")
                         .anyRequest().authenticated())
                 .exceptionHandling(handling -> handling.authenticationEntryPoint(entryPoint))

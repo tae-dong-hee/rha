@@ -580,3 +580,14 @@ Table historical_sales {
 
 // member_directory 뷰는 회원 계정과 기존 판매 회원을 이름, 연락처로 연결한다.
 // 동일한 계정 후보가 여럿이면 별도 행으로 보존한다. 이용권 상태는 서울 날짜로 조회 시 계산한다.
+
+Table instructor_profiles {
+  profile_key varchar(36) [pk]
+  name varchar(50) [not null]
+  role_label varchar(30) [not null]
+  position integer [not null, unique]
+  revision uuid [unique]
+  photo_type varchar(10)
+  photo bytea
+  thumbnail bytea
+}
