@@ -1,5 +1,6 @@
 package com.rha.common.config;
 
+import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -28,6 +29,7 @@ class InstructorProfileResourcesTest {
     @TempDir static Path media;
     @Autowired MockMvc mvc;
     @MockitoBean AccessTokenProvider tokens;
+    @MockitoBean org.springframework.jdbc.core.JdbcTemplate db;
 
     @DynamicPropertySource
     static void files(DynamicPropertyRegistry registry) {
@@ -41,6 +43,7 @@ class InstructorProfileResourcesTest {
         for (MemberRole role : MemberRole.values()) {
             when(tokens.parse(role.name())).thenReturn(Optional.of(new AuthenticatedMember(1L, role)));
         }
+        when(db.queryForObject(anyString(), eq(Boolean.class), eq("sample"))).thenReturn(true);
         String path = "/instructor-media/sample.webp";
         mvc.perform(get(path)).andExpect(status().isUnauthorized());
         mvc.perform(get(path).header("Authorization", "Bearer INSTRUCTOR")).andExpect(status().isForbidden());
@@ -49,5 +52,7 @@ class InstructorProfileResourcesTest {
                     .andExpect(status().isOk()).andExpect(content().contentType("image/webp"))
                     .andExpect(content().bytes(bytes)).andExpect(header().string("Cache-Control", "no-store"));
         }
+        when(db.queryForObject(anyString(), eq(Boolean.class), eq("sample"))).thenReturn(false);
+        mvc.perform(get(path).header("Authorization", "Bearer MEMBER")).andExpect(status().isNotFound());
     }
 }

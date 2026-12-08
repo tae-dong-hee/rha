@@ -62,5 +62,18 @@ class InstructorProfileTest extends ApiTestSupport {
         mockMvc.perform(get("/instructor-media/index.json").header("Authorization", member))
                 .andExpect(status().isOk()).andExpect(jsonPath("$[0].key").value(key));
         assertThat(jdbc.queryForObject("SELECT count(*) FROM instructor_profiles", Integer.class)).isEqualTo(5);
+        String target = "/instructor-profiles/" + key;
+        mockMvc.perform(delete(target).param("revision", next).header("Authorization", member))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(delete(target).param("revision", version).header("Authorization", admin))
+                .andExpect(status().isConflict());
+        mockMvc.perform(delete(target).param("revision", next).header("Authorization", admin))
+                .andExpect(status().isNoContent());
+        mockMvc.perform(get("/instructor-media/index.json").header("Authorization", member))
+                .andExpect(jsonPath("$.length()").value(4)).andExpect(jsonPath("$[0].key").value("01"));
+        mockMvc.perform(get("/instructor-media/photos/" + next + "/original.jpg").header("Authorization", member))
+                .andExpect(status().isNotFound());
+        mockMvc.perform(delete(target).param("revision", next).header("Authorization", admin))
+                .andExpect(status().isNotFound());
     }
 }
