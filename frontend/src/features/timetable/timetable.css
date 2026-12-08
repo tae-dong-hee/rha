@@ -787,11 +787,11 @@
   justify-content: space-between;
   gap: 1rem;
   border-top: 3px solid var(--primary);
-  padding-top: .7rem;
+  padding-top: .45rem;
   color: var(--primary);
 }
 .studio-heading h1 {
-  font-size: clamp(1.5rem, 3vw, 2.5rem);
+  font-size: clamp(1.35rem, 2.3vw, 1.85rem);
   line-height: 1.2;
   font-weight: 650;
   letter-spacing: -.055em;
@@ -814,20 +814,20 @@
 .studio-agenda { min-height: 0; overflow-y: auto; background: var(--card); }
 .studio-days {
   position: sticky; top: 0; z-index: 1; display: grid; grid-template-columns: repeat(7, 1fr);
-  background: var(--primary); color: var(--primary-foreground); padding: .5rem;
+  background: var(--primary); color: var(--primary-foreground); padding: .3rem;
 }
-.studio-days button { display: grid; justify-items: center; gap: .15rem; padding: .4rem 0; cursor: pointer; }
+.studio-days button { display: grid; justify-items: center; gap: 0; padding: .2rem 0; min-height: 44px; cursor: pointer; }
 .studio-days button[aria-pressed="true"] { background: var(--card); color: var(--primary); border-radius: var(--radius); }
 .studio-days button[aria-current="date"] span { text-decoration: underline; text-underline-offset: .2em; }
 .studio-days span, .studio-day-heading > span, .studio-lesson-copy small, .studio-time small { font-size: var(--font-size-caption); }
 .studio-days b { font-size: 1.35rem; font-weight: 400; }
 .studio-day-heading, .studio-lesson { border-bottom: 1px solid var(--border); }
-.studio-day-heading { display: flex; justify-content: space-between; align-items: baseline; padding: 1.25rem .85rem .65rem; }
+.studio-day-heading { display: flex; justify-content: space-between; align-items: baseline; padding: .65rem .85rem .45rem; }
 .studio-day-heading h2 { font-weight: 700; }
 .studio-day-heading > span, .studio-lesson-copy span, .studio-time small, .studio-lesson-copy small { color: var(--muted-foreground); }
-.studio-lesson { display: grid; width: 100%; grid-template-columns: 3.5rem minmax(0, 1fr) 1rem; align-items: center; text-align: left; padding: .95rem .85rem; gap: .55rem; cursor: pointer; }
+.studio-lesson { display: grid; width: 100%; grid-template-columns: 3.5rem minmax(0, 1fr) 1rem; align-items: center; text-align: left; padding: .5rem .75rem; gap: .55rem; cursor: pointer; }
 .studio-lesson:hover { background: var(--accent); }
-.studio-time, .studio-lesson-copy { display: grid; gap: .18rem; }
+.studio-time, .studio-lesson-copy { display: grid; gap: .05rem; }
 .studio-time { align-self: start; }
 .studio-time b { color: var(--primary); font-weight: 400; font-size: 1.35rem; line-height: 1.15; }
 .studio-lesson-copy { padding-left: .7rem; border-left: 2px solid var(--teacher-ink); overflow-wrap: anywhere; }
@@ -871,23 +871,23 @@
     grid-template-columns: minmax(0, 1fr);
   }
   .studio-agenda { border: 1px solid var(--border); }
-  .studio-days { padding: .65rem 1rem; }
-  .studio-days button { padding-block: .5rem; }
+  .studio-days { padding: .25rem .75rem; }
+  .studio-days button { padding-block: .2rem; }
   .studio-days button[aria-pressed="true"] { justify-self: center; width: min(100%, 5rem); }
-  .studio-days b { font-size: 1.65rem; }
-  .studio-day-heading { padding: 1.4rem 2rem .9rem; }
-  .studio-day-heading h2 { font-size: 1.2rem; }
-  .studio-lesson { padding: 1.1rem 2rem; grid-template-columns: 5.5rem minmax(0, 1fr) 1rem; }
-  .studio-lesson-copy { padding-left: 1.2rem; }
-  .studio-lesson-copy strong { font-size: 1.1rem; }
-  .studio-time b { font-size: 1.65rem; }
+  .studio-days b { font-size: 1.3rem; }
+  .studio-day-heading { padding: .65rem 1rem .45rem; }
+  .studio-day-heading h2 { font-size: 1rem; }
+  .studio-lesson { padding: .45rem 1rem; grid-template-columns: 4.8rem minmax(0, 1fr) 1rem; }
+  .studio-lesson-copy { padding-left: .75rem; }
+  .studio-lesson-copy strong { font-size: 1rem; }
+  .studio-time b { font-size: 1.3rem; }
 }
 
 .studio-row-action { display: inline-flex; align-items: center; gap: .25rem; color: var(--primary); }
 .studio-home-lessons { flex: 1; min-width: 0; min-height: 0; overflow-y: auto; background: var(--card); }
 .studio-home-lessons .studio-lesson {
-  grid-template-columns: 4.5rem minmax(0, 1fr) auto;
-  padding: 1rem;
+  grid-template-columns: 4rem minmax(0, 1fr) auto;
+  padding: .5rem .8rem;
 }
 .studio-home-lessons .studio-lesson-copy { padding-left: .85rem; }
 .studio-home-lessons .studio-row-action { font-size: var(--font-size-caption); }
