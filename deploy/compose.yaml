@@ -52,6 +52,9 @@ services:
       MAIL_FROM: ${MAIL_FROM:?Required}
       TZ: UTC
 
+    volumes:
+      - /opt/rha/media/instructor-profiles:/srv/rha/instructor-media:ro
+
     expose:
       - "8080"
 
