@@ -1,3 +1,4 @@
+import { ReservationPassCount } from "@/components/ui/ReservationPassCount";
 import { useState, type ReactNode } from "react";
 import { PaginatedList } from "@/components/ui/PaginatedList";
 import { Button } from "@/components/ui/button";
@@ -80,6 +81,12 @@ export function MemberInfoButton({
                   <dt>시간</dt>
                   <dd>
                     {seoulTime(lesson.startAt)}–{seoulTime(lesson.endAt)}
+                  </dd>
+                </div>
+                <div>
+                  <dt>이용권 횟수</dt>
+                  <dd>
+                    <ReservationPassCount reservationId={reservation.id} />
                   </dd>
                 </div>
                 <div>

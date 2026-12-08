@@ -107,6 +107,10 @@ function update<T extends object>(
   Object.assign(row, values);
   return row;
 }
+function reservationWithCounts(reservation: API.Reservation): API.Reservation {
+  const { totalCount, remainingCount } = find(db.passes, reservation.pass.id);
+  return { ...reservation, pass: { ...reservation.pass, totalCount, remainingCount } };
+}
 function cancelReservation(
   r: API.Reservation,
   reason = "",
@@ -680,7 +684,9 @@ export const adminHandlers = [
         }
         if (parts[2] === "reservations")
           result = page(
-            db.reservations.filter((r) => r.lesson.id === id && match("status", r.status)),
+            db.reservations
+              .filter((r) => r.lesson.id === id && match("status", r.status))
+              .map(reservationWithCounts),
             url,
           );
         else if (parts[2] === "cancellations")
@@ -737,12 +743,14 @@ export const adminHandlers = [
         if (!session) fail("UNAUTHORIZED", "로그인이 필요합니다.", 401);
         const memberId = session!.id;
         result = page(
-          db.reservations.filter(
-            (r) =>
-              r.member.id === memberId &&
-              match("status", r.status) &&
-              range(r.lesson.startAt, "lessonFrom", "lessonTo"),
-          ),
+          db.reservations
+            .filter(
+              (r) =>
+                r.member.id === memberId &&
+                match("status", r.status) &&
+                range(r.lesson.startAt, "lessonFrom", "lessonTo"),
+            )
+            .map(reservationWithCounts),
           url,
         );
       } else if (path === "/reservations" && method === "POST") {
@@ -794,23 +802,24 @@ export const adminHandlers = [
         };
         db.reservations.push(row);
         audit("RESERVATION", "수업 예약", "RESERVATION", row.id, {}, row, summary(member));
-        result = row;
+        result = reservationWithCounts(row);
       } else if (path === "/reservations" && method === "GET")
         result = page(
-          db.reservations.filter(
-            (r) =>
-              match("memberId", r.member.id) &&
-              match("lessonId", r.lesson.id) &&
-              match("status", r.status) &&
-              range(r.lesson.startAt, "lessonFrom", "lessonTo"),
-          ),
+          db.reservations
+            .filter(
+              (r) =>
+                match("memberId", r.member.id) &&
+                match("lessonId", r.lesson.id) &&
+                match("status", r.status) &&
+                range(r.lesson.startAt, "lessonFrom", "lessonTo"),
+            )
+            .map(reservationWithCounts),
           url,
         );
       else if (parts[0] === "reservations" && id) {
         const row = find(db.reservations, id);
         if (parts[2] === "cancellations") {
           cancelReservation(row, payload<API.ReservationCancelRequest>().reason);
-          result = row;
         } else if (parts[2] === "attendance") {
           if (row.lesson.startAt > previewNow || row.status === "CANCELED")
             fail(
@@ -822,7 +831,7 @@ export const adminHandlers = [
               "LESSON_SETTLED",
               "정산에 포함된 출결입니다. 미확정 정산을 폐기한 뒤 정정해 주세요.",
             );
-          result = update(
+          update(
             row,
             { ...payload<API.AttendanceRequest>(), attendanceConfirmedAt: previewNow },
             "ATTENDANCE",
@@ -830,7 +839,8 @@ export const adminHandlers = [
             id,
             row.member,
           );
-        } else result = row;
+        }
+        result = reservationWithCounts(row);
       } else if (path === "/pass-products" && method === "GET")
         result = page(
           db.products.filter((p) => keyword(p.name)),

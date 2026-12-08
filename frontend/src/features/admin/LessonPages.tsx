@@ -1,3 +1,4 @@
+import { ReservationPassCount } from "@/components/ui/ReservationPassCount";
 import { LessonReservationSummary } from "@/components/ui/ReservationSummary";
 import { currentTime } from "@/api/runtime";
 import { useAllInstructors, useAllLessonTypes, useAllLessons, useAllRooms } from "./queries";
@@ -646,7 +647,6 @@ function MemberInfoDialog({
   onClose: () => void;
 }) {
   const query = api.useGetMember(reservation.member.id);
-  const pass = api.useGetPass(reservation.pass.id);
   const member = query.data;
   return (
     <Dialog
@@ -659,13 +659,7 @@ function MemberInfoDialog({
             items={[
               ["이름", member.name],
               ["예약 이용권", reservation.pass.passProduct.name],
-              [
-                "이용권 횟수",
-                <QueryState query={pass}>
-                  {pass.data &&
-                    `총 ${pass.data.totalCount}회 중 ${pass.data.remainingCount}회 남음`}
-                </QueryState>,
-              ],
+              ["이용권 횟수", <ReservationPassCount reservationId={reservation.id} />],
               [
                 "계정 상태",
                 <StatusBadge
