@@ -486,7 +486,7 @@
     font-size: var(--font-size-caption);
   }
   .timetable-event[data-status="PUBLISHED"] {
-    background: color-mix(in srgb, var(--instructor-color) var(--instructor-row-tint), var(--card));
+    background: var(--card);
     border-left-color: var(--instructor-color);
   }
   .timetable-event[data-instructor-color="0"] {
@@ -829,8 +829,8 @@
 .studio-lesson { border-bottom: 1px solid var(--border); }
 .studio-lesson-copy span, .studio-time small, .studio-lesson-copy small { color: var(--muted-foreground); }
 .studio-lesson { display: grid; width: 100%; grid-template-columns: 3.5rem minmax(0, 1fr) 1rem; align-items: center; text-align: left; padding: .5rem .75rem; gap: .55rem; cursor: pointer; }
-.studio-lesson { background: color-mix(in srgb, var(--teacher-ink) var(--instructor-row-tint), var(--card)); }
-.studio-lesson:hover { background: color-mix(in srgb, var(--teacher-ink) var(--instructor-hover-tint), var(--card)); }
+.studio-lesson { background: var(--card); }
+.studio-lesson:hover .studio-lesson-copy strong { text-decoration: underline; text-underline-offset: .15em; }
 .studio-time, .studio-lesson-copy { display: grid; gap: .05rem; }
 .studio-time { align-self: start; }
 .studio-time b { color: var(--primary); font-size: 1.35rem; line-height: 1.15; }
@@ -921,15 +921,13 @@
 
 /* The weekly list uses the same instructor ink as the daily agenda. */
 .studio-list-table { width: 100%; min-width: 0; }
-.studio-list-table tbody tr { --row-tint: var(--instructor-row-tint); }
-.studio-list-table tbody tr:hover { --row-tint: var(--instructor-hover-tint); }
-.studio-list-table tbody tr[aria-selected="true"] { --row-tint: var(--instructor-selected-tint); }
 .studio-list-table tbody tr td {
-  background: color-mix(in srgb, var(--teacher-ink) var(--row-tint), var(--card));
+  background: var(--card);
   padding: .55rem .75rem;
   overflow-wrap: anywhere;
 }
 .studio-list-table tbody tr td:first-child { box-shadow: inset 6px 0 var(--teacher-ink); }
+.studio-list-table tbody tr[aria-selected="true"],
 .studio-list-table tbody tr:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
 .studio-list-table .timetable-list-primary { justify-items: start; text-align: start; line-height: 1.35; }
 .studio-list-table thead th:nth-child(-n + 3) { text-align: start; padding-inline: .75rem; }
@@ -948,7 +946,7 @@
     display: grid; height: auto; grid-template-columns: 4.4rem minmax(0, 1fr) auto;
     gap: .22rem .6rem; align-items: baseline; padding: .65rem .7rem .65rem .9rem;
     box-shadow: inset 6px 0 var(--teacher-ink);
-    background: color-mix(in srgb, var(--teacher-ink) var(--row-tint), var(--card));
+    background: var(--card);
   }
   .studio-list-table tbody tr td { background: transparent; border-bottom: 0; padding: 0; height: auto; text-align: start; }
   .studio-list-table tbody tr td:first-child { grid-row: 1 / 4; box-shadow: none; align-self: start; }

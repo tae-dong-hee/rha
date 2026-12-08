@@ -117,9 +117,6 @@
   --instructor-3: #d37800;
   --instructor-4: #bc3472;
   --instructor-5: #6a810c;
-  --instructor-row-tint: 10%;
-  --instructor-hover-tint: 14%;
-  --instructor-selected-tint: 18%;
   --radius: 0.625rem;
   --sidebar: var(--card);
   --sidebar-foreground: var(--foreground);
