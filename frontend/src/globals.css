@@ -67,9 +67,9 @@
   --panel-padding: 1.25rem;
   --radius-panel: 0.75rem;
   --radius-panel-compact: var(--radius-panel);
-  --page-padding-block: 2.25rem;
+  --page-padding-block: clamp(1rem, 3dvh, 2.25rem);
   --page-list-padding-block: 1rem;
-  --page-padding-inline: 2.5rem;
+  --page-padding-inline: clamp(1rem, 2vw, 2.5rem);
   --table-radius: var(--radius-panel-compact);
   --table-header-background: var(--muted);
   --table-header-foreground: var(--foreground);
@@ -614,8 +614,6 @@
   --timetable-hour-height: 5.25rem;
   --timetable-member-hour-height: 5.25rem;
   --timetable-fit-hour-min: 36px;
-  --timetable-fit-hour-max: 84px;
-  --timetable-fit-bottom-gap: 16px;
   --timetable-fit-compact-at: 60px;
   --timetable-standard-hours: 12;
   --timetable-header-height: 2.5rem;

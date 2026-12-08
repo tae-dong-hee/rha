@@ -18,7 +18,16 @@
   overflow: hidden;
 }
 
-.content > :is(.workspace-page, .instructor-profiles) {
+/* Every signed-in route occupies the available cell, including loading and error states. */
+.main-content > .content > * {
+  min-inline-size: 0;
+  min-block-size: 0;
+  max-inline-size: 100%;
+  overflow: auto;
+}
+
+:is(.content, .lesson-views > [role="tabpanel"]) > .workspace-page,
+.content > .instructor-profiles {
   display: grid;
   grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
   min-height: 0;
@@ -49,7 +58,11 @@
    stay outside the scrolling rows. Tall filters can still be reached. */
 .workspace-body > [data-slot="tabs"],
 .workspace-body [data-slot="tabs-content"][data-state="active"],
-.workspace-body :is(.menu-stack, .admin-table-area, .instructor-table-section):has(> .menu-panel-table, > .admin-table-area),
+.workspace-body
+  :is(.menu-stack, .admin-table-area, .instructor-table-section):has(
+    > .menu-panel-table,
+    > .admin-table-area
+  ),
 .workspace-body .menu-panel-table,
 .workspace-body .menu-panel-table > [data-slot="card-content"] {
   display: flex;
@@ -159,6 +172,19 @@
   }
 }
 
+.workspace-body > .admin-stats-layout {
+  flex: 1 0 auto;
+  grid-template-rows: auto 1fr auto;
+}
+
+.menu-panel > [data-slot="card-content"]:has(> .menu-empty:only-child) {
+  display: grid;
+  flex: 1;
+  align-items: center;
+}
+
+.workspace-body > .menu-panel-settings,
+.workspace-body > .menu-panel-default:last-child,
 .workspace-body > .menu-panel:only-child {
   flex: 1 0 auto;
 }

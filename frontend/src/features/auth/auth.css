@@ -3,7 +3,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    min-height: 100dvh;
+    height: 100dvh;
     padding: var(--auth-page-padding);
     background:
       radial-gradient(ellipse at 50% 30%, var(--accent), transparent 65%), var(--background);
@@ -11,6 +11,10 @@
   .auth-container {
     width: 100%;
     max-width: var(--auth-width);
+    max-height: 100%;
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: var(--space-tight);
   }
   .auth-brand {
     text-align: center;
