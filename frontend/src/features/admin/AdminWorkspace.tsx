@@ -110,7 +110,7 @@ export function AdminWorkspace({
       );
       break;
     case "admin-instructor-profiles":
-      content = <InstructorProfiles />;
+      content = <InstructorProfiles editable />;
       break;
     case "admin-instructor-detail":
       content = (
