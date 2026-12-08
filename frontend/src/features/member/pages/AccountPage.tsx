@@ -9,7 +9,7 @@ import {
   useWithdrawMyAccount,
   type MemberUpdateRequest,
 } from "@/api/generated/api";
-import { PageTitle } from "@/components/ui/PageTitle";
+import { WorkspacePage } from "@/components/layout/WorkspacePage";
 import { Dialog } from "@/components/ui/Dialog";
 import { MenuEmpty, MenuPanel } from "@/components/layout/MenuPanel";
 import { Button } from "@/components/ui/button";
@@ -84,11 +84,10 @@ export function AccountPage({
   };
 
   return (
-    <div className="menu-page">
-      <PageTitle
-        title="내 계정"
-        description="내 프로필과 계정 보안을 관리합니다."
-      />
+    <WorkspacePage
+      title="내 계정"
+      description="내 프로필과 계정 보안을 관리합니다."
+    >
       <MenuPanel
         variant="settings"
         title="내 프로필"
@@ -325,6 +324,6 @@ export function AccountPage({
           </form>
         </Dialog>
       )}
-    </div>
+    </WorkspacePage>
   );
 }

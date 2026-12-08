@@ -9,7 +9,7 @@ import {
   type Reservation,
 } from "@/api/generated/api";
 import { Dialog } from "@/components/ui/Dialog";
-import { PageTitle } from "@/components/ui/PageTitle";
+import { WorkspacePage } from "@/components/layout/WorkspacePage";
 import { Pagination, PAGE_SIZE } from "@/components/ui/Pagination";
 import { MenuPanel, MenuEmpty } from "@/components/layout/MenuPanel";
 import { SortHeaderButton } from "@/components/ui/SortHeaderButton";
@@ -67,11 +67,11 @@ export function ReservationsPage({
   };
 
   return (
-    <div className="menu-page member-reservations-page">
-      <PageTitle
-        title="내 예약·출결"
-        description="예약 완료와 지난 수업의 출결·취소 내역을 확인합니다."
-      />
+    <WorkspacePage
+      className="member-reservations-page"
+      title="내 예약·출결"
+      description="예약 완료와 지난 수업의 출결·취소 내역을 확인합니다."
+    >
       <Tabs
         value={tab}
         onValueChange={(value) => {
@@ -221,7 +221,7 @@ export function ReservationsPage({
           }
         />
       )}
-    </div>
+    </WorkspacePage>
   );
 }
 
@@ -235,19 +235,18 @@ export function ReservationDetailPage({
   const query = useGetReservation(reservationId);
   const item = query.data;
   return (
-    <div className="menu-page">
-      <PageTitle
-        title="예약 상세"
-        description="예약한 수업과 출결 상태를 확인합니다."
-        action={
-          <Button
-            variant="outline"
-            onClick={onBack}
-          >
-            내 예약으로
-          </Button>
-        }
-      />
+    <WorkspacePage
+      title="예약 상세"
+      description="예약한 수업과 출결 상태를 확인합니다."
+      action={
+        <Button
+          variant="outline"
+          onClick={onBack}
+        >
+          내 예약으로
+        </Button>
+      }
+    >
       <QueryState query={query}>
         {item && (
           <MenuPanel
@@ -270,6 +269,6 @@ export function ReservationDetailPage({
           </MenuPanel>
         )}
       </QueryState>
-    </div>
+    </WorkspacePage>
   );
 }

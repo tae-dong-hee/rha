@@ -341,10 +341,10 @@
 
 .member-preview
   .main-content:not(.home-main)
-  .content:has(> .admin-page > .admin-table-area, > .admin-page > .menu-stack > .admin-table-area) {
+  .content:has(> .admin-page .admin-table-area) {
   padding-block: var(--page-list-padding-block);
 }
-.member-preview .main-content:not(.home-main) .content:has(> .timetable-page) {
+.member-preview .main-content:not(.home-main) .content:has(> .lesson-workspace) {
   padding-block: var(--page-list-padding-block);
 }
 @media (min-width: 1100px) {
@@ -365,18 +365,6 @@
   .member-preview .main-content.home-main .dashboard-page:not(.dashboard-subpage) {
     height: 100%;
     grid-template-rows: auto auto minmax(0, 1fr);
-  }
-}
-
-@media (min-width: 1100px) and (max-width: 1799px), (min-width: 1100px) and (max-height: 850px) {
-  .member-preview .main-content.member-home-main {
-    height: auto;
-    min-height: 100dvh;
-    overflow: visible;
-  }
-  .member-preview .main-content.member-home-main > .content {
-    min-height: auto;
-    overflow: visible;
   }
 }
 

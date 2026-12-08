@@ -1,0 +1,183 @@
+/* The header and footer share the dynamic viewport with one bounded route. */
+.member-preview .member-sidebar-shell,
+.member-preview .member-sidebar-shell > .main-content {
+  height: 100dvh;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.member-preview .main-content > :is(.topbar, .app-footer) {
+  flex: none;
+}
+
+.member-preview .main-content > .content {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  min-height: 0;
+  overflow: hidden;
+}
+
+.content > :is(.workspace-page, .instructor-profiles) {
+  display: grid;
+  grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+  min-height: 0;
+}
+
+.workspace-body,
+.lesson-workspace,
+.content > .dashboard-subpage,
+.instructor-profiles > .profile-gallery {
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.workspace-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--menu-gap);
+}
+
+.workspace-body > * {
+  flex-shrink: 0;
+}
+
+/* Follow the active tab's height down to the table. Controls and pagination
+   stay outside the scrolling rows. Tall filters can still be reached. */
+.workspace-body > [data-slot="tabs"],
+.workspace-body [data-slot="tabs-content"][data-state="active"],
+.workspace-body :is(.menu-stack, .admin-table-area, .instructor-table-section):has(> .menu-panel-table, > .admin-table-area),
+.workspace-body .menu-panel-table,
+.workspace-body .menu-panel-table > [data-slot="card-content"] {
+  display: flex;
+  flex-direction: column;
+  flex: 1 0 auto;
+  min-width: 0;
+}
+
+.workspace-body > [data-slot="tabs"],
+.workspace-body [data-slot="tabs-content"][data-state="active"],
+.workspace-body :is(.admin-table-area, .instructor-table-section),
+.workspace-body .menu-stack:has(> .menu-panel-table, > .admin-table-area) {
+  flex: 1 0 0;
+  min-height: min-content;
+}
+
+.workspace-body [data-slot="tabs-content"][data-state="active"] {
+  gap: var(--menu-gap);
+  overflow: auto;
+  min-height: 8rem;
+}
+
+.workspace-body .menu-panel-table {
+  flex: 1 0 8rem;
+  min-height: 8rem;
+}
+
+.workspace-body .menu-panel-table > [data-slot="card-content"] {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: auto;
+}
+
+.workspace-body .menu-panel-table [data-slot="table-container"] {
+  flex: 1;
+  min-height: 0;
+  max-height: none;
+  overflow: auto;
+}
+
+.workspace-body :is(.menu-pagination, .admin-table-toolbar, [data-slot="tabs-list"]) {
+  flex: none;
+}
+
+.workspace-body > :is(.menu-pass-list, .menu-list, [data-slot="empty"]),
+.workspace-body [data-slot="card-content"] > [data-slot="empty"] {
+  flex: 1 0 0;
+  min-height: min-content;
+}
+
+.workspace-body > :is(.menu-pass-list, .menu-list),
+.instructor-profiles > .profile-gallery {
+  align-content: start;
+  overflow: auto;
+}
+
+.workspace-body > :is(.menu-pass-list, .menu-list) {
+  min-height: 8rem;
+}
+
+.content > :is(.home-page, .dashboard-page:not(.dashboard-subpage)) {
+  height: 100%;
+  min-height: 0;
+  grid-template-rows: auto auto minmax(0, 1fr);
+}
+
+.home-columns .home-panel {
+  overflow: hidden;
+}
+
+.home-panel > [data-slot="card-content"] {
+  overflow: auto;
+}
+
+@media (max-width: 1099px) {
+  .home-columns,
+  .dashboard-columns {
+    overflow: auto;
+    min-height: 0;
+    align-content: start;
+    overscroll-behavior: contain;
+  }
+
+  .home-metric,
+  .dashboard-metric {
+    min-height: 0;
+    padding-block: var(--space-control);
+  }
+
+  .home-columns .home-panel,
+  .dashboard-columns .dashboard-panel {
+    min-height: 8rem;
+    max-height: max(14rem, 55dvh);
+  }
+}
+
+@media (max-height: 520px) {
+  /* In landscape and at high zoom, leave room to scroll past the summaries. */
+  .content > :is(.home-page, .dashboard-page:not(.dashboard-subpage)) {
+    grid-template-rows: auto auto auto;
+    overflow: auto;
+  }
+
+  .content > .workspace-page {
+    grid-template-rows: auto minmax(7rem, 1fr);
+    overflow: auto;
+  }
+}
+
+.workspace-body > .menu-panel:only-child {
+  flex: 1 0 auto;
+}
+
+@media (max-height: 520px) {
+  .member-reservations-page .workspace-body,
+  .member-reservations-page .menu-tabs,
+  .member-reservations-page .menu-stack {
+    gap: var(--space-control);
+  }
+
+  .member-reservations-page .menu-tabs,
+  .member-reservations-page [data-slot="tabs-content"][data-state="active"],
+  .member-reservations-page .menu-stack,
+  .member-reservations-page .menu-panel-table {
+    flex: 1 1 0;
+    min-height: 0;
+  }
+
+  .member-reservations-page .menu-empty {
+    padding-block: var(--space-control);
+  }
+}

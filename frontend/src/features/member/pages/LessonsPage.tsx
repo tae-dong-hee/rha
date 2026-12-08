@@ -6,7 +6,7 @@ import { useAllMyReservations } from "@/features/admin/queries";
 import { currentTime } from "@/api/runtime";
 import { Dialog } from "@/components/ui/Dialog";
 import { dateInSeoul, timeInSeoul } from "@/features/timetable/model";
-import { PageTitle } from "@/components/ui/PageTitle";
+import { WorkspacePage } from "@/components/layout/WorkspacePage";
 import { MenuPanel, MenuEmpty } from "@/components/layout/MenuPanel";
 import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/ui/StatusBadge";
@@ -37,19 +37,18 @@ export function LessonDetailPage({
     !alreadyReserved;
   const lessonDate = lesson ? `${dateInSeoul(lesson.startAt)} ${timeInSeoul(lesson.startAt)}` : "";
   return (
-    <div className="menu-page">
-      <PageTitle
-        title="수업 상세"
-        description={lesson ? `${lessonDate} · ${lesson.title}` : "수업 정보를 확인합니다."}
-        action={
-          <Button
-            variant="outline"
-            onClick={onBack}
-          >
-            목록으로
-          </Button>
-        }
-      />
+    <WorkspacePage
+      title="수업 상세"
+      description={lesson ? `${lessonDate} · ${lesson.title}` : "수업 정보를 확인합니다."}
+      action={
+        <Button
+          variant="outline"
+          onClick={onBack}
+        >
+          목록으로
+        </Button>
+      }
+    >
       {lessonQuery.isPending ? (
         <MenuEmpty
           title="수업을 불러오는 중입니다"
@@ -158,6 +157,6 @@ export function LessonDetailPage({
           }
         />
       )}
-    </div>
+    </WorkspacePage>
   );
 }

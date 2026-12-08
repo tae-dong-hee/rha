@@ -5,12 +5,12 @@
   .admin-settlement-history {
     min-width: 0;
   }
-  .admin-page:has(> .admin-table-area, > .menu-stack > .admin-table-area),
-  .admin-page > .menu-stack:has(> .admin-table-area),
+  .admin-page:has(.admin-table-area),
+  .workspace-body > .menu-stack:has(> .admin-table-area),
   .admin-table-area {
     gap: var(--space-detail);
   }
-  .admin-page:has(> .admin-table-area, > .menu-stack > .admin-table-area) .page-title {
+  .admin-page:has(.admin-table-area) .page-title {
     gap: var(--space-detail);
   }
   .admin-table-area {
@@ -711,75 +711,6 @@
     font-weight: var(--font-weight-metric);
   }
 }
-@media (min-width: 768px) {
-  .member-preview
-    .main-content:not(.home-main):has(
-      .admin-page > .admin-table-area,
-      .admin-page > .menu-stack > .admin-table-area
-    ) {
-    height: 100dvh;
-    min-height: 0;
-  }
-  .member-preview
-    .main-content:not(.home-main)
-    .content:has(
-      > .admin-page > .admin-table-area,
-      > .admin-page > .menu-stack > .admin-table-area
-    ) {
-    min-height: 0;
-    overflow: hidden;
-  }
-  .admin-page:has(> .admin-table-area, > .menu-stack > .admin-table-area) {
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-    min-height: 0;
-  }
-  .admin-page > .menu-stack:has(> .admin-table-area) {
-    display: flex;
-    flex-direction: column;
-    flex: 0 1 auto;
-    min-height: 0;
-  }
-  .admin-table-area {
-    display: flex;
-    flex-direction: column;
-    flex: 0 1 auto;
-    min-height: 0;
-  }
-  .admin-table-area .menu-panel-table {
-    flex: 0 1 auto;
-    min-height: 0;
-  }
-  .admin-table-area .menu-panel-table > [data-slot="card-content"] {
-    display: flex;
-    flex-direction: column;
-    flex: 0 1 auto;
-    min-height: 0;
-  }
-  .admin-table-area [data-slot="table-container"] {
-    max-height: var(--table-scroll-max-height);
-    min-height: 0;
-  }
-  .member-preview
-    .main-content:not(.home-main):has(
-      .admin-page .admin-form[data-variant="filter"][data-expanded="true"]
-    ) {
-    height: auto;
-    min-height: 100dvh;
-  }
-  .member-preview
-    .main-content:not(.home-main)
-    .content:has(> .admin-page .admin-form[data-variant="filter"][data-expanded="true"]) {
-    overflow: visible;
-  }
-  .admin-page:has(.admin-form[data-variant="filter"][data-expanded="true"]) {
-    height: auto;
-  }
-  .admin-page:has(.admin-form[data-variant="filter"][data-expanded="true"]) .admin-table-area {
-    flex: none;
-  }
-}
 @media (max-width: 767px) {
   .admin-lesson-form-panel .admin-form {
     grid-template-columns: minmax(0, 1fr);
@@ -789,82 +720,6 @@
   }
   .admin-form[data-variant="filter"][data-expanded="false"] > [data-filter-mobile-extra] {
     display: none;
-  }
-  .member-preview
-    .main-content:not(.home-main):has(
-      .admin-page > .admin-table-area,
-      .admin-page > .menu-stack > .admin-table-area
-    ) {
-    height: 100dvh;
-    min-height: 0;
-  }
-  .member-preview
-    .main-content:not(.home-main)
-    .content:has(
-      > .admin-page > .admin-table-area,
-      > .admin-page > .menu-stack > .admin-table-area
-    ) {
-    min-height: 0;
-    overflow: hidden;
-  }
-  .admin-page:has(> .admin-table-area, > .menu-stack > .admin-table-area) {
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-    min-height: 0;
-  }
-  .admin-page > .menu-stack:has(> .admin-table-area) {
-    display: flex;
-    flex-direction: column;
-    flex: 0 1 auto;
-    min-height: 0;
-  }
-  .admin-table-area {
-    display: flex;
-    flex-direction: column;
-    flex: 0 1 auto;
-    min-height: 0;
-  }
-  .admin-table-area .menu-panel-table {
-    flex: 0 1 auto;
-    min-height: 0;
-  }
-  .admin-table-area .menu-panel-table > [data-slot="card-content"] {
-    display: flex;
-    flex-direction: column;
-    flex: 0 1 auto;
-    min-height: 0;
-  }
-  .admin-table-area [data-slot="table-container"] {
-    max-height: 100%;
-    min-height: 0;
-  }
-  .member-preview
-    .main-content:not(.home-main):has(
-      .admin-page .admin-form[data-variant="filter"][data-expanded="true"]
-    ) {
-    height: auto;
-    min-height: 100dvh;
-  }
-  .member-preview
-    .main-content:not(.home-main)
-    .content:has(> .admin-page .admin-form[data-variant="filter"][data-expanded="true"]) {
-    overflow: visible;
-  }
-  .admin-page:has(.admin-form[data-variant="filter"][data-expanded="true"]) {
-    height: auto;
-  }
-  .admin-page:has(.admin-form[data-variant="filter"][data-expanded="true"]) > .menu-stack,
-  .admin-page:has(.admin-form[data-variant="filter"][data-expanded="true"]) .admin-table-area,
-  .admin-page:has(.admin-form[data-variant="filter"][data-expanded="true"])
-    .admin-table-area
-    .menu-panel-table {
-    flex: none;
-  }
-  .admin-page:has(.admin-form[data-variant="filter"][data-expanded="true"])
-    .admin-table-area
-    [data-slot="table-container"] {
-    max-height: var(--table-scroll-max-height);
   }
   .admin-form[data-variant="filter"] > [data-slot="field"] {
     flex: 1 1 calc((100% - var(--space-detail)) / 2);
@@ -1017,34 +872,6 @@
 }
 
 @layer utilities {
-  .member-preview
-    .main-content:not(.home-main):has(.admin-page > .admin-lesson-roster > .admin-table-area) {
-    height: auto;
-    min-height: 100dvh;
-  }
-  .member-preview
-    .main-content:not(.home-main)
-    .content:has(> .admin-page > .admin-lesson-roster > .admin-table-area) {
-    overflow: visible;
-    min-height: auto;
-  }
-  .admin-page:has(> .admin-lesson-roster > .admin-table-area) {
-    display: grid;
-    height: auto;
-  }
-  .admin-page > .admin-lesson-roster:has(> .admin-table-area) {
-    flex: none;
-    min-height: auto;
-  }
-  .admin-lesson-roster .admin-table-area,
-  .admin-lesson-roster .admin-table-area .menu-panel-table,
-  .admin-lesson-roster .admin-table-area .menu-panel-table > [data-slot="card-content"] {
-    flex: none;
-    min-height: auto;
-  }
-  .admin-lesson-roster .admin-table-area [data-slot="table-container"] {
-    max-height: var(--table-scroll-max-height);
-  }
   .admin-lesson-roster .menu-panel-heading {
     flex-wrap: wrap;
   }

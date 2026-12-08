@@ -82,6 +82,7 @@ import { TimetablePage } from "@/features/timetable/TimetablePage";
 import { InstructorProfiles } from "@/features/member/pages/InstructorProfiles";
 import "./legacy.css";
 import "./shell.css";
+import "./workspace.css";
 
 const menuIcons: Record<MenuScreen, LucideIcon> = {
   home: House,
@@ -237,9 +238,7 @@ function App({
         screen={screen}
         onNavigate={go}
       />
-      <main
-        className={`main-content${screen === "home" ? ` home-main${user.role === "MEMBER" ? " member-home-main" : ""}` : ""}`}
-      >
+      <main className={`main-content${screen === "home" ? " home-main" : ""}`}>
         <AppHeader
           userId={user.id}
           location={
@@ -406,7 +405,7 @@ function LessonViews({
   )
     return <QueryState query={initialLesson}>{null}</QueryState>;
   return (
-    <>
+    <div className="lesson-workspace">
       <Tabs
         value={view}
         onValueChange={(value) => setView(value as "calendar" | "list")}
@@ -474,7 +473,7 @@ function LessonViews({
           />
         </section>
       )}
-    </>
+    </div>
   );
 }
 

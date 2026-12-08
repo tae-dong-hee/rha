@@ -1,6 +1,6 @@
 import * as api from "@/api/generated/api";
 import { Button } from "@/components/ui/button";
-import { PageTitle } from "@/components/ui/PageTitle";
+import { WorkspacePage } from "@/components/layout/WorkspacePage";
 import { QueryState } from "@/features/admin/AdminUI";
 import { isLessonEditable, LessonStatusActions } from "@/features/admin/LessonPages";
 import { LessonInfoCard } from "@/features/timetable/LessonInfoCard";
@@ -31,19 +31,19 @@ export function InstructorLessonDetail({
   const lesson = api.useGetLesson(lessonId);
   const { canUpdate } = useLessonPermissions(user);
   return (
-    <section className="menu-page instructor-page">
-      <PageTitle
-        title={lesson.data?.title ?? "수업 상세"}
-        description="수업 정보와 예약자·출결을 확인합니다."
-        action={
-          <Button
-            variant="ghost"
-            onClick={onBack}
-          >
-            수업으로
-          </Button>
-        }
-      />
+    <WorkspacePage
+      className="instructor-page"
+      title={lesson.data?.title ?? "수업 상세"}
+      description="수업 정보와 예약자·출결을 확인합니다."
+      action={
+        <Button
+          variant="ghost"
+          onClick={onBack}
+        >
+          수업으로
+        </Button>
+      }
+    >
       <QueryState query={lesson}>
         {lesson.data && (
           <>
@@ -68,6 +68,6 @@ export function InstructorLessonDetail({
           </>
         )}
       </QueryState>
-    </section>
+    </WorkspacePage>
   );
 }

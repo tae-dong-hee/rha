@@ -316,14 +316,3 @@
     height: var(--control-height-compact);
   }
 }
-
-@media (min-width: 1100px) and (max-width: 1799px), (min-width: 1100px) and (max-height: 850px) {
-  .member-home-main .home-page {
-    height: auto;
-    min-height: 100%;
-    grid-template-rows: auto auto auto;
-  }
-  .member-home-main .home-side {
-    grid-template-rows: max-content max-content;
-  }
-}
