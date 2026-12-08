@@ -6,7 +6,8 @@ import { layoutDay, shiftDate } from "./model";
 
 const weekdays = ["월", "화", "수", "목", "금", "토", "일"];
 
-export function MemberDaySchedule({ start, today, lessons, colors, onSelect, onChangeDay }: {
+export function MemberDaySchedule({ start, today, lessons, colors, onSelect, onChangeDay, showDayCount = true }: {
+  showDayCount?: boolean;
   start: string;
   today: string;
   lessons: Lesson[];
@@ -24,7 +25,7 @@ export function MemberDaySchedule({ start, today, lessons, colors, onSelect, onC
           <button key={day} type="button" aria-pressed={day === date}
             aria-current={day === today ? "date" : undefined}
             aria-label={day + " " + weekdays[i] + "요일"} onClick={() => { setDate(day); onChangeDay(); }}>
-            <span>{weekdays[i]}{day === date && <small className="studio-day-count"> {rows.length}개</small>}</span><b>{Number(day.slice(8))}</b>
+            <span>{weekdays[i]}{showDayCount && day === date && <small className="studio-day-count"> {rows.length}개</small>}</span><b>{Number(day.slice(8))}</b>
           </button>
         ))}
       </div>
