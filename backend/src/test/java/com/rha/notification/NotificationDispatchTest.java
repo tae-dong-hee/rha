@@ -130,12 +130,19 @@ class NotificationDispatchTest extends ApiTestSupport {
     }
 
     @Test
-    void 예약이_없거나_취소된_예약만_있으면_알림이_없다() throws Exception {
+    void 취소된_예약만_있어도_관리자와_담당_강사에게_수업_취소를_알린다() throws Exception {
         reserve(lessonId, memberA, passA, "CANCELED");
 
         send("/lessons/" + lessonId + "/cancellations", admin, null).andExpect(status().isOk());
 
-        assertThat(notificationCount()).isZero();
+        long adminId = jdbc.queryForObject("SELECT id FROM members WHERE email = 'admin@example.com'", Long.class);
+        for (long recipient : new long[] {adminId, instructorId}) {
+            assertThat(notificationsOf(recipient)).singleElement().satisfies(row -> {
+                assertThat(row.get("type")).isEqualTo("LESSON_CANCELED");
+                assertThat(row.get("related_id")).isEqualTo(lessonId);
+            });
+        }
+        assertThat(notificationsOf(memberA)).isEmpty();
     }
 
     @Test

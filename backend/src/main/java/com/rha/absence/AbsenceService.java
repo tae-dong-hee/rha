@@ -186,6 +186,7 @@ public class AbsenceService {
         for (Lesson lesson : overlapping) {
             LessonStatus beforeLessonStatus = lesson.getStatus();
             lesson.cancel(AUTO_CANCEL_REASON, now);
+            notificationPublisher.lessonCanceled(lesson, List.of());
             activityLogRecorder.record(ActivityAction.LESSON_CANCELED, callerId, null, "LESSON", lesson.getId(),
                     "부재 승인으로 수업 '" + lesson.getTitle() + "' 자동 취소",
                     ActivityChange.of("status", beforeLessonStatus, LessonStatus.CANCELED),

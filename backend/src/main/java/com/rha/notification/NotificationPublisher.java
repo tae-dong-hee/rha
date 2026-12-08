@@ -32,12 +32,17 @@ public class NotificationPublisher {
         this.memberRepository = memberRepository;
     }
 
-    /** 수업이 취소되어 예약이 자동 취소된 회원들에게 보낸다. */
+    /** 예약 회원에게는 이용권 복구를, 운영진에게는 수업 취소를 안내한다. */
     public void lessonCanceled(Lesson lesson, Collection<Long> memberIds) {
         String message = TIME.format(lesson.getStartAt()) + " " + lesson.getTitle()
                 + " 수업이 취소되어 예약이 취소되고 이용권 횟수가 복구되었습니다.";
         for (Long memberId : memberIds) {
             send(memberId, "LESSON_CANCELED", "수업이 취소되었습니다", message, "LESSON", lesson.getId());
+        }
+        String staffMessage = TIME.format(lesson.getStartAt()) + " " + lesson.getTitle() + " 수업이 취소되었습니다.";
+        send(lesson.getInstructorId(), "LESSON_CANCELED", "수업이 취소되었습니다", staffMessage, "LESSON", lesson.getId());
+        for (Member admin : activeAdmins()) {
+            send(admin.getId(), "LESSON_CANCELED", "수업이 취소되었습니다", staffMessage, "LESSON", lesson.getId());
         }
     }
 

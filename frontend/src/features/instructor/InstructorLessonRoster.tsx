@@ -1,3 +1,4 @@
+import { ReservationPassCount } from "@/components/ui/ReservationPassCount";
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -281,6 +282,7 @@ export function InstructorLessonRoster({
               ["예약 번호", `#${detail.id}`],
               ["수업", detail.lesson.title],
               ["이용권", detail.pass.passProduct.name],
+              ["이용권 횟수", <ReservationPassCount reservationId={detail.id} />],
               [
                 "예약·출결 상태",
                 <StatusBadge

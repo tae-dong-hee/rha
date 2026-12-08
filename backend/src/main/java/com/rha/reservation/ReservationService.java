@@ -460,7 +460,8 @@ public class ReservationService {
                             lesson.getEndAt(), lesson.getStatus()),
                     new ReservationResponse.PersonSummary(member.getId(), member.getName()),
                     new ReservationResponse.PassSummary(pass.getId(),
-                            new ReservationResponse.IdName(product.getId(), product.getName()), pass.getEndDate()),
+                            new ReservationResponse.IdName(product.getId(), product.getName()), pass.getEndDate(),
+                            pass.getTotalCount(), pass.getRemainingCount()),
                     r.getStatus(), r.getAttendanceConfirmedAt(), r.getCanceledBy(), r.getCanceledAt(),
                     r.getCancelReason(), r.getCreatedAt());
         }).toList();
