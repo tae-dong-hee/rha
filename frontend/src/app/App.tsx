@@ -1,3 +1,4 @@
+import { useMediaQuery } from "@/hooks/use-mobile";
 import { InstructorPage, isInstructorScreen } from "@/features/instructor/InstructorPage";
 import { InstructorLessonRoster } from "@/features/instructor/InstructorLessonRoster";
 import { InstructorLessonDetail } from "@/features/instructor/InstructorLessonDetail";
@@ -387,6 +388,8 @@ function LessonViews({
     reason: string,
   ) => void;
 }) {
+  const narrow = useMediaQuery("(max-width: 1199px)");
+  const compact = narrow && user.role !== "ADMIN";
   const initialLesson = api.useGetLesson(initialLessonId, {
     query: { enabled: user.role === "INSTRUCTOR" && initialLessonId > 0 },
   });
@@ -405,8 +408,20 @@ function LessonViews({
     (!initialLesson.data || initialLesson.isError)
   )
     return <QueryState query={initialLesson}>{null}</QueryState>;
+  const roster = user.role === "INSTRUCTOR" && (
+    <InstructorLessonRoster
+      lessonId={selectedLessonId}
+      user={user}
+      canViewReservations={canViewReservations}
+      changes={changes}
+      onRecorded={onRecorded}
+    />
+  );
   return (
-    <div className="lesson-workspace">
+    <div
+      className="lesson-workspace"
+      data-compact={compact}
+    >
       <Tabs
         value={view}
         onValueChange={(value) => setView(value as "calendar" | "list")}
@@ -433,6 +448,8 @@ function LessonViews({
             />
           ) : (
             <TimetablePage
+              compact={compact}
+              compactRoster={compact && roster}
               user={user}
               onNavigate={onNavigate}
               canReserve={canReserve}
@@ -452,15 +469,7 @@ function LessonViews({
           )}
         </TabsContent>
       </Tabs>
-      {user.role === "INSTRUCTOR" && (
-        <InstructorLessonRoster
-          lessonId={selectedLessonId}
-          user={user}
-          canViewReservations={canViewReservations}
-          changes={changes}
-          onRecorded={onRecorded}
-        />
-      )}
+      {!compact && roster}
       {user.role === "ADMIN" && view === "calendar" && selectedLessonId !== null && (
         <section
           className="instructor-roster"

@@ -56,6 +56,8 @@ import "./timetable.css";
 const weekdays = ["월", "화", "수", "목", "금", "토", "일"];
 
 export function TimetablePage({
+  compact,
+  compactRoster,
   user,
   onNavigate,
   canReserve = false,
@@ -66,6 +68,8 @@ export function TimetablePage({
   initialInstructorId,
   legendHost,
 }: {
+  compact: boolean;
+  compactRoster: ReactNode;
   user: DashboardUser;
   onNavigate: (screen: Screen, id?: number) => void;
   canReserve?: boolean;
@@ -141,6 +145,7 @@ export function TimetablePage({
       data-view={view}
     >
       <WeekToolbarControls
+        compact={compact}
         monthId="timetable-month"
         date={date}
         start={start}
@@ -176,6 +181,8 @@ export function TimetablePage({
       <h1 className="sr-only">{view === "list" ? "수업 목록" : "시간표"}</h1>
       <WeekSchedule
         key={`${user.role}-${user.id}-${start}`}
+        compact={compact}
+        compactRoster={compactRoster}
         start={start}
         today={today}
         user={user}
@@ -209,6 +216,8 @@ export function TimetablePage({
 }
 
 type ScheduleProps = {
+  compact: boolean;
+  compactRoster: ReactNode;
   view: "calendar" | "list";
   lessonType: string;
   setLessonType: (value: string) => void;
@@ -220,7 +229,7 @@ type ScheduleProps = {
   onCreate: (day: string, hour: number) => void;
   onEdit: (id: number) => void;
   selectedId: number | null;
-  onSelect: (id: number) => void;
+  onSelect: (id: number | null) => void;
   start: string;
   today: string;
   user: DashboardUser;
@@ -306,6 +315,8 @@ function WeekSchedule({
 }
 
 function Schedule({
+  compact,
+  compactRoster,
   lessons,
   start,
   today,
@@ -626,6 +637,71 @@ function Schedule({
         </ul>
       </div>
     ) : undefined;
+  const selectionCard = (
+    <LessonSelectionCard
+      lesson={selected}
+      emptyMessage={editing && canCreate ? "빈 시간칸을 선택해 수업을 등록하세요." : undefined}
+    >
+      {selected && (
+        <>
+          {user.role === "MEMBER" &&
+            selected.status === "PUBLISHED" &&
+            Date.parse(selected.startAt) > Date.now() &&
+            (() => {
+              const alreadyReserved = myReservations.data?.content.some(
+                (reservation) =>
+                  reservation.lesson.id === selected.id && reservation.status === "RESERVED",
+              );
+              if (alreadyReserved) return <p className="menu-note">이미 신청한 수업입니다.</p>;
+              if (selected.reservedCount >= selected.capacity) return null;
+              if (!canReserve) return <p className="menu-note">수업 신청 권한이 없습니다.</p>;
+              return (
+                <Button
+                  disabled={myReservations.isPending || reserve.isPending}
+                  onClick={() =>
+                    setReservationDialog({
+                      title: "수업 신청 확인",
+                      body: `${selected.title} · ${dateInSeoul(selected.startAt)} ${timeInSeoul(selected.startAt)}`,
+                      action: "신청하기",
+                      details: [
+                        ["수업", selected.title],
+                        [
+                          "일시",
+                          `${dateInSeoul(selected.startAt)} ${timeInSeoul(selected.startAt)}`,
+                        ],
+                        ["담당 강사", selected.instructor.name],
+                        ["룸", selected.room.name],
+                      ].map(([label, value]) => ({ label, value })),
+                      notice: "신청이 완료되면 사용 가능한 이용권에서 1회가 차감됩니다.",
+                    })
+                  }
+                >
+                  수업 신청하기
+                </Button>
+              );
+            })()}
+          {editing &&
+            canUpdate(selected) &&
+            selected.status !== "CANCELED" &&
+            Date.parse(selected.startAt) > Date.now() && (
+              <Button onClick={() => onEdit(selected.id)}>수업 수정</Button>
+            )}
+          {(user.role === "ADMIN" || user.role === "INSTRUCTOR") && (
+            <Button
+              onClick={() =>
+                onNavigate(
+                  user.role === "ADMIN" ? "admin-lesson-detail" : "instructor-lesson-detail",
+                  selected.id,
+                )
+              }
+            >
+              수업 상세 보기
+            </Button>
+          )}
+        </>
+      )}
+    </LessonSelectionCard>
+  );
   return (
     <>
       {legendHost && legend && createPortal(legend, legendHost)}
@@ -798,82 +874,25 @@ function Schedule({
               </div>
             </div>
           )}
-          <aside
-            className="timetable-preview"
-            aria-label="선택한 수업 요약"
-            aria-live="polite"
-          >
-            <LessonSelectionCard
-              lesson={selected}
-              emptyMessage={
-                editing && canCreate ? "빈 시간칸을 선택해 수업을 등록하세요." : undefined
-              }
+          {compact ? (
+            selected && (
+              <Dialog
+                dialog={{ title: selected.title, body: "선택한 수업 정보" }}
+                onClose={() => onSelect(null)}
+              >
+                {selectionCard}
+                {compactRoster}
+              </Dialog>
+            )
+          ) : (
+            <aside
+              className="timetable-preview"
+              aria-label="선택한 수업 요약"
+              aria-live="polite"
             >
-              {selected && (
-                <>
-                  {user.role === "MEMBER" &&
-                    selected.status === "PUBLISHED" &&
-                    Date.parse(selected.startAt) > Date.now() &&
-                    (() => {
-                      const alreadyReserved = myReservations.data?.content.some(
-                        (reservation) =>
-                          reservation.lesson.id === selected.id &&
-                          reservation.status === "RESERVED",
-                      );
-                      if (alreadyReserved)
-                        return <p className="menu-note">이미 신청한 수업입니다.</p>;
-                      if (selected.reservedCount >= selected.capacity) return null;
-                      if (!canReserve)
-                        return <p className="menu-note">수업 신청 권한이 없습니다.</p>;
-                      return (
-                        <Button
-                          disabled={myReservations.isPending || reserve.isPending}
-                          onClick={() =>
-                            setReservationDialog({
-                              title: "수업 신청 확인",
-                              body: `${selected.title} · ${dateInSeoul(selected.startAt)} ${timeInSeoul(selected.startAt)}`,
-                              action: "신청하기",
-                              details: [
-                                ["수업", selected.title],
-                                [
-                                  "일시",
-                                  `${dateInSeoul(selected.startAt)} ${timeInSeoul(selected.startAt)}`,
-                                ],
-                                ["담당 강사", selected.instructor.name],
-                                ["룸", selected.room.name],
-                              ].map(([label, value]) => ({ label, value })),
-                              notice: "신청이 완료되면 사용 가능한 이용권에서 1회가 차감됩니다.",
-                            })
-                          }
-                        >
-                          수업 신청하기
-                        </Button>
-                      );
-                    })()}
-                  {editing &&
-                    canUpdate(selected) &&
-                    selected.status !== "CANCELED" &&
-                    Date.parse(selected.startAt) > Date.now() && (
-                      <Button onClick={() => onEdit(selected.id)}>수업 수정</Button>
-                    )}
-                  {(user.role === "ADMIN" || user.role === "INSTRUCTOR") && (
-                    <Button
-                      onClick={() =>
-                        onNavigate(
-                          user.role === "ADMIN"
-                            ? "admin-lesson-detail"
-                            : "instructor-lesson-detail",
-                          selected.id,
-                        )
-                      }
-                    >
-                      수업 상세 보기
-                    </Button>
-                  )}
-                </>
-              )}
-            </LessonSelectionCard>
-          </aside>
+              {selectionCard}
+            </aside>
+          )}
         </div>
       )}
       {reservationDialog && (

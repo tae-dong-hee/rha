@@ -1169,3 +1169,8 @@
     gap: var(--space-detail);
   }
 }
+
+.member-directory-results > .admin-form[data-variant="filter"] {
+  width: min(100%, var(--admin-filter-search-width));
+  margin-inline-start: auto;
+}
