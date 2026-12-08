@@ -1703,6 +1703,27 @@ size?: SizeQueryParameter;
 memberId?: number;
 };
 
+export type CreateInstructorProfileBody = {
+  key: string;
+  /** @maxLength 50 */
+  name: string;
+  /** @maxLength 30 */
+  role: string;
+  /** JPEG 또는 PNG 파일 (최대 8 MiB 및 2400만 픽셀) */
+  photo: Blob | File;
+};
+
+export type ReplaceInstructorPhotoBody = {
+  revision: string;
+  /** JPEG 또는 PNG 파일 (최대 8 MiB 및 2400만 픽셀) */
+  photo: Blob | File;
+};
+
+export type SaveInstructorProfileOrderBody = {
+  previous: string[];
+  keys: string[];
+};
+
 export type GetMembersParams = {
 /**
  * 조회할 페이지 번호 (1부터 시작)
@@ -3889,6 +3910,254 @@ export function useGetHistoricalSales<TData = Awaited<ReturnType<typeof getHisto
 
 
 
+
+export const getCreateInstructorProfileUrl = () => {
+
+
+
+
+  return `/instructor-profiles`
+}
+
+/**
+ * 활성 관리자 전용. 요청마다 고유 키를 지정한다. 같은 키로 중복 등록하면 409이며 새 프로필은 목록 마지막에 표시된다.
+ * @summary 강사 소개 등록
+ */
+export const createInstructorProfile = async (createInstructorProfileBody: CreateInstructorProfileBody, options?: Parameters<typeof apiRequest>[1]): Promise<void> => {
+    const formData = new FormData();
+formData.append(`key`, createInstructorProfileBody.key);
+formData.append(`name`, createInstructorProfileBody.name);
+formData.append(`role`, createInstructorProfileBody.role);
+formData.append(`photo`, createInstructorProfileBody.photo);
+
+  return apiRequest<void>(getCreateInstructorProfileUrl(),
+  {
+    ...options,
+    method: 'POST'
+    ,
+    body: formData
+  }
+);}
+
+
+
+
+
+export const getCreateInstructorProfileMutationKey = () => ['createInstructorProfile'] as const;
+
+export const getCreateInstructorProfileMutationOptions = <TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | ConflictErrorResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createInstructorProfile>>, TError,CreateInstructorProfileMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof createInstructorProfile>>, TError,CreateInstructorProfileMutationVariables, TContext> => {
+
+const mutationKey = getCreateInstructorProfileMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createInstructorProfile>>, CreateInstructorProfileMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createInstructorProfile(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateInstructorProfileMutationResult = NonNullable<Awaited<ReturnType<typeof createInstructorProfile>>>
+    export type CreateInstructorProfileMutationBody = CreateInstructorProfileBody
+    export type CreateInstructorProfileMutationError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | ConflictErrorResponse
+    export type CreateInstructorProfileMutationVariables = {data: CreateInstructorProfileBody}
+
+    /**
+ * @summary 강사 소개 등록
+ */
+export const useCreateInstructorProfile = <TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | ConflictErrorResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createInstructorProfile>>, TError,CreateInstructorProfileMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof createInstructorProfile>>,
+        TError,
+        CreateInstructorProfileMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateInstructorProfileMutationOptions(options), queryClient);
+    }
+
+export const getReplaceInstructorPhotoUrl = (key: string,) => {
+
+
+
+
+  return `/instructor-profiles/${key}/photo`
+}
+
+/**
+ * 활성 관리자 전용. 조회 시점의 사진 버전이 일치할 때만 교체하며 기존 사진의 최초 버전은 original이다.
+ * @summary 강사 소개 사진 교체
+ */
+export const replaceInstructorPhoto = async (key: string,
+    replaceInstructorPhotoBody: ReplaceInstructorPhotoBody, options?: Parameters<typeof apiRequest>[1]): Promise<void> => {
+    const formData = new FormData();
+formData.append(`revision`, replaceInstructorPhotoBody.revision);
+formData.append(`photo`, replaceInstructorPhotoBody.photo);
+
+  return apiRequest<void>(getReplaceInstructorPhotoUrl(key),
+  {
+    ...options,
+    method: 'PUT'
+    ,
+    body: formData
+  }
+);}
+
+
+
+
+
+export const getReplaceInstructorPhotoMutationKey = () => ['replaceInstructorPhoto'] as const;
+
+export const getReplaceInstructorPhotoMutationOptions = <TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse | ConflictErrorResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof replaceInstructorPhoto>>, TError,ReplaceInstructorPhotoMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof replaceInstructorPhoto>>, TError,ReplaceInstructorPhotoMutationVariables, TContext> => {
+
+const mutationKey = getReplaceInstructorPhotoMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof replaceInstructorPhoto>>, ReplaceInstructorPhotoMutationVariables> = (props) => {
+          const {key,data} = props ?? {};
+
+          return  replaceInstructorPhoto(key,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ReplaceInstructorPhotoMutationResult = NonNullable<Awaited<ReturnType<typeof replaceInstructorPhoto>>>
+    export type ReplaceInstructorPhotoMutationBody = ReplaceInstructorPhotoBody
+    export type ReplaceInstructorPhotoMutationError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse | ConflictErrorResponse
+    export type ReplaceInstructorPhotoMutationVariables = {key: string;data: ReplaceInstructorPhotoBody}
+
+    /**
+ * @summary 강사 소개 사진 교체
+ */
+export const useReplaceInstructorPhoto = <TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse | ConflictErrorResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof replaceInstructorPhoto>>, TError,ReplaceInstructorPhotoMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof replaceInstructorPhoto>>,
+        TError,
+        ReplaceInstructorPhotoMutationVariables,
+        TContext
+      > => {
+      return useMutation(getReplaceInstructorPhotoMutationOptions(options), queryClient);
+    }
+
+export const getSaveInstructorProfileOrderUrl = () => {
+
+
+
+
+  return `/instructor-profiles/order`
+}
+
+/**
+ * 활성 관리자 전용. 이전 순서와 전체 키가 일치해야 저장하며 다른 관리자가 목록을 변경한 경우 409를 반환한다.
+ * @summary 강사 소개 표시 순서 저장
+ */
+export const saveInstructorProfileOrder = async (saveInstructorProfileOrderBody: SaveInstructorProfileOrderBody, options?: Parameters<typeof apiRequest>[1]): Promise<void> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return apiRequest<void>(getSaveInstructorProfileOrderUrl(),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(saveInstructorProfileOrderBody)
+  }
+);}
+
+
+
+
+
+export const getSaveInstructorProfileOrderMutationKey = () => ['saveInstructorProfileOrder'] as const;
+
+export const getSaveInstructorProfileOrderMutationOptions = <TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | ConflictErrorResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveInstructorProfileOrder>>, TError,SaveInstructorProfileOrderMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof saveInstructorProfileOrder>>, TError,SaveInstructorProfileOrderMutationVariables, TContext> => {
+
+const mutationKey = getSaveInstructorProfileOrderMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof saveInstructorProfileOrder>>, SaveInstructorProfileOrderMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  saveInstructorProfileOrder(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SaveInstructorProfileOrderMutationResult = NonNullable<Awaited<ReturnType<typeof saveInstructorProfileOrder>>>
+    export type SaveInstructorProfileOrderMutationBody = SaveInstructorProfileOrderBody
+    export type SaveInstructorProfileOrderMutationError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | ConflictErrorResponse
+    export type SaveInstructorProfileOrderMutationVariables = {data: SaveInstructorProfileOrderBody}
+
+    /**
+ * @summary 강사 소개 표시 순서 저장
+ */
+export const useSaveInstructorProfileOrder = <TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | ConflictErrorResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveInstructorProfileOrder>>, TError,SaveInstructorProfileOrderMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof saveInstructorProfileOrder>>,
+        TError,
+        SaveInstructorProfileOrderMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSaveInstructorProfileOrderMutationOptions(options), queryClient);
+    }
 
 export const getGetMembersUrl = (params?: GetMembersParams,) => {
   const normalizedParams = new URLSearchParams();
@@ -9490,7 +9759,7 @@ export const getGetActivityLogActionsUrl = () => {
  * | POLICY 예약 정책 | RESERVATION_POLICY_UPDATED 예약 정책 설정 |
  * | PAY_RATE 수당 단가 | PAY_RATES_UPDATED 수당 단가 설정 |
  * | SETTLEMENT 정산 | SETTLEMENT_CREATED 정산 계산, SETTLEMENT_DISCARDED 정산 폐기, SETTLEMENT_REVIEW_REQUESTED 검토 요청, SETTLEMENT_CONFIRMED 정산 확정, SETTLEMENT_PAID 지급 기록 |
- * | INSTRUCTOR 강사 | AVAILABILITY_UPDATED 수업 가능시간 설정, RESIGNATION_REGISTERED 퇴사일 등록, RESIGNATION_CANCELED 퇴사일 등록 취소, RESIGNATION_COMPLETED 퇴사 처리, LESSONS_REASSIGNED 수업 인계 |
+ * | INSTRUCTOR 강사 | INSTRUCTOR_PROFILE_CREATED 강사 소개 등록, INSTRUCTOR_PHOTO_CHANGED 강사 사진 교체, INSTRUCTOR_PROFILE_ORDERED 강사 소개 순서 변경, AVAILABILITY_UPDATED 수업 가능시간 설정, RESIGNATION_REGISTERED 퇴사일 등록, RESIGNATION_CANCELED 퇴사일 등록 취소, RESIGNATION_COMPLETED 퇴사 처리, LESSONS_REASSIGNED 수업 인계 |
  * | ABSENCE 부재 | ABSENCE_REQUESTED 부재 신청, ABSENCE_APPROVED 부재 승인, ABSENCE_REJECTED 부재 반려, ABSENCE_CANCELED 부재 취소 |
  * @summary 활동 이력 카테고리와 행위 코드 목록 조회 (관리자)
  */
