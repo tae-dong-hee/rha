@@ -24,11 +24,11 @@ export function MemberDaySchedule({ start, today, lessons, colors, onSelect, onC
           <button key={day} type="button" aria-pressed={day === date}
             aria-current={day === today ? "date" : undefined}
             aria-label={day + " " + weekdays[i] + "요일"} onClick={() => { setDate(day); onChangeDay(); }}>
-            <span>{weekdays[i]}</span><b>{Number(day.slice(8))}</b>
+            <span>{weekdays[i]}{day === date && <small className="studio-day-count"> {rows.length}개</small>}</span><b>{Number(day.slice(8))}</b>
           </button>
         ))}
       </div>
-      <div className="studio-day-heading">
+      <div className="sr-only" aria-live="polite">
         <h2>{Number(date.slice(5, 7))}월 {Number(date.slice(8))}일 {weekdays[dates.indexOf(date)]}요일</h2>
         <span>수업 {rows.length}개</span>
       </div>

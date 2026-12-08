@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/Dialog";
 import { fallbackInstructorColor } from "@/features/instructor/colors";
 import { LessonSelectionCard } from "./LessonSelectionCard";
+import { WeekDateHeading } from "./WeekToolbarControls";
 import { MemberDaySchedule } from "./MemberDaySchedule";
 import { shiftDate } from "./model";
 
@@ -48,7 +49,7 @@ export function SchedulePreview({ start, today, onClose }: {
   const colors = Object.fromEntries(examples.map((_, i) => [i + 1, fallbackInstructorColor(i + 1)]));
   return (
     <section className="menu-page timetable-page" data-studio="true">
-      <header className="studio-heading"><h1>{Number(today.slice(5, 7))}월 수업 시간표</h1><span>{today.slice(0, 4)}</span></header>
+      <WeekDateHeading start={start} />
       <div className="schedule-preview-notice">
         <p><strong>디자인 미리보기</strong>　예시 수업을 10분간 표시합니다.</p>
         <Button size="sm" variant="outline" onClick={onClose}>미리보기 종료</Button>
