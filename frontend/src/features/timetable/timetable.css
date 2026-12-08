@@ -768,6 +768,9 @@
   max-height: none;
 }
 @media (max-height: 520px) {
+  .lesson-workspace[data-compact="true"] .timetable-list-table [data-slot="table-head"] {
+    position: static;
+  }
   .lesson-workspace[data-compact="true"] .timetable-list-panel > .menu-panel-heading {
     padding-block: var(--space-tight);
     min-height: 0;
