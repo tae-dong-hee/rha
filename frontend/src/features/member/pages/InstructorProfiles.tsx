@@ -6,7 +6,7 @@ import { Dialog } from "@/components/ui/Dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { QueryState } from "@/features/admin/AdminUI";
-import { useSaveInstructorProfileOrder } from "@/api/generated/api";
+import { useDeleteInstructorProfile, useSaveInstructorProfileOrder } from "@/api/generated/api";
 import { toast } from "sonner";
 import { ProfilePhotoEditor, type InstructorProfile as Profile } from "./ProfilePhotoEditor";
 import "./instructor-profiles.css";
@@ -47,6 +47,8 @@ function ProfileImage({ profile, full = false }: { profile: Profile; full?: bool
 export function InstructorProfiles({ editable = false }: { editable?: boolean }) {
   const [editor, setEditor] = useState<Profile | "new" | null>(null);
   const order = useSaveInstructorProfileOrder();
+  const remove = useDeleteInstructorProfile();
+  const [deleteTarget, setDeleteTarget] = useState<Profile | null>(null);
   const profiles = useQuery({
     queryKey: ["instructor-profiles"],
     refetchInterval: 15_000,
@@ -56,6 +58,19 @@ export function InstructorProfiles({ editable = false }: { editable?: boolean })
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
   const selected = profiles.data?.find((profile) => profile.key === selectedKey);
   const [zoomed, setZoomed] = useState(false);
+  async function deleteProfile(profile: Profile) {
+    try {
+      await remove.mutateAsync({
+        key: profile.key,
+        params: { revision: profile.revision ?? "original" },
+      });
+      toast.success(profile.name + " 프로필을 삭제했습니다.");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "프로필을 삭제하지 못했습니다.");
+    } finally {
+      await profiles.refetch();
+    }
+  }
   async function move(index: number, delta: number) {
     if (!profiles.data || order.isPending) return;
     const previous = profiles.data.map((profile) => profile.key);
@@ -77,68 +92,97 @@ export function InstructorProfiles({ editable = false }: { editable?: boolean })
         {editable && <Button onClick={() => setEditor("new")}>강사 소개 등록</Button>}
       </div>
       <QueryState query={profiles}>
-        <ul className="profile-gallery">
-          {profiles.data?.map((profile, index) => (
-            <li key={profile.key}>
-              <button
-                className="profile-card"
-                type="button"
-                aria-label={profile.name + " " + profile.role + " 프로필 보기"}
-                onClick={() => {
-                  setZoomed(false);
-                  setSelectedKey(profile.key);
-                }}
-              >
-                <span className="profile-card-caption">
-                  <strong>{profile.name}</strong>
-                  <Badge variant="secondary">{profile.role}</Badge>
-                  <ArrowUpRight
-                    aria-hidden
-                    size={16}
-                  />
-                </span>
-                <span className="profile-thumbnail">
-                  <ProfileImage profile={profile} />
-                </span>
-              </button>
-              {editable && (
-                <div className="profile-edit-actions">
-                  <Button
-                    variant="outline"
-                    onClick={() => setEditor(profile)}
-                    aria-label={profile.name + " 사진 교체"}
-                  >
-                    사진 교체
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="icon"
-                    aria-label={profile.name + " 앞으로 이동"}
-                    disabled={index === 0 || order.isPending}
-                    onClick={() => void move(index, -1)}
-                  >
-                    <ArrowUp />
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="icon"
-                    aria-label={profile.name + " 뒤로 이동"}
-                    disabled={index === (profiles.data?.length ?? 0) - 1 || order.isPending}
-                    onClick={() => void move(index, 1)}
-                  >
-                    <ArrowDown />
-                  </Button>
-                </div>
-              )}
-            </li>
-          ))}
-        </ul>
+        {profiles.data?.length === 0 ? (
+          <p
+            role="status"
+            className="menu-muted"
+          >
+            등록된 강사 소개가 없습니다.
+          </p>
+        ) : (
+          <ul className="profile-gallery">
+            {profiles.data?.map((profile, index) => (
+              <li key={profile.key}>
+                <button
+                  className="profile-card"
+                  type="button"
+                  aria-label={profile.name + " " + profile.role + " 프로필 보기"}
+                  onClick={() => {
+                    setZoomed(false);
+                    setSelectedKey(profile.key);
+                  }}
+                >
+                  <span className="profile-card-caption">
+                    <strong>{profile.name}</strong>
+                    <Badge variant="secondary">{profile.role}</Badge>
+                    <ArrowUpRight
+                      aria-hidden
+                      size={16}
+                    />
+                  </span>
+                  <span className="profile-thumbnail">
+                    <ProfileImage profile={profile} />
+                  </span>
+                </button>
+                {editable && (
+                  <div className="profile-edit-actions">
+                    <Button
+                      variant="outline"
+                      onClick={() => setEditor(profile)}
+                      aria-label={profile.name + " 사진 교체"}
+                    >
+                      사진 교체
+                    </Button>
+                    <Button
+                      variant="warning"
+                      aria-label={profile.name + " 프로필 삭제"}
+                      disabled={remove.isPending}
+                      onClick={() => setDeleteTarget(profile)}
+                    >
+                      삭제
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      aria-label={profile.name + " 앞으로 이동"}
+                      disabled={index === 0 || order.isPending}
+                      onClick={() => void move(index, -1)}
+                    >
+                      <ArrowUp />
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      aria-label={profile.name + " 뒤로 이동"}
+                      disabled={index === (profiles.data?.length ?? 0) - 1 || order.isPending}
+                      onClick={() => void move(index, 1)}
+                    >
+                      <ArrowDown />
+                    </Button>
+                  </div>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
       </QueryState>
       {editable && editor && (
         <ProfilePhotoEditor
           profile={editor === "new" ? null : editor}
           onClose={() => setEditor(null)}
           onRefresh={profiles.refetch}
+        />
+      )}
+      {editable && deleteTarget && (
+        <Dialog
+          dialog={{
+            title: deleteTarget.name + " 프로필을 삭제할까요?",
+            body: "관리자와 회원의 강사 소개 목록에서 삭제됩니다.",
+            action: "프로필 삭제",
+            destructive: true,
+          }}
+          onClose={() => setDeleteTarget(null)}
+          onConfirm={() => void deleteProfile(deleteTarget)}
         />
       )}
       {selected && (

@@ -1713,6 +1713,13 @@ export type CreateInstructorProfileBody = {
   photo: Blob | File;
 };
 
+export type DeleteInstructorProfileParams = {
+/**
+ * 삭제를 확인한 사진 버전. 최초 등록된 기존 사진은 original이다.
+ */
+revision: string;
+};
+
 export type ReplaceInstructorPhotoBody = {
   revision: string;
   /** JPEG 또는 PNG 파일 (최대 8 MiB 및 2400만 픽셀) */
@@ -3989,6 +3996,90 @@ export const useCreateInstructorProfile = <TError = BadRequestErrorResponse | Un
         TContext
       > => {
       return useMutation(getCreateInstructorProfileMutationOptions(options), queryClient);
+    }
+
+export const getDeleteInstructorProfileUrl = (key: string,
+    params: DeleteInstructorProfileParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/instructor-profiles/${key}?${stringifiedParams}` : `/instructor-profiles/${key}`
+}
+
+/**
+ * 활성 관리자가 선택한 소개 카드를 삭제한다. 수정된 카드를 오래된 화면에서 삭제하면 409를 반환한다. 삭제 후 남은 카드의 표시 순서를 유지하며 강사 계정, 퇴사 상태와 수업 내역은 보존한다.
+ * @summary 강사 소개 삭제
+ */
+export const deleteInstructorProfile = async (key: string,
+    params: DeleteInstructorProfileParams, options?: Parameters<typeof apiRequest>[1]): Promise<void> => {
+
+  return apiRequest<void>(getDeleteInstructorProfileUrl(key,params),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getDeleteInstructorProfileMutationKey = () => ['deleteInstructorProfile'] as const;
+
+export const getDeleteInstructorProfileMutationOptions = <TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse | ConflictErrorResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteInstructorProfile>>, TError,DeleteInstructorProfileMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteInstructorProfile>>, TError,DeleteInstructorProfileMutationVariables, TContext> => {
+
+const mutationKey = getDeleteInstructorProfileMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteInstructorProfile>>, DeleteInstructorProfileMutationVariables> = (props) => {
+          const {key,params} = props ?? {};
+
+          return  deleteInstructorProfile(key,params,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteInstructorProfileMutationResult = NonNullable<Awaited<ReturnType<typeof deleteInstructorProfile>>>
+
+    export type DeleteInstructorProfileMutationError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse | ConflictErrorResponse
+    export type DeleteInstructorProfileMutationVariables = {key: string;params: DeleteInstructorProfileParams}
+
+    /**
+ * @summary 강사 소개 삭제
+ */
+export const useDeleteInstructorProfile = <TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse | ConflictErrorResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteInstructorProfile>>, TError,DeleteInstructorProfileMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof deleteInstructorProfile>>,
+        TError,
+        DeleteInstructorProfileMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDeleteInstructorProfileMutationOptions(options), queryClient);
     }
 
 export const getReplaceInstructorPhotoUrl = (key: string,) => {
@@ -9759,7 +9850,7 @@ export const getGetActivityLogActionsUrl = () => {
  * | POLICY 예약 정책 | RESERVATION_POLICY_UPDATED 예약 정책 설정 |
  * | PAY_RATE 수당 단가 | PAY_RATES_UPDATED 수당 단가 설정 |
  * | SETTLEMENT 정산 | SETTLEMENT_CREATED 정산 계산, SETTLEMENT_DISCARDED 정산 폐기, SETTLEMENT_REVIEW_REQUESTED 검토 요청, SETTLEMENT_CONFIRMED 정산 확정, SETTLEMENT_PAID 지급 기록 |
- * | INSTRUCTOR 강사 | INSTRUCTOR_PROFILE_CREATED 강사 소개 등록, INSTRUCTOR_PHOTO_CHANGED 강사 사진 교체, INSTRUCTOR_PROFILE_ORDERED 강사 소개 순서 변경, AVAILABILITY_UPDATED 수업 가능시간 설정, RESIGNATION_REGISTERED 퇴사일 등록, RESIGNATION_CANCELED 퇴사일 등록 취소, RESIGNATION_COMPLETED 퇴사 처리, LESSONS_REASSIGNED 수업 인계 |
+ * | INSTRUCTOR 강사 | INSTRUCTOR_PROFILE_CREATED 강사 소개 등록, INSTRUCTOR_PHOTO_CHANGED 강사 사진 교체, INSTRUCTOR_PROFILE_ORDERED 강사 소개 순서 변경, INSTRUCTOR_PROFILE_DELETED 강사 소개 삭제, AVAILABILITY_UPDATED 수업 가능시간 설정, RESIGNATION_REGISTERED 퇴사일 등록, RESIGNATION_CANCELED 퇴사일 등록 취소, RESIGNATION_COMPLETED 퇴사 처리, LESSONS_REASSIGNED 수업 인계 |
  * | ABSENCE 부재 | ABSENCE_REQUESTED 부재 신청, ABSENCE_APPROVED 부재 승인, ABSENCE_REJECTED 부재 반려, ABSENCE_CANCELED 부재 취소 |
  * @summary 활동 이력 카테고리와 행위 코드 목록 조회 (관리자)
  */

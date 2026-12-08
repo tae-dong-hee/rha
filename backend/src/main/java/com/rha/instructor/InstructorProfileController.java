@@ -91,6 +91,24 @@ public class InstructorProfileController {
         log.record(ActivityAction.INSTRUCTOR_PHOTO_CHANGED, me.id(), null, "INSTRUCTOR_PROFILE", null, "강사 소개 사진 교체 (" + key + ")");
     }
 
+    @DeleteMapping("/instructor-profiles/{key}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Transactional
+    public void delete(@AuthenticationPrincipal AuthenticatedMember me, @PathVariable String key,
+            @RequestParam String revision) {
+        guard.requireAdmin(me.id());
+        lockWrites();
+        record Target(String name, String revision, int position) {}
+        var target = db.query("SELECT name, COALESCE(revision::text, 'original'), position FROM instructor_profiles WHERE profile_key=?",
+                        (rs, n) -> new Target(rs.getString(1), rs.getString(2), rs.getInt(3)), key)
+                .stream().findFirst().orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND));
+        if (!target.revision().equals(revision)) throw conflict();
+        db.update("DELETE FROM instructor_profiles WHERE profile_key=?", key);
+        db.update("UPDATE instructor_profiles SET position=position-1 WHERE position>?", target.position());
+        log.record(ActivityAction.INSTRUCTOR_PROFILE_DELETED, me.id(), null, "INSTRUCTOR_PROFILE", null,
+                target.name() + " 강사 소개 삭제 (" + key + ")");
+    }
+
     @PutMapping("/instructor-profiles/order")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @Transactional

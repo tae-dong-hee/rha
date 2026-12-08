@@ -628,6 +628,36 @@ paths:
         '409':
           $ref: '#/components/responses/ConflictError'
 
+  /instructor-profiles/{key}:
+    delete:
+      tags: [Instructor]
+      operationId: deleteInstructorProfile
+      summary: 강사 소개 삭제
+      description: 활성 관리자가 선택한 소개 카드를 삭제한다. 수정된 카드를 오래된 화면에서 삭제하면 409를 반환한다. 삭제 후 남은 카드의 표시 순서를 유지하며 강사 계정, 퇴사 상태와 수업 내역은 보존한다.
+      parameters:
+        - name: key
+          in: path
+          required: true
+          schema: { type: string, example: '01' }
+        - name: revision
+          in: query
+          required: true
+          description: 삭제를 확인한 사진 버전. 최초 등록된 기존 사진은 original이다.
+          schema: { type: string, example: original }
+      responses:
+        '204':
+          description: 소개 삭제 성공
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '403':
+          $ref: '#/components/responses/ForbiddenError'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+        '409':
+          $ref: '#/components/responses/ConflictError'
+
   /instructor-profiles/{key}/photo:
     put:
       tags: [Instructor]
@@ -2701,7 +2731,7 @@ paths:
         | POLICY 예약 정책 | RESERVATION_POLICY_UPDATED 예약 정책 설정 |
         | PAY_RATE 수당 단가 | PAY_RATES_UPDATED 수당 단가 설정 |
         | SETTLEMENT 정산 | SETTLEMENT_CREATED 정산 계산, SETTLEMENT_DISCARDED 정산 폐기, SETTLEMENT_REVIEW_REQUESTED 검토 요청, SETTLEMENT_CONFIRMED 정산 확정, SETTLEMENT_PAID 지급 기록 |
-        | INSTRUCTOR 강사 | INSTRUCTOR_PROFILE_CREATED 강사 소개 등록, INSTRUCTOR_PHOTO_CHANGED 강사 사진 교체, INSTRUCTOR_PROFILE_ORDERED 강사 소개 순서 변경, AVAILABILITY_UPDATED 수업 가능시간 설정, RESIGNATION_REGISTERED 퇴사일 등록, RESIGNATION_CANCELED 퇴사일 등록 취소, RESIGNATION_COMPLETED 퇴사 처리, LESSONS_REASSIGNED 수업 인계 |
+        | INSTRUCTOR 강사 | INSTRUCTOR_PROFILE_CREATED 강사 소개 등록, INSTRUCTOR_PHOTO_CHANGED 강사 사진 교체, INSTRUCTOR_PROFILE_ORDERED 강사 소개 순서 변경, INSTRUCTOR_PROFILE_DELETED 강사 소개 삭제, AVAILABILITY_UPDATED 수업 가능시간 설정, RESIGNATION_REGISTERED 퇴사일 등록, RESIGNATION_CANCELED 퇴사일 등록 취소, RESIGNATION_COMPLETED 퇴사 처리, LESSONS_REASSIGNED 수업 인계 |
         | ABSENCE 부재 | ABSENCE_REQUESTED 부재 신청, ABSENCE_APPROVED 부재 승인, ABSENCE_REJECTED 부재 반려, ABSENCE_CANCELED 부재 취소 |
       responses:
         '200':
