@@ -1,3 +1,4 @@
+import { WeekLessonList } from "@/features/timetable/WeekLessonList";
 import { ReservationPassCount } from "@/components/ui/ReservationPassCount";
 import { LessonReservationSummary } from "@/components/ui/ReservationSummary";
 import { currentTime } from "@/api/runtime";
@@ -147,6 +148,9 @@ export function LessonsPage({
         data-view="list"
       >
         <WeekToolbarControls
+          compact
+          calendarHeading
+          inlineActions
           monthId="admin-lessons-month"
           date={date}
           start={start}
@@ -195,35 +199,15 @@ export function LessonsPage({
         className="timetable-layout admin-lesson-list-layout"
         data-view="list"
       >
-        <div className="timetable-list-panel">
+        <div className="admin-table-area">
           <QueryState query={query}>
-            <div className="admin-table-area">
-              <DataTable
-                rows={lessons}
-                paginate={false}
-                selectedId={selectedId}
-                onRowClick={(lesson) => setSelectedId(lesson.id)}
-                empty="이번 주에 표시할 수업이 없습니다"
-                title="이번 주 수업"
-                titleAction={<span className="timetable-list-count">{lessons.length}건</span>}
-                columns={[
-                  { label: "수업", render: (r) => <strong>{r.title}</strong> },
-                  { label: "시작", render: (r) => dateTime(r.startAt) },
-                  { label: "유형", render: (r) => r.lessonType.name },
-                  { label: "강사·룸", render: (r) => `${r.instructor.name} · ${r.room.name}` },
-                  { label: "예약 / 정원", render: (r) => `${r.reservedCount} / ${r.capacity}명` },
-                  {
-                    label: "상태",
-                    render: (r) => (
-                      <StatusBadge
-                        domain="lesson"
-                        status={r.status}
-                      />
-                    ),
-                  },
-                ]}
-              />
-            </div>
+            <WeekLessonList
+              lessons={lessons}
+              selectedId={selectedId}
+              onSelect={setSelectedId}
+              showStatus
+              paginate={false}
+            />
           </QueryState>
         </div>
         <aside
