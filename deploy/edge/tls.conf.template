@@ -29,6 +29,11 @@ server {
     ssl_session_timeout 1d;
     ssl_session_tickets off;
 
+    location ^~ /v1/instructor-profiles {
+        client_max_body_size 9m;
+        include /etc/nginx/snippets/rha-proxy.conf;
+    }
+
     location / {
         include /etc/nginx/snippets/rha-proxy.conf;
     }
