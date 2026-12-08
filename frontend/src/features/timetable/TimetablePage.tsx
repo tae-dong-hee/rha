@@ -766,7 +766,16 @@ function Schedule({
               showStatus={user.role !== "MEMBER"}
             />
           ) : dayView ? (
-            <MemberDaySchedule start={start} today={today} lessons={visibleRows} colors={instructorColors} onSelect={onSelect} onChangeDay={() => onSelect(null)} />
+            <MemberDaySchedule
+              key={start}
+              start={start}
+              today={today}
+              lessons={visibleRows}
+              colors={instructorColors}
+              showDayCount={user.role !== "ADMIN"}
+              onSelect={onSelect}
+              onChangeDay={() => onSelect(null)}
+            />
           ) : (
             <div
               className="timetable-scroll"

@@ -66,22 +66,19 @@ export function AdminWeekSchedule({
         className="admin-week-days"
         aria-label="요일 선택"
       >
-        {dates.map(({ date, weekday, events }) => (
+        {dates.map(({ date, weekday }) => (
           <button
             key={date}
             type="button"
             aria-pressed={date === focusDate}
-            aria-label={date + " " + weekday + "요일 수업 " + events.length + "개"}
+            aria-label={date + " " + weekday + "요일"}
             data-today={date === today}
             onClick={() => setFocusDate(date === focusDate ? null : date)}
           >
             <span>
               {weekday} <b>{Number(date.slice(8))}</b>
             </span>
-            <small>
-              {date === today ? "오늘 / " : ""}
-              {events.length}개
-            </small>
+            {date === today && <small>오늘</small>}
           </button>
         ))}
       </div>
