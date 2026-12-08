@@ -1,4 +1,3 @@
-import { InstructorProfileGallery } from "@/features/member/pages/InstructorProfiles";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { WeeklyHoursForm, weekDays } from "./WeeklyHoursForm";
@@ -115,8 +114,11 @@ export function MembersPage({
         onNavigate("admin-instructor-detail", created.id);
       },
     });
-  const content = (
-    <>
+  return (
+    <AdminPage
+      title={`${label} 관리`}
+      description={`${label}의 계정 정보와 이용 현황을 한곳에서 확인합니다.`}
+    >
       <Filters
         fields={[
           { name: "keyword", label: "이름·이메일 검색" },
@@ -277,27 +279,6 @@ export function MembersPage({
             </label>
           </div>
         </Dialog>
-      )}
-    </>
-  );
-  return (
-    <AdminPage
-      title={`${label} 관리`}
-      description={`${label}의 계정 정보와 이용 현황을 한곳에서 확인합니다.`}
-    >
-      {instructor ? (
-        <Tabs defaultValue="list">
-          <TabsList aria-label="강사 관리 보기">
-            <TabsTrigger value="list">강사 목록</TabsTrigger>
-            <TabsTrigger value="profiles">강사 소개</TabsTrigger>
-          </TabsList>
-          <TabsContent value="list">{content}</TabsContent>
-          <TabsContent value="profiles">
-            <InstructorProfileGallery />
-          </TabsContent>
-        </Tabs>
-      ) : (
-        content
       )}
     </AdminPage>
   );

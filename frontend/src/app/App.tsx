@@ -103,6 +103,7 @@ const menuIcons: Record<MenuScreen, LucideIcon> = {
 
 const submenuIcons: Partial<Record<Screen, LucideIcon>> = {
   "admin-instructors": UsersRound,
+  "admin-instructor-profiles": UserRound,
   "admin-absences": CalendarOff,
   "admin-resignations": UserMinus,
   "admin-passes": Ticket,

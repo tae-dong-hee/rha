@@ -5,6 +5,7 @@ import { useAllLessons, useAllReservations, useAllAbsences } from "./queries";
 import { Button } from "@/components/ui/button";
 import type { Screen } from "@/app/routes";
 import type { DashboardData } from "@/features/dashboard/model";
+import { InstructorProfiles } from "@/features/member/pages/InstructorProfiles";
 import { MemberDirectory, type DirectoryView } from "./MemberDirectory";
 import { MembersPage, MemberDetail, type Navigate } from "./MemberPages";
 import { AbsencesPage, AbsenceDetail, ResignationsPage } from "./InstructorPages";
@@ -107,6 +108,9 @@ export function AdminWorkspace({
           onNavigate={onNavigate}
         />
       );
+      break;
+    case "admin-instructor-profiles":
+      content = <InstructorProfiles />;
       break;
     case "admin-instructor-detail":
       content = (
