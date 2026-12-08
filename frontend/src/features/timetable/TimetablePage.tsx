@@ -146,7 +146,8 @@ export function TimetablePage({
       data-view={view}
     >
       <WeekToolbarControls
-        compact={compact || (user.role === "MEMBER" && view === "calendar")}
+        compact={compact || view === "calendar"}
+        inlineActions={!compact && view === "calendar"}
         monthId="timetable-month"
         date={date}
         start={start}
@@ -352,6 +353,8 @@ function Schedule({
 }: ScheduleProps & { lessons: Lesson[] }) {
   const client = useQueryClient();
   const [showRoster, setShowRoster] = useState(false);
+  const [weekGrid, setWeekGrid] = useState(false);
+  const dayView = view === "calendar" && !editing && (compact || !weekGrid);
   const savedColors = useInstructorColors();
   const reserve = useCreateReservation();
   const catalogTypes = useAllLessonTypes();
@@ -386,16 +389,8 @@ function Schedule({
     ...new Map(lessons.map((lesson) => [lesson.instructor.id, lesson.instructor])).values(),
   ].sort((a, b) => a.name.localeCompare(b.name, "ko"));
   const instructorColors = { ...savedColors };
-  const usedColors = new Set(Object.values(savedColors));
-  for (const id of instructorOptions.map((item) => item.id).sort((a, b) => a - b)) {
-    if (instructorColors[id]) continue;
-    let color = fallbackInstructorColor(id);
-    for (let offset = 1; usedColors.has(color) && offset < 6; offset++) {
-      color = fallbackInstructorColor(id + offset);
-    }
-    if (usedColors.has(color)) color = `hsl(${(id * 137.508) % 360} 55% 42%)`;
-    instructorColors[id] = color;
-    usedColors.add(color);
+  for (const { id } of instructorOptions) {
+    instructorColors[id] ??= fallbackInstructorColor(id);
   }
   const selected = visibleRows.find((lesson) => lesson.id === selectedId);
   const dates = Array.from({ length: 7 }, (_, i) => shiftDate(start, i));
@@ -711,17 +706,28 @@ function Schedule({
   );
   return (
     <>
-      {!(compact && view === "calendar") && legendHost && legend && createPortal(legend, legendHost)}
+      {!dayView && legendHost && legend && createPortal(legend, legendHost)}
       {renderToolbar(filtersPanel)}
-      {user.role === "ADMIN" && view === "calendar" && !editing && (
-        <div className="menu-actions">
-          <Button variant="outline" size="sm" aria-pressed={showRoster} onClick={() => setShowRoster(!showRoster)}>
-            예약 명단 보기
-          </Button>
+      {view === "calendar" && !editing && (!compact || user.role === "ADMIN") && (
+        <div className="studio-view-actions">
+          {!compact && (
+            <Button variant="ghost" size="sm" aria-pressed={weekGrid && !showRoster} onClick={() => {
+              setWeekGrid(showRoster || !weekGrid);
+              setShowRoster(false);
+              onSelect(null);
+            }}>
+              {weekGrid && !showRoster ? "요일별 보기" : "주간 격자 보기"}
+            </Button>
+          )}
+          {user.role === "ADMIN" && (
+            <Button variant="ghost" size="sm" aria-pressed={showRoster} onClick={() => {
+              setShowRoster(!showRoster);
+              onSelect(null);
+            }}>
+              예약 명단 보기
+            </Button>
+          )}
         </div>
-      )}
-      {!visibleRows.length && !editing && !compact && view === "calendar" && (
-        <p className="menu-note">이번 주에 표시할 수업이 없습니다.</p>
       )}
       {!visibleRows.length && !editing && view === "list" ? (
         <MenuPanel>
@@ -757,8 +763,8 @@ function Schedule({
               onSelect={onSelect}
               showStatus={user.role !== "MEMBER"}
             />
-          ) : compact && !editing ? (
-            <MemberDaySchedule start={start} today={today} lessons={visibleRows} colors={instructorColors} onSelect={onSelect} />
+          ) : dayView ? (
+            <MemberDaySchedule start={start} today={today} lessons={visibleRows} colors={instructorColors} onSelect={onSelect} onChangeDay={() => onSelect(null)} />
           ) : (
             <div
               className="timetable-scroll"

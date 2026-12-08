@@ -10,6 +10,7 @@ export type DashboardLesson = {
   startAt: string;
   endAt: string;
   capacity: number;
+  reservedCount?: number;
   status: "CREATED" | "SCHEDULED" | "UNPUBLISHED" | "PUBLISHED" | "CANCELED";
 };
 export type DashboardReservation = {
