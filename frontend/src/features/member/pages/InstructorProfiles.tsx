@@ -37,6 +37,15 @@ function ProfileImage({ profile, full = false }: { profile: Profile; full?: bool
 }
 
 export function InstructorProfiles() {
+  return (
+    <section className="menu-page instructor-profiles">
+      <h1>강사 소개</h1>
+      <InstructorProfileGallery />
+    </section>
+  );
+}
+
+export function InstructorProfileGallery() {
   const profiles = useQuery({
     queryKey: ["instructor-profiles"],
     queryFn: ({ signal }) => apiRequest<Profile[]>(media + "index.json", { signal }),
@@ -44,8 +53,7 @@ export function InstructorProfiles() {
   const [selected, setSelected] = useState<Profile | null>(null);
   const [zoomed, setZoomed] = useState(false);
   return (
-    <section className="menu-page instructor-profiles">
-      <h1>강사 소개</h1>
+    <>
       <QueryState query={profiles}>
         <ul className="profile-gallery">
           {profiles.data?.map((profile) => (
@@ -104,6 +112,6 @@ export function InstructorProfiles() {
           </div>
         </Dialog>
       )}
-    </section>
+    </>
   );
 }
