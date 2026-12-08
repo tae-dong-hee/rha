@@ -178,8 +178,8 @@ export function TimetablePage({
     </div>
   );
   return (
-    <section className="menu-page timetable-page" data-studio={user.role === "MEMBER" && view === "calendar"}>
-      {user.role === "MEMBER" && view === "calendar" ? (
+    <section className="menu-page timetable-page" data-studio={view === "calendar"}>
+      {view === "calendar" ? (
         <header className="studio-heading">
           <h1>{Number(start.slice(5, 7))}월 수업 시간표</h1>
           <span>{start.slice(0, 4)}</span>
@@ -351,6 +351,7 @@ function Schedule({
   view,
 }: ScheduleProps & { lessons: Lesson[] }) {
   const client = useQueryClient();
+  const [showRoster, setShowRoster] = useState(false);
   const savedColors = useInstructorColors();
   const reserve = useCreateReservation();
   const catalogTypes = useAllLessonTypes();
@@ -710,16 +711,26 @@ function Schedule({
   );
   return (
     <>
-      {!(compact && user.role === "MEMBER" && view === "calendar") && legendHost && legend && createPortal(legend, legendHost)}
+      {!(compact && view === "calendar") && legendHost && legend && createPortal(legend, legendHost)}
       {renderToolbar(filtersPanel)}
-      {!visibleRows.length && !editing ? (
+      {user.role === "ADMIN" && view === "calendar" && !editing && (
+        <div className="menu-actions">
+          <Button variant="outline" size="sm" aria-pressed={showRoster} onClick={() => setShowRoster(!showRoster)}>
+            예약 명단 보기
+          </Button>
+        </div>
+      )}
+      {!visibleRows.length && !editing && !compact && view === "calendar" && (
+        <p className="menu-note">이번 주에 표시할 수업이 없습니다.</p>
+      )}
+      {!visibleRows.length && !editing && view === "list" ? (
         <MenuPanel>
           <MenuEmpty
             title="이번 주에 표시할 수업이 없습니다"
             description="다른 주를 선택하거나 수업 유형·범위·룸을 변경해 주세요."
           />
         </MenuPanel>
-      ) : user.role === "ADMIN" && view === "calendar" && !editing ? (
+      ) : user.role === "ADMIN" && view === "calendar" && !editing && showRoster ? (
         <AdminWeekSchedule
           start={start}
           today={today}
@@ -746,7 +757,7 @@ function Schedule({
               onSelect={onSelect}
               showStatus={user.role !== "MEMBER"}
             />
-          ) : compact && user.role === "MEMBER" && !editing ? (
+          ) : compact && !editing ? (
             <MemberDaySchedule start={start} today={today} lessons={visibleRows} colors={instructorColors} onSelect={onSelect} />
           ) : (
             <div
@@ -892,7 +903,7 @@ function Schedule({
                 {compactRoster}
               </Dialog>
             )
-          ) : user.role === "MEMBER" && view === "calendar" && !selected ? null : (
+          ) : view === "calendar" && !editing && !selected ? null : (
             <aside
               className="timetable-preview"
               aria-label="선택한 수업 요약"

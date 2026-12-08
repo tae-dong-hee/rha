@@ -846,3 +846,10 @@
   .studio-agenda { overflow: visible; }
   .studio-days { position: static; }
 }
+
+.lesson-workspace[data-compact="true"] .lesson-views > [role="tabpanel"]:has(.admin-week) {
+  overflow-y: auto;
+}
+.lesson-workspace[data-compact="true"] .timetable-page:has(.admin-week) {
+  flex: 1 0 auto;
+}
