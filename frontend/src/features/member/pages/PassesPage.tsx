@@ -153,7 +153,11 @@ export function PassDetailPage({ passId, onBack }: { passId: number; onBack: () 
                   render: (event) => dateTime(event.reservation.lesson.startAt),
                 },
                 { label: "내역", render: (event) => event.label },
-                { label: "횟수 처리", render: (event) => (event.change > 0 ? "복구" : "−1회") },
+                {
+                  label: "횟수 처리",
+                  render: (event) =>
+                    event.change === 0 ? "변동 없음" : event.change > 0 ? "+1회" : "−1회",
+                },
                 {
                   label: "현재 예약 상태",
                   render: (event) => (
@@ -166,7 +170,7 @@ export function PassDetailPage({ passId, onBack }: { passId: number; onBack: () 
               ]}
             />
             <p className="menu-note">
-              예약 시 1회 차감되고 취소 시 총 횟수 한도 내에서 최대 1회 복구됩니다. 출석·노쇼는 추가
+              예약 시 1회 차감되고 취소가 확정되면 총 횟수 한도 내에서 최대 1회가 반환됩니다. 출석·노쇼는 추가
               차감되지 않습니다. 이 목록은 예약 내역 기준이며, 관리자 횟수 조정 내역은 포함하지
               않습니다.
             </p>

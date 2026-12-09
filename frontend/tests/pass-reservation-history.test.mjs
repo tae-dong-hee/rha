@@ -103,3 +103,22 @@ test("회원 미리보기에서도 본인 이용권과 해당 예약 이력을 �
     await vite.close();
   }
 });
+
+test("확정과 되돌리기는 같은 예약의 반환과 재차감을 각각 보존한다", () => {
+  const item = {
+    ...reservation(1, "RESERVED"),
+    cancellationConfirmedAt: "2026-10-02T00:00:00Z",
+    cancellationRestoredAt: "2026-10-03T00:00:00Z",
+    cancellationCredit: 1,
+  };
+  const events = passReservationHistory([item], 1);
+  assert.deepEqual(
+    events.map((event) => [event.label, event.change]),
+    [
+      ["예약 복원 차감", -1],
+      ["예약 취소 복구", 1],
+      ["예약 차감", -1],
+    ],
+  );
+  assert.equal(new Set(events.map((event) => event.id)).size, 3);
+});

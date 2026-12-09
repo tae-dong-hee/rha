@@ -1,3 +1,4 @@
+import { currentTime } from "@/api/runtime";
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -14,7 +15,7 @@ import { Pagination, PAGE_SIZE } from "@/components/ui/Pagination";
 import { MenuPanel, MenuEmpty } from "@/components/layout/MenuPanel";
 import { SortHeaderButton } from "@/components/ui/SortHeaderButton";
 import { Button } from "@/components/ui/button";
-import { StatusBadge } from "@/components/ui/StatusBadge";
+import { ReservationStatusBadge } from "@/components/ui/StatusBadge";
 import { QueryState, Facts } from "@/features/admin/AdminUI";
 import { seoulDate, seoulTime } from "@/features/dashboard/model";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
@@ -60,9 +61,9 @@ export function ReservationsPage({
       await client.invalidateQueries();
       setCancelTarget(null);
       setPage(1);
-      toast.success("예약이 취소되고 이용권 횟수가 복구되었습니다.");
+      toast.success("취소 신청을 보냈습니다. 관리자가 확정하면 이용권 1회가 반환됩니다.");
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "예약 취소에 실패했습니다.");
+      toast.error(error instanceof Error ? error.message : "취소 신청에 실패했습니다.");
     }
   };
 
@@ -124,7 +125,7 @@ export function ReservationsPage({
                         <TableHead>강사</TableHead>
                         <TableHead>상태</TableHead>
                         <TableHead>사용 이용권</TableHead>
-                        {canCancel && <TableHead>예약 취소</TableHead>}
+                        {canCancel && <TableHead>취소 신청</TableHead>}
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -144,24 +145,22 @@ export function ReservationsPage({
                           </TableCell>
                           <TableCell>{item.lesson.instructor?.name ?? "-"}</TableCell>
                           <TableCell>
-                            <StatusBadge
-                              domain="reservation"
-                              status={item.status}
-                            />
+                            <ReservationStatusBadge reservation={item} />
                           </TableCell>
                           <TableCell>{item.pass.passProduct.name}</TableCell>
                           {canCancel && (
                             <TableCell>
                               {item.status === "RESERVED" &&
+                                !item.cancellationReview &&
                                 Date.parse(item.lesson.startAt) >
-                                  Date.now() +
+                                  Date.parse(currentTime()) +
                                     (policy.data?.cancelDeadlineHours ?? 0) * 3600000 && (
                                   <Button
                                     variant="warning"
                                     disabled={cancel.isPending}
                                     onClick={() => setCancelTarget(item)}
                                   >
-                                    예약 취소
+                                    취소 신청
                                   </Button>
                                 )}
                             </TableCell>
@@ -199,13 +198,14 @@ export function ReservationsPage({
       {cancelTarget && (
         <Dialog
           dialog={{
-            title: "예약 취소",
+            title: "예약 취소 신청",
             body: `${cancelTarget.lesson.title} · ${lessonDate(cancelTarget)}`,
             details: [
               { label: "수업", value: cancelTarget.lesson.title },
               { label: "일시", value: lessonDate(cancelTarget) },
             ],
-            notice: "취소하면 예약이 해제되고 이용권 1회가 복구됩니다.",
+            notice:
+              "이 예약의 취소는 한 번만 신청할 수 있습니다. 관리자가 확정할 때까지 자리와 이용권 횟수는 유지됩니다.",
           }}
           onClose={() => {
             if (!cancel.isPending) setCancelTarget(null);
@@ -216,7 +216,7 @@ export function ReservationsPage({
               disabled={cancel.isPending}
               onClick={() => void confirmCancel()}
             >
-              {cancel.isPending ? "취소 처리 중…" : "예약 취소하기"}
+              {cancel.isPending ? "신청 중…" : "취소 신청하기"}
             </Button>
           }
         />
@@ -251,12 +251,7 @@ export function ReservationDetailPage({
         {item && (
           <MenuPanel
             title={item.lesson.title}
-            action={
-              <StatusBadge
-                domain="reservation"
-                status={item.status}
-              />
-            }
+            action={<ReservationStatusBadge reservation={item} />}
           >
             <Facts
               items={[

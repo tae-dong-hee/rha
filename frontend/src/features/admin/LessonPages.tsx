@@ -9,7 +9,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import * as api from "@/api/generated/api";
 import { Button } from "@/components/ui/button";
-import { StatusBadge } from "@/components/ui/StatusBadge";
+import { StatusBadge, ReservationStatusBadge } from "@/components/ui/StatusBadge";
 import { MenuPanel } from "@/components/layout/MenuPanel";
 import { Dialog } from "@/components/ui/Dialog";
 import { Field, FieldLabel } from "@/components/ui/field";
@@ -696,6 +696,24 @@ export function ReservationsList({
   const roster = api.useGetLessonReservations(lessonId ?? 0, params, {
     query: { enabled: !!lessonId },
   });
+  const review = api.useReviewReservationCancellation();
+  function reviewAction(
+    r: api.Reservation,
+    decision: api.ReviewReservationCancellationBodyDecision,
+  ) {
+    const labels = { KEEP: "예약 유지", CONFIRM: "취소 확정", RESTORE: "취소 확정 되돌리기" };
+    const details = {
+      KEEP: "취소 신청을 닫고 예약을 유지합니다. 회원은 이 예약의 취소를 다시 신청할 수 없습니다.",
+      CONFIRM: "자리를 비우고 원래 이용권에 1회를 반환합니다.",
+      RESTORE: "원래 예약을 복원하고 취소 확정 때 반환한 횟수를 다시 차감합니다.",
+    };
+    setAction({
+      title: labels[decision],
+      description: `${r.member.name} / ${r.lesson.title} / ${dateTime(r.lesson.startAt)}. ${details[decision]}`,
+      submitLabel: labels[decision],
+      onSubmit: () => review.mutateAsync({ reservationId: r.id, data: { decision } }),
+    });
+  }
   const cancel = api.useCancelReservation();
   const attendance = api.useConfirmAttendance();
   const query = lessonId ? roster : all;
@@ -767,12 +785,7 @@ export function ReservationsList({
             { label: "시작", render: (r) => dateTime(r.lesson.startAt) },
             {
               label: "상태",
-              render: (r) => (
-                <StatusBadge
-                  domain="reservation"
-                  status={r.status}
-                />
-              ),
+              render: (r) => <ReservationStatusBadge reservation={r} />,
             },
             {
               label: "처리",
@@ -785,6 +798,36 @@ export function ReservationsList({
                     예약 상세
                   </Button>
                   {r.status === "RESERVED" &&
+                    r.cancellationReview === "PENDING" &&
+                    Date.parse(r.lesson.startAt) > Date.parse(currentTime()) && (
+                      <>
+                        <Button
+                          variant="outline"
+                          onClick={() => reviewAction(r, "KEEP")}
+                        >
+                          예약 유지
+                        </Button>
+                        <Button
+                          variant="warning"
+                          onClick={() => reviewAction(r, "CONFIRM")}
+                        >
+                          취소 확정
+                        </Button>
+                      </>
+                    )}
+                  {r.status === "CANCELED" &&
+                    r.cancellationReview === "CONFIRMED" &&
+                    r.lesson.status === "PUBLISHED" &&
+                    Date.parse(r.lesson.startAt) > Date.parse(currentTime()) && (
+                      <Button
+                        variant="outline"
+                        onClick={() => reviewAction(r, "RESTORE")}
+                      >
+                        취소 확정 되돌리기
+                      </Button>
+                    )}
+                  {r.status === "RESERVED" &&
+                    r.cancellationReview !== "PENDING" &&
                     Date.parse(r.lesson.startAt) > Date.parse(currentTime()) && (
                       <Button
                         variant="warning"
@@ -866,13 +909,7 @@ export function ReservationsList({
               ["수업", selected.lesson.title],
               ["수업 시간", dateTime(selected.lesson.startAt)],
               ["이용권", selected.pass.passProduct.name],
-              [
-                "상태",
-                <StatusBadge
-                  domain="reservation"
-                  status={selected.status}
-                />,
-              ],
+              ["상태", <ReservationStatusBadge reservation={selected} />],
               ["취소 사유", selected.cancelReason],
               ["출결 기록", dateTime(selected.attendanceConfirmedAt)],
             ]}

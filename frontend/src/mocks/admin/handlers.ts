@@ -1,7 +1,15 @@
 import { authPreview } from "../../features/auth/preview";
 import { http, HttpResponse, delay } from "msw";
 import type * as API from "../../api/generated/api";
-import { randomInstructorColor, store as db, previewNow, previewToday, days, addDays, localDate } from "./store";
+import {
+  randomInstructorColor,
+  store as db,
+  previewNow,
+  previewToday,
+  days,
+  addDays,
+  localDate,
+} from "./store";
 
 function canReadLesson(
   lesson: API.Lesson,
@@ -34,7 +42,11 @@ const fail = (code: string, message: string, status = 409): never => {
 const find = <T extends { id: number }>(rows: T[], id: number): T =>
   rows.find((r) => r.id === id) ?? fail("RESOURCE_NOT_FOUND", "대상을 찾을 수 없습니다.", 404);
 const nextId = () => ++db.sequence;
-const summary = (m: API.Member) => ({ id: m.id, name: m.name, ...(m.instructorColor && { color: m.instructorColor }) });
+const summary = (m: API.Member) => ({
+  id: m.id,
+  name: m.name,
+  ...(m.instructorColor && { color: m.instructorColor }),
+});
 const overlaps = (a: { startAt: string; endAt: string }, b: { startAt: string; endAt: string }) =>
   a.startAt < b.endAt && b.startAt < a.endAt;
 const futureLessons = (id: number) =>
@@ -127,7 +139,7 @@ function cancelReservation(
     r.member,
   );
   const pass = find(db.passes, r.pass.id);
-  pass.remainingCount++;
+  pass.remainingCount = Math.min(pass.totalCount, pass.remainingCount + 1);
   const lesson = find(db.lessons, r.lesson.id);
   lesson.reservedCount--;
 }
@@ -430,11 +442,13 @@ export const adminHandlers = [
         }
         result = { memberId: id, permissions: row.permissions };
       } else if (parts[0] === "members" && parts[2] === "instructor-color" && method === "PUT") {
-        if (authPreview.session?.role !== "ADMIN") fail("PERMISSION_DENIED", "관리자 권한이 필요합니다.", 403);
+        if (authPreview.session?.role !== "ADMIN")
+          fail("PERMISSION_DENIED", "관리자 권한이 필요합니다.", 403);
         const row = find(db.members, id);
         if (row.role !== "INSTRUCTOR") fail("NOT_FOUND", "강사를 찾을 수 없습니다.", 404);
         const { color } = payload<API.UpdateInstructorColorBody>();
-        if (typeof color !== "string" || !/^#[0-9a-f]{6}$/i.test(color)) fail("INVALID_INPUT", "색상을 확인해 주세요.", 400);
+        if (typeof color !== "string" || !/^#[0-9a-f]{6}$/i.test(color))
+          fail("INVALID_INPUT", "색상을 확인해 주세요.", 400);
         row.instructorColor = color.toUpperCase();
         for (const lesson of db.lessons) {
           if (lesson.instructor.id === id) lesson.instructor.color = row.instructorColor;
@@ -831,7 +845,76 @@ export const adminHandlers = [
       else if (parts[0] === "reservations" && id) {
         const row = find(db.reservations, id);
         if (parts[2] === "cancellations") {
-          cancelReservation(row, payload<API.ReservationCancelRequest>().reason);
+          const user = authPreview.session;
+          if (
+            row.status !== "RESERVED" ||
+            row.lesson.startAt <= previewNow ||
+            row.cancellationReview === "PENDING"
+          )
+            fail("INVALID_RESERVATION_STATUS", "현재 예약은 취소할 수 없습니다.");
+          const reason = payload<API.ReservationCancelRequest>()?.reason;
+          if (user?.role === "ADMIN") cancelReservation(row, reason);
+          else {
+            if (user?.role !== "MEMBER" || user.id !== row.member.id)
+              fail("PERMISSION_DENIED", "권한이 없습니다.", 403);
+            if (row.cancellationReview)
+              fail("INVALID_RESERVATION_STATUS", "이미 신청한 예약입니다.");
+            if (
+              Date.parse(row.lesson.startAt) <
+              Date.parse(previewNow) + db.policy.cancelDeadlineHours * 3600000
+            )
+              fail("CANCELLATION_DEADLINE_PASSED", "신청 기한이 지났습니다.");
+            row.cancellationReview = "PENDING";
+            row.cancelReason = reason;
+          }
+        } else if (parts[2] === "cancellation-review") {
+          if (authPreview.session?.role !== "ADMIN")
+            fail("PERMISSION_DENIED", "관리자만 처리할 수 있습니다.", 403);
+          const { decision } = payload<API.ReviewReservationCancellationBody>();
+          const pass = find(db.passes, row.pass.id);
+          const lesson = find(db.lessons, row.lesson.id);
+          if (lesson.startAt <= previewNow)
+            fail("LESSON_ALREADY_STARTED", "이미 시작한 수업입니다.");
+          if (decision === "RESTORE") {
+            if (row.status !== "CANCELED" || row.cancellationReview !== "CONFIRMED")
+              fail("INVALID_RESERVATION_STATUS", "확정된 취소만 복원할 수 있습니다.");
+            if (lesson.status !== "PUBLISHED" || lesson.reservedCount >= lesson.capacity)
+              fail("LESSON_NOT_RESERVABLE", "예약할 수 없는 수업입니다.");
+            if (
+              db.reservations.some(
+                (r) =>
+                  r.lesson.id === lesson.id &&
+                  r.member.id === row.member.id &&
+                  r.status !== "CANCELED",
+              )
+            )
+              fail("ALREADY_RESERVED", "이미 예약된 수업입니다.");
+            if (pass.remainingCount <= 0 || pass.status === "REFUNDED")
+              fail("NO_AVAILABLE_PASS", "사용할 수 있는 이용권이 없습니다.");
+            pass.remainingCount -= row.cancellationCredit ?? 1;
+            lesson.reservedCount++;
+            Object.assign(row, {
+              status: "RESERVED",
+              cancellationReview: "RESTORED",
+              cancellationRestoredAt: previewNow,
+              canceledAt: null,
+              canceledBy: null,
+              cancelReason: null,
+            });
+          } else {
+            if (row.status !== "RESERVED" || row.cancellationReview !== "PENDING")
+              fail("INVALID_RESERVATION_STATUS", "대기 중인 신청만 처리할 수 있습니다.");
+            if (decision === "KEEP") row.cancellationReview = "KEPT";
+            else if (decision === "CONFIRM") {
+              const before = pass.remainingCount;
+              cancelReservation(row, row.cancelReason ?? "");
+              Object.assign(row, {
+                cancellationReview: "CONFIRMED",
+                cancellationConfirmedAt: previewNow,
+                cancellationCredit: pass.remainingCount - before,
+              });
+            } else fail("INVALID_INPUT", "유효하지 않은 처리입니다.", 400);
+          }
         } else if (parts[2] === "attendance") {
           if (row.lesson.startAt > previewNow || row.status === "CANCELED")
             fail(
