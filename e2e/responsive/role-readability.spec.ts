@@ -77,6 +77,15 @@ async function textFits(locator: Locator) {
     .toBe(true);
 }
 
+async function expectStacked(fields: Locator) {
+  const boxes = await fields.evaluateAll((elements) =>
+    elements.map((el) => el.getBoundingClientRect().toJSON()).filter((box) => box.height > 0),
+  );
+  expect(boxes.length).toBeGreaterThan(1);
+  for (let i = 1; i < boxes.length; i++)
+    expect(boxes[i].top).toBeGreaterThanOrEqual(boxes[i - 1].bottom - 1);
+}
+
 for (const role of ["MEMBER", "INSTRUCTOR", "ADMIN"] as const) {
   test(
     role + " 홈, 시간표, 목록과 알림의 긴 글자와 버튼을 읽을 수 있다",
@@ -87,6 +96,8 @@ for (const role of ["MEMBER", "INSTRUCTOR", "ADMIN"] as const) {
       await expect(account).toBeVisible();
       await page.evaluate(() => document.fonts.ready);
       await textFits(account);
+      const mobile = (page.viewportSize()?.width ?? 0) < 768;
+      if (mobile) await expectStacked(page.locator(".home-metric, .dashboard-metric"));
       const homeLesson = page.locator(".studio-home-lessons .studio-lesson").first();
       await textFits(homeLesson.locator(".studio-lesson-copy strong"));
       await textFits(homeLesson.locator(".studio-teacher-name"));
@@ -108,6 +119,10 @@ for (const role of ["MEMBER", "INSTRUCTOR", "ADMIN"] as const) {
         await page.getByRole("button", { name: "메뉴 열기" }).click();
       await menu.click();
       const agenda = page.locator(".studio-agenda");
+      const weekdays = agenda.getByRole("group", { name: "요일 선택" }).getByRole("button");
+      await expect(weekdays).toHaveCount(7);
+      for (const day of await weekdays.all()) await expect(day).toHaveText(/^[월화수목금토일]\s*\d{1,2}$/);
+      if (mobile) await expectStacked(agenda.locator(".studio-lesson-location").first().locator(":scope > span"));
       await textFits(agenda.locator(".studio-lesson-copy strong").first());
       await textFits(agenda.locator(".studio-teacher-name").first());
       await withinPage();
@@ -115,13 +130,20 @@ for (const role of ["MEMBER", "INSTRUCTOR", "ADMIN"] as const) {
       const first = page.locator(".studio-list-table tbody tr").first();
       await textFits(first.getByText(title, { exact: true }));
       await textFits(first.locator(".studio-teacher-name"));
+      if (mobile) await expectStacked(first.locator("td"));
+      const stripe = first.locator("td").first();
+      expect(await stripe.evaluate((el) => {
+        const style = getComputedStyle(el, "::before");
+        return style.content !== "none" && parseFloat(style.top) > 0 && parseFloat(style.bottom) > 0;
+      })).toBe(true);
       await withinPage();
       await page.getByRole("button", { name: /알림함/ }).click();
       const notice = page.locator(".admin-notification-open").first();
       await textFits(notice.locator("strong"));
       await textFits(notice.locator(".admin-notification-message"));
-      if ((page.viewportSize()?.width ?? 0) < 768) {
+      if (mobile) {
         const row = page.locator(".notification-inbox-table tbody tr").first();
+        await expectStacked(row.locator("td"));
         await expect.poll(() => row.evaluate((element) => {
           const message = element.querySelector(".admin-notification-message")!.getBoundingClientRect();
           return Array.from(element.querySelectorAll("td")).slice(1).every(

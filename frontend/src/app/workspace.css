@@ -159,6 +159,19 @@
   }
 }
 
+@media (max-width: 767px) {
+  .content > :is(.home-page, .dashboard-page:not(.dashboard-subpage)) {
+    grid-template-rows: auto auto auto;
+    align-content: start;
+    overflow-y: auto;
+  }
+  .home-columns, .dashboard-columns {
+    overflow: visible;
+    grid-auto-rows: max-content;
+  }
+  :is(.home-panel, .dashboard-panel):has(.studio-home-lessons) { max-height: none; }
+}
+
 @media (max-height: 520px) {
   /* In landscape and at high zoom, leave room to scroll past the summaries. */
   .content > :is(.home-page, .dashboard-page:not(.dashboard-subpage)) {

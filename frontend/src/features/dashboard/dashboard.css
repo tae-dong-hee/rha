@@ -617,3 +617,7 @@
 .dashboard-page[data-admin="true"] .dashboard-side {
   grid-template-rows: minmax(0, 1fr);
 }
+
+@media (max-width: 767px) {
+  .dashboard-reservation-value, .dashboard-reservation-counts { flex-direction: column; align-items: start; }
+}

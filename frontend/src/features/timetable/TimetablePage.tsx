@@ -762,7 +762,6 @@ function Schedule({
               today={today}
               lessons={visibleRows}
               colors={instructorColors}
-              showDayCount={user.role !== "ADMIN"}
               onSelect={onSelect}
               onChangeDay={() => onSelect(null)}
             />
