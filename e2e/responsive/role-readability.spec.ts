@@ -120,6 +120,15 @@ for (const role of ["MEMBER", "INSTRUCTOR", "ADMIN"] as const) {
       const notice = page.locator(".admin-notification-open").first();
       await textFits(notice.locator("strong"));
       await textFits(notice.locator(".admin-notification-message"));
+      if ((page.viewportSize()?.width ?? 0) < 768) {
+        const row = page.locator(".notification-inbox-table tbody tr").first();
+        await expect.poll(() => row.evaluate((element) => {
+          const message = element.querySelector(".admin-notification-message")!.getBoundingClientRect();
+          return Array.from(element.querySelectorAll("td")).slice(1).every(
+            (cell) => cell.getBoundingClientRect().top >= message.bottom - 1,
+          );
+        })).toBe(true);
+      }
       await withinPage();
       await notice.click();
       await expect(page.getByRole("dialog")).toContainText("이용권 5회 남음");

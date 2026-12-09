@@ -1158,6 +1158,14 @@
 
 /* Keep the complete message above its category, time and read state on narrow screens. */
 @media (max-width: 767px) {
+  .admin-notification-type-filters { flex-basis: 100%; }
+  .admin-notification-radio-group {
+    width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: .25rem;
+  }
+  .admin-notification-type-option { flex-shrink: 0; }
   .notification-inbox-table, .notification-inbox-table tbody { display: block; min-width: 0; }
   .notification-inbox-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .notification-inbox-table tbody tr {
@@ -1170,6 +1178,7 @@
     border-bottom: 1px solid var(--table-divider);
   }
   .notification-inbox-table tbody tr td {
+    height: auto;
     background: transparent;
     border: 0;
     padding: 0;
