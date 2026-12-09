@@ -162,7 +162,7 @@ export function App() {
         }}
       />
     );
-  } else if (screen === "reset-request" || (screen === "new-password" && !resetToken)) {
+  } else if (screen === "reset-request") {
     page = (
       <PasswordResetRequestPage
         onLogin={loginScreen}

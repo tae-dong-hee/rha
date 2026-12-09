@@ -2,7 +2,6 @@ import { useState } from "react";
 import { mocksEnabled } from "@/api/runtime";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
-import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { FieldGroup } from "@/components/ui/field";
 import { Field, FieldLabel } from "@/components/ui/field";
@@ -165,12 +164,7 @@ export function LoginPage({
           </a>
         </div>
         {error && (
-          <Alert
-            variant="destructive"
-            className="auth-notice"
-          >
-            <AlertDescription>{error}</AlertDescription>
-          </Alert>
+          <p role="alert" className="auth-notice text-destructive">{error}</p>
         )}
         <Button
           type="submit"
