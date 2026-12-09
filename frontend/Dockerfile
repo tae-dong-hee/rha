@@ -1,6 +1,7 @@
 
 # 1. React 빌드 환경
-FROM node:24-alpine AS builder
+FROM node:24-alpine@sha256:c20202e30389495313c0525dea9595a486ff2b09dda6bdf40bf95706e2498a54 AS builder
+RUN apk upgrade --no-cache
 
 WORKDIR /app/frontend
 
@@ -18,7 +19,8 @@ COPY docs/R.ha.png docs/R.ha_logo_2.png /app/docs/
 RUN npm run build
 
 # 2. Nginx 실행 환경
-FROM nginx:stable-alpine
+FROM nginx:stable-alpine@sha256:8eb04fe3b385090e9aa02961f77398ad09b6bf33ab07f6669a5bb7acce22c0d3
+RUN apk upgrade --no-cache
 
 COPY frontend/nginx.conf /etc/nginx/conf.d/default.conf
 

@@ -26,6 +26,30 @@ class GetLessonsTest extends LessonTestSupport {
         return jdbc.queryForObject("SELECT id FROM members WHERE email = ?", Long.class, email);
     }
 
+    private String memberWithInstructorPass() throws Exception {
+        String token = memberToken();
+        long productId = jdbc.queryForObject("""
+                INSERT INTO pass_products (name, price, total_count, validity_days, created_at, updated_at)
+                VALUES ('조회 테스트', 1, 10, 30, now(), now()) RETURNING id
+                """, Long.class);
+        jdbc.update("""
+                INSERT INTO passes (pass_product_id, member_id, instructor_id, price, total_count, remaining_count,
+                                    start_date, end_date, status, created_at, updated_at)
+                VALUES (?, ?, ?, 1, 10, 10, ?, ?, 'ACTIVE', now(), now())
+                """, productId, idOf("m@example.com"), instructorId,
+                at(0, 9).atZone(SEOUL).toLocalDate(), at(30, 9).atZone(SEOUL).toLocalDate());
+        return token;
+    }
+
+    @Test
+    void 이용권이_없는_회원은_공개_수업을_목록과_상세에서_볼_수_없다() throws Exception {
+        String token = memberToken();
+        long lesson = insertLesson("공개", typeId, instructorId, roomId, at(1, 9), at(1, 10), "PUBLISHED");
+
+        list(token).andExpect(status().isOk()).andExpect(jsonPath("$.content").isEmpty());
+        detail(token, lesson).andExpect(status().isNotFound());
+    }
+
     // ===== 목록: 노출 범위 =====
 
     @Test
@@ -45,7 +69,7 @@ class GetLessonsTest extends LessonTestSupport {
 
     @Test
     void 회원은_공개된_수업만_볼_수_있다() throws Exception {
-        String token = memberToken();
+        String token = memberWithInstructorPass();
         insertLesson("a", typeId, instructorId, roomId, at(1, 9), at(1, 10), "CREATED");
         insertLesson("b", typeId, instructorId, roomId, at(1, 10), at(1, 11), "SCHEDULED");
         insertLesson("c", typeId, instructorId, roomId, at(1, 11), at(1, 12), "PUBLISHED");
@@ -59,7 +83,7 @@ class GetLessonsTest extends LessonTestSupport {
 
     @Test
     void 회원이_다른_상태로_필터해도_결과에_나오지_않는다() throws Exception {
-        String token = memberToken();
+        String token = memberWithInstructorPass();
         insertLesson("a", typeId, instructorId, roomId, at(1, 9), at(1, 10), "CREATED");
         insertLesson("c", typeId, instructorId, roomId, at(1, 11), at(1, 12), "PUBLISHED");
 
@@ -280,7 +304,7 @@ class GetLessonsTest extends LessonTestSupport {
 
     @Test
     void 회원은_공개된_수업의_상세를_볼_수_있다() throws Exception {
-        String token = memberToken();
+        String token = memberWithInstructorPass();
         long lessonId = insertLesson("a", typeId, instructorId, roomId, at(1, 9), at(1, 10), "PUBLISHED");
 
         detail(token, lessonId).andExpect(status().isOk());
@@ -288,7 +312,7 @@ class GetLessonsTest extends LessonTestSupport {
 
     @Test
     void 회원이_볼_수_없는_수업의_상세는_404이다() throws Exception {
-        String token = memberToken();
+        String token = memberWithInstructorPass();
         long lessonId = insertLesson("a", typeId, instructorId, roomId, at(1, 9), at(1, 10), "CREATED");
 
         detail(token, lessonId).andExpect(status().isNotFound());

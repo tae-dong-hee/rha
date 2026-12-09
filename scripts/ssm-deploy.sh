@@ -39,6 +39,12 @@ SCRIPT_B64=$(base64 -w0 scripts/deploy-app.sh)
 TARGET_B64=$(base64 -w0 scripts/deployment-target.sh)
 COMPOSE_B64=$(base64 -w0 deploy/compose.yaml)
 
+DB_BUNDLE_COMMAND=""
+if [[ ${RHA_STAGE:-dev} == prod && $SERVICE == backend ]]; then
+  bundle=$(tar -C deploy -czf - postgres-backup/{Dockerfile,pgbackrest.conf,compose.override.yaml,apply-image.sh} | base64 -w0)
+  DB_BUNDLE_COMMAND="printf '%s' '$bundle' | base64 -d | tar -xzf - -C \"\$WORK_DIR\""
+fi
+
 # 3. EC2에서 실행할 명령 생성
 COMMAND="$(cat <<EOS
 set -eu
@@ -53,6 +59,7 @@ export RHA_STAGE='${RHA_STAGE:-dev}'
 printf '%s' '$SCRIPT_B64' | base64 -d > "\$WORK_DIR/deploy-app.sh"
 printf '%s' '$COMPOSE_B64' | base64 -d > "\$WORK_DIR/compose.yaml"
 
+$DB_BUNDLE_COMMAND
 chmod 700 "\$WORK_DIR/deploy-app.sh"
 
 bash "\$WORK_DIR/deploy-app.sh" \

@@ -1,6 +1,6 @@
 package com.rha.common.security;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.rha.common.error.ErrorCode;
 import com.rha.common.error.ProblemDetails;
 import jakarta.servlet.http.HttpServletRequest;

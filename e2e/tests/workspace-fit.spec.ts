@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 for (const role of ["MEMBER", "INSTRUCTOR", "ADMIN"]) {
-  test(`${role} 빈 시간표가 창 크기를 바꿔도 본문 하단까지 표시된다`, async ({
+  test(`${role} 빈 시간표에서 요일별 안내와 목록의 여백이 화면에 맞는다`, async ({
     page,
   }) => {
     await page.route("**/v1/**", async (route) => {
@@ -26,7 +26,10 @@ for (const role of ["MEMBER", "INSTRUCTOR", "ADMIN"]) {
     if (!(await menu.isVisible()))
       await page.getByRole("button", { name: "메뉴 열기" }).click();
     await menu.click();
-    const card = page.locator(".timetable-page > .menu-panel");
+    await expect(page.getByText("이날 예정된 수업이 없습니다.", { exact: true })).toBeVisible();
+    await page.getByRole("tab", { name: "목록", exact: true }).click();
+    const admin = role === "ADMIN";
+    const card = page.locator(admin ? ".admin-table-area .timetable-list-panel" : ".timetable-page > .menu-panel");
     await expect(card).toContainText("이번 주에 표시할 수업이 없습니다");
     for (const [width, height] of [
       [1366, 768],
@@ -36,6 +39,15 @@ for (const role of ["MEMBER", "INSTRUCTOR", "ADMIN"]) {
       [390, 844],
     ]) {
       await page.setViewportSize({ width, height });
+      if (admin) {
+        await expect(card.getByText("0건", { exact: true })).toBeInViewport();
+        await expect(card.getByText("이번 주에 표시할 수업이 없습니다")).toBeInViewport();
+        await expect.poll(() => card.evaluate(el => {
+          const box = el.getBoundingClientRect();
+          return box.left >= 0 && box.right <= innerWidth + 1 && document.documentElement.scrollWidth <= innerWidth + 1;
+        })).toBe(true);
+        continue;
+      }
       await expect
         .poll(
           () =>

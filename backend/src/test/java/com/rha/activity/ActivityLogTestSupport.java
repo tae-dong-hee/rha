@@ -87,7 +87,7 @@ abstract class ActivityLogTestSupport extends ApiTestSupport {
     /** 이력 한 건의 changes(JSONB)를 [{field, before, after}] 목록으로 읽는다. */
     @SuppressWarnings("unchecked")
     List<Map<String, Object>> changesOf(Map<String, Object> log) throws Exception {
-        return new com.fasterxml.jackson.databind.ObjectMapper().readValue(String.valueOf(log.get("changes")),
+        return new tools.jackson.databind.ObjectMapper().readValue(String.valueOf(log.get("changes")),
                 List.class);
     }
 
