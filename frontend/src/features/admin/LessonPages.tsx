@@ -1,3 +1,4 @@
+import { AdminReservationDialog } from "./AdminReservationDialog";
 import { WeekLessonList } from "@/features/timetable/WeekLessonList";
 import { ReservationPassCount } from "@/components/ui/ReservationPassCount";
 import { LessonReservationSummary } from "@/components/ui/ReservationSummary";
@@ -315,9 +316,9 @@ export function LessonStatusActions({ lesson: l }: { lesson: api.Lesson }) {
         variant="warning"
         onClick={() =>
           setAction({
-            title: "수업 취소",
+            title: "수업 전체 취소",
             description: `예약 완료 ${l.reservedCount}명의 예약이 함께 취소되고 이용권 횟수가 복구됩니다.`,
-            submitLabel: "수업 취소",
+            submitLabel: "수업 전체 취소",
             submitVariant: "warning",
             danger: true,
             fields: [{ name: "reason", label: "취소 사유", type: "textarea" }],
@@ -329,7 +330,7 @@ export function LessonStatusActions({ lesson: l }: { lesson: api.Lesson }) {
           })
         }
       >
-        수업 취소
+        수업 전체 취소
       </Button>
       {action && (
         <ActionDialog
@@ -677,7 +678,7 @@ export function ReservationsList({
   const [filters, setFilters] = useState<Values>({});
   const [page, setPage] = useState(1);
   const [action, setAction] = useState<Action | null>(null);
-  const [selected, setSelected] = useState<api.Reservation | null>(null);
+  const [reservationId, setReservationId] = useState<number | null>(null);
   const [memberReservation, setMemberReservation] = useState<api.Reservation | null>(null);
   const params = {
     status: filterValue(filters, "status") as api.ReservationStatus | undefined,
@@ -701,7 +702,7 @@ export function ReservationsList({
     r: api.Reservation,
     decision: api.ReviewReservationCancellationBodyDecision,
   ) {
-    const labels = { KEEP: "예약 유지", CONFIRM: "취소 확정", RESTORE: "취소 확정 되돌리기" };
+    const labels = { KEEP: "예약 유지", CONFIRM: "취소 확정", RESTORE: "예약 복원" };
     const details = {
       KEEP: "취소 신청을 닫고 예약을 유지합니다. 회원은 이 예약의 취소를 다시 신청할 수 없습니다.",
       CONFIRM: "자리를 비우고 원래 이용권에 1회를 반환합니다.",
@@ -793,7 +794,7 @@ export function ReservationsList({
                 <div className="menu-actions">
                   <Button
                     variant="ghost"
-                    onClick={() => setSelected(r)}
+                    onClick={() => setReservationId(r.id)}
                   >
                     예약 상세
                   </Button>
@@ -823,7 +824,7 @@ export function ReservationsList({
                         variant="outline"
                         onClick={() => reviewAction(r, "RESTORE")}
                       >
-                        취소 확정 되돌리기
+                        예약 복원
                       </Button>
                     )}
                   {r.status === "RESERVED" &&
@@ -898,23 +899,11 @@ export function ReservationsList({
           onClose={() => setAction(null)}
         />
       )}{" "}
-      {selected && (
-        <Dialog
-          dialog={{ title: "예약 상세", body: `${selected.member.name}님의 예약 정보` }}
-          onClose={() => setSelected(null)}
-        >
-          <Facts
-            items={[
-              ["회원", selected.member.name],
-              ["수업", selected.lesson.title],
-              ["수업 시간", dateTime(selected.lesson.startAt)],
-              ["이용권", selected.pass.passProduct.name],
-              ["상태", <ReservationStatusBadge reservation={selected} />],
-              ["취소 사유", selected.cancelReason],
-              ["출결 기록", dateTime(selected.attendanceConfirmedAt)],
-            ]}
-          />
-        </Dialog>
+      {reservationId !== null && (
+        <AdminReservationDialog
+          reservationId={reservationId}
+          onClose={() => setReservationId(null)}
+        />
       )}
       {memberReservation !== null && (
         <MemberInfoDialog
