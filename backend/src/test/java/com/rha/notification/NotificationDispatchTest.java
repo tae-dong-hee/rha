@@ -194,7 +194,7 @@ class NotificationDispatchTest extends ApiTestSupport {
             assertThat(rows).hasSize(1);
             Map<String, Object> row = rows.get(0);
             assertThat(row.get("type")).isEqualTo("RESERVATION_CANCELED_BY_MEMBER");
-            assertThat(row.get("title")).isEqualTo("회원이 예약을 취소했습니다");
+            assertThat(row.get("title")).isEqualTo("회원이 예약 취소를 신청했습니다");
             assertThat((String) row.get("message")).contains("김회원").contains("아침 필라테스")
                     .contains(lessonTime());
             assertThat(row.get("related_type")).isEqualTo("LESSON");

@@ -7,7 +7,8 @@ import java.time.LocalDate;
 
 public record ReservationResponse(Long id, LessonSummary lesson, PersonSummary member, PassSummary pass,
         ReservationStatus status, Instant attendanceConfirmedAt, CanceledBy canceledBy, Instant canceledAt,
-        String cancelReason, Instant createdAt) {
+        String cancelReason, Instant createdAt, CancellationReview cancellationReview,
+        Instant cancellationConfirmedAt, Instant cancellationRestoredAt, Integer cancellationCredit) {
 
     public record IdName(Long id, String name) {
     }
