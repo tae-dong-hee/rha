@@ -16,6 +16,7 @@ export function instructorDashboardData(
       title: lesson.title,
       instructorId: lesson.instructor.id,
       instructor: lesson.instructor.name,
+      instructorColor: lesson.instructor.color,
       room: lesson.room.name,
       startAt: lesson.startAt,
       endAt: lesson.endAt,

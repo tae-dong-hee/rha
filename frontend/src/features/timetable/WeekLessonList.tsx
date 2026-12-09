@@ -11,7 +11,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { fallbackInstructorColor, useInstructorColors } from "@/features/instructor/colors";
+import { fallbackInstructorColor } from "@/features/instructor/colors";
 import { dateInSeoul, timeInSeoul } from "./model";
 
 const weekdays = ["월", "화", "수", "목", "금", "토", "일"];
@@ -30,7 +30,6 @@ export function WeekLessonList({
   showStatus: boolean;
   paginate?: boolean;
 }) {
-  const colors = useInstructorColors();
   const sorted = [...lessons].sort((a, b) => a.startAt.localeCompare(b.startAt));
   function renderTable(pageLessons: Lesson[]) {
     return (
@@ -58,7 +57,7 @@ export function WeekLessonList({
                 style={
                   {
                     "--teacher-ink":
-                      colors[lesson.instructor.id] ?? fallbackInstructorColor(lesson.instructor.id),
+                      lesson.instructor.color ?? fallbackInstructorColor(lesson.instructor.id),
                   } as CSSProperties
                 }
                 data-selected={selectedId === lesson.id}

@@ -1,3 +1,4 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { WeeklyHoursForm, weekDays } from "./WeeklyHoursForm";
@@ -36,11 +37,7 @@ import { PassList, PaymentsList } from "./PassPages";
 import { SettlementsPage } from "./SettlementPages";
 import { ReservationsList } from "./LessonPages";
 import { AbsenceList } from "./InstructorPages";
-import {
-  fallbackInstructorColor,
-  saveInstructorColor,
-  useInstructorColors,
-} from "@/features/instructor/colors";
+import { fallbackInstructorColor } from "@/features/instructor/colors";
 export type Navigate = (screen: Screen, id?: number) => void;
 const memberStates = [
   ALL,
@@ -84,7 +81,8 @@ export function MembersPage({
     [rateInstructorId, setRateInstructorId] = useState<number | null>(null);
   const [colorInstructor, setColorInstructor] = useState<api.Member | null>(null),
     [previewColor, setPreviewColor] = useState("#526B61");
-  const instructorColors = useInstructorColors();
+  const queryClient = useQueryClient();
+  const updateColor = api.useUpdateInstructorColor();
   const query = api.useGetMembers({
     role: instructor ? "INSTRUCTOR" : "MEMBER",
     keyword: filterValue(filters, "keyword"),
@@ -157,13 +155,13 @@ export function MembersPage({
                         onClick={(event) => {
                           event.stopPropagation();
                           setColorInstructor(r);
-                          setPreviewColor(instructorColors[r.id] ?? fallbackInstructorColor(r.id));
+                          setPreviewColor(r.instructorColor ?? fallbackInstructorColor(r.id));
                         }}
                       >
                         <span
                           className="admin-instructor-swatch"
                           style={
-                            { "--instructor-color": instructorColors[r.id] ?? fallbackInstructorColor(r.id) } as CSSProperties
+                            { "--instructor-color": r.instructorColor ?? fallbackInstructorColor(r.id) } as CSSProperties
                           }
                           aria-hidden="true"
                         />
@@ -241,17 +239,22 @@ export function MembersPage({
         <Dialog
           dialog={{
             title: `${colorInstructor.name} · 시간표 색상 지정`,
-            body: "강사별 시간표 표시 색상을 선택합니다.",
+            body: "저장하면 관리자, 강사, 회원의 시간표에 같은 색이 표시됩니다.",
           }}
           onClose={() => setColorInstructor(null)}
           closeLabel="취소"
           footerAction={
             <Button
-              onClick={() => {
-                if (saveInstructorColor(colorInstructor.id, previewColor)) {
+              disabled={updateColor.isPending}
+              onClick={async () => {
+                try {
+                  await updateColor.mutateAsync({ memberId: colorInstructor.id, data: { color: previewColor } });
+                  await queryClient.invalidateQueries();
                   toast.success("색상을 저장했습니다.");
                   setColorInstructor(null);
-                } else toast.error("색상을 저장하지 못했습니다.");
+                } catch (error) {
+                  toast.error(errorMessage(error));
+                }
               }}
             >
               색상 저장

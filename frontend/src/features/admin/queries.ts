@@ -34,7 +34,7 @@ export function useAllLessons(params: api.GetLessonsParams = {}, enabled = true)
   return useAllPages<api.LessonPageResponse>(
     api.useGetLessonsInfinite<InfiniteData<api.LessonPageResponse, number | undefined>>(
       { ...params, size: 100 },
-      { query: { ...paging, enabled } },
+      { query: { ...paging, enabled, refetchOnWindowFocus: true } },
     ),
   );
 }

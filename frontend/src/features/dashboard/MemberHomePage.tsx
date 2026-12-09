@@ -7,7 +7,7 @@ import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/u
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { useGetLessons, useGetMyReservations } from "@/api/generated/api";
 import { StudioLessonRow } from "../timetable/StudioLessonRow";
-import { useInstructorColors, fallbackInstructorColor } from "../instructor/colors";
+import { fallbackInstructorColor } from "../instructor/colors";
 import { currentTime } from "@/api/runtime";
 import { useAllMyPasses } from "@/features/admin/queries";
 import { seoulDate, seoulTime } from "./model";
@@ -76,14 +76,13 @@ export function MemberHomePage({
     { page: 1, size: 1 },
     { query: { enabled: !empty } },
   );
-  const colors = useInstructorColors();
   const pass = nextPass(passQuery.data?.content ?? []);
   const reserved = reservedQuery.data?.content ?? [];
   // 화면을 연 시각 이후에 시작하는 공개 수업. 조회 키가 매번 바뀌지 않도록 연 시각을 고정한다.
   const [openedAt] = useState(currentTime);
   const lessonsQuery = useGetLessons(
     { from: openedAt, status: "PUBLISHED", order: "ASC", page: 1, size: HOME_LESSON_LIMIT },
-    { query: { enabled: !empty } },
+    { query: { enabled: !empty, refetchOnWindowFocus: true } },
   );
   const now = Date.parse(currentTime());
   const publicLessons = empty ? [] : upcomingLessons(lessonsQuery.data?.content ?? [], now);
@@ -170,7 +169,7 @@ export function MemberHomePage({
                 <StudioLessonRow key={lesson.id} title={lesson.title} startAt={lesson.startAt} endAt={lesson.endAt}
                   dateLabel={dateInSeoul(lesson.startAt).slice(5).replace("-", ".") + " " + weekdayFormatter.format(new Date(lesson.startAt))}
                   instructor={lesson.instructor.name} room={lesson.room.name}
-                  color={colors[lesson.instructor.id] ?? fallbackInstructorColor(lesson.instructor.id)}
+                  color={lesson.instructor.color ?? fallbackInstructorColor(lesson.instructor.id)}
                   action="상세 보기" onClick={() => onNavigate("lesson-detail", lesson.id)}>
                   예약 {lesson.reservedCount}/{lesson.capacity}명　<StatusBadge domain="lesson" status={homeLessonStatus(lesson, now)} />
                 </StudioLessonRow>
