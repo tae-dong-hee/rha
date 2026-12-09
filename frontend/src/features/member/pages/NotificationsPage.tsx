@@ -34,7 +34,13 @@ const pinnedTypes: Record<UserRole, string[]> = {
     "ABSENCE_REJECTED",
     "ABSENCE_CANCELED",
   ],
-  MEMBER: ["LESSON_CANCELED", "RESERVATION_CANCELED"],
+  MEMBER: [
+    "RESERVATION_BOOKED",
+    "RESERVATION_CANCELED",
+    "RESERVATION_RESTORED",
+    "RESERVATION_KEPT",
+    "LESSON_CANCELED",
+  ],
 };
 
 export function NotificationsPage({ role, onNavigate }: { role: UserRole; onNavigate: Navigate }) {

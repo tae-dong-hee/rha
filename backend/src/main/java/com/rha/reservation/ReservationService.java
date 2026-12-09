@@ -16,6 +16,7 @@ import com.rha.member.MemberPermissionRepository;
 import com.rha.member.MemberRepository;
 import com.rha.member.MemberRole;
 import com.rha.notification.NotificationPublisher;
+import com.rha.notification.NotificationPublisher.MemberReservationNotice;
 import com.rha.pass.Pass;
 import com.rha.pass.PassRepository;
 import com.rha.passproduct.PassProduct;
@@ -146,6 +147,7 @@ public class ReservationService {
                 reservation.getId(), "수업 '" + lesson.getTitle() + "'(" + ActivityTime.format(lesson.getStartAt())
                         + ") 예약 (이용권 #" + pass.getId() + ")");
         notificationPublisher.reservationCreatedByMember(reservation, lesson, caller.getName());
+        notificationPublisher.memberReservation(reservation, lesson, MemberReservationNotice.BOOKED, pass.getRemainingCount());
         return toResponses(List.of(reservation)).get(0);
     }
 
@@ -218,8 +220,9 @@ public class ReservationService {
         }
 
         reservation.cancel(CanceledBy.ADMIN, body.reason(), now);
-        passRepository.findByIdForUpdate(reservation.getPassId()).orElseThrow().restoreOne(now);
-        notificationPublisher.reservationCanceledByAdmin(reservation, lesson);
+        Pass pass = passRepository.findByIdForUpdate(reservation.getPassId()).orElseThrow();
+        pass.restoreOne(now);
+        notificationPublisher.memberReservation(reservation, lesson, MemberReservationNotice.CANCELED, pass.getRemainingCount());
         activityLogRecorder.record(ActivityAction.RESERVATION_CANCELED, callerId, reservation.getMemberId(),
                 "RESERVATION", reservation.getId(), memberLabel(reservation, callerId) + "수업 '" + lesson.getTitle()
                         + "'(" + ActivityTime.format(lesson.getStartAt()) + ") 예약 취소",
@@ -255,15 +258,16 @@ public class ReservationService {
                     || reservation.getStatus() != ReservationStatus.RESERVED) {
                 throw new ApiException(ErrorCode.INVALID_RESERVATION_STATUS);
             }
+            Pass pass = passRepository.findByIdForUpdate(reservation.getPassId()).orElseThrow();
             if (request.decision() == CancellationDecisionRequest.Decision.KEEP) {
                 reservation.review(CancellationReview.KEPT, now);
+                notificationPublisher.memberReservation(reservation, lesson, MemberReservationNotice.KEPT, pass.getRemainingCount());
                 recordReview(callerId, reservation, lesson, "예약 유지");
             } else {
-                Pass pass = passRepository.findByIdForUpdate(reservation.getPassId()).orElseThrow();
                 int before = pass.getRemainingCount();
                 pass.restoreOne(now);
                 reservation.confirmCancellation(pass.getRemainingCount() - before, now);
-                notificationPublisher.reservationCanceledByAdmin(reservation, lesson);
+                notificationPublisher.memberReservation(reservation, lesson, MemberReservationNotice.CANCELED, pass.getRemainingCount());
                 recordReview(callerId, reservation, lesson, "취소 확정");
             }
         }
@@ -295,6 +299,7 @@ public class ReservationService {
             pass.consumeOne(now);
         }
         reservation.restoreReservation(now);
+        notificationPublisher.memberReservation(reservation, lesson, MemberReservationNotice.RESTORED, pass.getRemainingCount());
     }
 
     private void recordReview(Long callerId, Reservation reservation, Lesson lesson, String action) {

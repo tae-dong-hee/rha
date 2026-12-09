@@ -216,6 +216,41 @@ class NotificationDispatchTest extends ApiTestSupport {
         assertThat(notificationCount()).isZero();
     }
 
+    @Test
+    void 예약_취소확정_복원_알림에_각_처리_직후_횟수가_남는다() throws Exception {
+        String member = login("a@example.com");
+        send("/reservations", member, "{\"lessonId\":" + lessonId + "}").andExpect(status().isCreated());
+        long id = jdbc.queryForObject("SELECT id FROM reservations WHERE member_id = ?", Long.class, memberA);
+        String path = "/reservations/" + id;
+        send(path + "/cancellations", member, null).andExpect(status().isOk());
+        send(path + "/cancellation-review", admin, "{\"decision\":\"CONFIRM\"}").andExpect(status().isOk());
+        send(path + "/cancellation-review", admin, "{\"decision\":\"RESTORE\"}").andExpect(status().isOk());
+        send(path + "/cancellation-review", admin, "{\"decision\":\"RESTORE\"}").andExpect(status().isConflict());
+        List<Map<String, Object>> rows = notificationsOf(memberA);
+        assertThat(rows).extracting(row -> row.get("type"))
+                .containsExactly("RESERVATION_BOOKED", "RESERVATION_CANCELED", "RESERVATION_RESTORED");
+        assertThat(rows).allSatisfy(row -> {
+            assertThat(row.get("related_id")).isEqualTo(id);
+            assertThat((String) row.get("message")).contains(lessonTime(), "아침 필라테스");
+        });
+        assertThat((String) rows.get(0).get("message")).contains("8회 남음");
+        assertThat((String) rows.get(1).get("message")).contains("9회 남음");
+        assertThat((String) rows.get(2).get("message")).contains("8회 남음");
+    }
+
+    @Test
+    void 취소_거절은_회원에게_예약_유지와_현재_횟수를_알린다() throws Exception {
+        long id = reserve(lessonId, memberB, passB, "RESERVED");
+        String path = "/reservations/" + id;
+        send(path + "/cancellations", login("b@example.com"), null).andExpect(status().isOk());
+        send(path + "/cancellation-review", admin, "{\"decision\":\"KEEP\"}").andExpect(status().isOk());
+        assertThat(notificationsOf(memberB)).singleElement().satisfies(row -> {
+            assertThat(row.get("type")).isEqualTo("RESERVATION_KEPT");
+            assertThat(row.get("related_id")).isEqualTo(id);
+            assertThat((String) row.get("message")).contains(lessonTime(), "아침 필라테스", "9회 남음");
+        });
+    }
+
     // ===== 부재 =====
 
     @Test

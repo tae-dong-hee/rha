@@ -58,12 +58,26 @@ public class NotificationPublisher {
         }
     }
 
-    /** 관리자가 예약을 취소했을 때 그 회원에게 보낸다. */
-    public void reservationCanceledByAdmin(Reservation reservation, Lesson lesson) {
-        String message = "관리자가 " + TIME.format(lesson.getStartAt()) + " " + lesson.getTitle()
-                + " 수업 예약을 취소했습니다. 이용권 횟수가 복구되었습니다.";
-        send(reservation.getMemberId(), "RESERVATION_CANCELED", "예약이 취소되었습니다", message, "RESERVATION",
-                reservation.getId());
+    public enum MemberReservationNotice {
+        BOOKED("RESERVATION_BOOKED", "예약이 완료되었습니다"),
+        CANCELED("RESERVATION_CANCELED", "예약이 취소되었습니다"),
+        RESTORED("RESERVATION_RESTORED", "예약이 복원되었습니다"),
+        KEPT("RESERVATION_KEPT", "취소 신청이 거절되어 예약이 유지되었습니다");
+
+        private final String type;
+        private final String title;
+
+        MemberReservationNotice(String type, String title) {
+            this.type = type;
+            this.title = title;
+        }
+    }
+
+    public void memberReservation(Reservation reservation, Lesson lesson, MemberReservationNotice notice,
+            int remainingCount) {
+        String message = TIME.format(lesson.getStartAt()) + " " + lesson.getTitle() + " — " + notice.title
+                + ". 이용권 " + remainingCount + "회 남음.";
+        send(reservation.getMemberId(), notice.type, notice.title, message, "RESERVATION", reservation.getId());
     }
 
     /** 관리자가 수업의 예약자 목록에서 회원의 취소 신청을 처리하도록 수업 상세로 연결한다. */
