@@ -495,7 +495,8 @@ public class PassService {
             pass.restoreOne(now);
             Lesson lesson = lessons.get(reservation.getLessonId());
             if (lesson != null) {
-                notificationPublisher.reservationCanceledByAdmin(reservation, lesson);
+                notificationPublisher.memberReservation(reservation, lesson,
+                        NotificationPublisher.MemberReservationNotice.CANCELED, pass.getRemainingCount());
             }
         }
         pass.refund(request.amount(), refundedAt, request.memo(), now);
