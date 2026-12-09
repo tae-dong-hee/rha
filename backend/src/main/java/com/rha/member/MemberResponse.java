@@ -15,7 +15,7 @@ public record MemberResponse(
         String phoneNumber,
         LocalDate birthDate,
         String address,
-        Instant createdAt) {
+        Instant createdAt, String instructorColor) {
 
     /** 권한이 없는 새 계정 등, 부여된 권한이 없음을 아는 경우에 쓴다. */
     public static MemberResponse from(Member member) {
@@ -25,6 +25,7 @@ public record MemberResponse(
     public static MemberResponse from(Member member, List<String> permissions) {
         return new MemberResponse(member.getId(), member.getEmail(), member.getRole(), member.getStatus(),
                 permissions, member.getResignationDate(), member.getName(), member.getPhoneNumber(),
-                member.getBirthDate(), member.getAddress(), member.getCreatedAt());
+                member.getBirthDate(), member.getAddress(), member.getCreatedAt(),
+                member.isRole(MemberRole.INSTRUCTOR) ? member.getInstructorColor() : null);
     }
 }

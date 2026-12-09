@@ -1,11 +1,12 @@
 package com.rha.pass;
 
+import com.rha.instructor.InstructorSummary;
 import com.rha.member.Member;
 import com.rha.passproduct.PassProduct;
 import java.time.Instant;
 import java.time.LocalDate;
 
-public record PassResponse(Long id, ProductSummary passProduct, PersonSummary member, PersonSummary instructor,
+public record PassResponse(Long id, ProductSummary passProduct, PersonSummary member, InstructorSummary instructor,
         long price, long paidAmount, long unpaidAmount, PaymentStatus paymentStatus, long refundedAmount,
         LocalDate refundedAt, String refundMemo, int totalCount, int remainingCount, LocalDate startDate,
         LocalDate endDate, PassStatus status, Instant createdAt) {
@@ -25,7 +26,7 @@ public record PassResponse(Long id, ProductSummary passProduct, PersonSummary me
         PaymentStatus paymentStatus = pass.isRefunded() ? PaymentStatus.PAID : PaymentStatus.of(pass.getPrice(), paid);
         return new PassResponse(pass.getId(), new ProductSummary(product.getId(), product.getName()),
                 new PersonSummary(member.getId(), member.getName()),
-                new PersonSummary(instructor.getId(), instructor.getName()), pass.getPrice(), paid, unpaid,
+                InstructorSummary.from(instructor), pass.getPrice(), paid, unpaid,
                 paymentStatus, pass.getRefundedAmount(), pass.getRefundedAt(), pass.getRefundMemo(),
                 pass.getTotalCount(), pass.getRemainingCount(), pass.getStartDate(), pass.getEndDate(),
                 pass.getStatus(), pass.getCreatedAt());

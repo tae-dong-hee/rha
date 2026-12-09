@@ -1,5 +1,5 @@
 import { StudioLessonRow } from "../timetable/StudioLessonRow";
-import { useInstructorColors, fallbackInstructorColor } from "../instructor/colors";
+import { fallbackInstructorColor } from "../instructor/colors";
 import { currentTime } from "@/api/runtime";
 import { useState, type ReactNode } from "react";
 import { NotificationFeed } from "./NotificationFeed";
@@ -90,7 +90,6 @@ export function DashboardPage({
   onRecordAttendance,
   empty = false,
 }: Props) {
-  const colors = useInstructorColors();
   const snapshot = getDashboardSnapshot(data, user, currentTime());
   const unreadQuery = api.useGetMyUnreadNotificationCount({
     query: {
@@ -124,7 +123,7 @@ export function DashboardPage({
         return (
           <StudioLessonRow key={lesson.id} title={lesson.title} startAt={lesson.startAt} endAt={lesson.endAt}
             instructor={lesson.instructor} room={lesson.room}
-            color={colors[lesson.instructorId] ?? fallbackInstructorColor(lesson.instructorId)}
+            color={lesson.instructorColor ?? fallbackInstructorColor(lesson.instructorId)}
             action={admin ? "예약자 보기" : "상세 보기"}
             onClick={() => onNavigate(admin ? "admin-lesson-detail" : "timetable", lesson.id)}>
             예약 {lesson.reservedCount ?? roster.length}/{lesson.capacity}명　출결 {recorded}/{roster.length}명

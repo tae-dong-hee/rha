@@ -26,11 +26,17 @@ export const addDays = (date: string, count: number) =>
 export const localDate = (iso: string) =>
   new Date(Date.parse(iso) + 9 * 3600000).toISOString().slice(0, 10);
 const createdAt = "2026-10-01T01:00:00Z";
+export function randomInstructorColor() {
+  const palette = ["#729582", "#788FA9", "#BB906E", "#A38AA6", "#709598", "#989668"];
+  return palette[Math.floor(Math.random() * palette.length)];
+}
+
 const person = (id: number, name: string, role: Member["role"] = "MEMBER"): Member => ({
   id,
   name,
   email: `user${id}@rha.example`,
   role,
+  instructorColor: role === "INSTRUCTOR" ? randomInstructorColor() : null,
   status: "ACTIVE",
   permissions: [],
   phoneNumber: `0101234${String(id).padStart(4, "0")}`,
@@ -277,6 +283,9 @@ export function createAdminStore() {
         ],
       };
     });
+  for (const lesson of lessons) {
+    lesson.instructor.color = members.find((member) => member.id === lesson.instructor.id)?.instructorColor ?? undefined;
+  }
   return {
     members,
     lessonTypes,

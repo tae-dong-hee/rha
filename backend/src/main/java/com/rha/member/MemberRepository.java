@@ -1,5 +1,6 @@
 package com.rha.member;
 
+import org.springframework.data.jpa.repository.Modifying;
 import jakarta.persistence.LockModeType;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -9,6 +10,10 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 public interface MemberRepository extends JpaRepository<Member, Long>, JpaSpecificationExecutor<Member> {
+
+    @Modifying
+    @Query(value = "UPDATE members SET instructor_color = :color, updated_at = CURRENT_TIMESTAMP WHERE id = :id AND role = 'INSTRUCTOR'", nativeQuery = true)
+    int updateInstructorColor(@Param("id") Long id, @Param("color") String color);
 
     boolean existsByEmail(String email);
 

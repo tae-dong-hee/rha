@@ -101,6 +101,7 @@ Enum settlement_excluded_reason {
 // =====================================================================
 
 Table members {
+  instructor_color varchar(7) [note: '강사 시간표 공통 색상. 강사 배정 시 자동 설정']
   id bigint [pk, increment]
   email varchar(255) [not null, unique, note: '로그인 아이디. 탈퇴한 계정의 이메일도 재사용할 수 없다']
   password_hash varchar(255) [note: '관리자가 초대한 계정은 비밀번호 설정 전까지 null']

@@ -36,6 +36,7 @@ export function useAdminDashboard(enabled: boolean) {
       title: l.title,
       instructorId: l.instructor.id,
       instructor: l.instructor.name,
+      instructorColor: l.instructor.color,
       room: l.room.name,
       startAt: l.startAt,
       endAt: l.endAt,

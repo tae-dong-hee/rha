@@ -324,6 +324,11 @@ export interface Member {
   /** 명시적으로 부여된 권한. 관리자(ADMIN)는 암묵적으로 모든 권한을 가지므로 빈 배열이다. */
   permissions: PermissionCode[];
   /**
+     * 강사의 공통 시간표 색상. 다른 역할은 null이다.
+     * @nullable
+     */
+  instructorColor?: string | null;
+  /**
      * 강사의 퇴사일 (센터 현지 날짜). 퇴사일 등록 후 값이 있고, 등록하지 않았거나 강사가 아니면 null이다.
      * @nullable
      */
@@ -452,7 +457,13 @@ export interface PayRate {
   unitPrice: number;
 }
 
+/**
+ * @pattern ^#[0-9a-fA-F]{6}$
+ */
+export type InstructorColor = string;
+
 export interface InstructorSummary {
+  color?: InstructorColor;
   id: number;
   name: string;
 }
@@ -2244,6 +2255,10 @@ periodFrom?: string;
  * 이 날짜 이전에 시작하는 기간의 정산만 조회 (센터 현지 날짜, 포함)
  */
 periodTo?: string;
+};
+
+export type UpdateInstructorColorBody = {
+  color: InstructorColor;
 };
 
 export type GetAbsencesParams = {
@@ -11224,6 +11239,96 @@ export const useRecordSettlementPayment = <TError = BadRequestErrorResponse | Un
       return useMutation(getRecordSettlementPaymentMutationOptions(options), queryClient);
     }
 
+export const getUpdateInstructorColorUrl = (memberId: number,) => {
+
+
+
+
+  return `/members/${memberId}/instructor-color`
+}
+
+/**
+ * 관리자가 지정하면 모든 기기에서 같은 색을 사용한다. 지정 전에는 서버가 테마 색상 중 하나를 무작위 배정하여 보관한다.
+ * @summary 강사의 공통 시간표 색상 지정 (관리자)
+ */
+export const updateInstructorColor = async (memberId: number,
+    updateInstructorColorBody: UpdateInstructorColorBody, options?: Parameters<typeof apiRequest>[1]): Promise<InstructorSummary> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return apiRequest<InstructorSummary>(getUpdateInstructorColorUrl(memberId),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(updateInstructorColorBody)
+  }
+);}
+
+
+
+
+
+export const getUpdateInstructorColorMutationKey = () => ['updateInstructorColor'] as const;
+
+export const getUpdateInstructorColorMutationOptions = <TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateInstructorColor>>, TError,UpdateInstructorColorMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateInstructorColor>>, TError,UpdateInstructorColorMutationVariables, TContext> => {
+
+const mutationKey = getUpdateInstructorColorMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateInstructorColor>>, UpdateInstructorColorMutationVariables> = (props) => {
+          const {memberId,data} = props ?? {};
+
+          return  updateInstructorColor(memberId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateInstructorColorMutationResult = NonNullable<Awaited<ReturnType<typeof updateInstructorColor>>>
+    export type UpdateInstructorColorMutationBody = UpdateInstructorColorBody
+    export type UpdateInstructorColorMutationError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse
+    export type UpdateInstructorColorMutationVariables = {memberId: number;data: UpdateInstructorColorBody}
+
+    /**
+ * @summary 강사의 공통 시간표 색상 지정 (관리자)
+ */
+export const useUpdateInstructorColor = <TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateInstructorColor>>, TError,UpdateInstructorColorMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof updateInstructorColor>>,
+        TError,
+        UpdateInstructorColorMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateInstructorColorMutationOptions(options), queryClient);
+    }
+
 export const getGetInstructorAvailabilityUrl = (memberId: number,) => {
 
 
@@ -12431,7 +12536,7 @@ export const getGetInstructorsUrl = (params?: GetInstructorsParams,) => {
 }
 
 /**
- * 활동 중인(`ACTIVE`) 강사의 ID와 이름만 이름 오름차순(같으면 id 오름차순)으로 반환한다. 수업을 개설하거나 이용권을 발급할 때 담당 강사를 고르는 용도이다.
+ * 활동 중인(`ACTIVE`) 강사의 ID, 이름, 시간표 색상을 이름 오름차순(같으면 id 오름차순)으로 반환한다. 수업을 개설하거나 이용권을 발급할 때 담당 강사를 고르는 용도이다.
  * `MEMBER_READ` 권한이 없는 강사도 담당 강사를 선택할 수 있도록, 로그인한 모든 사용자가 조회할 수 있다. 연락처 같은 개인정보는 포함하지 않는다.
  * @summary 강사 목록 조회
  */

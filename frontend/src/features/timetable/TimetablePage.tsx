@@ -41,7 +41,7 @@ import { getStatusLabel } from "@/components/ui/StatusBadge";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ApiError } from "@/api/client";
-import { fallbackInstructorColor, useInstructorColors } from "@/features/instructor/colors";
+import { fallbackInstructorColor } from "@/features/instructor/colors";
 import { LessonSelectionCard } from "./LessonSelectionCard";
 import { WeekToolbarControls } from "./WeekToolbarControls";
 import { useLessonPermissions } from "./lessonPermissions";
@@ -349,7 +349,6 @@ function Schedule({
   const [showRoster, setShowRoster] = useState(false);
   const [weekGrid, setWeekGrid] = useState(false);
   const dayView = view === "calendar" && !editing && (compact || !weekGrid);
-  const savedColors = useInstructorColors();
   const reserve = useCreateReservation();
   const catalogTypes = useAllLessonTypes();
   const catalogRooms = useAllRooms();
@@ -382,9 +381,9 @@ function Schedule({
   const instructorOptions = [
     ...new Map(lessons.map((lesson) => [lesson.instructor.id, lesson.instructor])).values(),
   ].sort((a, b) => a.name.localeCompare(b.name, "ko"));
-  const instructorColors = { ...savedColors };
-  for (const { id } of instructorOptions) {
-    instructorColors[id] ??= fallbackInstructorColor(id);
+  const instructorColors: Record<number, string> = {};
+  for (const { id, color } of instructorOptions) {
+    instructorColors[id] = color ?? fallbackInstructorColor(id);
   }
   const selected = visibleRows.find((lesson) => lesson.id === selectedId);
   const dates = Array.from({ length: 7 }, (_, i) => shiftDate(start, i));

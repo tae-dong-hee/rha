@@ -5,6 +5,7 @@ export type DashboardLesson = {
   id: number;
   title: string;
   instructorId: number;
+  instructorColor?: string;
   instructor: string;
   room: string;
   startAt: string;

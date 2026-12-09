@@ -1,7 +1,7 @@
 import { authPreview } from "../../features/auth/preview";
 import { http, HttpResponse, delay } from "msw";
 import type * as API from "../../api/generated/api";
-import { store as db, previewNow, previewToday, days, addDays, localDate } from "./store";
+import { randomInstructorColor, store as db, previewNow, previewToday, days, addDays, localDate } from "./store";
 
 function canReadLesson(
   lesson: API.Lesson,
@@ -34,7 +34,7 @@ const fail = (code: string, message: string, status = 409): never => {
 const find = <T extends { id: number }>(rows: T[], id: number): T =>
   rows.find((r) => r.id === id) ?? fail("RESOURCE_NOT_FOUND", "대상을 찾을 수 없습니다.", 404);
 const nextId = () => ++db.sequence;
-const summary = (m: API.Member) => ({ id: m.id, name: m.name });
+const summary = (m: API.Member) => ({ id: m.id, name: m.name, ...(m.instructorColor && { color: m.instructorColor }) });
 const overlaps = (a: { startAt: string; endAt: string }, b: { startAt: string; endAt: string }) =>
   a.startAt < b.endAt && b.startAt < a.endAt;
 const futureLessons = (id: number) =>
@@ -364,6 +364,7 @@ export const adminHandlers = [
           fail("INVALID_INPUT", "이름과 휴대전화 번호를 확인해 주세요.", 400);
         const row: API.Member = {
           ...input,
+          instructorColor: input.role === "INSTRUCTOR" ? randomInstructorColor() : null,
           id: nextId(),
           status: "ACTIVE",
           permissions: [],
@@ -428,6 +429,17 @@ export const adminHandlers = [
           update(row, input, "PERMISSION", "강사 권한 변경", id, row);
         }
         result = { memberId: id, permissions: row.permissions };
+      } else if (parts[0] === "members" && parts[2] === "instructor-color" && method === "PUT") {
+        if (authPreview.session?.role !== "ADMIN") fail("PERMISSION_DENIED", "관리자 권한이 필요합니다.", 403);
+        const row = find(db.members, id);
+        if (row.role !== "INSTRUCTOR") fail("NOT_FOUND", "강사를 찾을 수 없습니다.", 404);
+        const { color } = payload<API.UpdateInstructorColorBody>();
+        if (typeof color !== "string" || !/^#[0-9a-f]{6}$/i.test(color)) fail("INVALID_INPUT", "색상을 확인해 주세요.", 400);
+        row.instructorColor = color.toUpperCase();
+        for (const lesson of db.lessons) {
+          if (lesson.instructor.id === id) lesson.instructor.color = row.instructorColor;
+        }
+        result = summary(row);
       } else if (parts[0] === "members" && parts[2] === "availability") {
         const row = find(db.members, id);
         if (method === "PUT") {
