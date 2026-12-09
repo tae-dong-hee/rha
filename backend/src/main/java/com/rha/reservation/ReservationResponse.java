@@ -1,5 +1,6 @@
 package com.rha.reservation;
 
+import com.rha.instructor.InstructorSummary;
 import com.rha.lesson.LessonStatus;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -14,7 +15,7 @@ public record ReservationResponse(Long id, LessonSummary lesson, PersonSummary m
     public record LessonTypeSummary(Long id, String code, String name) {
     }
 
-    public record LessonSummary(Long id, String title, LessonTypeSummary lessonType, IdName instructor,
+    public record LessonSummary(Long id, String title, LessonTypeSummary lessonType, InstructorSummary instructor,
             IdName room, Instant startAt, Instant endAt, LessonStatus status) {
     }
 

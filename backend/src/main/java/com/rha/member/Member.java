@@ -1,5 +1,7 @@
 package com.rha.member;
 
+import org.hibernate.generator.EventType;
+import org.hibernate.annotations.Generated;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -42,6 +44,15 @@ public class Member {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private MemberStatus status;
+
+    @Generated(event = {
+            EventType.INSERT, EventType.UPDATE })
+    @Column(name = "instructor_color", length = 7, insertable = false, updatable = false)
+    private String instructorColor;
+
+    public String getInstructorColor() {
+        return instructorColor;
+    }
 
     private LocalDate resignationDate;
 

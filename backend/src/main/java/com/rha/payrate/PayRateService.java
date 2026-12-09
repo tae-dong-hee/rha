@@ -1,5 +1,6 @@
 package com.rha.payrate;
 
+import com.rha.instructor.InstructorSummary;
 import com.rha.common.error.ApiException;
 import com.rha.common.error.ErrorCode;
 import com.rha.common.validation.RequestValidator;
@@ -117,7 +118,7 @@ public class PayRateService {
                     new PayRatesResponse.LessonTypeSummary(type.getId(), type.getCode(), type.getName()),
                     rate.getUnitPrice());
         }).toList();
-        return new PayRatesResponse(new PayRatesResponse.InstructorSummary(instructor.getId(), instructor.getName()),
+        return new PayRatesResponse(InstructorSummary.from(instructor),
                 content);
     }
 }

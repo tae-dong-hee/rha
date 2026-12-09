@@ -1,5 +1,6 @@
 package com.rha.instructor;
 
+import java.util.Locale;
 import com.rha.absence.Absence;
 import com.rha.absence.AbsenceRepository;
 import com.rha.auth.RefreshTokenRepository;
@@ -72,7 +73,7 @@ public class InstructorService {
 
     // ===== 강사 목록 =====
 
-    /** 활동 중인 강사의 id와 이름만 이름 오름차순(같으면 id 오름차순)으로 반환한다. {@code page}는 1부터 시작한다. */
+    /** 활동 중인 강사의 id, 이름과 색상을 이름 오름차순(같으면 id 오름차순)으로 반환한다. {@code page}는 1부터 시작한다. */
     @Transactional(readOnly = true)
     public InstructorPageResponse getInstructors(int page, int size) {
         PageRequest pageable = PageRequest.of(page - 1, size,
@@ -80,8 +81,20 @@ public class InstructorService {
         Page<Member> result = memberRepository.findByRoleAndStatus(MemberRole.INSTRUCTOR, MemberStatus.ACTIVE,
                 pageable);
         List<InstructorSummary> content = result.getContent().stream()
-                .map(member -> new InstructorSummary(member.getId(), member.getName())).toList();
+                .map(InstructorSummary::from).toList();
         return new InstructorPageResponse(content, PageInfo.of(result));
+    }
+
+    @Transactional
+    public InstructorSummary updateColor(Long callerId, Long memberId, InstructorColorRequest request) {
+        adminGuard.requireAdmin(callerId);
+        requestValidator.validate(request);
+        Member instructor = memberRepository.findByIdForUpdate(memberId)
+                .filter(member -> member.isRole(MemberRole.INSTRUCTOR))
+                .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND));
+        String color = request.color().toUpperCase(Locale.ROOT);
+        memberRepository.updateInstructorColor(memberId, color);
+        return new InstructorSummary(memberId, instructor.getName(), color);
     }
 
     // ===== 수업 가능시간 =====
@@ -167,7 +180,7 @@ public class InstructorService {
                 .sorted(Comparator.comparing((InstructorAvailability s) -> DAYS.indexOf(s.getDayOfWeek()))
                         .thenComparing(InstructorAvailability::getStartTime))
                 .map(AvailabilityResponse.SlotResponse::from).toList();
-        return new AvailabilityResponse(new InstructorSummary(instructor.getId(), instructor.getName()), sorted);
+        return new AvailabilityResponse(InstructorSummary.from(instructor), sorted);
     }
 
     // ===== 퇴사 =====

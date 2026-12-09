@@ -298,6 +298,6 @@ public class AbsenceService {
     }
 
     private static InstructorSummary summary(Member member) {
-        return new InstructorSummary(member.getId(), member.getName());
+        return InstructorSummary.from(member);
     }
 }

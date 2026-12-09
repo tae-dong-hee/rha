@@ -1,5 +1,6 @@
 package com.rha.settlement;
 
+import com.rha.instructor.InstructorSummary;
 import com.rha.common.error.ApiException;
 import com.rha.common.error.ErrorCode;
 import com.rha.common.paging.PageInfo;
@@ -354,7 +355,7 @@ public class SettlementService {
                             settlement.getPaymentRecordedAt())
                     : null;
             return new SettlementResponse(settlement.getId(),
-                    new SettlementResponse.IdName(instructor.getId(), instructor.getName()),
+                    InstructorSummary.from(instructor),
                     settlement.getPeriodStart(), settlement.getPeriodEnd(), settlement.getStatus(),
                     settlement.getTotalAmount(), settlement.getSettledLessonCount(),
                     settlement.getExcludedLessonCount(), settlement.getCreatedAt(),
@@ -395,7 +396,7 @@ public class SettlementService {
                     return new SettlementResponse.Item(new SettlementResponse.LessonSummary(lesson.getId(),
                             lesson.getTitle(),
                             new SettlementResponse.LessonType(type.getId(), type.getCode(), type.getName()),
-                            new SettlementResponse.IdName(instructor.getId(), instructor.getName()),
+                            InstructorSummary.from(instructor),
                             new SettlementResponse.IdName(room.getId(), room.getName()), lesson.getStartAt(),
                             lesson.getEndAt(), lesson.getStatus()),
                             item.getAttendedCount(), item.getNoShowCount(), item.getUnitPrice(), item.getAmount(),

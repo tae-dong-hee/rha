@@ -1,5 +1,6 @@
 package com.rha.reservation;
 
+import com.rha.instructor.InstructorSummary;
 import com.rha.common.error.ApiException;
 import com.rha.common.error.ErrorCode;
 import com.rha.common.paging.PageInfo;
@@ -455,7 +456,7 @@ public class ReservationService {
             return new ReservationResponse(r.getId(),
                     new ReservationResponse.LessonSummary(lesson.getId(), lesson.getTitle(),
                             new ReservationResponse.LessonTypeSummary(type.getId(), type.getCode(), type.getName()),
-                            new ReservationResponse.IdName(instructor.getId(), instructor.getName()),
+                            InstructorSummary.from(instructor),
                             new ReservationResponse.IdName(room.getId(), room.getName()), lesson.getStartAt(),
                             lesson.getEndAt(), lesson.getStatus()),
                     new ReservationResponse.PersonSummary(member.getId(), member.getName()),

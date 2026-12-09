@@ -1,9 +1,14 @@
 package com.rha.instructor;
 
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import com.jayway.jsonpath.JsonPath;
+import java.util.List;
 import com.rha.ApiTestSupport;
 import java.time.Instant;
 import org.junit.jupiter.api.Test;
@@ -25,7 +30,7 @@ class GetInstructorsTest extends ApiTestSupport {
     }
 
     @Test
-    void 활성_강사만_이름_오름차순으로_id와_이름만_반환한다() throws Exception {
+    void 활성_강사만_이름_오름차순으로_기본정보를_반환한다() throws Exception {
         insertMember("c@example.com", "최강사", "INSTRUCTOR", "ACTIVE", BASE);
         long a = insertMember("a@example.com", "김강사", "INSTRUCTOR", "ACTIVE", BASE);
         insertMember("b@example.com", "비활성", "INSTRUCTOR", "INACTIVE", BASE);
@@ -42,6 +47,33 @@ class GetInstructorsTest extends ApiTestSupport {
                 .andExpect(jsonPath("$.content[0].phoneNumber").doesNotExist())
                 .andExpect(jsonPath("$.content[1].name").value("최강사"))
                 .andExpect(jsonPath("$.pageInfo.totalElements").value(2));
+    }
+
+    @Test
+    void 색상은_배정_후_유지되고_관리자만_공통색을_변경한다() throws Exception {
+        long id = insertMember("color@example.com", "가강사", "INSTRUCTOR", "ACTIVE", BASE);
+        String admin = adminToken(), member = memberToken(), teacher = instructorToken();
+        String path = "/members/" + id + "/instructor-color";
+        String initial = JsonPath.read(list(member).andReturn().getResponse()
+                .getContentAsString(), "$.content[0].color");
+        assertTrue(initial.matches("#[0-9A-F]{6}"));
+        list(teacher).andExpect(jsonPath("$.content[0].color").value(initial));
+        for (String denied : List.of(member, teacher)) {
+            mockMvc.perform(putColor(path, denied, "#334455")).andExpect(status().isForbidden());
+        }
+        mockMvc.perform(putColor(path, admin, "#bad")).andExpect(status().isBadRequest());
+        mockMvc.perform(putColor(path, admin, "#aa7799")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.color").value("#AA7799"));
+        for (String reader : List.of(member, teacher, admin)) {
+            list(reader).andExpect(jsonPath("$.content[0].color").value("#AA7799"));
+        }
+    }
+
+    private MockHttpServletRequestBuilder putColor(
+            String path, String token, String color) {
+        return put(path)
+                .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
+                .contentType("application/json").content("{\"color\":\"" + color + "\"}");
     }
 
     @Test

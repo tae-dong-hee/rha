@@ -31,6 +31,12 @@ public class InstructorController {
         this.lessonService = lessonService;
     }
 
+    @PutMapping("/members/{memberId}/instructor-color")
+    public InstructorSummary updateColor(@AuthenticationPrincipal AuthenticatedMember me,
+            @PathVariable Long memberId, @RequestBody InstructorColorRequest request) {
+        return instructorService.updateColor(me.id(), memberId, request);
+    }
+
     @GetMapping("/instructors")
     public InstructorPageResponse getInstructors(@RequestParam(defaultValue = "1") @Min(1) int page,
             @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
