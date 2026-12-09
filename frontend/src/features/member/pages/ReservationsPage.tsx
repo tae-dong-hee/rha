@@ -3,11 +3,14 @@ import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
   useCancelReservation,
+  useCreateReservation,
   useGetMyReservations,
   useGetReservationPolicy,
   useGetReservation,
   type Reservation,
 } from "@/api/generated/api";
+import { currentTime } from "@/api/runtime";
+import { useAllMyReservations } from "@/features/admin/queries";
 import { Dialog } from "@/components/ui/Dialog";
 import { WorkspacePage } from "@/components/layout/WorkspacePage";
 import { Pagination, PAGE_SIZE } from "@/components/ui/Pagination";
@@ -30,11 +33,72 @@ import {
 const lessonDate = (item: Reservation) =>
   `${seoulDate(item.lesson.startAt)} ${seoulTime(item.lesson.startAt)}`;
 
+function canRebook(item: Reservation) {
+  return (
+    item.status === "CANCELED" &&
+    item.canceledBy === "MEMBER" &&
+    item.lesson.status === "PUBLISHED" &&
+    Date.parse(item.lesson.startAt) > Date.parse(currentTime())
+  );
+}
+
+function RebookDialog({
+  item,
+  onClose,
+  onSuccess,
+}: {
+  item: Reservation;
+  onClose: () => void;
+  onSuccess: () => void;
+}) {
+  const client = useQueryClient();
+  const create = useCreateReservation();
+  const rebook = async () => {
+    try {
+      await create.mutateAsync({ data: { lessonId: item.lesson.id } });
+      await client.invalidateQueries();
+      toast.success("예약이 복구되었습니다.");
+      onSuccess();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "예약을 복구하지 못했습니다.");
+      await client.invalidateQueries();
+      onClose();
+    }
+  };
+  return (
+    <Dialog
+      dialog={{
+        title: "예약 복구",
+        body: item.lesson.title,
+        details: [
+          { label: "수업", value: item.lesson.title },
+          { label: "수업 일시", value: lessonDate(item) },
+        ],
+        notice:
+          "같은 수업을 다시 예약합니다. 예약이 완료되면 사용 가능한 이용권에서 1회가 차감됩니다.",
+      }}
+      onClose={() => {
+        if (!create.isPending) onClose();
+      }}
+      footerAction={
+        <Button
+          disabled={create.isPending}
+          onClick={() => void rebook()}
+        >
+          {create.isPending ? "복구 중…" : "예약 복구하기"}
+        </Button>
+      }
+    />
+  );
+}
+
 export function ReservationsPage({
   canCancel,
+  canReserve,
   onOpen,
 }: {
   canCancel: boolean;
+  canReserve: boolean;
   onOpen: (id: number) => void;
 }) {
   const client = useQueryClient();
@@ -51,6 +115,12 @@ export function ReservationsPage({
   const cancel = useCancelReservation();
   const policy = useGetReservationPolicy();
   const rows = query.data?.content ?? [];
+  const [rebookTarget, setRebookTarget] = useState<Reservation | null>(null);
+  const reserved = useAllMyReservations(
+    { status: "RESERVED" },
+    canReserve && tab === "all" && rows.some(canRebook),
+  );
+  const reservedLessonIds = new Set(reserved.data?.content.map((entry) => entry.lesson.id));
   const pageInfo = query.data?.pageInfo;
 
   const confirmCancel = async () => {
@@ -124,7 +194,7 @@ export function ReservationsPage({
                         <TableHead>강사</TableHead>
                         <TableHead>상태</TableHead>
                         <TableHead>사용 이용권</TableHead>
-                        {canCancel && <TableHead>예약 취소</TableHead>}
+                        {(canCancel || canReserve) && <TableHead>예약 관리</TableHead>}
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -150,9 +220,10 @@ export function ReservationsPage({
                             />
                           </TableCell>
                           <TableCell>{item.pass.passProduct.name}</TableCell>
-                          {canCancel && (
+                          {(canCancel || canReserve) && (
                             <TableCell>
-                              {item.status === "RESERVED" &&
+                              {canCancel &&
+                                item.status === "RESERVED" &&
                                 Date.parse(item.lesson.startAt) >
                                   Date.now() +
                                     (policy.data?.cancelDeadlineHours ?? 0) * 3600000 && (
@@ -162,6 +233,17 @@ export function ReservationsPage({
                                     onClick={() => setCancelTarget(item)}
                                   >
                                     예약 취소
+                                  </Button>
+                                )}
+                              {canReserve &&
+                                canRebook(item) &&
+                                reserved.data &&
+                                !reservedLessonIds.has(item.lesson.id) && (
+                                  <Button
+                                    variant="outline"
+                                    onClick={() => setRebookTarget(item)}
+                                  >
+                                    예약 복구
                                   </Button>
                                 )}
                             </TableCell>
@@ -196,6 +278,17 @@ export function ReservationsPage({
           </TabsContent>
         ))}
       </Tabs>
+      {rebookTarget && (
+        <RebookDialog
+          item={rebookTarget}
+          onClose={() => setRebookTarget(null)}
+          onSuccess={() => {
+            setRebookTarget(null);
+            setTab("reserved");
+            setPage(1);
+          }}
+        />
+      )}
       {cancelTarget && (
         <Dialog
           dialog={{
