@@ -774,7 +774,7 @@ export interface Notification {
      * - LESSON_CANCELED: 예약한 수업이 취소됨
      * - RESERVATION_CREATED_BY_MEMBER: 회원이 수업을 예약함 (담당 강사와 관리자에게 발송)
      * - RESERVATION_CANCELED: 관리자가 예약을 취소함
-     * - RESERVATION_CANCELED_BY_MEMBER: 회원이 본인 예약을 취소함 (관리자에게 발송)
+     * - RESERVATION_CANCELED_BY_MEMBER: 회원이 본인 예약의 취소를 신청함 (관리자에게 발송)
      * - ABSENCE_REQUESTED: 강사가 부재를 신청함 (관리자에게 발송)
      * - ABSENCE_APPROVED: 부재가 승인됨 (신청한 강사에게 발송)
      * - ABSENCE_REJECTED: 부재가 반려됨 (신청한 강사에게 발송)
@@ -784,7 +784,7 @@ export interface Notification {
      * - LESSON_CANCELED: 취소된 수업의 예약(`RESERVED`)을 가진 회원. `relatedType`은 LESSON이다.
      * - RESERVATION_CREATED_BY_MEMBER: 예약된 수업의 담당 강사와 활동 중인(`ACTIVE`) 모든 관리자. `relatedType`은 RESERVATION이고 `relatedId`는 생성된 예약 ID이다.
      * - RESERVATION_CANCELED: 관리자가 취소한 예약의 회원. `relatedType`은 RESERVATION이다.
-     * - RESERVATION_CANCELED_BY_MEMBER: 활동 중인(`ACTIVE`) 모든 관리자. `relatedType`은 LESSON이고 `relatedId`는 취소된 예약의 수업 ID이다 (관리자는 수업 상세의 예약자 목록에서 취소 내역을 확인한다).
+     * - RESERVATION_CANCELED_BY_MEMBER: 활동 중인(`ACTIVE`) 모든 관리자. `relatedType`은 LESSON이고 `relatedId`는 취소 신청 대상 수업 ID이다 (관리자는 수업 상세의 예약자 목록에서 취소 내역을 확인한다).
      * - ABSENCE_REQUESTED: 활동 중인(`ACTIVE`) 모든 관리자. `relatedType`은 ABSENCE이다.
      * - ABSENCE_APPROVED, ABSENCE_REJECTED: 부재를 신청한 강사. `relatedType`은 ABSENCE이다.
      * - ABSENCE_CANCELED: 관리자가 승인된 부재를 취소한 경우 신청한 강사. `relatedType`은 ABSENCE이다.
@@ -925,6 +925,20 @@ export type ReservationPassSummary = PassSummary & {
 };
 
 /**
+ * 회원의 취소 신청 처리 상태. 신청 전에는 null이다.
+ * @nullable
+ */
+export type ReservationCancellationReview = typeof ReservationCancellationReview[keyof typeof ReservationCancellationReview] | null;
+
+
+export const ReservationCancellationReview = {
+  PENDING: 'PENDING',
+  KEPT: 'KEPT',
+  CONFIRMED: 'CONFIRMED',
+  RESTORED: 'RESTORED',
+} as const;
+
+/**
  * 취소 주체. 상태가 CANCELED일 때만 값이 있다.
  * - MEMBER: 회원 본인
  * - ADMIN: 관리자
@@ -946,6 +960,20 @@ export interface Reservation {
   member: MemberSummary;
   pass: ReservationPassSummary;
   status: ReservationStatus;
+  /**
+     * 회원의 취소 신청 처리 상태. 신청 전에는 null이다.
+     * @nullable
+     */
+  cancellationReview?: ReservationCancellationReview;
+  /** @nullable */
+  cancellationConfirmedAt?: string | null;
+  /** @nullable */
+  cancellationRestoredAt?: string | null;
+  /**
+     * 취소 확정 시 원 이용권에 실제 반환한 횟수 (0 또는 1)
+     * @nullable
+     */
+  cancellationCredit?: number | null;
   /**
      * 출결을 마지막으로 기록(정정 포함)한 시각
      * @nullable
@@ -2090,6 +2118,19 @@ export const GetReservationsOrder = {
   ASC: 'ASC',
   DESC: 'DESC',
 } as const;
+
+export type ReviewReservationCancellationBodyDecision = typeof ReviewReservationCancellationBodyDecision[keyof typeof ReviewReservationCancellationBodyDecision];
+
+
+export const ReviewReservationCancellationBodyDecision = {
+  KEEP: 'KEEP',
+  CONFIRM: 'CONFIRM',
+  RESTORE: 'RESTORE',
+} as const;
+
+export type ReviewReservationCancellationBody = {
+  decision: ReviewReservationCancellationBodyDecision;
+};
 
 export type GetLessonReservationsParams = {
 /**
@@ -8954,16 +8995,11 @@ export const getCancelReservationUrl = (reservationId: number,) => {
 }
 
 /**
- * 예약한 회원 본인 또는 관리자만 가능하다. 취소하면 사용했던 이용권의 잔여 횟수가 1회 복구된다 (만료된 이용권도 횟수만 증가).
- * - 회원 본인은 수업 시작 `cancelDeadlineHours`시간 전까지만 취소할 수 있다. 지나면 409 (CANCELLATION_DEADLINE_PASSED).
- * - 관리자는 취소 시간 정책과 무관하게 취소할 수 있다. 관리자가 취소하면 회원에게 인앱 알림이 발송된다.
- * - 회원 본인이 취소하면 활동 중인(`ACTIVE`) 모든 관리자에게 인앱 알림(`RESERVATION_CANCELED_BY_MEMBER`)이 발송된다.
- * - 이미 시작한 수업의 예약은 누구도 취소할 수 없다 (409, LESSON_ALREADY_STARTED). 출결로 처리한다.
- * - `RESERVED`가 아닌 예약은 409 (INVALID_RESERVATION_STATUS)
- * - 본인 예약이 아니면 403, 볼 수 없는 예약이면 404
- * - 복구되는 횟수는 이용권의 총 횟수를 넘지 않는다.
- * - 확인 순서: 사유가 200자를 넘으면 400 (INVALID_INPUT) → 없거나 볼 수 없는 예약 404 → 본인도 관리자도 아니면 403 (PERMISSION_DENIED) → INVALID_RESERVATION_STATUS → LESSON_ALREADY_STARTED → CANCELLATION_DEADLINE_PASSED 409.
- * @summary 예약 취소
+ * 회원은 본인 예약별로 한 번만 취소를 신청할 수 있다. 신청 중에는 RESERVED 상태, 자리와 이용권 횟수가 유지된다.
+ * 마감 이후 신청은 CANCELLATION_DEADLINE_PASSED, 중복 신청은 INVALID_RESERVATION_STATUS 오류다.
+ * 신청 시 활성 관리자에게 RESERVATION_CANCELED_BY_MEMBER 알림을 발송한다.
+ * 관리자는 신청 대기 중인 예약을 cancellation-review에서 처리한다. 다른 시작 전 예약은 직접 취소할 수 있다.
+ * @summary 회원 취소 신청 또는 관리자 직접 취소
  */
 export const cancelReservation = async (reservationId: number,
     reservationCancelRequest?: ReservationCancelRequest, options?: Parameters<typeof apiRequest>[1]): Promise<Reservation> => {
@@ -9030,7 +9066,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type CancelReservationMutationVariables = {reservationId: number;data?: ReservationCancelRequest}
 
     /**
- * @summary 예약 취소
+ * @summary 회원 취소 신청 또는 관리자 직접 취소
  */
 export const useCancelReservation = <TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse | ConflictErrorResponse | InternalServerErrorResponse,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cancelReservation>>, TError,CancelReservationMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
@@ -9041,6 +9077,99 @@ export const useCancelReservation = <TError = BadRequestErrorResponse | Unauthor
         TContext
       > => {
       return useMutation(getCancelReservationMutationOptions(options), queryClient);
+    }
+
+export const getReviewReservationCancellationUrl = (reservationId: number,) => {
+
+
+
+
+  return `/reservations/${reservationId}/cancellation-review`
+}
+
+/**
+ * KEEP은 대기 건의 예약을 유지하고 CONFIRM은 자리를 비우고 원래 이용권에 1회를 반환한다(총 횟수 상한).
+ * RESTORE는 시작 전 확정 건을 같은 예약으로 되돌리고 반환한 횟수를 재차감한다.
+ * 정원, 중복 예약, 회원과 이용권의 예약 가능 조건을 다시 확인한다. 이미 처리한 요청은 409이다.
+ * 회원은 유지 또는 복원 후에도 같은 예약의 취소를 다시 신청할 수 없다.
+ * @summary 회원 취소 신청 처리 (관리자)
+ */
+export const reviewReservationCancellation = async (reservationId: number,
+    reviewReservationCancellationBody: ReviewReservationCancellationBody, options?: Parameters<typeof apiRequest>[1]): Promise<Reservation> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return apiRequest<Reservation>(getReviewReservationCancellationUrl(reservationId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(reviewReservationCancellationBody)
+  }
+);}
+
+
+
+
+
+export const getReviewReservationCancellationMutationKey = () => ['reviewReservationCancellation'] as const;
+
+export const getReviewReservationCancellationMutationOptions = <TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse | ConflictErrorResponse | InternalServerErrorResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reviewReservationCancellation>>, TError,ReviewReservationCancellationMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof reviewReservationCancellation>>, TError,ReviewReservationCancellationMutationVariables, TContext> => {
+
+const mutationKey = getReviewReservationCancellationMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof reviewReservationCancellation>>, ReviewReservationCancellationMutationVariables> = (props) => {
+          const {reservationId,data} = props ?? {};
+
+          return  reviewReservationCancellation(reservationId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ReviewReservationCancellationMutationResult = NonNullable<Awaited<ReturnType<typeof reviewReservationCancellation>>>
+    export type ReviewReservationCancellationMutationBody = ReviewReservationCancellationBody
+    export type ReviewReservationCancellationMutationError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse | ConflictErrorResponse | InternalServerErrorResponse
+    export type ReviewReservationCancellationMutationVariables = {reservationId: number;data: ReviewReservationCancellationBody}
+
+    /**
+ * @summary 회원 취소 신청 처리 (관리자)
+ */
+export const useReviewReservationCancellation = <TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse | ConflictErrorResponse | InternalServerErrorResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reviewReservationCancellation>>, TError,ReviewReservationCancellationMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof reviewReservationCancellation>>,
+        TError,
+        ReviewReservationCancellationMutationVariables,
+        TContext
+      > => {
+      return useMutation(getReviewReservationCancellationMutationOptions(options), queryClient);
     }
 
 export const getConfirmAttendanceUrl = (reservationId: number,) => {
@@ -9861,7 +9990,7 @@ export const getGetActivityLogActionsUrl = () => {
  * | MEMBER 회원 | MEMBER_CREATED 강사/관리자 등록, MEMBER_PROFILE_UPDATED 내 정보 수정, MEMBER_UPDATED 회원 정보 수정, MEMBER_STATUS_CHANGED 회원 상태 변경 |
  * | PERMISSION 권한 | PERMISSIONS_UPDATED 권한 설정 |
  * | LESSON 수업 | LESSON_CREATED 수업 개설, LESSON_UPDATED 수업 수정, LESSON_STATUS_CHANGED 수업 공개 상태 변경, LESSON_CANCELED 수업 취소, LESSON_PUBLISHED 수업 자동 공개 |
- * | RESERVATION 예약 | RESERVATION_CREATED 예약 생성, RESERVATION_CANCELED 예약 취소 |
+ * | RESERVATION 예약 | RESERVATION_CREATED 예약 생성, RESERVATION_CANCELED 예약 취소, RESERVATION_CANCELLATION_REVIEW 취소 신청 처리 |
  * | ATTENDANCE 출결 | ATTENDANCE_RECORDED 출결 기록 |
  * | PASS 이용권 | PASS_ISSUED 이용권 발급, PASS_UPDATED 이용권 수정, PASS_PAUSED 일시정지 등록, PASS_PAUSE_TERMINATED 일시정지 해제, PASS_EXPIRED 이용권 만료, PASS_REFUNDED 이용권 환불 |
  * | PAYMENT 결제 | PAYMENT_RECORDED 결제 기록, PAYMENT_UPDATED 결제 정정, PAYMENT_DELETED 결제 삭제, PAYMENT_REFUND_CHECKED 환불 체크, PAYMENT_REFUND_UNCHECKED 환불 체크 해제 |
