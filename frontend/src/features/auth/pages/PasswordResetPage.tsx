@@ -33,17 +33,6 @@ export function PasswordResetRequestPage({
           ? "이메일의 안내를 따라 비밀번호를 다시 설정하세요."
           : "가입한 이메일로 재설정 안내를 요청해 주세요."
       }
-      preview={
-        requested && (
-          <Button
-            variant="outline"
-            className="auth-preview-button"
-            onClick={() => onReset(token)}
-          >
-            비밀번호 재설정 진행
-          </Button>
-        )
-      }
     >
       {requested ? (
         <>
@@ -55,9 +44,9 @@ export function PasswordResetRequestPage({
           </Alert>
           <Button
             className="auth-submit"
-            onClick={onLogin}
+            onClick={() => onReset(token)}
           >
-            로그인으로 돌아가기
+            비밀번호 재설정 진행
           </Button>
           <Button
             variant="outline"
@@ -65,6 +54,9 @@ export function PasswordResetRequestPage({
             onClick={() => setRequested(false)}
           >
             안내 다시 요청하기
+          </Button>
+          <Button variant="ghost" className="auth-preview-button" onClick={onLogin}>
+            로그인으로 돌아가기
           </Button>
         </>
       ) : (
@@ -105,6 +97,9 @@ export function PasswordResetRequestPage({
           >
             {isSubmitting ? "요청 중…" : "재설정 안내 요청"}
           </Button>
+          <Button type="button" variant="outline" className="auth-preview-button" onClick={() => onReset("")}>
+            받은 토큰으로 재설정
+          </Button>
           <p className="auth-signup">
             <a
               href="#login"
@@ -139,14 +134,14 @@ export function NewPasswordPage({
     handleSubmit,
     getValues,
     formState: { errors, isSubmitting },
-  } = useForm<{ password: string; confirmPassword: string; token: string }>({ mode: "onTouched" });
+  } = useForm<{ password: string; confirmPassword: string; token: string }>({ mode: "onTouched", defaultValues: { token } });
   return (
     <AuthLayout
       title={complete ? "비밀번호 변경 완료" : "새 비밀번호 설정"}
       description={
         complete
           ? "새 비밀번호로 다시 로그인해 주세요."
-          : "새 비밀번호를 입력해 계정을 안전하게 관리하세요."
+          : "메일로 받은 토큰과 새 비밀번호를 입력해 주세요."
       }
     >
       {complete ? (
@@ -172,10 +167,10 @@ export function NewPasswordPage({
               try {
                 if (mocksEnabled) {
                   await previewDelay();
-                  authPreview.resetPassword(token, password);
+                  authPreview.resetPassword(enteredToken.trim(), password);
                 } else
                   await resetPassword.mutateAsync({
-                    data: { token: token || enteredToken.trim(), newPassword: password },
+                    data: { token: enteredToken.trim(), newPassword: password },
                   });
                 setComplete(true);
                 toast.success("비밀번호가 변경되었습니다.");
@@ -185,15 +180,15 @@ export function NewPasswordPage({
             })}
           >
             <FieldGroup className="auth-fields">
-              {!token && (
-                <AuthField
-                  label="재설정 토큰"
-                  id="reset-token"
-                  autoComplete="off"
-                  error={errors.token?.message}
-                  {...register("token", { required: "안내받은 재설정 토큰을 입력해 주세요." })}
-                />
-              )}
+              <AuthField
+                label="재설정 토큰"
+                id="reset-token"
+                autoComplete="off"
+                autoCapitalize="none"
+                spellCheck={false}
+                error={errors.token?.message}
+                {...register("token", { required: "안내받은 재설정 토큰을 입력해 주세요.", setValueAs: (value: string) => value.trim() })}
+              />
               <AuthField
                 label="새 비밀번호"
                 id="new-password"
