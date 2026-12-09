@@ -66,12 +66,12 @@ public class NotificationPublisher {
                 reservation.getId());
     }
 
-    /** 회원이 본인 예약을 취소했을 때 활동 중인 모든 관리자에게 보낸다. 취소 내역은 수업 상세에서 확인하므로 수업으로 연결한다. */
-    public void reservationCanceledByMember(Lesson lesson, String memberName) {
+    /** 관리자가 수업의 예약자 목록에서 회원의 취소 신청을 처리하도록 수업 상세로 연결한다. */
+    public void reservationCancellationRequested(Lesson lesson, String memberName) {
         String message = memberName + " 회원이 " + TIME.format(lesson.getStartAt()) + " " + lesson.getTitle()
-                + " 수업 예약을 취소했습니다.";
+                + " 수업 예약 취소를 신청했습니다.";
         for (Member admin : activeAdmins()) {
-            send(admin.getId(), "RESERVATION_CANCELED_BY_MEMBER", "회원이 예약을 취소했습니다", message, "LESSON",
+            send(admin.getId(), "RESERVATION_CANCELED_BY_MEMBER", "회원이 예약 취소를 신청했습니다", message, "LESSON",
                     lesson.getId());
         }
     }

@@ -314,6 +314,10 @@ Table reservations {
   attendance_confirmed_at timestamp [note: '출결을 마지막으로 기록(정정 포함)한 시각']
   canceled_by reservation_canceled_by
   canceled_at timestamp
+  cancellation_review varchar(16)
+  cancellation_confirmed_at timestamptz
+  cancellation_restored_at timestamptz
+  cancellation_credit int
   cancel_reason varchar(200)
   created_at timestamp [not null]
   updated_at timestamp [not null]

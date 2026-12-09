@@ -197,7 +197,9 @@ public class ReservationService {
         if (!admin && !reservation.getMemberId().equals(callerId)) {
             throw new ApiException(ErrorCode.PERMISSION_DENIED);
         }
-        if (reservation.getStatus() != ReservationStatus.RESERVED) {
+        if (reservation.getStatus() != ReservationStatus.RESERVED
+                || reservation.getCancellationReview() == CancellationReview.PENDING
+                || (!admin && reservation.getCancellationReview() != null)) {
             throw new ApiException(ErrorCode.INVALID_RESERVATION_STATUS);
         }
         Instant now = Instant.now();
@@ -209,21 +211,95 @@ public class ReservationService {
             if (now.isAfter(deadline)) {
                 throw new ApiException(ErrorCode.CANCELLATION_DEADLINE_PASSED);
             }
+            reservation.requestCancellation(body.reason(), now);
+            notificationPublisher.reservationCancellationRequested(lesson, caller.getName());
+            recordReview(callerId, reservation, lesson, "취소 신청");
+            return toResponses(List.of(reservation)).get(0);
         }
 
-        reservation.cancel(admin ? CanceledBy.ADMIN : CanceledBy.MEMBER, body.reason(), now);
-        passRepository.findByIdForUpdate(reservation.getPassId()).ifPresent(pass -> pass.restoreOne(now));
-        if (admin && !reservation.getMemberId().equals(callerId)) {
-            notificationPublisher.reservationCanceledByAdmin(reservation, lesson);
-        } else if (!admin) {
-            notificationPublisher.reservationCanceledByMember(lesson, caller.getName());
-        }
+        reservation.cancel(CanceledBy.ADMIN, body.reason(), now);
+        passRepository.findByIdForUpdate(reservation.getPassId()).orElseThrow().restoreOne(now);
+        notificationPublisher.reservationCanceledByAdmin(reservation, lesson);
         activityLogRecorder.record(ActivityAction.RESERVATION_CANCELED, callerId, reservation.getMemberId(),
                 "RESERVATION", reservation.getId(), memberLabel(reservation, callerId) + "수업 '" + lesson.getTitle()
                         + "'(" + ActivityTime.format(lesson.getStartAt()) + ") 예약 취소",
                 ActivityChange.of("status", ReservationStatus.RESERVED, ReservationStatus.CANCELED),
                 body.reason() == null ? null : ActivityChange.of("reason", null, body.reason()));
         return toResponses(List.of(reservation)).get(0);
+    }
+
+    @Transactional
+    public ReservationResponse reviewCancellation(Long callerId, Long reservationId, CancellationDecisionRequest request) {
+        if (!isAdmin(findCaller(callerId))) {
+            throw new ApiException(ErrorCode.PERMISSION_DENIED);
+        }
+        requestValidator.validate(request);
+        Reservation reservation = reservationRepository.findById(reservationId)
+                .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND));
+        Lesson lesson = lessonRepository.findByIdForUpdate(reservation.getLessonId()).orElseThrow();
+        rowLock.lock(reservation);
+        Instant now = Instant.now();
+        if (lesson.hasStarted(now)) {
+            throw new ApiException(ErrorCode.LESSON_ALREADY_STARTED);
+        }
+
+        if (request.decision() == CancellationDecisionRequest.Decision.RESTORE) {
+            if (reservation.getCancellationReview() != CancellationReview.CONFIRMED
+                    || reservation.getStatus() != ReservationStatus.CANCELED) {
+                throw new ApiException(ErrorCode.INVALID_RESERVATION_STATUS);
+            }
+            restoreConfirmedCancellation(reservation, lesson, now);
+            recordReview(callerId, reservation, lesson, "취소 확정 되돌리기");
+        } else {
+            if (reservation.getCancellationReview() != CancellationReview.PENDING
+                    || reservation.getStatus() != ReservationStatus.RESERVED) {
+                throw new ApiException(ErrorCode.INVALID_RESERVATION_STATUS);
+            }
+            if (request.decision() == CancellationDecisionRequest.Decision.KEEP) {
+                reservation.review(CancellationReview.KEPT, now);
+                recordReview(callerId, reservation, lesson, "예약 유지");
+            } else {
+                Pass pass = passRepository.findByIdForUpdate(reservation.getPassId()).orElseThrow();
+                int before = pass.getRemainingCount();
+                pass.restoreOne(now);
+                reservation.confirmCancellation(pass.getRemainingCount() - before, now);
+                notificationPublisher.reservationCanceledByAdmin(reservation, lesson);
+                recordReview(callerId, reservation, lesson, "취소 확정");
+            }
+        }
+        return toResponses(List.of(reservation)).get(0);
+    }
+
+    private void restoreConfirmedCancellation(Reservation reservation, Lesson lesson, Instant now) {
+        Member member = rowLock.lock(memberRepository.findById(reservation.getMemberId()).orElseThrow());
+        if (!member.isActive() || lesson.getStatus() != LessonStatus.PUBLISHED) {
+            throw new ApiException(ErrorCode.LESSON_NOT_RESERVABLE);
+        }
+        if (reservationRepository.existsByLessonIdAndMemberIdAndStatusNot(lesson.getId(), member.getId(),
+                ReservationStatus.CANCELED)) {
+            throw new ApiException(ErrorCode.ALREADY_RESERVED);
+        }
+        if (reservationRepository.countByLessonIdAndStatusNot(lesson.getId(), ReservationStatus.CANCELED)
+                >= lesson.getCapacity()) {
+            throw new ApiException(ErrorCode.LESSON_FULL);
+        }
+        Pass pass = passRepository.findByIdForUpdate(reservation.getPassId()).orElseThrow();
+        LocalDate lessonDate = lesson.getStartAt().atZone(CENTER_ZONE).toLocalDate();
+        if (!passRepository.isReservableOn(pass.getId(), lesson.getInstructorId(), lessonDate)) {
+            throw new ApiException(ErrorCode.NO_AVAILABLE_PASS);
+        }
+        if (!policy().isAllowUnpaidReservation() && paymentRepository.sumByPassId(pass.getId()) < pass.getPrice()) {
+            throw new ApiException(ErrorCode.PASS_UNPAID);
+        }
+        if (reservation.getCancellationCredit() > 0) {
+            pass.consumeOne(now);
+        }
+        reservation.restoreReservation(now);
+    }
+
+    private void recordReview(Long callerId, Reservation reservation, Lesson lesson, String action) {
+        activityLogRecorder.record(ActivityAction.RESERVATION_CANCELLATION_REVIEW, callerId, reservation.getMemberId(),
+                "RESERVATION", reservation.getId(), lesson.getTitle() + " 예약: " + action);
     }
 
     /**
@@ -464,7 +540,8 @@ public class ReservationService {
                             new ReservationResponse.IdName(product.getId(), product.getName()), pass.getEndDate(),
                             pass.getTotalCount(), pass.getRemainingCount()),
                     r.getStatus(), r.getAttendanceConfirmedAt(), r.getCanceledBy(), r.getCanceledAt(),
-                    r.getCancelReason(), r.getCreatedAt());
+                    r.getCancelReason(), r.getCreatedAt(), r.getCancellationReview(), r.getCancellationConfirmedAt(),
+                    r.getCancellationRestoredAt(), r.getCancellationCredit());
         }).toList();
     }
 }

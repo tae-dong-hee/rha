@@ -47,19 +47,57 @@ class CancelAndAttendanceTest extends ReservationTestSupport {
 
     // ===== cancelReservation =====
 
+    private org.springframework.test.web.servlet.ResultActions decide(String token, String decision) throws Exception {
+        return mockMvc.perform(post("/reservations/" + reservationId + "/cancellation-review")
+                .header("Authorization", "Bearer " + token).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"decision\":\"" + decision + "\"}"));
+    }
+
     @Test
-    void 회원이_마감_전에_취소하면_취소되고_횟수가_복구된다() throws Exception {
-        String token = login("mem@example.com");
-
-        cancelReservation(token, reservationId, "{\"reason\":\"일정 변경\"}")
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.id").value(reservationId))
-                .andExpect(jsonPath("$.status").value("CANCELED"))
-                .andExpect(jsonPath("$.canceledBy").value("MEMBER"))
-                .andExpect(jsonPath("$.cancelReason").value("일정 변경"))
-                .andExpect(jsonPath("$.canceledAt").isString());
-
+    void 신청_확정_복원은_원래_예약에서_각각_한번만_반영된다() throws Exception {
+        String member = login("mem@example.com");
+        String admin = adminToken();
+        cancelReservation(member, reservationId, null).andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("RESERVED"))
+                .andExpect(jsonPath("$.cancellationReview").value("PENDING"));
+        assertThat(remaining(passId)).isEqualTo(9);
+        cancelReservation(member, reservationId, null).andExpect(status().isConflict());
+        decide(member, "CONFIRM").andExpect(status().isForbidden());
+        decide(admin, "CONFIRM").andExpect(status().isOk()).andExpect(jsonPath("$.status").value("CANCELED"));
+        decide(admin, "CONFIRM").andExpect(status().isConflict());
         assertThat(remaining(passId)).isEqualTo(10);
+        decide(admin, "RESTORE").andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(reservationId))
+                .andExpect(jsonPath("$.status").value("RESERVED"))
+                .andExpect(jsonPath("$.cancellationReview").value("RESTORED"));
+        decide(admin, "RESTORE").andExpect(status().isConflict());
+        cancelReservation(member, reservationId, null).andExpect(status().isConflict());
+        assertThat(remaining(passId)).isEqualTo(9);
+    }
+
+    @Test
+    void 예약을_유지하면_회원은_재신청할_수_없다() throws Exception {
+        String member = login("mem@example.com");
+        cancelReservation(member, reservationId, null).andExpect(status().isOk());
+        decide(adminToken(), "KEEP").andExpect(status().isOk()).andExpect(jsonPath("$.cancellationReview").value("KEPT"));
+        cancelReservation(member, reservationId, null).andExpect(status().isConflict());
+        assertThat(remaining(passId)).isEqualTo(9);
+    }
+
+    @Test
+    void 자리나_잔여_횟수가_없으면_복원은_그대로_취소_상태를_보존한다() throws Exception {
+        String admin = adminToken();
+        cancelReservation(login("mem@example.com"), reservationId, null).andExpect(status().isOk());
+        decide(admin, "CONFIRM").andExpect(status().isOk());
+        jdbc.update("UPDATE passes SET remaining_count = 0 WHERE id = ?", passId);
+        decide(admin, "RESTORE").andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("NO_AVAILABLE_PASS"));
+        jdbc.update("UPDATE passes SET remaining_count = 1 WHERE id = ?", passId);
+        jdbc.update("UPDATE lessons SET capacity = 1 WHERE id = ?", futureLesson);
+        long other = insertMemberNamed("other@example.com", "다른회원");
+        insertReservation(futureLesson, other, passId, "RESERVED");
+        decide(admin, "RESTORE").andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("LESSON_FULL"));
+        assertThat(remaining(passId)).isEqualTo(1);
+        assertThat(reservationStatus(reservationId)).isEqualTo("CANCELED");
     }
 
     @Test
@@ -110,6 +148,9 @@ class CancelAndAttendanceTest extends ReservationTestSupport {
 
         cancelReservation(login("mem@example.com"), reservationId, null).andExpect(status().isOk());
 
+        String admin = adminToken();
+        decide(admin, "CONFIRM").andExpect(status().isOk());
+        decide(admin, "RESTORE").andExpect(status().isOk());
         assertThat(remaining(passId)).isEqualTo(10);
     }
 

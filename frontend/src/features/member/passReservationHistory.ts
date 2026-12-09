@@ -15,16 +15,37 @@ export function passReservationHistory(reservations: Reservation[], passId: numb
     .flatMap((reservation): PassReservationEvent[] => {
       const events: PassReservationEvent[] = [
         {
-          id: reservation.id * 2,
+          id: reservation.id * 4,
           reservation,
           occurredAt: reservation.createdAt,
           label: "예약 차감",
           change: -1,
         },
       ];
-      if (reservation.status === "CANCELED") {
+      if (reservation.cancellationConfirmedAt) {
         events.push({
-          id: reservation.id * 2 + 1,
+          id: reservation.id * 4 + 1,
+          reservation,
+          occurredAt: reservation.cancellationConfirmedAt,
+          label: "예약 취소 복구",
+          change: reservation.cancellationCredit ?? 1,
+        });
+      }
+      if (reservation.cancellationRestoredAt) {
+        events.push({
+          id: reservation.id * 4 + 2,
+          reservation,
+          occurredAt: reservation.cancellationRestoredAt,
+          label: "예약 복원 차감",
+          change: -(reservation.cancellationCredit ?? 1),
+        });
+      }
+      if (
+        reservation.status === "CANCELED" &&
+        (!reservation.cancellationConfirmedAt || reservation.cancellationRestoredAt)
+      ) {
+        events.push({
+          id: reservation.id * 4 + 3,
           reservation,
           occurredAt: reservation.canceledAt ?? null,
           label: reservation.canceledBy === "LESSON_CANCELED" ? "수업 취소 복구" : "예약 취소 복구",

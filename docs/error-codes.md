@@ -71,7 +71,7 @@
 | `INSTRUCTOR_UNAVAILABLE` | 강사의 수업 가능시간 밖 (가능시간이 설정되지 않은 강사 포함) | `createLesson`, `updateLesson` |
 | `INVALID_ABSENCE_STATUS` | 현재 부재 상태에서는 할 수 없는 작업 | `approveAbsence`, `cancelAbsence`, `rejectAbsence` |
 | `INVALID_PAUSE_STATUS` | 이미 끝났거나 취소된 일시정지 | `terminatePassPause` |
-| `INVALID_RESERVATION_STATUS` | 현재 예약 상태에서는 할 수 없는 작업 | `cancelReservation`, `confirmAttendance` |
+| `INVALID_RESERVATION_STATUS` | 현재 예약 상태에서는 할 수 없는 작업 | `cancelReservation`, `reviewReservationCancellation`, `confirmAttendance` |
 | `INVALID_SETTLEMENT_STATUS` | 현재 정산 상태에서는 할 수 없는 작업 | `confirmSettlement`, `discardSettlement`, `recordSettlementPayment`, `requestSettlementReview` |
 | `INVALID_STATUS_TRANSITION` | 허용되지 않는 수업 공개 상태 전이 | `changeLessonStatus` |
 | `LESSON_ALREADY_STARTED` | 이미 시작한 수업이라 할 수 없는 작업 | `cancelLesson`, `cancelReservation`, `changeLessonStatus`, `updateLesson` |

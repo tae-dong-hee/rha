@@ -1,3 +1,4 @@
+import type { Reservation } from "@/api/generated/api";
 import { Badge } from "@/components/ui/badge";
 import "./status-badge.css";
 
@@ -17,6 +18,12 @@ const statuses = {
     ATTENDED: ["출석 완료", "success"],
     NO_SHOW: ["노쇼", "destructive"],
     CANCELED: ["예약 취소", "destructive"],
+  },
+  cancellationReview: {
+    PENDING: ["취소 신청 중", "warning"],
+    KEPT: ["예약 유지", "success"],
+    CONFIRMED: ["취소 확정", "destructive"],
+    RESTORED: ["예약 완료 (복원)", "success"],
   },
   absence: {
     REQUESTED: ["승인 대기", "warning"],
@@ -80,6 +87,28 @@ export function StatusBadge(props: Props) {
     >
       {label}
     </Badge>
+  );
+}
+
+export function ReservationStatusBadge({ reservation }: { reservation: Reservation }) {
+  const review = reservation.cancellationReview;
+  if (
+    review &&
+    (reservation.status === "RESERVED" ||
+      (review === "CONFIRMED" && reservation.status === "CANCELED"))
+  ) {
+    return (
+      <StatusBadge
+        domain="cancellationReview"
+        status={review}
+      />
+    );
+  }
+  return (
+    <StatusBadge
+      domain="reservation"
+      status={reservation.status}
+    />
   );
 }
 

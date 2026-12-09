@@ -49,6 +49,12 @@ public class Reservation {
 
     private String cancelReason;
 
+    @Enumerated(EnumType.STRING)
+    private CancellationReview cancellationReview;
+    private Instant cancellationConfirmedAt;
+    private Instant cancellationRestoredAt;
+    private Integer cancellationCredit;
+
     @Column(nullable = false)
     private Instant createdAt;
 
@@ -70,6 +76,7 @@ public class Reservation {
     }
 
     public void cancel(CanceledBy by, String reason, Instant now) {
+        if (cancellationReview == CancellationReview.PENDING) cancellationReview = null;
         this.status = ReservationStatus.CANCELED;
         this.canceledBy = by;
         this.cancelReason = reason;
@@ -77,9 +84,41 @@ public class Reservation {
         this.updatedAt = now;
     }
 
+    public void review(CancellationReview next, Instant now) {
+        cancellationReview = next;
+        updatedAt = now;
+    }
+
+    public void requestCancellation(String reason, Instant now) {
+        cancelReason = reason;
+        review(CancellationReview.PENDING, now);
+    }
+
+    public void confirmCancellation(int credit, Instant now) {
+        cancel(CanceledBy.ADMIN, cancelReason, now);
+        cancellationConfirmedAt = now;
+        cancellationCredit = credit;
+        review(CancellationReview.CONFIRMED, now);
+    }
+
+    public void restoreReservation(Instant now) {
+        status = ReservationStatus.RESERVED;
+        canceledAt = null;
+        canceledBy = null;
+        cancelReason = null;
+        cancellationRestoredAt = now;
+        review(CancellationReview.RESTORED, now);
+    }
+
+    public CancellationReview getCancellationReview() { return cancellationReview; }
+    public Instant getCancellationConfirmedAt() { return cancellationConfirmedAt; }
+    public Instant getCancellationRestoredAt() { return cancellationRestoredAt; }
+    public Integer getCancellationCredit() { return cancellationCredit; }
+
     /** 출석 또는 노쇼를 기록한다. 이미 기록된 출결도 같은 방식으로 정정한다. */
     public void confirmAttendance(ReservationStatus status, Instant now) {
         this.status = status;
+        if (cancellationReview == CancellationReview.PENDING) cancellationReview = CancellationReview.KEPT;
         this.attendanceConfirmedAt = now;
         this.updatedAt = now;
     }

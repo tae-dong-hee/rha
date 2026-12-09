@@ -42,8 +42,16 @@ class ReservationConcurrencyTest extends ConcurrencyTestSupport {
 
         assertThat(successCount(outcomes)).isEqualTo(1);
         assertThat(failureCodes(outcomes)).containsOnly(ErrorCode.INVALID_RESERVATION_STATUS);
-        assertThat(remaining(pass)).isEqualTo(6);
-        assertThat(activityCount("RESERVATION_CANCELED")).isEqualTo(1);
+        assertThat(remaining(pass)).isEqualTo(5);
+        long admin = insertAdmin();
+        for (var decision : List.of(CancellationDecisionRequest.Decision.CONFIRM, CancellationDecisionRequest.Decision.RESTORE)) {
+            tasks.clear();
+            for (int i = 0; i < 8; i++) {
+                tasks.add(() -> reservationService.reviewCancellation(admin, reservation, new CancellationDecisionRequest(decision)));
+            }
+            assertThat(successCount(runConcurrently(tasks))).isEqualTo(1);
+            assertThat(remaining(pass)).isEqualTo(decision == CancellationDecisionRequest.Decision.CONFIRM ? 6 : 5);
+        }
     }
 
     @Test

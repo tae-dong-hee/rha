@@ -59,6 +59,12 @@ public class ReservationController {
         return reservationService.cancelReservation(me.id(), reservationId, request);
     }
 
+    @PostMapping("/reservations/{reservationId}/cancellation-review")
+    public ReservationResponse reviewReservationCancellation(@AuthenticationPrincipal AuthenticatedMember me,
+            @PathVariable Long reservationId, @RequestBody CancellationDecisionRequest request) {
+        return reservationService.reviewCancellation(me.id(), reservationId, request);
+    }
+
     @PutMapping("/reservations/{reservationId}/attendance")
     public ReservationResponse confirmAttendance(@AuthenticationPrincipal AuthenticatedMember me,
             @PathVariable Long reservationId, @RequestBody AttendanceRequest request) {

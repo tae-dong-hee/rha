@@ -129,7 +129,7 @@ export function LessonDetailPage({
               { label: "담당 강사", value: lesson.instructor.name },
               { label: "룸", value: lesson.room.name },
             ],
-            notice: "예약이 확정되면 이용권 1회가 차감됩니다. 예약 취소 시 횟수는 복구됩니다.",
+            notice: "예약이 확정되면 이용권 1회가 차감됩니다. 관리자가 취소를 확정하면 1회가 반환됩니다.",
           }}
           onClose={() => {
             if (!createReservation.isPending) setConfirmOpen(false);

@@ -238,6 +238,10 @@ class ReservationIntegrationTest extends ReservationTestSupport {
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + member))
                 .andExpect(status().isOk());
 
+        mockMvc.perform(post("/reservations/" + id + "/cancellation-review")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + admin)
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"decision\":\"CONFIRM\"}"))
+                .andExpect(status().isOk());
         mockMvc.perform(delete("/members/me").header(HttpHeaders.AUTHORIZATION, "Bearer " + member))
                 .andExpect(status().isNoContent());
     }

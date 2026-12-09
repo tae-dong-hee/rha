@@ -230,12 +230,10 @@ class PassAndSettlementActivityLogTest extends ActivityLogTestSupport {
 
         send(HttpMethod.POST, memberToken, "/reservations/" + id + "/cancellations", "{\"reason\":\"일정 변경\"}")
                 .andExpect(status().isOk());
-        Map<String, Object> canceled = onlyLog("RESERVATION_CANCELED");
-        assertThat(num(canceled, "actor_id")).isEqualTo(memberId);
-        assertThat(num(canceled, "target_id")).isEqualTo(id);
-        assertThat(changesOf(canceled)).containsExactly(
-                change("status", "RESERVED", "CANCELED"),
-                change("reason", null, "일정 변경"));
+        Map<String, Object> requested = onlyLog("RESERVATION_CANCELLATION_REVIEW");
+        assertThat(num(requested, "actor_id")).isEqualTo(memberId);
+        assertThat(num(requested, "target_id")).isEqualTo(id);
+        assertThat((String) requested.get("summary")).contains("취소 신청");
     }
 
     @Test
