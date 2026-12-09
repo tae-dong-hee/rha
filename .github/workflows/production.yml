@@ -14,13 +14,20 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  quality:
+    uses: ./.github/workflows/quality.yml
+    permissions:
+      contents: read
+
   backend:
+    needs: quality
     if: github.ref == 'refs/heads/production'
     uses: ./.github/workflows/backend-push.yml
     with:
       production_build: true
 
   frontend:
+    needs: quality
     if: github.ref == 'refs/heads/production'
     uses: ./.github/workflows/ecr-push.yml
     with:

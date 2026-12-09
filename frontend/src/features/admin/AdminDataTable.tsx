@@ -26,6 +26,7 @@ export function DataTable<T extends { id: number }>({
   onRowClick,
   title,
   titleAction,
+  tableClassName,
 }: {
   rows: T[];
   columns: {
@@ -45,6 +46,7 @@ export function DataTable<T extends { id: number }>({
   onRowClick?: (row: T) => void;
   title?: string;
   titleAction?: ReactNode;
+  tableClassName?: string;
 }) {
   const [localPage, setLocalPage] = useState(1);
   const localTotalPages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
@@ -62,7 +64,7 @@ export function DataTable<T extends { id: number }>({
       {rows.length ? (
         <Table
           variant="management"
-          className={selectedId === undefined ? undefined : "timetable-list-table"}
+          className={[tableClassName, selectedId === undefined ? null : "timetable-list-table"].filter(Boolean).join(" ")}
         >
           <TableHeader>
             <TableRow>
