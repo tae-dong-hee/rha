@@ -1,3 +1,4 @@
+import { AdminReservationDialog } from "./AdminReservationDialog";
 import { useAllMembers } from "./queries";
 import { PAGE_SIZE } from "@/components/ui/Pagination";
 import { useState } from "react";
@@ -58,6 +59,7 @@ export function ActivityList({
     [page, setPage] = useState(1),
     [size, setSize] = useState(targetType ? PAGE_SIZE : ACTIVITY_PAGE_SIZES[0]),
     [selected, setSelected] = useState<api.ActivityLog | null>(null);
+  const [reservationId, setReservationId] = useState<number | null>(null);
   const catalog = api.useGetActivityLogActions(),
     members = useAllMembers({ size: 100 });
   const query = api.useGetActivityLogs({
@@ -226,17 +228,37 @@ export function ActivityList({
             {
               label: "상세",
               render: (r) => (
-                <Button
-                  variant="ghost"
-                  onClick={() => setSelected(r)}
-                >
-                  변경 내역
-                </Button>
+                <div className="menu-actions">
+                  <Button
+                    variant="ghost"
+                    onClick={() => setSelected(r)}
+                  >
+                    변경 내역
+                  </Button>
+                  {r.targetType === "RESERVATION" && r.targetId != null && (
+                    <Button
+                      variant="outline"
+                      onClick={() => setReservationId(r.targetId!)}
+                    >
+                      해당 예약 보기
+                    </Button>
+                  )}
+                </div>
               ),
             },
           ]}
         />
       </QueryState>
+      {reservationId !== null && (
+        <AdminReservationDialog
+          reservationId={reservationId}
+          onClose={() => setReservationId(null)}
+          onOpenLesson={(lessonId) => {
+            setReservationId(null);
+            onNavigate("admin-lesson-detail", lessonId);
+          }}
+        />
+      )}
       {selected && (
         <Dialog
           dialog={{ title: "활동 이력 상세", body: selected.summary }}
