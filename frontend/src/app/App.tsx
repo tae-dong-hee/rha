@@ -677,7 +677,6 @@ function MemberScreen({
     case "reservations":
       return (
         <ReservationsPage
-          canReserve={canReserve}
           canCancel={canCancel}
           onOpen={(id) => onNavigate("reservation-detail", id)}
         />
