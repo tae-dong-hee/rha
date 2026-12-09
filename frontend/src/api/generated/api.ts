@@ -773,6 +773,9 @@ export interface Notification {
      * 현재 정의된 값은 다음과 같다.
      * - LESSON_CANCELED: 예약한 수업이 취소됨
      * - RESERVATION_CREATED_BY_MEMBER: 회원이 수업을 예약함 (담당 강사와 관리자에게 발송)
+     * - RESERVATION_BOOKED: 본인의 예약이 완료됨
+     * - RESERVATION_RESTORED: 취소가 확정된 예약이 복원됨
+     * - RESERVATION_KEPT: 취소 신청이 거절되어 예약이 유지됨
      * - RESERVATION_CANCELED: 관리자가 예약을 취소함
      * - RESERVATION_CANCELED_BY_MEMBER: 회원이 본인 예약의 취소를 신청함 (관리자에게 발송)
      * - ABSENCE_REQUESTED: 강사가 부재를 신청함 (관리자에게 발송)
@@ -783,7 +786,7 @@ export interface Notification {
      * 알림은 원인이 되는 처리와 같은 트랜잭션으로 생성된다. 수신 대상은 다음과 같다.
      * - LESSON_CANCELED: 취소된 수업의 예약(`RESERVED`)을 가진 회원. `relatedType`은 LESSON이다.
      * - RESERVATION_CREATED_BY_MEMBER: 예약된 수업의 담당 강사와 활동 중인(`ACTIVE`) 모든 관리자. `relatedType`은 RESERVATION이고 `relatedId`는 생성된 예약 ID이다.
-     * - RESERVATION_CANCELED: 관리자가 취소한 예약의 회원. `relatedType`은 RESERVATION이다.
+     * - RESERVATION_BOOKED, RESERVATION_CANCELED, RESERVATION_RESTORED, RESERVATION_KEPT: 예약 회원 본인. relatedType은 RESERVATION이고 relatedId는 해당 예약 ID이다. 본문에는 수업의 현지 날짜와 시각, 수업명, 처리 직후 해당 이용권의 잔여 횟수가 포함된다.
      * - RESERVATION_CANCELED_BY_MEMBER: 활동 중인(`ACTIVE`) 모든 관리자. `relatedType`은 LESSON이고 `relatedId`는 취소 신청 대상 수업 ID이다 (관리자는 수업 상세의 예약자 목록에서 취소 내역을 확인한다).
      * - ABSENCE_REQUESTED: 활동 중인(`ACTIVE`) 모든 관리자. `relatedType`은 ABSENCE이다.
      * - ABSENCE_APPROVED, ABSENCE_REJECTED: 부재를 신청한 강사. `relatedType`은 ABSENCE이다.
@@ -8802,7 +8805,7 @@ export const getCreateReservationUrl = () => {
  * - 이미 같은 수업을 예약 중(`RESERVED`)이면 409 (ALREADY_RESERVED). 취소한 수업은 다시 예약할 수 있다.
  * - 사용할 수 있는 이용권이 없으면 409 (NO_AVAILABLE_PASS). 미수 예약이 허용되지 않아서 완납하지 않은 이용권만 있는 경우에는 409 (PASS_UNPAID)이다.
  * - 정원은 취소되지 않은 예약(`RESERVED`, `ATTENDED`, `NO_SHOW`)의 수로 센다. 수업의 `reservedCount`도 같은 값이다.
- * - 예약이 성공하면 해당 수업의 담당 강사와 활동 중인(`ACTIVE`) 모든 관리자에게 인앱 알림(`RESERVATION_CREATED_BY_MEMBER`)이 생성된다. 실패한 예약에는 알림이 생성되지 않는다.
+ * - 예약이 성공하면 해당 수업의 담당 강사와 활동 중인(`ACTIVE`) 모든 관리자에게 인앱 알림(`RESERVATION_CREATED_BY_MEMBER`)이 생성된다. 회원 본인에게는 RESERVATION_BOOKED 알림을 보낸다. 실패한 예약에는 알림이 생성되지 않는다.
  * - 확인 순서: 일반 회원이 아니면 403 (PERMISSION_DENIED) → 요청 값 오류 400 (INVALID_INPUT) → 없는 수업 404 → LESSON_NOT_RESERVABLE → ALREADY_RESERVED → LESSON_FULL → NO_AVAILABLE_PASS 또는 PASS_UNPAID 409.
  * @summary 수업 예약 (회원)
  */
@@ -9092,6 +9095,7 @@ export const getReviewReservationCancellationUrl = (reservationId: number,) => {
  * RESTORE는 시작 전 확정 건을 같은 예약으로 되돌리고 반환한 횟수를 재차감한다.
  * 정원, 중복 예약, 회원과 이용권의 예약 가능 조건을 다시 확인한다. 이미 처리한 요청은 409이다.
  * 회원은 유지 또는 복원 후에도 같은 예약의 취소를 다시 신청할 수 없다.
+ * 예약 회원에게 처리 결과에 따라 RESERVATION_KEPT, RESERVATION_CANCELED, RESERVATION_RESTORED 알림을 보낸다.
  * @summary 회원 취소 신청 처리 (관리자)
  */
 export const reviewReservationCancellation = async (reservationId: number,
