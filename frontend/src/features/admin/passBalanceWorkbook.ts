@@ -1,4 +1,4 @@
-import ExcelJS from "exceljs";
+import writeXlsxFile, { type Row } from "write-excel-file/browser";
 import { readSheet, type CellValue } from "read-excel-file/browser";
 import type { DirectoryMember, HistoricalBalanceImportRow } from "@/api/generated/api";
 
@@ -6,41 +6,44 @@ const headers = ["회원번호", "이름", "연락처 끝 4자리", "만료일",
 const sheetName = "이용권 입력";
 
 export async function writeBalances(members: DirectoryMember[]) {
-  const book = new ExcelJS.Workbook();
-  const sheet = book.addWorksheet(sheetName, {
-    views: [{ state: "frozen", ySplit: 4, showGridLines: false }],
-  });
   const instructions = [
     "르하 필라테스 | 기존 회원 이용권 확인",
     "확인된 회원의 만료일(예: 2026-12-31)과 남은 횟수(0 이상 정수)를 함께 입력해 주세요.",
     "미확인 회원은 두 칸 모두 비워 두세요. 회원번호, 이름, 연락처 끝 4자리는 그대로 두고 회신해 주세요.",
   ];
-  instructions.forEach((value, i) => {
-    sheet.mergeCells(i + 1, 1, i + 1, 5);
-    sheet.getCell(i + 1, 1).value = value;
-    sheet.getRow(i + 1).height = i ? 22 : 32;
-  });
-  sheet.addRow(headers);
-  [14, 23, 20, 27, 24].forEach((width, i) => {
-    sheet.getColumn(i + 1).width = width;
-  });
-  for (const row of [1, 4]) {
-    sheet.getRow(row).eachCell((cell) => {
-      cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF155548" } };
-      cell.font = { bold: true, color: { argb: "FFFFFFFF" }, size: row === 1 ? 16 : 11 };
-    });
-  }
+  const headingStyle = {
+    backgroundColor: "#155548",
+    color: "#FFFFFF",
+    fontWeight: "bold",
+  } as const;
+  const rows: Row[] = instructions.map((value, index) => [
+    {
+      value,
+      columnSpan: headers.length,
+      height: index === 0 ? 32 : 22,
+      ...(index === 0 && { ...headingStyle, fontSize: 16 }),
+    },
+    null,
+    null,
+    null,
+    null,
+  ]);
+  rows.push(headers.map((value) => ({ value, ...headingStyle, fontSize: 11 })));
   for (const member of members) {
-    const row = sheet.addRow([member.historicalId, member.name, member.phone.slice(-4)]);
-    row.getCell(3).numFmt = "@";
-    row.getCell(4).numFmt = "yyyy-mm-dd";
-    row.getCell(5).numFmt = "0";
-    for (const col of [4, 5])
-      row.getCell(col).fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFE6F5ED" } };
+    rows.push([
+      member.historicalId,
+      member.name,
+      { type: String, value: member.phone.slice(-4), format: "@" },
+      { type: Date, format: "yyyy-mm-dd", backgroundColor: "#E6F5ED" },
+      { type: Number, format: "0", backgroundColor: "#E6F5ED" },
+    ]);
   }
-  return new Blob([await book.xlsx.writeBuffer()], {
-    type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-  });
+  return writeXlsxFile(rows, {
+    sheet: sheetName,
+    columns: [14, 23, 20, 27, 24].map((width) => ({ width })),
+    stickyRowsCount: 4,
+    showGridLines: false,
+  }).toBlob();
 }
 
 const blank = (v: CellValue | null | undefined) =>
