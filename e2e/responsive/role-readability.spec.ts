@@ -87,6 +87,9 @@ for (const role of ["MEMBER", "INSTRUCTOR", "ADMIN"] as const) {
       await expect(account).toBeVisible();
       await page.evaluate(() => document.fonts.ready);
       await textFits(account);
+      const homeLesson = page.locator(".studio-home-lessons .studio-lesson").first();
+      await textFits(homeLesson.locator(".studio-lesson-copy strong"));
+      await textFits(homeLesson.locator(".studio-teacher-name"));
       const withinPage = () =>
         expect
           .poll(() =>

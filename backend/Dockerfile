@@ -24,13 +24,14 @@ RUN cp "$(find build/libs -maxdepth 1 -type f \
     -print -quit)" /app/app.jar
 
 # 2. 실제 실행 이미지
-FROM eclipse-temurin:21-jre-alpine@sha256:5d7689f47d670aca766b9503a70bccc2d73b4eb9221ae8f714ae958313c4ce70
+FROM eclipse-temurin:21-jre-alpine@sha256:5d7689f47d670aca766b9503a70bccc2d73b4eb9221ae8f714ae958313c4ce70 AS runtime
 RUN apk upgrade --no-cache
 
 WORKDIR /app
 
-COPY --from=builder /app/app.jar app.jar
-
 EXPOSE 8080
 
 ENTRYPOINT ["java", "-jar", "/app/app.jar"]
+
+FROM runtime
+COPY --from=builder /app/app.jar app.jar
