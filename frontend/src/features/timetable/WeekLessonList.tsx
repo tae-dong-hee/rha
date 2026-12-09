@@ -86,9 +86,9 @@ export function WeekLessonList({
                 <TableCell>
                   <div className="timetable-list-primary">
                     <strong>{lesson.title}</strong>
-                    <span>
-                      {lesson.lessonType.name} / {dateInSeoul(lesson.endAt) !== day ? "익일 " : ""}
-                      {timeInSeoul(lesson.endAt)} 종료
+                    <span className="studio-list-description">
+                      <span>{lesson.lessonType.name}</span>{" "}
+                      <span>{dateInSeoul(lesson.endAt) !== day ? "익일 " : ""}{timeInSeoul(lesson.endAt)} 종료</span>
                     </span>
                   </div>
                 </TableCell>

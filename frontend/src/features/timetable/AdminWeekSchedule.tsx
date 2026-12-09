@@ -107,7 +107,6 @@ export function AdminWeekSchedule({
             <h3>
               {Number(date.slice(5, 7))}월 {Number(date.slice(8))}일 <span>{weekday}요일</span>
             </h3>
-            <span>{events.length}개 수업</span>
           </header>
           {events.length === 0 ? (
             <p className="admin-week-empty">예정된 수업이 없습니다.</p>

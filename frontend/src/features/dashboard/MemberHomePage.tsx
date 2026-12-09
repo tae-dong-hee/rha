@@ -171,7 +171,8 @@ export function MemberHomePage({
                   instructor={lesson.instructor.name} room={lesson.room.name}
                   color={lesson.instructor.color ?? fallbackInstructorColor(lesson.instructor.id)}
                   action="상세 보기" onClick={() => onNavigate("lesson-detail", lesson.id)}>
-                  예약 {lesson.reservedCount}/{lesson.capacity}명　<StatusBadge domain="lesson" status={homeLessonStatus(lesson, now)} />
+                  <span>예약 {lesson.reservedCount}/{lesson.capacity}명</span>
+                  <StatusBadge domain="lesson" status={homeLessonStatus(lesson, now)} />
                 </StudioLessonRow>
               ))}
             </div>

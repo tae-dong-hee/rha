@@ -400,6 +400,8 @@
     }
   }
   @media (max-width: 767px) {
+    .home-metrics, .dashboard-metrics { grid-template-columns: minmax(0, 1fr); }
+    .home-metric, .dashboard-metric { min-height: auto; padding-block: var(--space-detail); }
     .home-heading,
     .dashboard-heading {
       flex-direction: column;

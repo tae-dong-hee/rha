@@ -25,7 +25,7 @@ export function StudioLessonRow({ title, startAt, endAt, instructor, room, color
       <span className="studio-lesson-copy">
         <strong>{title}</strong>
         <span className="studio-lesson-location"><span className="studio-teacher-name">{instructor} 강사</span><span>{room}</span></span>
-        <small>{children}</small>
+        <small className="studio-lesson-facts">{children}</small>
       </span>
       <span className="studio-row-action">{action && <span>{action}</span>}<ChevronRight size={16} aria-hidden /></span>
     </button>

@@ -126,7 +126,8 @@ export function DashboardPage({
             color={lesson.instructorColor ?? fallbackInstructorColor(lesson.instructorId)}
             action={admin ? "예약자 보기" : "상세 보기"}
             onClick={() => onNavigate(admin ? "admin-lesson-detail" : "timetable", lesson.id)}>
-            예약 {lesson.reservedCount ?? roster.length}/{lesson.capacity}명　출결 {recorded}/{roster.length}명
+            <span>예약 {lesson.reservedCount ?? roster.length}/{lesson.capacity}명</span>
+            <span>출결 {recorded}/{roster.length}명</span>
           </StudioLessonRow>
         );
       })}

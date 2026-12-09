@@ -1169,10 +1169,10 @@
   .notification-inbox-table, .notification-inbox-table tbody { display: block; min-width: 0; }
   .notification-inbox-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .notification-inbox-table tbody tr {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-control) var(--space-detail);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: var(--space-control);
     padding: var(--space-detail) var(--space-panel);
     height: auto;
     border-bottom: 1px solid var(--table-divider);
@@ -1188,10 +1188,8 @@
     color: var(--muted-foreground);
   }
   .notification-inbox-table tbody td:first-child {
-    flex-basis: 100%;
     min-width: 0;
     font-size: var(--font-size-body);
     color: var(--foreground);
   }
-  .notification-inbox-table tbody td:last-child { margin-inline-start: auto; }
 }
