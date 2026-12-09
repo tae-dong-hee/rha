@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/Dialog";
 import { Pagination, PAGE_SIZE } from "@/components/ui/Pagination";
 import { LessonReservationSummary } from "@/components/ui/ReservationSummary";
-import { StatusBadge } from "@/components/ui/StatusBadge";
+import { ReservationStatusBadge, StatusBadge } from "@/components/ui/StatusBadge";
 import {
   Table,
   TableBody,
@@ -165,10 +165,7 @@ export function InstructorLessonRoster({
                             </TableCell>
                             <TableCell>{reservation.pass.passProduct.name}</TableCell>
                             <TableCell>
-                              <StatusBadge
-                                domain="reservation"
-                                status={reservation.status}
-                              />
+                              <ReservationStatusBadge reservation={reservation} />
                             </TableCell>
                             <TableCell>
                               <Button
@@ -285,10 +282,7 @@ export function InstructorLessonRoster({
               ["이용권 횟수", <ReservationPassCount reservationId={detail.id} />],
               [
                 "예약·출결 상태",
-                <StatusBadge
-                  domain="reservation"
-                  status={detail.status}
-                />,
+                <ReservationStatusBadge reservation={detail} />,
               ],
             ]}
           />

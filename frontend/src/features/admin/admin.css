@@ -302,14 +302,13 @@
   }
   .admin-notification-summary p,
   .admin-notification-message {
-    display: -webkit-box;
-    overflow: hidden;
+    display: block;
+    white-space: normal;
+    overflow-wrap: anywhere;
     margin: var(--space-control) 0 0;
     color: var(--muted-foreground);
     font-size: var(--font-size-caption);
     line-height: 1.5;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
   }
   .admin-notification-indicator {
     flex: 0 0 var(--space-control);
@@ -1155,4 +1154,35 @@
 .member-directory-results > .admin-form[data-variant="filter"] {
   width: min(100%, var(--admin-filter-search-width));
   margin-inline-start: auto;
+}
+
+/* Keep the complete message above its category, time and read state on narrow screens. */
+@media (max-width: 767px) {
+  .notification-inbox-table, .notification-inbox-table tbody { display: block; min-width: 0; }
+  .notification-inbox-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .notification-inbox-table tbody tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-control) var(--space-detail);
+    padding: var(--space-detail) var(--space-panel);
+    height: auto;
+    border-bottom: 1px solid var(--table-divider);
+  }
+  .notification-inbox-table tbody tr td {
+    background: transparent;
+    border: 0;
+    padding: 0;
+    white-space: normal;
+    text-align: start;
+    font-size: var(--font-size-caption);
+    color: var(--muted-foreground);
+  }
+  .notification-inbox-table tbody td:first-child {
+    flex-basis: 100%;
+    min-width: 0;
+    font-size: var(--font-size-body);
+    color: var(--foreground);
+  }
+  .notification-inbox-table tbody td:last-child { margin-inline-start: auto; }
 }

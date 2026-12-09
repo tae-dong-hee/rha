@@ -130,6 +130,7 @@ export function NotificationsPage({ role, onNavigate }: { role: UserRole; onNavi
       </div>
       <QueryState query={query}>
         <DataTable
+          tableClassName="notification-inbox-table"
           rows={currentRows}
           empty={
             typeFilter !== "ALL"
