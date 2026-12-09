@@ -145,11 +145,11 @@ test("동시 수업의 강사와 예약 회원이 잘리지 않고 상세 명단
   await expect(page.getByRole("button", { name: /계정 메뉴/ })).toBeVisible();
   const menu = page.getByRole("button", { name: /수업 조회/ });
   if (!(await menu.isVisible()))
-    await page.getByRole("button", { name: "메뉴 열기" }).tap();
-  await menu.tap();
+    await page.getByRole("button", { name: "메뉴 열기" }).click();
+  await menu.click();
   const week = page.getByRole("region", { name: "관리자 주간 시간표" });
   const showRoster = page.getByRole("button", { name: "예약 명단 보기" });
-  await showRoster.tap();
+  await showRoster.click();
   const rows = week.locator(".admin-schedule-row");
   await expect(rows).toHaveCount(classes.length);
   await page.evaluate(() => document.fonts.ready);
@@ -158,7 +158,7 @@ test("동시 수업의 강사와 예약 회원이 잘리지 않고 상세 명단
   );
   const colors = new Set<string>();
   for (const lesson of classes) {
-    if (!(await week.isVisible())) await showRoster.tap();
+    if (!(await week.isVisible())) await showRoster.click();
     const row = rows.filter({ hasText: lesson.title });
     await expect(row.locator(".admin-class-time b")).toHaveText("10:00");
     await expect(row.locator(".admin-class-teacher")).toHaveText(
@@ -173,9 +173,9 @@ test("동시 수업의 강사와 예약 회원이 잘리지 않고 상세 명단
         .locator(".admin-class-teacher i")
         .evaluate((dot) => getComputedStyle(dot).backgroundColor),
     );
-    await row.tap();
+    await row.click();
     await expect(row).toHaveAttribute("aria-pressed", "true");
-    await week.getByRole("button", { name: "수업 상세 보기" }).tap();
+    await week.getByRole("button", { name: "수업 상세 보기" }).click();
     await expect(
       page.getByRole("heading", { name: lesson.title, exact: true }).first(),
     ).toBeVisible();
@@ -189,7 +189,7 @@ test("동시 수업의 강사와 예약 회원이 잘리지 않고 상세 명단
         roster.getByText(other.members[0], { exact: true }),
       ).toHaveCount(0);
     }
-    await page.getByRole("button", { name: "목록으로", exact: true }).tap();
+    await page.getByRole("button", { name: "목록으로", exact: true }).click();
   }
   expect(colors.size).toBe(classes.length);
 });

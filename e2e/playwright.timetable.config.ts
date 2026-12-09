@@ -22,7 +22,21 @@ export default defineConfig({
     timezoneId: "Asia/Seoul",
     serviceWorkers: "block",
   },
-  projects: models
-    .flatMap((model) => [model, model + " landscape"])
-    .map((name) => ({ name, use: devices[name] })),
+  projects: [
+    ...models
+      .flatMap((model) => [model, model + " landscape"])
+      .map((name) => ({ name, use: devices[name] })),
+    ...[
+      [320, 568],
+      [767, 800],
+      [768, 800],
+      [1024, 768],
+      [1366, 768],
+      [1920, 1080],
+      [3440, 1440],
+    ].map(([width, height]) => ({
+      name: `width-${width}`,
+      use: { ...devices["Desktop Chrome"], viewport: { width, height } },
+    })),
+  ],
 });
