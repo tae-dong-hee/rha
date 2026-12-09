@@ -42,3 +42,16 @@ dependencies {
 tasks.named('test') {
     useJUnitPlatform()
 }
+
+tasks.register('runtimeInventory') {
+    doLast {
+        def artifacts = configurations.runtimeClasspath.resolvedConfiguration.resolvedArtifacts
+        def coordinates = artifacts.collect { it.moduleVersion.id.toString() }
+        // Spring Boot also packages a launcher and jarmode tools into the executable JAR.
+        def boot = org.springframework.boot.gradle.plugin.SpringBootPlugin.class.package.implementationVersion
+        coordinates += ['spring-boot-loader', 'spring-boot-jarmode-tools'].collect { "org.springframework.boot:${it}:${boot}" }
+        def output = layout.buildDirectory.file('runtime-inventory.txt').get().asFile
+        output.parentFile.mkdirs()
+        output.text = coordinates.unique().sort().join('\n') + '\n'
+    }
+}
