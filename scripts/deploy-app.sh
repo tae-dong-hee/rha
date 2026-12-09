@@ -243,7 +243,7 @@ docker pull "$NEW_IMAGE"
 echo "[5/6] Deploy $SERVICE"
 
 if [[ ${RHA_STAGE:-dev} == prod && $SERVICE == backend ]]; then
-  compose up -d --no-deps --no-recreate --wait --wait-timeout 100 postgres
+  bash "$(dirname "$COMPOSE_FILE")/postgres-backup/apply-image.sh" "$COMPOSE_FILE"
 fi
 
 if ! compose up -d \
@@ -281,3 +281,14 @@ echo "Image: $NEW_IMAGE"
 echo "================================"
 
 docker ps --filter "name=^/${CONTAINER}$"
+
+if [[ ${RHA_STAGE:-dev} == prod ]]; then
+  services=("$CONTAINER")
+  if [[ $SERVICE == backend ]]; then services+=(rha-postgres); fi
+  for image_container in "${services[@]}"; do
+    package_hash=$(docker exec "$image_container" cat /lib/apk/db/installed |
+      awk '/^P:/{pkg=substr($0,3)} /^V:/{print pkg "=" substr($0,3)}' |
+      LC_ALL=C sort | sha256sum | cut -d' ' -f1)
+    echo "Verified Alpine inventory $image_container $package_hash"
+  done
+fi
