@@ -49,6 +49,7 @@ services:
       MAIL_HOST: ${MAIL_HOST:?Required}
       MAIL_USERNAME: ${MAIL_USERNAME:?Required}
       MAIL_PASSWORD: ${MAIL_PASSWORD:?Required}
+      RHA_MAIL_PUBLIC_URL: ${RHA_MAIL_PUBLIC_URL:?Required}
       MAIL_FROM: ${MAIL_FROM:?Required}
       TZ: UTC
 
