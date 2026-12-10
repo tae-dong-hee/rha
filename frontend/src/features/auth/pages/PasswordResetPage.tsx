@@ -38,7 +38,7 @@ export function PasswordResetRequestPage({
         <>
           <Alert>
             <AlertDescription>
-              가입된 이메일이라면 비밀번호 재설정 안내가 전달됩니다. 메일이 보이지 않으면 스팸함도
+              가입된 이메일로 보낸 메일에서 비밀번호 재설정 버튼을 눌러 주세요. 메일이 보이지 않으면 스팸함도
               확인해 주세요.
             </AlertDescription>
           </Alert>
@@ -141,7 +141,9 @@ export function NewPasswordPage({
       description={
         complete
           ? "새 비밀번호로 다시 로그인해 주세요."
-          : "메일로 받은 토큰과 새 비밀번호를 입력해 주세요."
+          : token
+            ? "새 비밀번호를 입력해 주세요."
+            : "메일로 받은 토큰과 새 비밀번호를 입력해 주세요."
       }
     >
       {complete ? (
@@ -180,15 +182,17 @@ export function NewPasswordPage({
             })}
           >
             <FieldGroup className="auth-fields">
-              <AuthField
-                label="재설정 토큰"
-                id="reset-token"
-                autoComplete="off"
-                autoCapitalize="none"
-                spellCheck={false}
-                error={errors.token?.message}
-                {...register("token", { required: "안내받은 재설정 토큰을 입력해 주세요.", setValueAs: (value: string) => value.trim() })}
-              />
+              {!token && (
+                <AuthField
+                  label="재설정 토큰"
+                  id="reset-token"
+                  autoComplete="off"
+                  autoCapitalize="none"
+                  spellCheck={false}
+                  error={errors.token?.message}
+                  {...register("token", { required: "안내받은 재설정 토큰을 입력해 주세요.", setValueAs: (value: string) => value.trim() })}
+                />
+              )}
               <AuthField
                 label="새 비밀번호"
                 id="new-password"
