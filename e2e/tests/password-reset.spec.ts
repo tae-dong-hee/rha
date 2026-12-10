@@ -34,3 +34,31 @@ test("로그인 오류는 테두리 없이 표시되고 이미 받은 토큰으�
   await page.getByRole("button", { name: "받은 토큰으로 재설정" }).click();
   await expect(page.getByLabel("재설정 토큰")).toBeEditable();
 });
+
+test("메일 링크는 로그인 복구보다 먼저 열리고 새 비밀번호 제출 때만 토큰을 사용한다", async ({ page }) => {
+  let refreshCount = 0;
+  let resetCount = 0;
+  await page.route("**/v1/auth/refresh", (route) => {
+    refreshCount++;
+    return route.fulfill({ status: 401 });
+  });
+  await page.route("**/v1/auth/password-resets", (route) => {
+    resetCount++;
+    expect(route.request().postDataJSON()).toEqual({ token: "prt_example", newPassword: "SamplePass123!" });
+    return route.fulfill({ status: 204 });
+  });
+
+  await page.goto("/password-reset#token=prt_example");
+  await expect(page.getByRole("heading", { name: "새 비밀번호 설정" })).toBeVisible();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.getByLabel("재설정 토큰")).toHaveCount(0);
+  expect(refreshCount).toBe(0);
+  expect(resetCount).toBe(0);
+  await page.getByLabel("새 비밀번호", { exact: true }).fill("SamplePass123!");
+  await page.getByLabel("새 비밀번호 확인").fill("SamplePass123!");
+  await page.getByRole("button", { name: "비밀번호 변경", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "비밀번호 변경 완료" })).toBeVisible();
+  expect(resetCount).toBe(1);
+  await page.getByRole("button", { name: "로그인으로 돌아가기" }).click();
+  await expect(page.getByRole("heading", { name: "로그인", exact: true })).toBeVisible();
+});
