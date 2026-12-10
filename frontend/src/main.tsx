@@ -9,6 +9,11 @@ const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: false, refetchOnWindowFocus: false } },
 });
 async function start() {
+  let emailToken = "";
+  if (window.location.pathname === "/password-reset") {
+    emailToken = new URLSearchParams(window.location.hash.slice(1)).get("token") ?? "";
+    window.history.replaceState(null, "", "/");
+  }
   if (mocksEnabled) {
     const { worker } = await import("./mocks/browser");
     await worker.start({ quiet: true, onUnhandledFrame: "bypass" });
@@ -28,7 +33,7 @@ async function start() {
   createRoot(document.getElementById("root")!).render(
     <StrictMode>
       <QueryClientProvider client={queryClient}>
-        <App />
+        <App initialEmailToken={emailToken} />
       </QueryClientProvider>
     </StrictMode>,
   );

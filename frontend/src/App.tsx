@@ -26,7 +26,8 @@ import { authPreview, type PreviewMember, type VerifiedEmail } from "@/features/
 import type { HomeView } from "@/features/dashboard/viewState";
 
 type Screen = "login" | "verify" | "signup" | "reset-request" | "new-password";
-export function App() {
+export function App({ initialEmailToken = "" }: { initialEmailToken?: string }) {
+  const [emailToken, setEmailToken] = useState(initialEmailToken);
   const queryClient = useQueryClient();
   const [verified, setVerified] = useState<VerifiedEmail | null>(null);
   const [resetToken, setResetToken] = useState("");
@@ -34,7 +35,7 @@ export function App() {
   const [member, setMember] = useState<PreviewMember | null>(null);
   const [homeView, setHomeView] = useState<HomeView>("normal");
   const [logoutOpen, setLogoutOpen] = useState(false);
-  const [restoring, setRestoring] = useState(!mocksEnabled);
+  const [restoring, setRestoring] = useState(!mocksEnabled && !initialEmailToken);
   const { route: screen, navigate: setScreen } = useScreenHistory<Screen>(
     "login",
     !member && !restoring,
@@ -58,7 +59,7 @@ export function App() {
     [refresh.mutateAsync, queryClient],
   );
   useEffect(() => {
-    if (mocksEnabled) return;
+    if (mocksEnabled || initialEmailToken) return;
     let active = true;
     restoreRequest.current ??= renewSession().then(
       async () => (await profile.refetch({ throwOnError: true })).data,
@@ -78,7 +79,7 @@ export function App() {
     return () => {
       active = false;
     };
-  }, [profile.refetch]);
+  }, [initialEmailToken, profile.refetch]);
   const logoutOpener = useRef<HTMLElement | null>(null);
   const requestLogout = (trigger?: HTMLElement) => {
     logoutOpener.current = trigger ?? (document.activeElement as HTMLElement | null);
@@ -172,12 +173,18 @@ export function App() {
         }}
       />
     );
-  } else if (screen === "new-password") {
+  } else if (emailToken || screen === "new-password") {
     page = (
       <NewPasswordPage
-        token={resetToken}
-        onLogin={loginScreen}
-        onRequest={() => navigate("reset-request")}
+        token={emailToken || resetToken}
+        onLogin={() => {
+          setEmailToken("");
+          loginScreen();
+        }}
+        onRequest={() => {
+          setEmailToken("");
+          navigate("reset-request");
+        }}
       />
     );
   } else {

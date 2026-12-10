@@ -1,11 +1,13 @@
 # Shared by the runner and instance. Source before reading secrets or calling SSM.
 case "${RHA_STAGE:-dev}" in
   dev)
+    export RHA_MAIL_PUBLIC_URL=https://15.164.24.35
     ACCOUNT=592193418739
     REPOSITORY=r.ha_dev
     INSTANCE=i-0d4ab82e506bfbac9
     ;;
   prod)
+    export RHA_MAIL_PUBLIC_URL=https://3.36.22.178
     ACCOUNT=710911221548
     REPOSITORY=r.ha_prod
     INSTANCE=i-0f7d70096621fa386
