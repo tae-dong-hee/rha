@@ -7,6 +7,9 @@ test("메일 발송 요청 후 토큰을 직접 입력해 비밀번호를 바꿀
   await page.getByRole("link", { name: "비밀번호를 잊으셨나요?" }).click();
   await page.getByLabel("이메일").fill("qa@example.invalid");
   await page.getByRole("button", { name: "재설정 안내 요청", exact: true }).click();
+  const instructions = page.getByRole("status").filter({ hasText: "스팸함" });
+  await expect(instructions.locator("p")).toHaveCount(2);
+  await expect(instructions).toHaveCSS("border-width", "0px");
   await page.getByRole("button", { name: "비밀번호 재설정 진행" }).click();
   await expect(page.getByRole("heading", { name: "새 비밀번호 설정" })).toBeVisible();
   await page.getByLabel("재설정 토큰").fill("  example-only-token  ");
@@ -16,6 +19,8 @@ test("메일 발송 요청 후 토큰을 직접 입력해 비밀번호를 바꿀
   await page.getByRole("button", { name: "비밀번호 변경", exact: true }).click();
   expect((await submitted).postDataJSON()).toEqual({ token: "example-only-token", newPassword: "SamplePass123!" });
   await expect(page.getByRole("heading", { name: "비밀번호 변경 완료" })).toBeVisible();
+  await expect(page.locator("main").getByRole("alert")).toHaveCount(0);
+  await expect(page.getByText("새 비밀번호로 로그인해 주세요.", { exact: true })).toBeVisible();
 });
 
 test("로그인 오류는 테두리 없이 표시되고 이미 받은 토큰으로 진행할 수 있다", async ({ page }) => {
