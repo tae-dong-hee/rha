@@ -3,7 +3,6 @@ import { mocksEnabled } from "@/api/runtime";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
-import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { FieldGroup } from "@/components/ui/field";
 import { AuthField, AuthLayout } from "../components/AuthLayout";
@@ -35,21 +34,21 @@ export function EmailVerificationPage({
     } else await request.mutateAsync({ data: { email } });
     setSentEmail(email);
     resetField("code");
-    toast.success("인증 코드를 요청했습니다.");
+    if (sentEmail) toast.success("인증 코드를 다시 요청했습니다.");
   };
   return (
     <AuthLayout
       title="이메일 인증"
-      description="회원가입을 위해 이메일을 먼저 확인해 주세요."
+      description={sentEmail ? "인증 메일을 확인해 주세요." : "가입할 이메일을 입력해 주세요."}
       preview={
         demoCode && (
           <p className="auth-demo-code">
-            인증 코드: <strong>{demoCode}</strong> · 유효 시간 5분
+            인증 코드: <strong>{demoCode}</strong>, 유효 시간 5분
           </p>
         )
       }
     >
-      <p className="auth-step">회원가입 1 / 2 · 이메일 확인</p>
+      <p className="auth-step">회원가입 1 / 2</p>
       <form
         noValidate
         onSubmit={handleSubmit(async ({ email, code }) => {
@@ -83,33 +82,24 @@ export function EmailVerificationPage({
             {...register("email", emailRule)}
           />
           {sentEmail && (
-            <>
-              <Alert>
-                <AlertDescription>{sentEmail}의 인증 코드를 입력해 주세요.</AlertDescription>
-              </Alert>
-              <AuthField
-                label="인증 코드"
-                id="verify-code"
-                inputMode="numeric"
-                autoComplete="one-time-code"
-                maxLength={6}
-                placeholder="6자리 숫자"
-                error={errors.code?.message}
-                {...register("code", {
-                  required: "인증 코드를 입력해 주세요.",
-                  pattern: { value: /^\d{6}$/, message: "6자리 숫자를 입력해 주세요." },
-                })}
-              />
-            </>
+            <AuthField
+              label="인증 코드"
+              id="verify-code"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              maxLength={6}
+              placeholder="6자리 숫자"
+              description="메일로 받은 숫자 6자리를 입력하세요."
+              error={errors.code?.message}
+              {...register("code", {
+                required: "인증 코드를 입력해 주세요.",
+                pattern: { value: /^\d{6}$/, message: "6자리 숫자를 입력해 주세요." },
+              })}
+            />
           )}
         </FieldGroup>
         {error && (
-          <Alert
-            variant="destructive"
-            className="auth-notice"
-          >
-            <AlertDescription>{error}</AlertDescription>
-          </Alert>
+          <p role="alert" className="auth-notice text-destructive">{error}</p>
         )}
         <Button
           type="submit"
