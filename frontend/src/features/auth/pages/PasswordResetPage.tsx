@@ -2,8 +2,6 @@ import * as api from "@/api/generated/api";
 import { mocksEnabled } from "@/api/runtime";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { toast } from "sonner";
-import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { FieldGroup } from "@/components/ui/field";
 import { AuthField, AuthLayout } from "../components/AuthLayout";
@@ -29,21 +27,18 @@ export function PasswordResetRequestPage({
     <AuthLayout
       title={requested ? "재설정 안내 요청 완료" : "비밀번호 재설정"}
       description={
-        requested
-          ? "이메일의 안내를 따라 비밀번호를 다시 설정하세요."
-          : "가입한 이메일로 재설정 안내를 요청해 주세요."
+        requested ? (
+          <div className="auth-reset-copy" role="status">
+            <p>메일에서 ‘비밀번호 재설정’을 눌러 주세요.</p>
+            <p>메일이 없으면 스팸함도 확인해 주세요.</p>
+          </div>
+        ) : "가입한 이메일로 재설정 안내를 요청해 주세요."
       }
     >
       {requested ? (
         <>
-          <Alert>
-            <AlertDescription>
-              가입된 이메일로 보낸 메일에서 비밀번호 재설정 버튼을 눌러 주세요. 메일이 보이지 않으면 스팸함도
-              확인해 주세요.
-            </AlertDescription>
-          </Alert>
           <Button
-            className="auth-submit"
+            className="auth-submit auth-reset-action"
             onClick={() => onReset(token)}
           >
             비밀번호 재설정 진행
@@ -70,7 +65,6 @@ export function PasswordResetRequestPage({
                 setToken(authPreview.requestReset(email.trim()));
               } else await request.mutateAsync({ data: { email: email.trim() } });
               setRequested(true);
-              toast.success("재설정 안내 요청을 접수했습니다.");
             } catch (error) {
               setError(errorMessage(error));
             }
@@ -86,9 +80,7 @@ export function PasswordResetRequestPage({
             {...register("email", emailRule)}
           />
           {error && (
-            <Alert variant="destructive">
-              <AlertDescription>{error}</AlertDescription>
-            </Alert>
+            <p role="alert" className="auth-notice auth-reset-copy text-destructive">{error}</p>
           )}
           <Button
             className="auth-submit"
@@ -96,9 +88,6 @@ export function PasswordResetRequestPage({
             disabled={isSubmitting}
           >
             {isSubmitting ? "요청 중…" : "재설정 안내 요청"}
-          </Button>
-          <Button type="button" variant="outline" className="auth-preview-button" onClick={() => onReset("")}>
-            받은 토큰으로 재설정
           </Button>
           <p className="auth-signup">
             <a
@@ -140,26 +129,16 @@ export function NewPasswordPage({
       title={complete ? "비밀번호 변경 완료" : "새 비밀번호 설정"}
       description={
         complete
-          ? "새 비밀번호로 다시 로그인해 주세요."
+          ? <p className="auth-reset-copy" role="status">새 비밀번호로 로그인해 주세요.</p>
           : token
             ? "새 비밀번호를 입력해 주세요."
             : "메일로 받은 토큰과 새 비밀번호를 입력해 주세요."
       }
     >
       {complete ? (
-        <>
-          <Alert>
-            <AlertDescription>
-              비밀번호를 변경했습니다. 이전 비밀번호로는 로그인할 수 없습니다.
-            </AlertDescription>
-          </Alert>
-          <Button
-            className="auth-submit"
-            onClick={onLogin}
-          >
-            로그인으로 돌아가기
-          </Button>
-        </>
+        <Button className="auth-submit auth-reset-action" onClick={onLogin}>
+          로그인으로 돌아가기
+        </Button>
       ) : (
         <>
           <form
@@ -175,7 +154,6 @@ export function NewPasswordPage({
                     data: { token: enteredToken.trim(), newPassword: password },
                   });
                 setComplete(true);
-                toast.success("비밀번호가 변경되었습니다.");
               } catch (error) {
                 setError(errorMessage(error));
               }
@@ -218,12 +196,7 @@ export function NewPasswordPage({
               />
             </FieldGroup>
             {error && (
-              <Alert
-                variant="destructive"
-                className="auth-notice"
-              >
-                <AlertDescription>{error}</AlertDescription>
-              </Alert>
+              <p role="alert" className="auth-notice auth-reset-copy text-destructive">{error}</p>
             )}
             <Button
               type="submit"

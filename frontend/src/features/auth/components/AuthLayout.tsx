@@ -13,7 +13,7 @@ export function AuthLayout({
   variant = "default",
 }: {
   title: string;
-  description: string;
+  description: ReactNode;
   children: ReactNode;
   preview?: ReactNode;
   variant?: "default" | "login";

@@ -94,6 +94,18 @@
     margin-top: var(--auth-field-gap);
     font-weight: 600;
   }
+  .auth-reset-copy {
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+    line-height: 1.6;
+  }
+  .auth-reset-copy p + p {
+    margin-top: var(--auth-text-gap);
+  }
+  .auth-submit.auth-reset-action {
+    margin-top: 0;
+  }
   .auth-submit:hover {
     background: var(--primary-hover);
   }
