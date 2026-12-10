@@ -52,8 +52,7 @@ class SmtpMailer implements EmailVerificationMailer, PasswordResetMailer {
 
     @Override
     public void sendResetToken(String email, String token) {
-        String link = UriComponentsBuilder.fromUriString(publicUrl).pathSegment("password-reset")
-                .fragment("token={token}").encode().buildAndExpand(token).toUriString();
+        String link = passwordSetupLink(token);
         String instructions = "%d분 안에 새 비밀번호를 설정해 주세요.".formatted(resetTokenTtl.toMinutes());
         String footer = "본인이 요청하지 않았다면 이 메일을 무시해 주세요.";
         mailSender.send(message -> {
@@ -80,11 +79,16 @@ class SmtpMailer implements EmailVerificationMailer, PasswordResetMailer {
         send(email, "[R.HA] 계정 등록 안내", """
                 R.HA 관리자가 계정을 등록했습니다.
 
-                비밀번호 설정 토큰: %s
+                아래 링크를 열어 %d분 안에 비밀번호를 설정해 주세요.
+                %s
 
-                로그인 화면의 비밀번호 재설정에서 %d분 안에 위 토큰을 입력해 비밀번호를 설정해 주세요.
-                시간이 지났다면 같은 화면에서 이메일을 입력해 새 토큰을 받을 수 있습니다.
-                """.formatted(token, resetTokenTtl.toMinutes()));
+                시간이 지났다면 로그인 화면에서 새 재설정 메일을 요청해 주세요.
+                """.formatted(resetTokenTtl.toMinutes(), passwordSetupLink(token)));
+    }
+
+    private String passwordSetupLink(String token) {
+        return UriComponentsBuilder.fromUriString(publicUrl).pathSegment("password-reset")
+                .fragment("token={token}").encode().buildAndExpand(token).toUriString();
     }
 
     private void send(String to, String subject, String text) {

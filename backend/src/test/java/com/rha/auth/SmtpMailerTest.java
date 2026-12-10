@@ -51,11 +51,11 @@ class SmtpMailerTest {
     }
 
     @Test
-    void 초대_토큰을_본문에_담는다() {
+    void 초대_메일에서_첫_비밀번호를_바로_설정할_수_있다() {
         mailer.sendInvitationToken("instructor@example.com", "prt_invite");
         SimpleMailMessage message = sentMessage();
         assertThat(message.getTo()).containsExactly("instructor@example.com");
-        assertThat(message.getText()).contains("prt_invite");
+        assertThat(message.getText()).contains("https://studio.example/password-reset#token=prt_invite", "30분");
     }
 
     private SimpleMailMessage sentMessage() {
