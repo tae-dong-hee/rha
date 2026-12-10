@@ -89,9 +89,6 @@ export function PasswordResetRequestPage({
           >
             {isSubmitting ? "요청 중…" : "재설정 안내 요청"}
           </Button>
-          <Button type="button" variant="outline" className="auth-preview-button" onClick={() => onReset("")}>
-            받은 토큰으로 재설정
-          </Button>
           <p className="auth-signup">
             <a
               href="#login"
