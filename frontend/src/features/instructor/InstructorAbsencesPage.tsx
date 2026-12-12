@@ -244,7 +244,7 @@ export function InstructorAbsencesPage({ user, data, state, onCreate, onWithdraw
               <p className="menu-note">반려 사유: {selectedDetail.rejectionReason}</p>
             )}
             {detail.status === "APPROVED" && (
-              <p className="menu-note">승인된 부재의 변경·취소는 관리자에게 문의해 주세요.</p>
+              <p className="menu-note">승인된 부재의 변경이나 취소는 관리자에게 문의해 주세요.</p>
             )}
           </div>
         </Dialog>

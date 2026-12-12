@@ -1,3 +1,4 @@
+import { PassBalance } from "./PassBalance";
 import { useGetReservation } from "@/api/generated/api";
 import { Button } from "@/components/ui/button";
 
@@ -18,11 +19,9 @@ export function ReservationPassCount({ reservationId }: { reservationId: number 
   }
   if (pass?.remainingCount == null || pass.totalCount == null) return <>횟수 정보 없음</>;
   return (
-    <span>
-      총 {pass.totalCount}회 중{" "}
-      <strong className={pass.remainingCount <= 3 ? "text-destructive" : undefined}>
-        {pass.remainingCount}회 남음
-      </strong>
-    </span>
+    <PassBalance
+      remaining={pass.remainingCount}
+      total={pass.totalCount}
+    />
   );
 }

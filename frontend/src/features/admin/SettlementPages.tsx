@@ -145,8 +145,8 @@ export function SettlementsPage({
   );
   return embedded ? <div className="menu-stack">{content}</div> : (
     <AdminPage
-      title={instructorId ? `${instructorName ?? "강사"} · 정산 내역` : "정산 내역"}
-      description="수업별 수당을 계산하고 검토·확정·외부 지급 사실을 기록합니다."
+      title={instructorId ? `${instructorName ?? "강사"} 정산 내역` : "정산 내역"}
+      description="수업별 수당을 검토하고 확정한 후 외부 지급 내역을 기록합니다."
     >
       {content}
     </AdminPage>
@@ -244,7 +244,7 @@ export function SettlementDetail({ id, onNavigate }: { id: number; onNavigate: N
   const s = query.data;
   return (
     <AdminPage
-      title={s ? `${s.instructor.name} · 정산 상세` : "정산 상세"}
+      title={s ? `${s.instructor.name} 정산 상세` : "정산 상세"}
       description="계산 당시 단가와 수업별 출결을 기준으로 산출한 내역입니다."
       action={
         <Button
@@ -347,7 +347,7 @@ export function SettlementDetail({ id, onNavigate }: { id: number; onNavigate: N
                           })
                         }
                       >
-                        폐기·재계산
+                        폐기 후 재계산
                       </Button>
                     )}
                   </div>
@@ -399,7 +399,7 @@ export function SettlementDetail({ id, onNavigate }: { id: number; onNavigate: N
                     { label: "금액", money: true, render: (i) => money(i.amount) },
                     {
                       label: "정산 여부",
-                      render: (i) => (i.settled ? "정산" : "예약 없음 · 미정산"),
+                      render: (i) => (i.settled ? "정산" : "예약이 없어 미정산"),
                     },
                   ]}
                 />

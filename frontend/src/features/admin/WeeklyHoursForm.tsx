@@ -169,7 +169,7 @@ export function WeeklyHoursForm({
                 <p>요일을 선택해 시간을 설정하세요. 선택하지 않은 날은 정기 휴무입니다.</p>
               </div>
               <span aria-live="polite">
-                {selected}일 영업 · {days.length - selected}일 휴무
+                {selected}일 영업 {days.length - selected}일 휴무
               </span>
             </div>
           ) : (

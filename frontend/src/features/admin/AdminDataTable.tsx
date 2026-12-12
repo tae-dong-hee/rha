@@ -127,6 +127,7 @@ export function DataTable<T extends { id: number }>({
                 {columns.map((c) => (
                   <TableCell
                     key={c.label}
+                    data-label={c.label}
                     className={c.money ? "admin-money" : undefined}
                   >
                     {c.render(row)}

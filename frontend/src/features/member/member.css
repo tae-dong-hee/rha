@@ -149,7 +149,9 @@
   }
   .menu-pass-list {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    /* At most two passes per row, with room for both chart and dates. */
+    --pass-column: max(var(--pass-card-min-width), (100% - var(--menu-gap)) / 2);
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--pass-column)), 1fr));
     gap: var(--menu-gap);
   }
   .menu-pass-list .menu-panel-pass > [data-slot="card-content"] {

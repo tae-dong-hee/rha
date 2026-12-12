@@ -1,3 +1,4 @@
+import { isLowBalance } from "@/components/ui/PassBalance";
 import { CalendarCheck, ChartPie, ChevronRight, History, Ticket, type LucideIcon } from "lucide-react";
 import { HomeMetric, StudioHomeHeading } from "./StudioHome";
 import { useState, type ReactNode } from "react";
@@ -88,7 +89,7 @@ export function MemberHomePage({
   );
   const now = Date.parse(currentTime());
   const publicLessons = empty ? [] : upcomingLessons(lessonsQuery.data?.content ?? [], now);
-  const metrics: { icon: LucideIcon; label: string; value: string; target: Screen }[] = [
+  const metrics: { icon: LucideIcon; label: string; value: string; low?: boolean; target: Screen }[] = [
     {
       icon: CalendarCheck,
       label: "예약 완료",
@@ -104,6 +105,7 @@ export function MemberHomePage({
     {
       icon: ChartPie,
       label: "이용권 잔여 횟수",
+      low: pass && isLowBalance(pass.remainingCount),
       value: passQuery.data ? `${pass?.remainingCount ?? 0}회` : "—",
       target: "passes",
     },
@@ -131,6 +133,7 @@ export function MemberHomePage({
             icon={item.icon}
             label={item.label}
             value={item.value}
+            low={item.low}
             onClick={() => onNavigate(item.target)}
           />
         ))}

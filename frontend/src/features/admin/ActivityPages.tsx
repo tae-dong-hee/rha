@@ -327,7 +327,7 @@ export function ActivityPage({ onNavigate }: { onNavigate: Navigate }) {
   return (
     <AdminPage
       title="활동 이력"
-      description="운영 변경 내역과 변경 전후 값을 확인합니다. 기록은 수정·삭제할 수 없습니다."
+      description="운영 변경 내역과 변경 전후 값을 확인합니다. 기록은 수정하거나 삭제할 수 없습니다."
     >
       <ActivityList onNavigate={onNavigate} />
     </AdminPage>

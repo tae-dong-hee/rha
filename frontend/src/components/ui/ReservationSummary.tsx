@@ -15,7 +15,7 @@ export function ReservationSummary({
     <div className="reservation-summary">
       <div
         className="reservation-summary-counts"
-        aria-label="수업 예약·출결 인원"
+        aria-label="수업 예약 및 출결 인원"
       >
         <span>
           예약 <strong>{reserved}명</strong>

@@ -34,7 +34,7 @@ export function SettingsPage({ onNavigate }: { onNavigate: Navigate }) {
   return (
     <AdminPage
       title="스튜디오 설정"
-      description="예약 규칙과 운영시간을 설정하고, 상품·수업 유형·공간을 관리합니다."
+      description="예약 규칙과 운영시간을 설정하고 상품, 수업 유형과 공간을 관리합니다."
     >
       <section
         className="admin-setting-section"
@@ -51,7 +51,7 @@ export function SettingsPage({ onNavigate }: { onNavigate: Navigate }) {
         aria-labelledby="hours-settings-heading"
       >
         <header>
-          <h2 id="hours-settings-heading">영업시간·정기 휴무</h2>
+          <h2 id="hours-settings-heading">영업시간과 정기 휴무</h2>
           <p>요일별 운영시간을 서울 시각으로 설정합니다. 기존 수업은 자동으로 변경되지 않습니다.</p>
         </header>
         <BusinessHoursSettings />
@@ -61,7 +61,7 @@ export function SettingsPage({ onNavigate }: { onNavigate: Navigate }) {
         aria-labelledby="catalog-settings-heading"
       >
         <header>
-          <h2 id="catalog-settings-heading">상품·수업·공간</h2>
+          <h2 id="catalog-settings-heading">상품, 수업, 공간</h2>
           <p>회원에게 발급할 상품과 수업 운영에 사용하는 기준 정보를 관리합니다.</p>
         </header>
         <MenuPanel className="admin-setting-catalog">
@@ -69,19 +69,19 @@ export function SettingsPage({ onNavigate }: { onNavigate: Navigate }) {
             [
               {
                 title: "이용권 상품",
-                description: "가격·총 횟수·유효 기간",
+                description: "가격, 총 횟수, 유효 기간",
                 screen: "admin-products",
                 query: products,
               },
               {
                 title: "수업 유형",
-                description: "수업 이름·기본 정원·활성 상태",
+                description: "수업 이름, 기본 정원, 활성 상태",
                 screen: "admin-types",
                 query: types,
               },
               {
                 title: "룸",
-                description: "공간 이름·수용 인원",
+                description: "공간 이름과 수용 인원",
                 screen: "admin-rooms",
                 query: rooms,
               },
@@ -96,7 +96,7 @@ export function SettingsPage({ onNavigate }: { onNavigate: Navigate }) {
                 <p className="menu-muted">{item.description}</p>
                 <QueryState query={item.query}>
                   <p className="menu-muted">
-                    {item.query.data?.content.map((row) => row.name).join(" · ") ||
+                    {item.query.data?.content.map((row) => row.name).join(", ") ||
                       "등록된 항목이 없습니다"}
                     {(item.query.data?.pageInfo.totalElements ?? 0) > 3 ? " 외" : ""}
                   </p>
@@ -150,7 +150,7 @@ export function ProductsPage({ onNavigate }: { onNavigate: Navigate }) {
       title: p ? "상품 수정" : "상품 등록",
       description: p
         ? "기본적으로 이후 발급분에 적용됩니다. 기존 발급 금액은 유지됩니다."
-        : "발급 시 적용할 기본 가격과 횟수·기간을 입력합니다.",
+        : "발급 시 적용할 기본 가격, 횟수와 기간을 입력합니다.",
       submitLabel: p ? "상품 변경 확인" : "상품 등록",
       fields: [
         ...productFields,
@@ -158,10 +158,10 @@ export function ProductsPage({ onNavigate }: { onNavigate: Navigate }) {
           ? [
               {
                 name: "applyToIssued",
-                label: "기존 발급 이용권에도 횟수·기간 반영",
+                label: "기존 발급 이용권에도 횟수와 기간 반영",
                 type: "checkbox" as const,
                 description:
-                  "사용 중·시작 전 이용권만 대상입니다. 개별 만료일 조정은 덮어쓸 수 있습니다.",
+                  "사용 중이거나 시작 전인 이용권만 대상입니다. 개별 만료일 조정은 덮어쓸 수 있습니다.",
               },
             ]
           : []),
@@ -260,7 +260,7 @@ export function ProductsPage({ onNavigate }: { onNavigate: Navigate }) {
         />
       </QueryState>
       <PendingFeature
-        title="판매 중지·재개"
+        title="판매 중지 및 재개"
         description="판매 상태를 관리하는 운영 기준이 확정되면 제공됩니다. 발급 이력이 있는 상품은 삭제할 수 없습니다."
       />
       {selected && (
@@ -313,7 +313,7 @@ function ProductImpact({
       onClose={onClose}
       action={{
         title: "기존 발급 이용권 변경 확인",
-        description: `사용 중·시작 전 이용권 ${ready ? total : "조회 중"}건의 횟수와 만료일이 변경됩니다. 홀딩 중·만료 이용권과 발급 가격은 유지됩니다.`,
+        description: `사용 중이거나 시작 전인 이용권 ${ready ? total : "조회 중"}건의 횟수와 만료일이 변경됩니다. 홀딩 중이거나 만료된 이용권과 발급 가격은 유지됩니다.`,
         submitLabel: "기존 발급에 반영",
         danger: true,
         content: (
@@ -377,7 +377,7 @@ export function LessonTypesPage({ onNavigate }: { onNavigate: Navigate }) {
                 label: "유형 코드",
                 required: true,
                 pattern: "[A-Z][A-Z0-9_]{1,29}",
-                description: "영문 대문자로 시작하는 대문자·숫자·밑줄 2~30자",
+                description: "영문 대문자로 시작하는 대문자, 숫자, 밑줄 2~30자",
               },
             ]
           : []),
@@ -545,7 +545,7 @@ export function RoomsPage({ onNavigate }: { onNavigate: Navigate }) {
                     variant="ghost"
                     onClick={() => setSelected(r.id)}
                   >
-                    상세·사용 예정 수업
+                    상세 및 사용 예정 수업
                   </Button>
                   <Button
                     variant="outline"
@@ -650,7 +650,7 @@ function RoomDetail({
 export function HoursPage({ onNavigate }: { onNavigate: Navigate }) {
   return (
     <AdminPage
-      title="영업시간·휴무일"
+      title="영업시간과 휴무일"
       description="요일별 영업시간은 서울 시각을 기준으로 설정합니다."
       action={
         <Button
@@ -663,7 +663,7 @@ export function HoursPage({ onNavigate }: { onNavigate: Navigate }) {
     >
       <BusinessHoursSettings />
       <PendingFeature
-        title="날짜별 휴무·이용권 일괄 보상"
+        title="날짜별 휴무 및 이용권 일괄 보상"
         description="휴무 기간별 대상 선정과 중복 보상 기준이 확정되면 제공됩니다. 요일별 정기 휴무는 위에서 설정할 수 있습니다."
       />
     </AdminPage>

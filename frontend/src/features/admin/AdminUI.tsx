@@ -89,7 +89,7 @@ export function PendingFeature({ title, description }: { title: string; descript
   return (
     <MenuPanel>
       <MenuEmpty
-        title={`${title} · 준비 중`}
+        title={`${title} 준비 중`}
         description={description}
       />
     </MenuPanel>

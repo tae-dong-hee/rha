@@ -16,7 +16,7 @@ const lesson = {
   reservedCount: 11,
 };
 
-async function fixture(page: Page, role: Role) {
+async function fixture(page: Page, role: Role, remainingCount = 65) {
   await page.clock.setFixedTime(new Date("2026-12-06T08:00:00+09:00"));
   await page.route("**/v1/**", async (route) => {
     const path = new URL(route.request().url()).pathname.slice(4);
@@ -36,19 +36,34 @@ async function fixture(page: Page, role: Role) {
       passProduct: { id: 1, name: "오전 그룹 기구 필라테스 100회 정기 이용권" },
       instructor: lesson.instructor,
       totalCount: 100,
-      remainingCount: 65,
+      remainingCount,
       status: "ACTIVE",
       startDate: "2026-12-01",
       endDate: "2027-12-01",
     };
+    const passes = remainingCount === 3
+      ? [pass, { ...pass, id: 2, remainingCount: 4 }]
+      : [pass];
     const data: Record<string, unknown> = {
+      "member-directory": {
+        counts: { CURRENT: 6, ENDED: 0, UNKNOWN: 342 },
+        content: [3, 4, 0, null].map((remainingCount, id) => ({
+          id: id + 1, memberId: id + 1, historicalId: null, name, phone: "01000000000",
+          remainingCount, endDate: "2027-12-01", saleCount: 0,
+        })),
+        pageInfo: { page: 1, size: 25, totalElements: 4, totalPages: 1 },
+      },
+      "lessons/32/reservations": {
+        content: [{ id: 10, member: { id: 1, name }, lesson, pass, status: "RESERVED" }],
+        pageInfo: { page: 1, size: 25, totalElements: 1, totalPages: 1 },
+      },
       "members/me/reservations": {
         content: [{ id: 10, lesson, pass, status: "RESERVED" }],
         pageInfo: { page: 1, size: 3, totalElements: 1, totalPages: 1 },
       },
       "members/me/passes": {
-        content: [pass],
-        pageInfo: { page: 1, size: 100, totalElements: 1, totalPages: 1 },
+        content: passes,
+        pageInfo: { page: 1, size: 100, totalElements: passes.length, totalPages: 1 },
       },
       "auth/refresh": { accessToken: "readability-fixture" },
       "members/me": { id: 40, name, role },
@@ -207,3 +222,82 @@ for (const role of ["MEMBER", "INSTRUCTOR", "ADMIN"] as const) {
     },
   );
 }
+
+async function openMenuItem(page: Page, name: RegExp) {
+  const button = page.getByRole("navigation").getByRole("button", { name }).first();
+  if (!(await button.isVisible())) await page.getByRole("button", { name: "메뉴 열기" }).click();
+  await button.click();
+}
+
+async function fitsWidth(targets: Locator) {
+  await expect(targets.first()).toBeVisible();
+  await expect.poll(() => targets.evaluateAll((items) =>
+    items.filter((item) => item.scrollWidth > item.clientWidth + 1)
+      .map((item) => item.className),
+  )).toEqual([]);
+}
+
+test("관리자 회원 상태와 검색, 잔여 횟수를 좁은 화면에서도 확인한다", async ({ page }) => {
+  await fixture(page, "ADMIN");
+  await page.goto("/");
+  await expect(page.locator(".studio-home-heading")).toBeVisible();
+  await openMenuItem(page, /회원 관리/);
+  const toolbar = page.locator(".directory-toolbar");
+  const search = toolbar.getByRole("searchbox");
+  await expect(toolbar.getByRole("tab", { name: /확인 필요.*342/ })).toBeVisible();
+  await fitsWidth(toolbar.locator('[role="tablist"], [role="tab"]'));
+  await fitsWidth(page.locator(".member-directory, .member-directory .table-container"));
+  const rows = page.locator(".roster-table tbody tr");
+  await expect(rows.locator('[data-pass-low="true"]')).toHaveText(["3회", "0회"]);
+  await expect(rows.locator('[data-pass-low="false"]')).toHaveText("4회");
+  await expect(rows.last()).toContainText("미확인");
+  if ((page.viewportSize()?.width ?? 0) < 768) await expectStacked(rows.first().locator("td"));
+  await rows.first().getByRole("button", { name: "회원 상세" }).click({ trial: true });
+  const request = page.waitForRequest((request) =>
+    new URL(request.url()).searchParams.get("keyword") === "서윤");
+  await search.fill("서윤");
+  await request;
+  await toolbar.getByRole("tab", { name: /종료 회원/ }).click();
+  await expect(search).toHaveValue("서윤");
+  await expect(rows.first()).not.toContainText("2027-12-01");
+});
+
+test("회원 홈과 내 이용권에서 잔여 3회와 만료일을 표시한다", async ({ page }) => {
+  await fixture(page, "MEMBER", 3);
+  await page.goto("/");
+  await expect(page.locator(".home-panel-pass .pass-usage")).toHaveAttribute("data-pass-low", "true");
+  await openMenuItem(page, /내 이용권/);
+  const pass = page.locator(".menu-pass-list .pass-usage").first();
+  await expect(pass.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "3");
+  await expect(pass).toHaveAttribute("data-pass-low", "true");
+  await fitsWidth(page.locator(".menu-panel-pass, .pass-usage, .pass-usage-facts, .pass-usage dd"));
+  const colors = await page.locator(".menu-pass-list .pass-usage").evaluateAll((cards) =>
+    cards.map((card) => {
+      const number = getComputedStyle(card.querySelector(".pass-usage-center strong")!).color;
+      const arc = getComputedStyle(card.querySelector(".pass-usage-value")!).stroke;
+      const [red, green, blue] = number.match(/\d+/g)!.map(Number);
+      return {
+        same: number === arc,
+        red: red > Math.max(green, blue),
+        green: green > Math.max(red, blue),
+      };
+    }),
+  );
+  expect(colors).toEqual([
+    { same: true, red: true, green: false },
+    { same: true, red: false, green: true },
+  ]);
+  await textFits(pass.getByText("2027-12-01"));
+  await page.getByRole("button", { name: "이용권 상세", exact: true }).first().click({ trial: true });
+});
+
+test("강사 예약자 목록은 회원 정보와 이용권을 가로 스크롤 없이 표시한다", async ({ page }) => {
+  await fixture(page, "INSTRUCTOR", 3);
+  await page.goto("/");
+  await page.locator(".studio-home-lessons .studio-lesson").first().click();
+  const roster = page.locator(".instructor-roster-panel:visible").first();
+  await expect(roster.locator('[data-pass-low="true"]')).toContainText("총 100회 중 3회 남음");
+  await fitsWidth(roster.locator(".table-container, tbody td"));
+  if ((page.viewportSize()?.width ?? 0) < 768) await expectStacked(roster.locator("tbody tr").first().locator("td"));
+  await roster.getByRole("button", { name: "정보 보기" }).click({ trial: true });
+});

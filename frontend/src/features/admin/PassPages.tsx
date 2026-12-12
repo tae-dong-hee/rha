@@ -1,3 +1,4 @@
+import { isLowBalance, PassBalance } from "@/components/ui/PassBalance";
 import { HistoricalLedgerTabs } from "./HistoricalLedger";
 import { useAllInstructors, useAllMembers, useAllPassProducts } from "./queries";
 import { todayInSeoul, yesterdayInSeoul } from "@/api/runtime";
@@ -70,7 +71,7 @@ export function PassList({ memberId, onNavigate }: { memberId?: number; onNaviga
     create = api.useCreatePass();
   const issue = () =>
     setAction({
-      title: "이용권 발급·재등록",
+      title: "이용권 발급 및 재등록",
       description: "상품 기준의 횟수와 기간으로 새 이용권을 발급합니다. 기존 이용권은 유지됩니다.",
       submitLabel: "이용권 발급",
       fields: [
@@ -92,7 +93,7 @@ export function PassList({ memberId, onNavigate }: { memberId?: number; onNaviga
           required: true,
           options: (products.data?.content ?? []).map((p) => ({
             value: String(p.id),
-            label: `${p.name} · ${p.totalCount}회 · ${p.validityDays}일 · ${money(p.price)}`,
+            label: `${p.name} ${p.totalCount}회 ${p.validityDays}일 ${money(p.price)}`,
           })),
         },
         {
@@ -129,10 +130,10 @@ export function PassList({ memberId, onNavigate }: { memberId?: number; onNaviga
     <QueryState query={products}>
       <QueryState query={instructors}>
         {memberId ? (
-          <Button onClick={issue}>이용권 발급·재등록</Button>
+          <Button onClick={issue}>이용권 발급 및 재등록</Button>
         ) : (
           <QueryState query={members}>
-            <Button onClick={issue}>이용권 발급·재등록</Button>
+            <Button onClick={issue}>이용권 발급 및 재등록</Button>
           </QueryState>
         )}
       </QueryState>
@@ -196,7 +197,7 @@ export function PassList({ memberId, onNavigate }: { memberId?: number; onNaviga
             { label: "회원", render: (r) => r.member.name },
             { label: "이용권", render: (r) => <strong>{r.passProduct.name}</strong> },
             { label: "담당 강사", render: (r) => r.instructor.name },
-            { label: "잔여 / 총 횟수", render: (r) => `${r.remainingCount} / ${r.totalCount}회` },
+            { label: "이용권 횟수", render: (r) => <PassBalance remaining={r.remainingCount} total={r.totalCount} /> },
             { label: "만료일", render: (r) => r.endDate },
             {
               label: "상태",
@@ -243,7 +244,7 @@ export function PassesPage({ onNavigate }: { onNavigate: Navigate }) {
   return (
     <AdminPage
       title="회원 이용권"
-      description="회원별 이용권 발급·횟수·만료일·홀딩·결제를 관리합니다."
+      description="회원별 이용권 발급, 횟수, 만료일, 홀딩과 결제를 관리합니다."
     >
       <PassList onNavigate={onNavigate} />
     </AdminPage>
@@ -259,7 +260,7 @@ export function PassDetail({ id, onNavigate }: { id: number; onNavigate: Navigat
   const refunded = p?.status === "REFUNDED";
   return (
     <AdminPage
-      title={p ? `${p.member.name} · ${p.passProduct.name}` : "이용권 상세"}
+      title={p ? `${p.member.name} ${p.passProduct.name}` : "이용권 상세"}
       description="발급된 이용권의 이용 상태와 결제를 확인합니다."
       action={
         <Button
@@ -332,7 +333,7 @@ export function PassDetail({ id, onNavigate }: { id: number; onNavigate: Navigat
                           })
                         }
                       >
-                        횟수·기간·강사 조정
+                        횟수, 기간, 강사 조정
                       </Button>
                       {p.status !== "EXPIRED" && p.startDate < todayInSeoul() && (
                         <Button
@@ -362,10 +363,11 @@ export function PassDetail({ id, onNavigate }: { id: number; onNavigate: Navigat
               >
                 <div className="menu-stack">
                   <p className="admin-metric">
-                    {p.remainingCount} / {p.totalCount}회
+                    <PassBalance remaining={p.remainingCount} total={p.totalCount} />
                   </p>
                   <Progress
                     value={Math.min(100, (p.remainingCount / p.totalCount) * 100)}
+                    data-pass-low={isLowBalance(p.remainingCount)}
                     aria-label="이용권 잔여 비율"
                   />
                   <Facts
@@ -408,7 +410,7 @@ export function PassDetail({ id, onNavigate }: { id: number; onNavigate: Navigat
                           setAction({
                             title: "이용권 환불",
                             description:
-                              "환불한 금액과 날짜를 기록합니다. 실제 환불(카드 취소, 송금)은 따로 진행해 주세요. 진행 중·예정 홀딩은 해제되고 시작 전 수업의 예약은 자동 취소됩니다. 환불은 되돌릴 수 없습니다.",
+                              "환불한 금액과 날짜를 기록합니다. 실제 환불(카드 취소, 송금)은 따로 진행해 주세요. 진행 중이거나 예정된 홀딩은 해제되고 시작 전 수업의 예약은 자동 취소됩니다. 환불은 되돌릴 수 없습니다.",
                             submitLabel: "환불 처리",
                             submitVariant: "destructive",
                             danger: true,
@@ -475,7 +477,7 @@ export function PassDetail({ id, onNavigate }: { id: number; onNavigate: Navigat
             </div>
             {refunded && (
               <p className="menu-note">
-                환불된 이용권입니다. 횟수·기간·강사 조정, 홀딩, 결제 기록을 할 수 없으며 되돌릴 수
+                환불된 이용권입니다. 횟수, 기간, 강사 조정, 홀딩, 결제 기록을 할 수 없으며 되돌릴 수
                 없습니다.
               </p>
             )}
@@ -489,7 +491,7 @@ export function PassDetail({ id, onNavigate }: { id: number; onNavigate: Navigat
               >
                 <TabsTrigger value="payments">결제 내역</TabsTrigger>
                 <TabsTrigger value="pauses">홀딩 내역</TabsTrigger>
-                <TabsTrigger value="reservations">회원 예약·출결</TabsTrigger>
+                <TabsTrigger value="reservations">회원 예약 및 출결</TabsTrigger>
               </TabsList>
               <TabsContent value="payments">
                 <PaymentsList
@@ -543,7 +545,7 @@ function PassPauses({ pass, onNavigate }: { pass: api.Pass; onNavigate: Navigate
                 setAction({
                   title: "홀딩 등록",
                   description:
-                    "홀딩 기간에 포함된 예약은 회원 예약·출결 탭에서 먼저 취소해 주세요. 등록 후 만료일은 홀딩 일수만큼 연장됩니다.",
+                    "홀딩 기간에 포함된 예약은 회원 예약 및 출결 탭에서 먼저 취소해 주세요. 등록 후 만료일은 홀딩 일수만큼 연장됩니다.",
                   submitLabel: "홀딩 등록",
                   danger: true,
                   fields: [
@@ -738,13 +740,13 @@ export function PaymentsList({
           }
           columns={[
             {
-              label: "회원·이용권",
+              label: "회원 및 이용권",
               render: (r) => (
                 <Button
                   variant="ghost"
                   onClick={() => onNavigate("admin-pass-detail", r.pass.id)}
                 >
-                  {r.member.name} · {r.pass.passProduct.name}
+                  {r.member.name} {r.pass.passProduct.name}
                 </Button>
               ),
             },
@@ -869,7 +871,7 @@ export function PaymentsPage({ onNavigate }: { onNavigate: Navigate }) {
   return (
     <AdminPage
       title="결제 내역"
-      description="전체 회원의 오프라인 결제·환불 기록을 조회합니다."
+      description="전체 회원의 오프라인 결제 및 환불 기록을 조회합니다."
     >
       <HistoricalLedgerTabs>
         <PaymentsList onNavigate={onNavigate} />

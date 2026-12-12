@@ -1,3 +1,4 @@
+import { PassBalance } from "@/components/ui/PassBalance";
 import { ReservationPassCount } from "@/components/ui/ReservationPassCount";
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -145,6 +146,7 @@ export function InstructorLessonRoster({
                 >
                   {roster.data?.content.length ? (
                     <Table
+                      className="roster-table"
                       variant="management"
                       aria-label={`${lesson.data.title} 예약자 목록`}
                     >
@@ -152,22 +154,34 @@ export function InstructorLessonRoster({
                         <TableRow>
                           <TableHead>회원</TableHead>
                           <TableHead>이용권</TableHead>
-                          <TableHead>예약·출결 상태</TableHead>
-                          <TableHead>회원·예약 정보</TableHead>
+                          <TableHead>예약 및 출결 상태</TableHead>
+                          <TableHead>회원 및 예약 정보</TableHead>
                           <TableHead>출결 처리</TableHead>
                         </TableRow>
                       </TableHeader>
                       <TableBody>
                         {roster.data.content.map((reservation) => (
                           <TableRow key={reservation.id}>
-                            <TableCell>
+                            <TableCell data-label="회원">
                               <strong>{reservation.member.name}</strong>
                             </TableCell>
-                            <TableCell>{reservation.pass.passProduct.name}</TableCell>
-                            <TableCell>
+                            <TableCell data-label="이용권">
+                              <div>
+                                {reservation.pass.passProduct.name}
+                                {reservation.pass.remainingCount != null && (
+                                  <div className="instructor-pass-balance">
+                                    <PassBalance
+                                      remaining={reservation.pass.remainingCount}
+                                      total={reservation.pass.totalCount}
+                                    />
+                                  </div>
+                                )}
+                              </div>
+                            </TableCell>
+                            <TableCell data-label="상태">
                               <ReservationStatusBadge reservation={reservation} />
                             </TableCell>
-                            <TableCell>
+                            <TableCell data-label="회원 정보">
                               <Button
                                 variant="outline"
                                 size="table-action"
@@ -176,7 +190,7 @@ export function InstructorLessonRoster({
                                 정보 보기
                               </Button>
                             </TableCell>
-                            <TableCell>
+                            <TableCell data-label="출결 처리">
                               {reservation.status === "CANCELED" ||
                               lesson.data!.status === "CANCELED" ? (
                                 <span className="menu-muted">처리 불가</span>
@@ -267,7 +281,7 @@ export function InstructorLessonRoster({
       {detail && (
         <Dialog
           dialog={{
-            title: "회원·예약 정보",
+            title: "회원 및 예약 정보",
             body: `${detail.member.name}님의 선택 수업 예약 정보입니다.`,
           }}
           onClose={() => setDetail(null)}
@@ -280,10 +294,7 @@ export function InstructorLessonRoster({
               ["수업", detail.lesson.title],
               ["이용권", detail.pass.passProduct.name],
               ["이용권 횟수", <ReservationPassCount reservationId={detail.id} />],
-              [
-                "예약·출결 상태",
-                <ReservationStatusBadge reservation={detail} />,
-              ],
+              ["예약 및 출결 상태", <ReservationStatusBadge reservation={detail} />],
             ]}
           />
         </Dialog>

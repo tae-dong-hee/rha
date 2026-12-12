@@ -240,7 +240,7 @@ export function StatisticsPage() {
   return (
     <AdminPage
       title="운영 통계"
-      description={`${month}에 시작하는 수업과 회원·이용권 운영 현황입니다.`}
+      description={`${month}에 시작하는 수업과 회원, 이용권 현황입니다.`}
     >
       <QueryState
         query={{
@@ -256,7 +256,7 @@ export function StatisticsPage() {
               title="회원 등록"
               value={registered === undefined ? "—" : `${number(registered)}명`}
               note={
-                registered === undefined ? "이번 달 등록 회원 · 집계 불가" : "이번 달 등록 회원"
+                registered === undefined ? "이번 달 등록 회원 집계 불가" : "이번 달 등록 회원"
               }
             />
             <StatisticCard
@@ -287,7 +287,7 @@ export function StatisticsPage() {
             />
           </div>
           <p className="admin-stats-footnote">
-            예약 상태는 이번 달 수업에 연결된 현재 기록 기준입니다. 신청일·취소일 기준 발생 건수와
+            예약 상태는 이번 달 수업에 연결된 현재 기록 기준입니다. 신청일이나 취소일 기준 발생 건수와
             재등록 건수는 별도 집계 API가 필요합니다.
           </p>
         </div>
@@ -358,8 +358,8 @@ export function SalesStatisticsPage() {
               value={thisSales === undefined ? "—" : money(thisSales)}
               note={
                 payments === undefined || thisRefunds === undefined
-                  ? `${month} · 집계 불가`
-                  : `결제 ${number(payments.length)}건 · 환불 ${money(thisRefunds)} 차감`
+                  ? `${month} 집계 불가`
+                  : `결제 ${number(payments.length)}건 환불 ${money(thisRefunds)} 차감`
               }
               featured
             />
@@ -370,7 +370,7 @@ export function SalesStatisticsPage() {
                 value={methodSales === undefined ? "—" : money(methodSales[method])}
                 note={
                   payments === undefined
-                    ? "환불 차감 전 결제 · 집계 불가"
+                    ? "환불 차감 전 결제 집계 불가"
                     : "환불 차감 전 결제 금액"
                 }
               />

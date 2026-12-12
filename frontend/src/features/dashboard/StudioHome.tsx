@@ -56,11 +56,12 @@ type MetricProps = {
   icon: LucideIcon;
   label: string;
   value: string;
+  low?: boolean;
   onClick: () => void;
   children?: ReactNode;
 };
 
-export function HomeMetric({ icon: Icon, label, value, onClick, children }: MetricProps) {
+export function HomeMetric({ icon: Icon, label, value, low, onClick, children }: MetricProps) {
   return (
     <Button
       variant="ghost"
@@ -75,7 +76,7 @@ export function HomeMetric({ icon: Icon, label, value, onClick, children }: Metr
       </span>
       <span className="home-metric-label">{label}</span>
       <span className="home-metric-value">
-        <strong>{value}</strong>
+        <strong data-pass-low={low}>{value}</strong>
         {children}
       </span>
       <ChevronRight

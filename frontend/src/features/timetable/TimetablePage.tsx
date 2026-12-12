@@ -656,7 +656,7 @@ function Schedule({
                   onClick={() =>
                     setReservationDialog({
                       title: "수업 신청 확인",
-                      body: `${selected.title} · ${dateInSeoul(selected.startAt)} ${timeInSeoul(selected.startAt)}`,
+                      body: `${selected.title} ${dateInSeoul(selected.startAt)} ${timeInSeoul(selected.startAt)}`,
                       action: "신청하기",
                       details: [
                         ["수업", selected.title],
@@ -725,7 +725,7 @@ function Schedule({
         <MenuPanel>
           <MenuEmpty
             title="이번 주에 표시할 수업이 없습니다"
-            description="다른 주를 선택하거나 수업 유형·범위·룸을 변경해 주세요."
+            description="다른 주를 선택하거나 수업 유형, 범위 또는 룸을 변경해 주세요."
           />
         </MenuPanel>
       ) : user.role === "ADMIN" && view === "calendar" && !editing && showRoster ? (
@@ -859,8 +859,8 @@ function Schedule({
                           data-status={lesson.status}
                           data-instructor-color={lesson.instructor.id % 6}
                           aria-pressed={selectedId === lesson.id}
-                          aria-label={`${dates[i]} ${timeInSeoul(lesson.startAt)} ${lesson.title} · ${lesson.instructor.name} · ${lesson.room.name} · 예약 ${lesson.reservedCount}/${lesson.capacity} · ${getStatusLabel({ domain: "lesson", status: lesson.status })}`}
-                          title={`${timeInSeoul(lesson.startAt)}–${timeInSeoul(lesson.endAt)} ${lesson.title} · ${lesson.instructor.name} · ${lesson.room.name}`}
+                          aria-label={`${dates[i]} ${timeInSeoul(lesson.startAt)} ${lesson.title} ${lesson.instructor.name} ${lesson.room.name} 예약 ${lesson.reservedCount}/${lesson.capacity} ${getStatusLabel({ domain: "lesson", status: lesson.status })}`}
+                          title={`${timeInSeoul(lesson.startAt)}–${timeInSeoul(lesson.endAt)} ${lesson.title} ${lesson.instructor.name} ${lesson.room.name}`}
                           style={
                             {
                               ...position,
@@ -886,7 +886,7 @@ function Schedule({
                             {lesson.status !== "PUBLISHED" && (
                               <span className="timetable-event-status">
                                 {" "}
-                                · {getStatusLabel({ domain: "lesson", status: lesson.status })}
+                                {getStatusLabel({ domain: "lesson", status: lesson.status })}
                               </span>
                             )}
                           </strong>
@@ -959,10 +959,10 @@ function Schedule({
                 }}
               >
                 <strong>
-                  {timeInSeoul(lesson.startAt)}–{timeInSeoul(lesson.endAt)} · {lesson.title}
+                  {timeInSeoul(lesson.startAt)}–{timeInSeoul(lesson.endAt)} {lesson.title}
                 </strong>
                 <span>
-                  {lesson.instructor.name} · {lesson.room.name} · 예약 {lesson.reservedCount}/
+                  {lesson.instructor.name} {lesson.room.name} 예약 {lesson.reservedCount}/
                   {lesson.capacity}
                 </span>
               </Button>

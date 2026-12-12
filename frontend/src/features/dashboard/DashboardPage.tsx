@@ -163,7 +163,7 @@ export function DashboardPage({
                 <div className="dashboard-lesson-info">
                   <h3>{lesson.title}</h3>
                   <p>
-                    {lesson.instructor} · {lesson.room}
+                    {lesson.instructor} {lesson.room}
                   </p>
                 </div>
                 <div className="dashboard-row-actions">
@@ -194,7 +194,7 @@ export function DashboardPage({
       {items.map((item) => (
         <li key={item.id}>
           <h3>
-            {item.instructor} · {item.reason}
+            {item.instructor} {item.reason}
           </h3>
           <div className="dashboard-list-date">
             <time dateTime={item.from}>{item.from}</time>
@@ -239,7 +239,7 @@ export function DashboardPage({
   if (screen !== "home") {
     const titles = {
       "today-lessons": admin ? "오늘 전체 수업" : "오늘 담당 수업",
-      "attendance-overview": "오늘 예약·출결 현황",
+      "attendance-overview": "오늘 예약 및 출결 현황",
       "absence-requests": admin ? "부재 승인 대기" : "내 부재 승인 대기",
       notifications: "내 알림",
     };
@@ -307,12 +307,12 @@ export function DashboardPage({
               <section
                 id="today-lesson-roster"
                 aria-label={
-                  selectedLesson ? `${selectedLesson.title} 예약자·출결` : "오늘 예약·출결"
+                  selectedLesson ? `${selectedLesson.title} 예약자 및 출결` : "오늘 예약 및 출결"
                 }
               >
                 <DashboardPanel
                   variant="table"
-                  title={selectedLesson ? `${selectedLesson.title} 예약자·출결` : undefined}
+                  title={selectedLesson ? `${selectedLesson.title} 예약자 및 출결` : undefined}
                   action={
                     selectedLesson ? (
                       <Button
