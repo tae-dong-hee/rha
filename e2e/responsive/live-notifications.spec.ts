@@ -173,3 +173,106 @@ test("알림함을 보고 있을 때도 새 알림과 진동은 한 번만 전�
   await expect(popup).toHaveCount(0);
   expect(await page.evaluate(() => sessionStorage.getItem("vibration-count"))).toBe("1");
 });
+
+async function desktopApi(page: Page, answer: "granted" | "denied") {
+  await page.addInitScript((answer) => {
+    class TestNotification {
+      static permission = "default";
+      static async requestPermission() {
+        sessionStorage.setItem("permission-request", "yes");
+        return (this.permission = answer);
+      }
+      onclick?: () => void;
+      onclose?: () => void;
+      onerror?: () => void;
+      constructor(title: string, options: NotificationOptions) {
+        sessionStorage.setItem("notification", JSON.stringify({ title, ...options }));
+        window.addEventListener("test-click", () => this.onclick?.(), { once: true });
+        window.addEventListener("test-error", () => this.onerror?.(), { once: true });
+      }
+      close() {
+        sessionStorage.setItem("closed", "yes");
+        this.onclose?.();
+      }
+    }
+    Object.defineProperty(window, "Notification", { value: TestNotification });
+    window.focus = () => sessionStorage.setItem("focused", "yes");
+  }, answer);
+}
+
+test("PC 알림은 관리자 컴퓨터에서만 설정할 수 있다", async ({ page }) => {
+  const mobile = test.info().project.use.isMobile;
+  await inbox(page, mobile ? "ADMIN" : "INSTRUCTOR");
+  await page.getByRole("button", { name: /계정 메뉴/ }).click();
+  await expect(page.getByRole("menuitem", { name: "로그아웃" })).toBeVisible();
+  await expect(page.getByRole("menuitem", { name: /PC 알림/ })).toHaveCount(0);
+});
+
+test.describe("관리자 컴퓨터", () => {
+  test.skip(({ isMobile }) => !!isMobile, "터치 기기는 상단 배너 사용");
+
+  test("숨긴 창에서 PC 알림을 한 번 보내고 클릭하면 상세 내용을 연다", async ({ page }) => {
+    await desktopApi(page, "granted");
+    const { items, popup, reads } = await inbox(page, "ADMIN");
+    const saved = (key: string) => page.evaluate((k) => sessionStorage.getItem(k), key);
+    expect(await saved("permission-request")).toBeNull();
+    await page.getByRole("button", { name: /계정 메뉴/ }).click();
+    await page.getByRole("menuitem", { name: "PC 알림 켜기" }).click();
+    await expect.poll(() => saved("permission-request")).toBe("yes");
+    await page.evaluate(() => {
+      Object.defineProperty(document, "visibilityState", { value: "hidden", configurable: true });
+      document.dispatchEvent(new Event("visibilitychange"));
+    });
+    const latest = {
+      ...notice(2, "김서윤 회원이 수업을 예약했습니다", "RESERVATION_CREATED_BY_MEMBER"),
+      message: "총 10회 중 8회 남음\n12월 15일 10:00 리포머 밸런스",
+    };
+    items.unshift(latest);
+    await page.clock.fastForward(10_500);
+    await expect.poll(() => saved("notification")).toContain("회원 예약");
+    expect(await saved("notification")).not.toMatch(/김서윤|8회/);
+    await expect(popup).toHaveCount(0);
+    expect(reads).toEqual([]);
+    await page.evaluate(() => {
+      Reflect.deleteProperty(document, "visibilityState");
+      document.dispatchEvent(new Event("visibilitychange"));
+      window.dispatchEvent(new Event("test-click"));
+    });
+    await expect(page.getByRole("dialog", { name: latest.title })).toBeVisible();
+    expect(await saved("focused")).toBe("yes");
+    expect(await saved("closed")).toBe("yes");
+    expect(reads).toEqual([2]);
+  });
+
+  test("권한 거부 시 기존 우측 하단 팝업을 유지한다", async ({ page }) => {
+    await desktopApi(page, "denied");
+    const { items, popup } = await inbox(page, "ADMIN");
+    await page.getByRole("button", { name: /계정 메뉴/ }).click();
+    await page.getByRole("menuitem", { name: "PC 알림 켜기" }).click();
+    await expect(page.getByText(/브라우저의 사이트 설정/)).toBeVisible();
+    items.unshift(notice(2, "새로운 수업 취소"));
+    await page.clock.fastForward(10_500);
+    await expect(popup).toContainText("새로운 수업 취소");
+    expect(await page.evaluate(() => sessionStorage.getItem("notification"))).toBeNull();
+  });
+
+  test("PC 알림 오류나 설정 해제 시 화면 팝업으로 전환한다", async ({ page }) => {
+    await desktopApi(page, "granted");
+    const { items, popup } = await inbox(page, "ADMIN");
+    await page.getByRole("button", { name: /계정 메뉴/ }).click();
+    await page.getByRole("menuitem", { name: "PC 알림 켜기" }).click();
+    items.unshift(notice(2, "새로운 수업 취소"));
+    await page.clock.fastForward(10_500);
+    await expect
+      .poll(() => page.evaluate(() => sessionStorage.getItem("notification")))
+      .toContain("수업 취소");
+    await page.evaluate(() => window.dispatchEvent(new Event("test-error")));
+    await expect(popup).toContainText("새로운 수업 취소");
+    await popup.getByRole("button", { name: "새 알림 닫기" }).click();
+    await page.getByRole("button", { name: /계정 메뉴/ }).click();
+    await page.getByRole("menuitem", { name: "PC 알림 끄기" }).click();
+    items.unshift(notice(3, "두 번째 수업 취소"));
+    await page.clock.fastForward(10_500);
+    await expect(popup).toContainText("두 번째 수업 취소");
+  });
+});
