@@ -382,17 +382,15 @@ for (const role of ["MEMBER", "INSTRUCTOR", "ADMIN"] as const) {
     await expect(legend.getByText(name)).toBeVisible();
     await expect(swatch).toHaveCSS("background-color", color);
     const event = grid.locator(".studio-month-lesson");
-    if (await event.isVisible()) {
-      const stripe = await event.evaluate(el => {
-        const style = getComputedStyle(el, "::before");
-        return [style.backgroundColor, style.width, style.borderRadius];
-      });
-      expect(stripe).toEqual([color, "6px", "0px"]);
-    } else {
-      const marker = grid.locator(".studio-month-colors i");
-      await expect(marker).toBeVisible();
-      await expect(marker).toHaveCSS("background-color", color);
-    }
+    await expect(event).toBeVisible();
+    const lessonTitle = event.getByText(title, { exact: true });
+    await expect(lessonTitle).toBeVisible();
+    await textFits(lessonTitle);
+    const stripe = await event.evaluate(el => {
+      const style = getComputedStyle(el, "::before");
+      return [style.backgroundColor, style.width, style.borderRadius];
+    });
+    expect(stripe).toEqual([color, "6px", "0px"]);
     expect(await grid.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
     await button("다음 달").click();
     await expect(page.getByRole("heading", { name: /2027년 1월/ })).toBeVisible();
@@ -440,7 +438,60 @@ test("월간 시간표는 다음 페이지의 수업과 전날 시작한 수업�
   });
   await page.getByRole("button", { name: "월간 시간표" }).click();
   await expect(page.getByRole("button", { name: /12-01 화요일 수업 1개/ })).toBeEnabled();
-  await expect(page.getByRole("button", { name: /12-06 일요일 수업 99개/ })).toBeEnabled();
+  const busyDay = page.locator(".studio-month-cell").filter({
+    has: page.getByRole("button", { name: /12-06 일요일 수업 99개/ }),
+  });
+  await expect(busyDay.locator(".studio-month-lesson:visible")).toHaveCount(99);
   await page.getByRole("button", { name: /12-31 목요일 수업 1개/ }).click();
   await expect(page.getByRole("dialog")).toContainText("월말 수업");
+});
+
+test("월간 시간표에 반시각과 정원 비율, 긴 수업명을 모두 표시하고 확대한다", async ({ page }) => {
+  await fixture(page, "ADMIN");
+  const classes = [
+    ["08:30", 1, "Private"],
+    ["12:00", 2, "Duet"],
+    ["12:30", 4, "Reformer Balance and Core"],
+    ["20:30", 1, "PilatesReformerStrengthAndConditioning"],
+  ] as const;
+  const content = classes.map(([time, capacity, title], i) => {
+    const startAt = "2026-12-06T" + time + ":00+09:00";
+    return {
+      ...lesson, id: i + 1, title, capacity, reservedCount: 0, startAt,
+      endAt: new Date(Date.parse(startAt) + 50 * 60000).toISOString(),
+    };
+  }).reverse();
+  await page.route("**/v1/lessons?**", route => route.fulfill({ json: {
+    content, pageInfo: { page: 1, size: 100, totalElements: content.length, totalPages: 1 },
+  }}));
+  await page.goto("/");
+  await expect(page.locator(".studio-home-heading")).toBeVisible();
+  await openMenuItem(page, /^수업 조회/);
+  const button = (name: string) => page.getByRole("button", { name, exact: true });
+  await button("월간 시간표").click();
+  const events = page.locator(".studio-month-lesson");
+  await expect(events).toHaveCount(classes.length);
+  const checkLessons = async () => {
+    for (const [index, [time, capacity, title]] of classes.entries()) {
+      const event = events.nth(index);
+      await expect(event).toBeVisible();
+      for (const value of [time, "1:" + capacity, title]) {
+        const field = event.getByText(value, { exact: true });
+        await expect(field).toBeVisible();
+        await textFits(field);
+      }
+    }
+  };
+  await checkLessons();
+  await button("크게 보기").click();
+  await expect(page.locator(".topbar")).toBeHidden();
+  await expect(page.locator(".studio-month-date:visible")).toHaveCount(1);
+  await expect(page.locator(".studio-month-weekday:visible")).toHaveText("일");
+  await checkLessons();
+  await events.last().click();
+  await expect(page.getByRole("dialog")).toHaveAccessibleName(classes[3][2]);
+  await page.keyboard.press("Escape");
+  await button("기본 보기").click();
+  await expect(page.locator(".topbar")).toBeVisible();
+  await expect(page.locator(".studio-month-date:visible")).toHaveCount(31);
 });

@@ -115,9 +115,11 @@ export function TimetablePage({
   const [mode, setMode] = useState<CalendarMode>(activeView === "week" ? "week" : "day");
   const calendarMode = view === "list" || editing ? "day" : activeView === "month" ? "month" : mode;
   const monthly = calendarMode === "month";
+  const [monthExpanded, setMonthExpanded] = useState(false);
   const start = monthly ? monthStart(date) : weekStart(date);
   const changeMode = (next: CalendarMode) => {
     setMode(next);
+    setMonthExpanded(false);
     setSelectedId(null);
   };
   // 관리자와, 수업 개설·수정 권한을 받은 강사만 시간표를 편집한다.
@@ -170,6 +172,11 @@ export function TimetablePage({
         compact
         calendarHeading
         monthly={monthly}
+        navigationPrefix={monthly && (
+          <Button variant="outline" onClick={() => setMonthExpanded((expanded) => !expanded)}>
+            {monthExpanded ? "기본 보기" : "크게 보기"}
+          </Button>
+        )}
         viewActions={(activeView === "calendar" || activeView === "week") && !editing && (
           <div className="studio-view-actions" role="group" aria-label="시간표 표시 방식">
             {activeView === "week" && (
@@ -228,7 +235,15 @@ export function TimetablePage({
     </div>
   );
   return (
-    <section className="menu-page timetable-page" data-studio={view === "calendar"}>
+    <section
+      className="menu-page timetable-page"
+      data-studio={view === "calendar"}
+      data-month-expanded={monthly && monthExpanded}
+      onKeyDown={(event) => {
+        if (event.key === "Escape" && event.currentTarget.contains(event.target as Node))
+          setMonthExpanded(false);
+      }}
+    >
       <ScheduleQuery
         key={`${user.role}-${user.id}-${start}-${monthly}`}
         mode={calendarMode}

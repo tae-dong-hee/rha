@@ -67,52 +67,46 @@ export function MonthSchedule({ start, today, lessons, colors, onChangeDate, onS
                 disabled={!rows.length}
                 onClick={() => showDay(date)}
               >
-                <b>{number}</b>
-                {rows.length > 0 && (
-                  <span>
-                    {rows.length > 2 && <span className="studio-month-total">전체 </span>}
-                    {rows.length}개
-                    <span className="studio-month-colors" aria-hidden="true">
-                      {[...new Set(rows.map((row) => row.instructor.id))].map((id) => (
-                        <i key={id} className="instructor-tone" style={{ "--instructor-color": colors[id], backgroundColor: "var(--instructor-ink)" } as CSSProperties} />
-                      ))}
-                    </span>
-                  </span>
-                )}
+                <span className="studio-month-day">
+                  <b>{number}</b>
+                  <span className="studio-month-weekday">{weekdays[index % 7]}</span>
+                </span>
+                {rows.length > 0 && <span className="studio-month-count">{rows.length}개</span>}
               </button>
-              {rows.slice(0, 2).map((lesson) => {
-                const time =
-                  dateInSeoul(lesson.startAt) < date ? "계속" : timeInSeoul(lesson.startAt);
-                const description =
-                  time + " " + lesson.title + " " + lesson.instructor.name + " 강사";
-                return (
-                  <button
-                    type="button"
-                    key={lesson.id}
-                    className="studio-month-lesson instructor-tone"
-                    style={{ "--instructor-color": colors[lesson.instructor.id] } as CSSProperties}
-                    title={description}
-                    aria-label={label + " " + description}
-                    onClick={() => {
-                      onChangeDate(date);
-                      onSelect(lesson.id);
-                    }}
-                  >
-                    <b>{time}</b>
-                    <span>{lesson.title}</span>
-                  </button>
-                );
-              })}
-              {rows.length > 2 && (
-                <button
-                  className="studio-month-more"
-                  type="button"
-                  aria-label={label + " 전체 수업 보기"}
-                  onClick={() => showDay(date)}
-                >
-                  +{rows.length - 2}개 더 보기
-                </button>
-              )}
+              <div className="studio-month-lessons">
+                {rows.map((lesson) => {
+                  const time =
+                    dateInSeoul(lesson.startAt) < date ? "계속" : timeInSeoul(lesson.startAt);
+                  const ratio = "1:" + lesson.capacity;
+                  const description = [
+                    time,
+                    ratio,
+                    lesson.title,
+                    lesson.instructor.name,
+                    "강사",
+                  ].join(" ");
+                  return (
+                    <button
+                      type="button"
+                      key={lesson.id}
+                      className="studio-month-lesson instructor-tone"
+                      style={
+                        { "--instructor-color": colors[lesson.instructor.id] } as CSSProperties
+                      }
+                      title={description}
+                      aria-label={label + " " + description}
+                      onClick={() => {
+                        onChangeDate(date);
+                        onSelect(lesson.id);
+                      }}
+                    >
+                      <b>{time}</b>
+                      <small>{ratio}</small>
+                      <span>{lesson.title}</span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           );
         })}
