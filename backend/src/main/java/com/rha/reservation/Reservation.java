@@ -94,9 +94,11 @@ public class Reservation {
         review(CancellationReview.PENDING, now);
     }
 
-    public void confirmCancellation(int credit, Instant now) {
-        cancel(CanceledBy.ADMIN, cancelReason, now);
+    public void confirmCancellation(String reason, int credit, Instant now) {
+        cancel(CanceledBy.ADMIN, reason, now);
+        attendanceConfirmedAt = null;
         cancellationConfirmedAt = now;
+        cancellationRestoredAt = null;
         cancellationCredit = credit;
         review(CancellationReview.CONFIRMED, now);
     }

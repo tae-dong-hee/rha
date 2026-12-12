@@ -229,7 +229,54 @@ class CancelAndAttendanceTest extends ReservationTestSupport {
                 .andExpect(status().isUnauthorized());
     }
 
+    @Test
+    void 관리자_직접_취소도_시작_전에_원래_예약으로_복원한다() throws Exception {
+        String admin = adminToken();
+        for (int cycle = 0; cycle < 2; cycle++) {
+            cancelReservation(admin, reservationId, null).andExpect(status().isOk())
+                    .andExpect(jsonPath("$.cancellationReview").value("CONFIRMED"))
+                    .andExpect(jsonPath("$.cancellationRestoredAt").doesNotExist())
+                    .andExpect(jsonPath("$.cancellationCredit").value(1));
+            assertThat(remaining(passId)).isEqualTo(10);
+            decide(login("i@example.com"), "RESTORE").andExpect(status().isForbidden());
+            decide(admin, "RESTORE").andExpect(status().isOk())
+                    .andExpect(jsonPath("$.id").value(reservationId))
+                    .andExpect(jsonPath("$.status").value("RESERVED"));
+            assertThat(remaining(passId)).isEqualTo(9);
+        }
+    }
+
     // ===== confirmAttendance =====
+
+    @ParameterizedTest
+    @ValueSource(strings = {"RESERVED", "ATTENDED", "NO_SHOW"})
+    void 관리자_출결_취소는_원래_이용권에_한번만_반환한다(String initial) throws Exception {
+        long id = insertReservation(startedLesson(), memberId, passId, "RESERVED");
+        String admin = adminToken();
+        if (!initial.equals("RESERVED")) {
+            attendance(admin, id, "{\"status\":\"" + initial + "\"}").andExpect(status().isOk());
+        }
+        String cancel = "{\"status\":\"CANCELED\"}";
+        attendance(login("i@example.com"), id, cancel).andExpect(status().isForbidden());
+        attendance(login("mem@example.com"), id, cancel).andExpect(status().isForbidden());
+        assertThat(remaining(passId)).isEqualTo(9);
+        attendance(admin, id, cancel).andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("CANCELED"))
+                .andExpect(jsonPath("$.canceledBy").value("ADMIN"))
+                .andExpect(jsonPath("$.attendanceConfirmedAt").doesNotExist())
+                .andExpect(jsonPath("$.cancellationCredit").value(1))
+                .andExpect(jsonPath("$.pass.remainingCount").value(10));
+        attendance(admin, id, cancel).andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("INVALID_RESERVATION_STATUS"));
+        assertThat(remaining(passId)).isEqualTo(10);
+    }
+
+    @Test
+    void 출결_취소로_수업_시작_전_취소_절차를_우회할_수_없다() throws Exception {
+        attendance(adminToken(), reservationId, "{\"status\":\"CANCELED\"}")
+                .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("LESSON_NOT_STARTED"));
+        assertThat(remaining(passId)).isEqualTo(9);
+    }
 
     @Test
     void 관리자와_담당_강사는_시작한_수업의_출결을_기록하고_정정할_수_있다() throws Exception {
@@ -277,7 +324,7 @@ class CancelAndAttendanceTest extends ReservationTestSupport {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"{}", "{\"status\":\"CANCELED\"}", "{\"status\":\"RESERVED\"}",
+    @ValueSource(strings = {"{}", "{\"status\":\"RESERVED\"}",
             "{\"status\":\"UNKNOWN\"}", "{\"status\":null}", "not json"})
     void 출결_값이_올바르지_않으면_400이다(String json) throws Exception {
         long started = startedLesson();
