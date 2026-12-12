@@ -126,6 +126,7 @@ public class PermissionService {
 
     private Member findMember(Long memberId) {
         return memberRepository.findById(memberId)
+                .filter(member -> !member.isDeleted())
                 .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND));
     }
 }

@@ -4210,7 +4210,7 @@ export const getGetMembersUrl = (params?: GetMembersParams,) => {
  * 관리자 또는 `MEMBER_READ` 권한을 가진 강사만 가능하다 (없으면 403, PERMISSION_DENIED). 최신 가입순으로 정렬된다.
  * - 권한은 호출 시점의 DB 기준으로 확인한다. `ACTIVE` 상태의 관리자, 또는 `MEMBER_READ`를 가진 `ACTIVE` 상태의 강사만 가능하며, 일반 회원은 항상 403이다 (본인 정보는 `getMyProfile`을 사용한다).
  * - `keyword`는 이름 또는 이메일에 부분 일치한다. 앞뒤 공백은 무시하고 대소문자를 구분하지 않으며, 비어 있으면 필터를 적용하지 않는다.
- * - `status`를 지정하지 않으면 모든 상태(탈퇴, 비활성, 퇴사 포함)의 회원을 반환한다.
+ * - `status`를 지정하지 않으면 모든 상태(탈퇴, 비활성, 퇴사 포함)의 회원을 반환한다. 삭제한 강사 계정은 모든 필터와 페이지 집계에서 제외한다.
  * - 가입 시각이 같으면 `id`가 큰 회원이 먼저 나온다.
  * - `page`가 1 미만이거나 `size`가 1~100 범위 밖이거나 `role`, `status` 값이 올바르지 않으면 400 (INVALID_INPUT). 마지막 페이지를 넘어서면 빈 `content`를 반환한다.
  * @summary 회원 목록 조회 (관리자 또는 MEMBER_READ)
@@ -4269,7 +4269,7 @@ export type GetMembersInfiniteQueryError = BadRequestErrorResponse | Unauthorize
  * 관리자 또는 `MEMBER_READ` 권한을 가진 강사만 가능하다 (없으면 403, PERMISSION_DENIED). 최신 가입순으로 정렬된다.
  * - 권한은 호출 시점의 DB 기준으로 확인한다. `ACTIVE` 상태의 관리자, 또는 `MEMBER_READ`를 가진 `ACTIVE` 상태의 강사만 가능하며, 일반 회원은 항상 403이다 (본인 정보는 `getMyProfile`을 사용한다).
  * - `keyword`는 이름 또는 이메일에 부분 일치한다. 앞뒤 공백은 무시하고 대소문자를 구분하지 않으며, 비어 있으면 필터를 적용하지 않는다.
- * - `status`를 지정하지 않으면 모든 상태(탈퇴, 비활성, 퇴사 포함)의 회원을 반환한다.
+ * - `status`를 지정하지 않으면 모든 상태(탈퇴, 비활성, 퇴사 포함)의 회원을 반환한다. 삭제한 강사 계정은 모든 필터와 페이지 집계에서 제외한다.
  * - 가입 시각이 같으면 `id`가 큰 회원이 먼저 나온다.
  * - `page`가 1 미만이거나 `size`가 1~100 범위 밖이거나 `role`, `status` 값이 올바르지 않으면 400 (INVALID_INPUT). 마지막 페이지를 넘어서면 빈 `content`를 반환한다.
  * @summary 회원 목록 조회 (관리자 또는 MEMBER_READ)
@@ -4288,7 +4288,7 @@ export function useGetMembersInfinite<TData = InfiniteData<Awaited<ReturnType<ty
  * 관리자 또는 `MEMBER_READ` 권한을 가진 강사만 가능하다 (없으면 403, PERMISSION_DENIED). 최신 가입순으로 정렬된다.
  * - 권한은 호출 시점의 DB 기준으로 확인한다. `ACTIVE` 상태의 관리자, 또는 `MEMBER_READ`를 가진 `ACTIVE` 상태의 강사만 가능하며, 일반 회원은 항상 403이다 (본인 정보는 `getMyProfile`을 사용한다).
  * - `keyword`는 이름 또는 이메일에 부분 일치한다. 앞뒤 공백은 무시하고 대소문자를 구분하지 않으며, 비어 있으면 필터를 적용하지 않는다.
- * - `status`를 지정하지 않으면 모든 상태(탈퇴, 비활성, 퇴사 포함)의 회원을 반환한다.
+ * - `status`를 지정하지 않으면 모든 상태(탈퇴, 비활성, 퇴사 포함)의 회원을 반환한다. 삭제한 강사 계정은 모든 필터와 페이지 집계에서 제외한다.
  * - 가입 시각이 같으면 `id`가 큰 회원이 먼저 나온다.
  * - `page`가 1 미만이거나 `size`가 1~100 범위 밖이거나 `role`, `status` 값이 올바르지 않으면 400 (INVALID_INPUT). 마지막 페이지를 넘어서면 빈 `content`를 반환한다.
  * @summary 회원 목록 조회 (관리자 또는 MEMBER_READ)
@@ -4307,7 +4307,7 @@ export function useGetMembersInfinite<TData = InfiniteData<Awaited<ReturnType<ty
  * 관리자 또는 `MEMBER_READ` 권한을 가진 강사만 가능하다 (없으면 403, PERMISSION_DENIED). 최신 가입순으로 정렬된다.
  * - 권한은 호출 시점의 DB 기준으로 확인한다. `ACTIVE` 상태의 관리자, 또는 `MEMBER_READ`를 가진 `ACTIVE` 상태의 강사만 가능하며, 일반 회원은 항상 403이다 (본인 정보는 `getMyProfile`을 사용한다).
  * - `keyword`는 이름 또는 이메일에 부분 일치한다. 앞뒤 공백은 무시하고 대소문자를 구분하지 않으며, 비어 있으면 필터를 적용하지 않는다.
- * - `status`를 지정하지 않으면 모든 상태(탈퇴, 비활성, 퇴사 포함)의 회원을 반환한다.
+ * - `status`를 지정하지 않으면 모든 상태(탈퇴, 비활성, 퇴사 포함)의 회원을 반환한다. 삭제한 강사 계정은 모든 필터와 페이지 집계에서 제외한다.
  * - 가입 시각이 같으면 `id`가 큰 회원이 먼저 나온다.
  * - `page`가 1 미만이거나 `size`가 1~100 범위 밖이거나 `role`, `status` 값이 올바르지 않으면 400 (INVALID_INPUT). 마지막 페이지를 넘어서면 빈 `content`를 반환한다.
  * @summary 회원 목록 조회 (관리자 또는 MEMBER_READ)
@@ -4320,7 +4320,7 @@ export function useGetMembersInfinite<TData = InfiniteData<Awaited<ReturnType<ty
  * 관리자 또는 `MEMBER_READ` 권한을 가진 강사만 가능하다 (없으면 403, PERMISSION_DENIED). 최신 가입순으로 정렬된다.
  * - 권한은 호출 시점의 DB 기준으로 확인한다. `ACTIVE` 상태의 관리자, 또는 `MEMBER_READ`를 가진 `ACTIVE` 상태의 강사만 가능하며, 일반 회원은 항상 403이다 (본인 정보는 `getMyProfile`을 사용한다).
  * - `keyword`는 이름 또는 이메일에 부분 일치한다. 앞뒤 공백은 무시하고 대소문자를 구분하지 않으며, 비어 있으면 필터를 적용하지 않는다.
- * - `status`를 지정하지 않으면 모든 상태(탈퇴, 비활성, 퇴사 포함)의 회원을 반환한다.
+ * - `status`를 지정하지 않으면 모든 상태(탈퇴, 비활성, 퇴사 포함)의 회원을 반환한다. 삭제한 강사 계정은 모든 필터와 페이지 집계에서 제외한다.
  * - 가입 시각이 같으면 `id`가 큰 회원이 먼저 나온다.
  * - `page`가 1 미만이거나 `size`가 1~100 범위 밖이거나 `role`, `status` 값이 올바르지 않으면 400 (INVALID_INPUT). 마지막 페이지를 넘어서면 빈 `content`를 반환한다.
  * @summary 회원 목록 조회 (관리자 또는 MEMBER_READ)
@@ -4368,7 +4368,7 @@ export type GetMembersQueryError = BadRequestErrorResponse | UnauthorizedErrorRe
  * 관리자 또는 `MEMBER_READ` 권한을 가진 강사만 가능하다 (없으면 403, PERMISSION_DENIED). 최신 가입순으로 정렬된다.
  * - 권한은 호출 시점의 DB 기준으로 확인한다. `ACTIVE` 상태의 관리자, 또는 `MEMBER_READ`를 가진 `ACTIVE` 상태의 강사만 가능하며, 일반 회원은 항상 403이다 (본인 정보는 `getMyProfile`을 사용한다).
  * - `keyword`는 이름 또는 이메일에 부분 일치한다. 앞뒤 공백은 무시하고 대소문자를 구분하지 않으며, 비어 있으면 필터를 적용하지 않는다.
- * - `status`를 지정하지 않으면 모든 상태(탈퇴, 비활성, 퇴사 포함)의 회원을 반환한다.
+ * - `status`를 지정하지 않으면 모든 상태(탈퇴, 비활성, 퇴사 포함)의 회원을 반환한다. 삭제한 강사 계정은 모든 필터와 페이지 집계에서 제외한다.
  * - 가입 시각이 같으면 `id`가 큰 회원이 먼저 나온다.
  * - `page`가 1 미만이거나 `size`가 1~100 범위 밖이거나 `role`, `status` 값이 올바르지 않으면 400 (INVALID_INPUT). 마지막 페이지를 넘어서면 빈 `content`를 반환한다.
  * @summary 회원 목록 조회 (관리자 또는 MEMBER_READ)
@@ -4387,7 +4387,7 @@ export function useGetMembers<TData = Awaited<ReturnType<typeof getMembers>>, TE
  * 관리자 또는 `MEMBER_READ` 권한을 가진 강사만 가능하다 (없으면 403, PERMISSION_DENIED). 최신 가입순으로 정렬된다.
  * - 권한은 호출 시점의 DB 기준으로 확인한다. `ACTIVE` 상태의 관리자, 또는 `MEMBER_READ`를 가진 `ACTIVE` 상태의 강사만 가능하며, 일반 회원은 항상 403이다 (본인 정보는 `getMyProfile`을 사용한다).
  * - `keyword`는 이름 또는 이메일에 부분 일치한다. 앞뒤 공백은 무시하고 대소문자를 구분하지 않으며, 비어 있으면 필터를 적용하지 않는다.
- * - `status`를 지정하지 않으면 모든 상태(탈퇴, 비활성, 퇴사 포함)의 회원을 반환한다.
+ * - `status`를 지정하지 않으면 모든 상태(탈퇴, 비활성, 퇴사 포함)의 회원을 반환한다. 삭제한 강사 계정은 모든 필터와 페이지 집계에서 제외한다.
  * - 가입 시각이 같으면 `id`가 큰 회원이 먼저 나온다.
  * - `page`가 1 미만이거나 `size`가 1~100 범위 밖이거나 `role`, `status` 값이 올바르지 않으면 400 (INVALID_INPUT). 마지막 페이지를 넘어서면 빈 `content`를 반환한다.
  * @summary 회원 목록 조회 (관리자 또는 MEMBER_READ)
@@ -4406,7 +4406,7 @@ export function useGetMembers<TData = Awaited<ReturnType<typeof getMembers>>, TE
  * 관리자 또는 `MEMBER_READ` 권한을 가진 강사만 가능하다 (없으면 403, PERMISSION_DENIED). 최신 가입순으로 정렬된다.
  * - 권한은 호출 시점의 DB 기준으로 확인한다. `ACTIVE` 상태의 관리자, 또는 `MEMBER_READ`를 가진 `ACTIVE` 상태의 강사만 가능하며, 일반 회원은 항상 403이다 (본인 정보는 `getMyProfile`을 사용한다).
  * - `keyword`는 이름 또는 이메일에 부분 일치한다. 앞뒤 공백은 무시하고 대소문자를 구분하지 않으며, 비어 있으면 필터를 적용하지 않는다.
- * - `status`를 지정하지 않으면 모든 상태(탈퇴, 비활성, 퇴사 포함)의 회원을 반환한다.
+ * - `status`를 지정하지 않으면 모든 상태(탈퇴, 비활성, 퇴사 포함)의 회원을 반환한다. 삭제한 강사 계정은 모든 필터와 페이지 집계에서 제외한다.
  * - 가입 시각이 같으면 `id`가 큰 회원이 먼저 나온다.
  * - `page`가 1 미만이거나 `size`가 1~100 범위 밖이거나 `role`, `status` 값이 올바르지 않으면 400 (INVALID_INPUT). 마지막 페이지를 넘어서면 빈 `content`를 반환한다.
  * @summary 회원 목록 조회 (관리자 또는 MEMBER_READ)
@@ -4419,7 +4419,7 @@ export function useGetMembers<TData = Awaited<ReturnType<typeof getMembers>>, TE
  * 관리자 또는 `MEMBER_READ` 권한을 가진 강사만 가능하다 (없으면 403, PERMISSION_DENIED). 최신 가입순으로 정렬된다.
  * - 권한은 호출 시점의 DB 기준으로 확인한다. `ACTIVE` 상태의 관리자, 또는 `MEMBER_READ`를 가진 `ACTIVE` 상태의 강사만 가능하며, 일반 회원은 항상 403이다 (본인 정보는 `getMyProfile`을 사용한다).
  * - `keyword`는 이름 또는 이메일에 부분 일치한다. 앞뒤 공백은 무시하고 대소문자를 구분하지 않으며, 비어 있으면 필터를 적용하지 않는다.
- * - `status`를 지정하지 않으면 모든 상태(탈퇴, 비활성, 퇴사 포함)의 회원을 반환한다.
+ * - `status`를 지정하지 않으면 모든 상태(탈퇴, 비활성, 퇴사 포함)의 회원을 반환한다. 삭제한 강사 계정은 모든 필터와 페이지 집계에서 제외한다.
  * - 가입 시각이 같으면 `id`가 큰 회원이 먼저 나온다.
  * - `page`가 1 미만이거나 `size`가 1~100 범위 밖이거나 `role`, `status` 값이 올바르지 않으면 400 (INVALID_INPUT). 마지막 페이지를 넘어서면 빈 `content`를 반환한다.
  * @summary 회원 목록 조회 (관리자 또는 MEMBER_READ)
@@ -4547,7 +4547,7 @@ export const getGetMemberUrl = (memberId: number,) => {
 /**
  * 관리자 또는 `MEMBER_READ` 권한을 가진 강사만 가능하다 (없으면 403, PERMISSION_DENIED).
  * - 권한은 호출 시점의 DB 기준으로 확인한다. `ACTIVE` 상태의 관리자, 또는 `MEMBER_READ`를 가진 `ACTIVE` 상태의 강사만 가능하며, 일반 회원은 자기 `id`를 조회해도 403이다 (본인 정보는 `getMyProfile`을 사용한다).
- * - 탈퇴, 비활성, 퇴사한 회원도 조회할 수 있다.
+ * - 탈퇴, 비활성, 퇴사한 회원도 조회할 수 있다. 삭제한 강사는 조회, 수정, 상태 복구가 불가능하다 (404).
  * - 없는 회원이면 404
  * @summary 회원 상세 조회 (관리자 또는 MEMBER_READ)
  */
@@ -4598,7 +4598,7 @@ export type GetMemberQueryError = UnauthorizedErrorResponse | ForbiddenErrorResp
 /**
  * 관리자 또는 `MEMBER_READ` 권한을 가진 강사만 가능하다 (없으면 403, PERMISSION_DENIED).
  * - 권한은 호출 시점의 DB 기준으로 확인한다. `ACTIVE` 상태의 관리자, 또는 `MEMBER_READ`를 가진 `ACTIVE` 상태의 강사만 가능하며, 일반 회원은 자기 `id`를 조회해도 403이다 (본인 정보는 `getMyProfile`을 사용한다).
- * - 탈퇴, 비활성, 퇴사한 회원도 조회할 수 있다.
+ * - 탈퇴, 비활성, 퇴사한 회원도 조회할 수 있다. 삭제한 강사는 조회, 수정, 상태 복구가 불가능하다 (404).
  * - 없는 회원이면 404
  * @summary 회원 상세 조회 (관리자 또는 MEMBER_READ)
  */
@@ -4615,7 +4615,7 @@ export function useGetMember<TData = Awaited<ReturnType<typeof getMember>>, TErr
 /**
  * 관리자 또는 `MEMBER_READ` 권한을 가진 강사만 가능하다 (없으면 403, PERMISSION_DENIED).
  * - 권한은 호출 시점의 DB 기준으로 확인한다. `ACTIVE` 상태의 관리자, 또는 `MEMBER_READ`를 가진 `ACTIVE` 상태의 강사만 가능하며, 일반 회원은 자기 `id`를 조회해도 403이다 (본인 정보는 `getMyProfile`을 사용한다).
- * - 탈퇴, 비활성, 퇴사한 회원도 조회할 수 있다.
+ * - 탈퇴, 비활성, 퇴사한 회원도 조회할 수 있다. 삭제한 강사는 조회, 수정, 상태 복구가 불가능하다 (404).
  * - 없는 회원이면 404
  * @summary 회원 상세 조회 (관리자 또는 MEMBER_READ)
  */
@@ -4632,7 +4632,7 @@ export function useGetMember<TData = Awaited<ReturnType<typeof getMember>>, TErr
 /**
  * 관리자 또는 `MEMBER_READ` 권한을 가진 강사만 가능하다 (없으면 403, PERMISSION_DENIED).
  * - 권한은 호출 시점의 DB 기준으로 확인한다. `ACTIVE` 상태의 관리자, 또는 `MEMBER_READ`를 가진 `ACTIVE` 상태의 강사만 가능하며, 일반 회원은 자기 `id`를 조회해도 403이다 (본인 정보는 `getMyProfile`을 사용한다).
- * - 탈퇴, 비활성, 퇴사한 회원도 조회할 수 있다.
+ * - 탈퇴, 비활성, 퇴사한 회원도 조회할 수 있다. 삭제한 강사는 조회, 수정, 상태 복구가 불가능하다 (404).
  * - 없는 회원이면 404
  * @summary 회원 상세 조회 (관리자 또는 MEMBER_READ)
  */
@@ -4643,7 +4643,7 @@ export function useGetMember<TData = Awaited<ReturnType<typeof getMember>>, TErr
 /**
  * 관리자 또는 `MEMBER_READ` 권한을 가진 강사만 가능하다 (없으면 403, PERMISSION_DENIED).
  * - 권한은 호출 시점의 DB 기준으로 확인한다. `ACTIVE` 상태의 관리자, 또는 `MEMBER_READ`를 가진 `ACTIVE` 상태의 강사만 가능하며, 일반 회원은 자기 `id`를 조회해도 403이다 (본인 정보는 `getMyProfile`을 사용한다).
- * - 탈퇴, 비활성, 퇴사한 회원도 조회할 수 있다.
+ * - 탈퇴, 비활성, 퇴사한 회원도 조회할 수 있다. 삭제한 강사는 조회, 수정, 상태 복구가 불가능하다 (404).
  * - 없는 회원이면 404
  * @summary 회원 상세 조회 (관리자 또는 MEMBER_READ)
  */
@@ -4760,6 +4760,88 @@ export const useUpdateMember = <TError = BadRequestErrorResponse | UnauthorizedE
         TContext
       > => {
       return useMutation(getUpdateMemberMutationOptions(options), queryClient);
+    }
+
+export const getDeleteResignedInstructorUrl = (memberId: number,) => {
+
+
+
+
+  return `/members/${memberId}`
+}
+
+/**
+ * 활성 관리자만 퇴사 처리된 강사 계정을 삭제할 수 있다. 예를 들어 `DELETE /members/42`가 성공하면 204를 반환한다.
+ * - 강사 계정은 목록과 상세에서 제외되며 다시 활성화할 수 없다. 이전 수업, 이용권, 정산, 활동 이력은 원래 ID와 이름으로 유지한다.
+ * - 로그인 이메일과 비밀번호를 제거한다. 같은 이메일로 인증 후 다시 가입하면 새 회원 ID가 발급되며 이전 이력과 권한을 승계하지 않는다.
+ * - 관리자가 아니면 403 (PERMISSION_DENIED), 없거나 이미 삭제된 계정 또는 강사가 아니면 404 (NOT_FOUND), 퇴사 완료 상태가 아니면 409 (INSTRUCTOR_NOT_RESIGNED).
+ * @summary 퇴사 완료 강사 계정 삭제 (관리자)
+ */
+export const deleteResignedInstructor = async (memberId: number, options?: Parameters<typeof apiRequest>[1]): Promise<void> => {
+
+  return apiRequest<void>(getDeleteResignedInstructorUrl(memberId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getDeleteResignedInstructorMutationKey = () => ['deleteResignedInstructor'] as const;
+
+export const getDeleteResignedInstructorMutationOptions = <TError = UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse | ConflictErrorResponse | InternalServerErrorResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteResignedInstructor>>, TError,DeleteResignedInstructorMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteResignedInstructor>>, TError,DeleteResignedInstructorMutationVariables, TContext> => {
+
+const mutationKey = getDeleteResignedInstructorMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteResignedInstructor>>, DeleteResignedInstructorMutationVariables> = (props) => {
+          const {memberId} = props ?? {};
+
+          return  deleteResignedInstructor(memberId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteResignedInstructorMutationResult = NonNullable<Awaited<ReturnType<typeof deleteResignedInstructor>>>
+
+    export type DeleteResignedInstructorMutationError = UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse | ConflictErrorResponse | InternalServerErrorResponse
+    export type DeleteResignedInstructorMutationVariables = {memberId: number}
+
+    /**
+ * 활성 관리자만 퇴사 처리된 강사 계정을 삭제할 수 있다. 예를 들어 `DELETE /members/42`가 성공하면 204를 반환한다.
+ * - 강사 계정은 목록과 상세에서 제외되며 다시 활성화할 수 없다. 이전 수업, 이용권, 정산, 활동 이력은 원래 ID와 이름으로 유지한다.
+ * - 로그인 이메일과 비밀번호를 제거한다. 같은 이메일로 인증 후 다시 가입하면 새 회원 ID가 발급되며 이전 이력과 권한을 승계하지 않는다.
+ * - 관리자가 아니면 403 (PERMISSION_DENIED), 없거나 이미 삭제된 계정 또는 강사가 아니면 404 (NOT_FOUND), 퇴사 완료 상태가 아니면 409 (INSTRUCTOR_NOT_RESIGNED).
+ * @summary 퇴사 완료 강사 계정 삭제 (관리자)
+ */
+export const useDeleteResignedInstructor = <TError = UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse | ConflictErrorResponse | InternalServerErrorResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteResignedInstructor>>, TError,DeleteResignedInstructorMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof deleteResignedInstructor>>,
+        TError,
+        DeleteResignedInstructorMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDeleteResignedInstructorMutationOptions(options), queryClient);
     }
 
 export const getChangeMemberStatusUrl = (memberId: number,) => {
@@ -10516,7 +10598,7 @@ export const getGetActivityLogActionsUrl = () => {
  * | POLICY 예약 정책 | RESERVATION_POLICY_UPDATED 예약 정책 설정 |
  * | PAY_RATE 수당 단가 | PAY_RATES_UPDATED 수당 단가 설정 |
  * | SETTLEMENT 정산 | SETTLEMENT_CREATED 정산 계산, SETTLEMENT_DISCARDED 정산 폐기, SETTLEMENT_REVIEW_REQUESTED 검토 요청, SETTLEMENT_CONFIRMED 정산 확정, SETTLEMENT_PAID 지급 기록 |
- * | INSTRUCTOR 강사 | INSTRUCTOR_PROFILE_CREATED 강사 소개 등록, INSTRUCTOR_PHOTO_CHANGED 강사 사진 교체, INSTRUCTOR_PROFILE_ORDERED 강사 소개 순서 변경, INSTRUCTOR_PROFILE_DELETED 강사 소개 삭제, AVAILABILITY_UPDATED 수업 가능시간 설정, RESIGNATION_REGISTERED 퇴사일 등록, RESIGNATION_CANCELED 퇴사일 등록 취소, RESIGNATION_COMPLETED 퇴사 처리, LESSONS_REASSIGNED 수업 인계 |
+ * | INSTRUCTOR 강사 | INSTRUCTOR_PROFILE_CREATED 강사 소개 등록, INSTRUCTOR_PHOTO_CHANGED 강사 사진 교체, INSTRUCTOR_PROFILE_ORDERED 강사 소개 순서 변경, INSTRUCTOR_PROFILE_DELETED 강사 소개 삭제, AVAILABILITY_UPDATED 수업 가능시간 설정, RESIGNATION_REGISTERED 퇴사일 등록, RESIGNATION_CANCELED 퇴사일 등록 취소, RESIGNATION_COMPLETED 퇴사 처리, RESIGNED_INSTRUCTOR_DELETED 퇴사 강사 삭제, LESSONS_REASSIGNED 수업 인계 |
  * | ABSENCE 부재 | ABSENCE_REQUESTED 부재 신청, ABSENCE_APPROVED 부재 승인, ABSENCE_REJECTED 부재 반려, ABSENCE_CANCELED 부재 취소 |
  * @summary 활동 이력 카테고리와 행위 코드 목록 조회 (관리자)
  */
@@ -10586,7 +10668,7 @@ export type GetActivityLogActionsQueryError = UnauthorizedErrorResponse | Forbid
  * | POLICY 예약 정책 | RESERVATION_POLICY_UPDATED 예약 정책 설정 |
  * | PAY_RATE 수당 단가 | PAY_RATES_UPDATED 수당 단가 설정 |
  * | SETTLEMENT 정산 | SETTLEMENT_CREATED 정산 계산, SETTLEMENT_DISCARDED 정산 폐기, SETTLEMENT_REVIEW_REQUESTED 검토 요청, SETTLEMENT_CONFIRMED 정산 확정, SETTLEMENT_PAID 지급 기록 |
- * | INSTRUCTOR 강사 | INSTRUCTOR_PROFILE_CREATED 강사 소개 등록, INSTRUCTOR_PHOTO_CHANGED 강사 사진 교체, INSTRUCTOR_PROFILE_ORDERED 강사 소개 순서 변경, INSTRUCTOR_PROFILE_DELETED 강사 소개 삭제, AVAILABILITY_UPDATED 수업 가능시간 설정, RESIGNATION_REGISTERED 퇴사일 등록, RESIGNATION_CANCELED 퇴사일 등록 취소, RESIGNATION_COMPLETED 퇴사 처리, LESSONS_REASSIGNED 수업 인계 |
+ * | INSTRUCTOR 강사 | INSTRUCTOR_PROFILE_CREATED 강사 소개 등록, INSTRUCTOR_PHOTO_CHANGED 강사 사진 교체, INSTRUCTOR_PROFILE_ORDERED 강사 소개 순서 변경, INSTRUCTOR_PROFILE_DELETED 강사 소개 삭제, AVAILABILITY_UPDATED 수업 가능시간 설정, RESIGNATION_REGISTERED 퇴사일 등록, RESIGNATION_CANCELED 퇴사일 등록 취소, RESIGNATION_COMPLETED 퇴사 처리, RESIGNED_INSTRUCTOR_DELETED 퇴사 강사 삭제, LESSONS_REASSIGNED 수업 인계 |
  * | ABSENCE 부재 | ABSENCE_REQUESTED 부재 신청, ABSENCE_APPROVED 부재 승인, ABSENCE_REJECTED 부재 반려, ABSENCE_CANCELED 부재 취소 |
  * @summary 활동 이력 카테고리와 행위 코드 목록 조회 (관리자)
  */
@@ -10622,7 +10704,7 @@ export function useGetActivityLogActions<TData = Awaited<ReturnType<typeof getAc
  * | POLICY 예약 정책 | RESERVATION_POLICY_UPDATED 예약 정책 설정 |
  * | PAY_RATE 수당 단가 | PAY_RATES_UPDATED 수당 단가 설정 |
  * | SETTLEMENT 정산 | SETTLEMENT_CREATED 정산 계산, SETTLEMENT_DISCARDED 정산 폐기, SETTLEMENT_REVIEW_REQUESTED 검토 요청, SETTLEMENT_CONFIRMED 정산 확정, SETTLEMENT_PAID 지급 기록 |
- * | INSTRUCTOR 강사 | INSTRUCTOR_PROFILE_CREATED 강사 소개 등록, INSTRUCTOR_PHOTO_CHANGED 강사 사진 교체, INSTRUCTOR_PROFILE_ORDERED 강사 소개 순서 변경, INSTRUCTOR_PROFILE_DELETED 강사 소개 삭제, AVAILABILITY_UPDATED 수업 가능시간 설정, RESIGNATION_REGISTERED 퇴사일 등록, RESIGNATION_CANCELED 퇴사일 등록 취소, RESIGNATION_COMPLETED 퇴사 처리, LESSONS_REASSIGNED 수업 인계 |
+ * | INSTRUCTOR 강사 | INSTRUCTOR_PROFILE_CREATED 강사 소개 등록, INSTRUCTOR_PHOTO_CHANGED 강사 사진 교체, INSTRUCTOR_PROFILE_ORDERED 강사 소개 순서 변경, INSTRUCTOR_PROFILE_DELETED 강사 소개 삭제, AVAILABILITY_UPDATED 수업 가능시간 설정, RESIGNATION_REGISTERED 퇴사일 등록, RESIGNATION_CANCELED 퇴사일 등록 취소, RESIGNATION_COMPLETED 퇴사 처리, RESIGNED_INSTRUCTOR_DELETED 퇴사 강사 삭제, LESSONS_REASSIGNED 수업 인계 |
  * | ABSENCE 부재 | ABSENCE_REQUESTED 부재 신청, ABSENCE_APPROVED 부재 승인, ABSENCE_REJECTED 부재 반려, ABSENCE_CANCELED 부재 취소 |
  * @summary 활동 이력 카테고리와 행위 코드 목록 조회 (관리자)
  */
@@ -10658,7 +10740,7 @@ export function useGetActivityLogActions<TData = Awaited<ReturnType<typeof getAc
  * | POLICY 예약 정책 | RESERVATION_POLICY_UPDATED 예약 정책 설정 |
  * | PAY_RATE 수당 단가 | PAY_RATES_UPDATED 수당 단가 설정 |
  * | SETTLEMENT 정산 | SETTLEMENT_CREATED 정산 계산, SETTLEMENT_DISCARDED 정산 폐기, SETTLEMENT_REVIEW_REQUESTED 검토 요청, SETTLEMENT_CONFIRMED 정산 확정, SETTLEMENT_PAID 지급 기록 |
- * | INSTRUCTOR 강사 | INSTRUCTOR_PROFILE_CREATED 강사 소개 등록, INSTRUCTOR_PHOTO_CHANGED 강사 사진 교체, INSTRUCTOR_PROFILE_ORDERED 강사 소개 순서 변경, INSTRUCTOR_PROFILE_DELETED 강사 소개 삭제, AVAILABILITY_UPDATED 수업 가능시간 설정, RESIGNATION_REGISTERED 퇴사일 등록, RESIGNATION_CANCELED 퇴사일 등록 취소, RESIGNATION_COMPLETED 퇴사 처리, LESSONS_REASSIGNED 수업 인계 |
+ * | INSTRUCTOR 강사 | INSTRUCTOR_PROFILE_CREATED 강사 소개 등록, INSTRUCTOR_PHOTO_CHANGED 강사 사진 교체, INSTRUCTOR_PROFILE_ORDERED 강사 소개 순서 변경, INSTRUCTOR_PROFILE_DELETED 강사 소개 삭제, AVAILABILITY_UPDATED 수업 가능시간 설정, RESIGNATION_REGISTERED 퇴사일 등록, RESIGNATION_CANCELED 퇴사일 등록 취소, RESIGNATION_COMPLETED 퇴사 처리, RESIGNED_INSTRUCTOR_DELETED 퇴사 강사 삭제, LESSONS_REASSIGNED 수업 인계 |
  * | ABSENCE 부재 | ABSENCE_REQUESTED 부재 신청, ABSENCE_APPROVED 부재 승인, ABSENCE_REJECTED 부재 반려, ABSENCE_CANCELED 부재 취소 |
  * @summary 활동 이력 카테고리와 행위 코드 목록 조회 (관리자)
  */
@@ -10688,7 +10770,7 @@ export function useGetActivityLogActions<TData = Awaited<ReturnType<typeof getAc
  * | POLICY 예약 정책 | RESERVATION_POLICY_UPDATED 예약 정책 설정 |
  * | PAY_RATE 수당 단가 | PAY_RATES_UPDATED 수당 단가 설정 |
  * | SETTLEMENT 정산 | SETTLEMENT_CREATED 정산 계산, SETTLEMENT_DISCARDED 정산 폐기, SETTLEMENT_REVIEW_REQUESTED 검토 요청, SETTLEMENT_CONFIRMED 정산 확정, SETTLEMENT_PAID 지급 기록 |
- * | INSTRUCTOR 강사 | INSTRUCTOR_PROFILE_CREATED 강사 소개 등록, INSTRUCTOR_PHOTO_CHANGED 강사 사진 교체, INSTRUCTOR_PROFILE_ORDERED 강사 소개 순서 변경, INSTRUCTOR_PROFILE_DELETED 강사 소개 삭제, AVAILABILITY_UPDATED 수업 가능시간 설정, RESIGNATION_REGISTERED 퇴사일 등록, RESIGNATION_CANCELED 퇴사일 등록 취소, RESIGNATION_COMPLETED 퇴사 처리, LESSONS_REASSIGNED 수업 인계 |
+ * | INSTRUCTOR 강사 | INSTRUCTOR_PROFILE_CREATED 강사 소개 등록, INSTRUCTOR_PHOTO_CHANGED 강사 사진 교체, INSTRUCTOR_PROFILE_ORDERED 강사 소개 순서 변경, INSTRUCTOR_PROFILE_DELETED 강사 소개 삭제, AVAILABILITY_UPDATED 수업 가능시간 설정, RESIGNATION_REGISTERED 퇴사일 등록, RESIGNATION_CANCELED 퇴사일 등록 취소, RESIGNATION_COMPLETED 퇴사 처리, RESIGNED_INSTRUCTOR_DELETED 퇴사 강사 삭제, LESSONS_REASSIGNED 수업 인계 |
  * | ABSENCE 부재 | ABSENCE_REQUESTED 부재 신청, ABSENCE_APPROVED 부재 승인, ABSENCE_REJECTED 부재 반려, ABSENCE_CANCELED 부재 취소 |
  * @summary 활동 이력 카테고리와 행위 코드 목록 조회 (관리자)
  */

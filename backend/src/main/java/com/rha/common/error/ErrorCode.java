@@ -87,6 +87,7 @@ public enum ErrorCode {
     CANNOT_CHANGE_OWN_ROLE(HttpStatus.FORBIDDEN, "본인의 역할은 변경할 수 없습니다."),
     CANNOT_CHANGE_OWN_STATUS(HttpStatus.FORBIDDEN, "본인 계정의 상태는 변경할 수 없습니다."),
     MEMBER_WITHDRAWN(HttpStatus.CONFLICT, "탈퇴한 회원은 ACTIVE로만 되돌릴 수 있습니다."),
+    INSTRUCTOR_NOT_RESIGNED(HttpStatus.CONFLICT, "퇴사 처리가 완료된 강사만 삭제할 수 있습니다."),
     MEMBER_RESIGNED(HttpStatus.CONFLICT, "퇴사한 강사는 ACTIVE로만 되돌릴 수 있습니다."),
     EMAIL_ALREADY_EXISTS(HttpStatus.CONFLICT, "이미 가입된 이메일입니다.");
 

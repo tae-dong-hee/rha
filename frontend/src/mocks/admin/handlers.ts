@@ -429,6 +429,16 @@ export const adminHandlers = [
         db.members.unshift(row);
         audit("MEMBER", "계정 등록", "MEMBER", row.id, {}, { name: row.name, role: row.role }, row);
         result = row;
+      } else if (parts[0] === "members" && parts.length === 2 && method === "DELETE") {
+        if (authPreview.session?.role !== "ADMIN")
+          fail("PERMISSION_DENIED", "관리자 권한이 필요합니다.", 403);
+        const row = find(db.members, id);
+        if (row.role !== "INSTRUCTOR") fail("NOT_FOUND", "강사를 찾을 수 없습니다.", 404);
+        if (row.status !== "RESIGNED")
+          fail("INSTRUCTOR_NOT_RESIGNED", "퇴사 처리가 완료된 강사만 삭제할 수 있습니다.");
+        authPreview.deleteAccount(id);
+        db.members.splice(db.members.indexOf(row), 1);
+        audit("INSTRUCTOR", "퇴사 강사 삭제", "MEMBER", id, {}, {}, summary(row));
       } else if (parts[0] === "members" && parts.length === 2) {
         const row = find(db.members, id);
         if (method === "GET") result = row;

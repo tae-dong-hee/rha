@@ -85,6 +85,14 @@
   min-height: 8rem;
 }
 
+/* Keep the settings form and its save action in the same scroll area as the account. */
+.instructor-detail .workspace-body > .menu-tabs:has(> .instructor-settings-tab[data-state="active"]),
+.instructor-detail .workspace-body > .menu-tabs > .instructor-settings-tab[data-state="active"] {
+  flex: none;
+  overflow: visible;
+  min-height: auto;
+}
+
 .workspace-body .menu-panel-table {
   flex: 1 0 8rem;
   min-height: 8rem;

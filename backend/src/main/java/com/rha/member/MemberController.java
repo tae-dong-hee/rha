@@ -76,6 +76,13 @@ public class MemberController {
         return memberAdminService.updateMember(me.id(), memberId, request);
     }
 
+    @DeleteMapping("/{memberId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteResignedInstructor(@AuthenticationPrincipal AuthenticatedMember me,
+            @PathVariable Long memberId) {
+        memberAdminService.deleteResignedInstructor(me.id(), memberId);
+    }
+
     @PutMapping("/{memberId}/status")
     public MemberResponse changeMemberStatus(@AuthenticationPrincipal AuthenticatedMember me,
             @PathVariable Long memberId, @RequestBody MemberStatusChangeRequest request) {
