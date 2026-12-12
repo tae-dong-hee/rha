@@ -149,7 +149,7 @@
     padding: 0.2rem 0.55rem;
     font-weight: 600;
     border-radius: var(--radius);
-    background: color-mix(in srgb, var(--lesson-color) 13%, var(--card));
+    background: color-mix(in srgb, var(--instructor-ink) 13%, var(--card));
     overflow-wrap: anywhere;
   }
   .admin-class-teacher i {
@@ -157,7 +157,7 @@
     width: 0.55rem;
     height: 0.55rem;
     border-radius: 50%;
-    background: var(--lesson-color);
+    background: var(--instructor-ink);
   }
   .admin-class-roster strong {
     font-weight: 500;

@@ -693,3 +693,18 @@
   background: var(--primary);
   color: var(--primary-foreground);
 }
+
+/* Keep the instructor's saved color intact when switching themes. */
+.instructor-tone {
+  --instructor-ink: var(--instructor-color);
+}
+.dark .instructor-tone {
+  --instructor-ink: color-mix(in srgb, var(--instructor-color) 52%, var(--foreground));
+}
+@supports (color: oklch(from red l c h)) {
+  .dark .instructor-tone {
+    --instructor-ink: oklch(
+      from var(--instructor-color) max(l, 0.79) calc(c + clamp(0, 0.79 - l, min(0.05, c * 0.75))) h
+    );
+  }
+}

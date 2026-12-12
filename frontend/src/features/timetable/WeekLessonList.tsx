@@ -54,9 +54,10 @@ export function WeekLessonList({
             return (
               <TableRow
                 key={lesson.id}
+                className="instructor-tone"
                 style={
                   {
-                    "--teacher-ink":
+                    "--instructor-color":
                       lesson.instructor.color ?? fallbackInstructorColor(lesson.instructor.id),
                   } as CSSProperties
                 }
