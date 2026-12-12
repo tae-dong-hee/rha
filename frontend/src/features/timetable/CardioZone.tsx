@@ -11,22 +11,20 @@ import {
 } from "@/api/generated/api";
 import { useAllLessonReservations } from "@/features/admin/queries";
 import { ReservationStatusBadge } from "@/components/ui/StatusBadge";
+import climbIcon from "@/assets/cardio/climb.svg";
+import treadmillIcon from "@/assets/cardio/treadmill.svg";
+import bikeIcon from "@/assets/cardio/bike.svg";
 import { GroupContacts } from "./GroupContacts";
 import { timeInSeoul } from "./model";
 import "./cardio-zone.css";
 
 const equipment = {
-  CLIMB: ["클라이밋", "M2 21h20M3 18h4v-4h4v-4h4V6h4M19 4l2 17M19 4h-6l-3 3"],
-  TREADMILL: [
-    "러닝머신",
-    "M4 17h16a2 2 0 0 1 0 4H4a2 2 0 0 1 0-4ZM17 17l3-13h-5M19 9h-6l-2 2M6 19h.2",
-  ],
-  BIKE: [
-    "자전거",
-    "M2 21h20M5 21l2-4M19 21l-1-3M15 14l3-10h3M17 8H8l-3 6h6M8 8 6 5M3 5h5M20 14a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM5 14l3 3h2",
-  ],
+  CLIMB: ["클라이밋", climbIcon],
+  TREADMILL: ["러닝머신", treadmillIcon],
+  BIKE: ["사이클", bikeIcon],
 } as const;
 const machines = Object.keys(equipment) as CardioAssignmentEquipment[];
+export const equipmentNames = machines.map((key) => equipment[key][0]).join(" / ");
 const duration = 30 * 60_000;
 export type ZoneState = { assignments?: CardioAssignment[]; isError: boolean };
 
@@ -44,33 +42,32 @@ export function CardioMeter({ assignments }: { assignments: CardioAssignment[] }
       className="cardio-meter"
       data-count={active.size}
     >
+      <span className="cardio-status">
+        유산소존 <b>{active.size}/3</b>
+        <strong>{active.size === 3 ? "마감" : 3 - active.size + "대 남음"}</strong>
+      </span>
       <span className="cardio-machines">
         {machines.map((key) => {
-          const [name, path] = equipment[key];
+          const [name, icon] = equipment[key];
           const label = name + (active.has(key) ? " 사용 중" : " 비어 있음");
           return (
-            <svg
+            <span
+              className="cardio-machine"
               key={key}
-              viewBox="0 0 24 24"
-              width={16}
-              height={16}
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
               data-active={active.has(key)}
-              role="img"
-              aria-label={label}
+              title={label}
             >
-              <title>{label}</title>
-              <path d={path} />
-            </svg>
+              <img
+                src={icon}
+                width={40}
+                height={40}
+                alt={label}
+              />
+              <span aria-hidden="true">{name}</span>
+            </span>
           );
         })}
       </span>
-      유산소존 <b>{active.size}/3</b>
-      <strong>{active.size === 3 ? "마감" : 3 - active.size + "대 남음"}</strong>
     </span>
   );
 }

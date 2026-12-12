@@ -26,6 +26,11 @@ export function useWeekFit(fit: boolean) {
         body.style.setProperty("--week-font", size + "px");
         return body.getBoundingClientRect().height;
       };
+      // Keep the full equipment panel when it fits without shrinking lesson text too far.
+      body.removeAttribute("data-compact-zone");
+      if (body.querySelector(".cardio-meter") && measure(13) > available) {
+        body.setAttribute("data-compact-zone", "");
+      }
       for (let i = 0; i < 7; i++) {
         const mid = (low + high) / 2;
         if (measure(mid) > available - 2) high = mid;
@@ -54,6 +59,7 @@ export function useWeekFit(fit: boolean) {
       document.fonts.removeEventListener("loadingdone", schedule);
       body.style.removeProperty("height");
       body.style.removeProperty("--week-font");
+      body.removeAttribute("data-compact-zone");
     };
   }, [fit]);
   return calendar;
