@@ -201,3 +201,21 @@
     padding-block: var(--space-control);
   }
 }
+
+/* Short screens need enough room for a complete member or pass at once. */
+@media (max-height: 44rem) {
+  .workspace-body > .member-directory,
+  .workspace-body > .menu-pass-list {
+    flex: none;
+    overflow: visible;
+  }
+  .workspace-body .member-directory [data-slot="tabs-content"][data-state="active"],
+  .workspace-body .member-directory .admin-table-area,
+  .workspace-body .member-directory .menu-panel-table {
+    flex: none;
+    overflow: visible;
+  }
+  .workspace-body .member-directory .menu-panel-table > [data-slot="card-content"] {
+    flex: auto;
+  }
+}

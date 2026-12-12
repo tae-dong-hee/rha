@@ -163,7 +163,7 @@ export function AdminWorkspace({
       content = (
         <AdminPage
           title="반복 일정"
-          description="반복 회차를 한 번에 생성·수정하는 기능입니다."
+          description="반복 회차를 한 번에 생성하거나 수정하는 기능입니다."
           action={
             <Button
               variant="ghost"
@@ -174,8 +174,8 @@ export function AdminWorkspace({
           }
         >
           <PendingFeature
-            title="반복 일정 생성·회차 수정"
-            description="반복 생성과 이번 회차·선택 회차·이후 회차 수정 범위가 검토 중입니다. 현재는 수업 관리에서 개별 회차를 개설·수정할 수 있습니다."
+            title="반복 일정 생성 및 회차 수정"
+            description="반복 생성과 이번 회차, 선택한 회차, 이후 회차의 수정 범위가 검토 중입니다. 현재는 수업 관리에서 개별 회차를 개설하거나 수정할 수 있습니다."
           />
         </AdminPage>
       );
@@ -195,7 +195,7 @@ export function AdminWorkspace({
           }
         >
           <PendingFeature
-            title="신청 승인·거절·대기자 자동 승급"
+            title="신청 승인과 거절, 대기자 자동 승급"
             description="예약 승인과 대기 순서, 승급 조건이 확정되면 제공됩니다. 현재 운영 기준은 즉시 예약 확정 및 예약 시 1회 차감입니다."
           />
         </AdminPage>

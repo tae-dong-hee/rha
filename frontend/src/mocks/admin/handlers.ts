@@ -85,7 +85,7 @@ function audit(
     targetType,
     targetId,
     subjectMember,
-    summary: `${actionName} · ${subjectMember?.name ?? `#${targetId}`}`,
+    summary: `${actionName} ${subjectMember?.name ?? `#${targetId}`}`,
     changes: Object.keys(b)
       .filter((k) => JSON.stringify(a[k]) !== JSON.stringify(b[k]))
       .map((field) => ({
@@ -224,7 +224,7 @@ const permissions = () => [
     .filter((t) => t.active)
     .flatMap((t) => [
       { code: `LESSON_CREATE:${t.code}`, name: `${t.name} 개설`, description: "수업 개설" },
-      { code: `LESSON_UPDATE:${t.code}`, name: `${t.name} 수정`, description: "수정·공개·취소" },
+      { code: `LESSON_UPDATE:${t.code}`, name: `${t.name} 수정`, description: "수정, 공개, 취소" },
     ]),
 ];
 
@@ -369,7 +369,7 @@ export const adminHandlers = [
       else if (path === "/members" && method === "POST") {
         const input = payload<API.MemberCreateRequest>();
         if (input.role !== "ADMIN" && input.role !== "INSTRUCTOR")
-          fail("INVALID_INPUT", "현재 계약에서는 강사·관리자 계정만 등록할 수 있습니다.", 400);
+          fail("INVALID_INPUT", "현재 계약에서는 강사와 관리자 계정만 등록할 수 있습니다.", 400);
         if (db.members.some((m) => m.email === input.email))
           fail("EMAIL_ALREADY_EXISTS", "이미 등록된 이메일입니다.");
         if (!input.name?.trim() || !/^01[0-9]{8,9}$/.test(input.phoneNumber))
@@ -528,9 +528,9 @@ export const adminHandlers = [
             targetType: "MEMBER",
             targetId: id,
             subjectMember: summary(source),
-            summary: `${source.name} → ${target.name} · ${lessons.length}개 수업`,
+            summary: `${source.name} → ${target.name} ${lessons.length}개 수업`,
             changes: lessons.map((l) => ({
-              field: `${l.title} · ${new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(l.startAt))}`,
+              field: `${l.title} ${new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(l.startAt))}`,
               before: source.name,
               after: target.name,
             })),

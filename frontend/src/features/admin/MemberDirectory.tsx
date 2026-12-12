@@ -1,3 +1,6 @@
+import { Search } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { PassBalance } from "@/components/ui/PassBalance";
 import { PassBalanceImport } from "./PassBalanceImport";
 import { useEffect, useState } from "react";
 import {
@@ -57,29 +60,57 @@ export function MemberDirectory({
   return (
     <AdminPage
       title="회원 관리"
-      description="회원별 이용권과 판매내역을 확인합니다."
+      description="회원별 이용권과 판매 내역을 확인합니다."
     >
       {saleMember ? (
         <HistoricalSales member={saleMember} />
       ) : (
         <Tabs
+          className="member-directory"
           value={group}
           onValueChange={(value) => onChange({ ...view, group: value as DirectoryGroup, page: 1 })}
         >
-          <TabsList aria-label="회원 이용권 상태">
-            {(Object.keys(labels) as DirectoryGroup[]).map((key) => (
-              <TabsTrigger
-                key={key}
-                value={key}
-              >
-                {labels[key]}
-                {query.data && <span className="ml-1 tabular-nums">{query.data.counts[key]}</span>}
-              </TabsTrigger>
-            ))}
-          </TabsList>
+          <div className="directory-toolbar">
+            <TabsList aria-label="회원 이용권 상태">
+              {(Object.keys(labels) as DirectoryGroup[]).map((key) => (
+                <TabsTrigger
+                  key={key}
+                  value={key}
+                >
+                  {labels[key]}
+                  {query.data && <span className="directory-count">{query.data.counts[key]}</span>}
+                </TabsTrigger>
+              ))}
+            </TabsList>
+            <Filters
+              fields={[
+                {
+                  name: "keyword",
+                  label: "이름, 연락처 또는 이메일",
+                  render: ({ id, value, onChange, onBlur }) => (
+                    <div className="directory-search">
+                      <Search aria-hidden="true" />
+                      <Input
+                        id={id}
+                        type="search"
+                        placeholder="이름, 연락처 또는 이메일"
+                        value={value}
+                        onChange={(event) => onChange(event.target.value)}
+                        onBlur={onBlur}
+                      />
+                    </div>
+                  ),
+                },
+              ]}
+              initial={{ keyword }}
+              onApply={(values) =>
+                onChange({ ...view, keyword: String(values.keyword ?? "").trim(), page: 1 }, true)
+              }
+            />
+          </div>
           <TabsContent
             value={group}
-            className="member-directory-results grid min-w-0 gap-5 pt-2"
+            className="member-directory-results min-w-0"
           >
             {group === "UNKNOWN" && (
               <p className="text-sm text-muted-foreground">
@@ -87,15 +118,9 @@ export function MemberDirectory({
               </p>
             )}
             {group === "UNKNOWN" && <PassBalanceImport />}
-            <Filters
-              fields={[{ name: "keyword", label: "이름, 연락처 또는 이메일" }]}
-              initial={{ keyword }}
-              onApply={(values) =>
-                onChange({ ...view, keyword: String(values.keyword ?? "").trim(), page: 1 }, true)
-              }
-            />
             <QueryState query={query}>
               <DataTable
+                tableClassName="roster-table"
                 rows={query.data?.content ?? []}
                 pageInfo={query.data?.pageInfo}
                 onPage={(value) => onChange({ ...view, page: value })}
@@ -105,7 +130,11 @@ export function MemberDirectory({
                   {
                     label: "잔여 횟수",
                     render: (row) =>
-                      row.remainingCount === null ? "미확인" : row.remainingCount + "회",
+                      row.remainingCount === null ? (
+                        "미확인"
+                      ) : (
+                        <PassBalance remaining={row.remainingCount} />
+                      ),
                   },
                   ...(group === "CURRENT"
                     ? [

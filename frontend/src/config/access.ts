@@ -43,7 +43,7 @@ export const menuItems = [
     roles: ["MEMBER", "INSTRUCTOR", "ADMIN"],
     permission: "lesson.read",
   },
-  { screen: "admin-lessons", label: "수업 조회·관리", roles: ["ADMIN"], permission: "lesson.read" },
+  { screen: "admin-lessons", label: "수업 조회 및 관리", roles: ["ADMIN"], permission: "lesson.read" },
   {
     screen: "timetable",
     label: "수업",
@@ -52,7 +52,7 @@ export const menuItems = [
   },
   {
     screen: "reservations",
-    label: "내 예약·출결",
+    label: "내 예약과 출결",
     roles: ["MEMBER"],
     permission: "reservation.read",
   },
@@ -67,7 +67,7 @@ export const menuItems = [
   { screen: "admin-members", label: "회원 관리", roles: ["ADMIN"], permission: "profile.read" },
   { screen: "admin-instructors", label: "강사 관리", roles: ["ADMIN"], permission: "profile.read" },
   { screen: "admin-passes", label: "회원 이용권", roles: ["ADMIN"], permission: "pass.read" },
-  { screen: "admin-reports", label: "통계·정산", roles: ["ADMIN"], permission: "profile.read" },
+  { screen: "admin-reports", label: "통계 및 정산", roles: ["ADMIN"], permission: "profile.read" },
   { screen: "absences", label: "부재 신청", roles: ["INSTRUCTOR"], permission: "profile.read" },
   { screen: "activity-logs", label: "활동 이력", roles: ["ADMIN"], permission: "profile.read" },
   {
@@ -112,7 +112,7 @@ export const detailScreens = {
   "admin-products": { parent: "admin-settings", label: "이용권 상품" },
   "admin-types": { parent: "admin-settings", label: "수업 유형" },
   "admin-rooms": { parent: "admin-settings", label: "룸" },
-  "admin-hours": { parent: "admin-settings", label: "영업시간·휴무일" },
+  "admin-hours": { parent: "admin-settings", label: "영업시간과 휴무일" },
   "admin-policy": { parent: "admin-settings", label: "예약 정책" },
   "admin-settlement-create": { parent: "admin-reports", label: "정산 계산" },
   "admin-settlement-detail": { parent: "admin-reports", label: "정산 상세" },

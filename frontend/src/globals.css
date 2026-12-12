@@ -130,6 +130,7 @@
   --success: #5d806a;
   --warning: #a87422;
   --info: #4e7885;
+  --pass-available: #328060;
 }
 .dark {
   --background: oklch(0.145 0 0);
@@ -155,6 +156,7 @@
   --chart-3: #d4ab74;
   --chart-4: #cf8a80;
   --chart-5: #91a9bb;
+  --pass-available: #84cfa9;
   --sidebar: oklch(0.205 0 0);
   --sidebar-foreground: oklch(0.985 0 0);
   --sidebar-primary: oklch(0.488 0.243 264.376);
@@ -281,6 +283,7 @@
   --dashboard-roster-number-width: 7rem;
 }
 :root {
+  --pass-card-min-width: 27rem;
   --pass-chart-size: 9rem;
   --pass-chart-compact-size: 7rem;
   --pass-chart-visual-width: 10rem;
@@ -630,4 +633,28 @@
   --home-public-table-scroll-height: calc(
     var(--home-table-header-height) + var(--home-table-row-height) * 5
   );
+}
+
+[data-pass-low] {
+  --pass-color: var(--pass-available);
+}
+[data-pass-low="true"] {
+  --pass-color: var(--destructive);
+}
+.home-metric-value strong[data-pass-low] {
+  color: var(--pass-color);
+}
+[data-pass-low] > [data-slot="progress-indicator"] {
+  background: var(--pass-color);
+}
+.pass-count-label {
+  font-variant-numeric: tabular-nums;
+  color: var(--muted-foreground);
+}
+.pass-count-label strong {
+  display: inline-block;
+  padding: var(--space-tight) var(--space-control);
+  border-radius: var(--radius-sm);
+  color: color-mix(in srgb, var(--pass-color) 90%, var(--foreground));
+  background: color-mix(in srgb, var(--pass-color) 9%, var(--card));
 }

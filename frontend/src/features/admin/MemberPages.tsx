@@ -119,7 +119,7 @@ export function MembersPage({
     >
       <Filters
         fields={[
-          { name: "keyword", label: "이름·이메일 검색" },
+          { name: "keyword", label: "이름 또는 이메일 검색" },
           {
             name: "status",
             label: instructor ? "강사 구분" : "상태",
@@ -238,7 +238,7 @@ export function MembersPage({
       {colorInstructor && (
         <Dialog
           dialog={{
-            title: `${colorInstructor.name} · 시간표 색상 지정`,
+            title: `${colorInstructor.name} 시간표 색상 지정`,
             body: "저장하면 관리자, 강사, 회원의 시간표에 같은 색이 표시됩니다.",
           }}
           onClose={() => setColorInstructor(null)}
@@ -274,7 +274,7 @@ export function MembersPage({
                 onChange={(event) => setPreviewColor(event.target.value.toUpperCase())}
               />
               <span className="admin-color-value">
-                RGB {rgbLabel(previewColor)} · {previewColor.toUpperCase()}
+                RGB {rgbLabel(previewColor)} {previewColor.toUpperCase()}
               </span>
             </label>
           </div>
@@ -362,7 +362,7 @@ export function MemberDetail({
   const p = query.data;
   return (
     <AdminPage
-      title={p ? `${p.name} · ${instructor ? "강사" : "회원"} 상세` : "정보 불러오는 중"}
+      title={p ? `${p.name} ${instructor ? "강사" : "회원"} 상세` : "정보 불러오는 중"}
       description="기본 정보와 관련 업무를 확인합니다."
       action={
         <Button
@@ -485,7 +485,7 @@ export function MemberDetail({
               >
                 <TabsList>
                   <TabsTrigger value="passes">이용권</TabsTrigger>
-                  <TabsTrigger value="reservations">예약·출결</TabsTrigger>
+                  <TabsTrigger value="reservations">예약 및 출결</TabsTrigger>
                   <TabsTrigger value="payments">결제 내역</TabsTrigger>
                 </TabsList>
                 <TabsContent value="passes">
@@ -619,7 +619,7 @@ function InstructorSettingsForm({ member, catalog, initialPermissions, initialSl
             let permissionsSaved = false;
             setAction({
               title: "운영 설정 저장",
-              description: "선택한 권한과 수업 가능시간을 적용합니다. 해제한 권한은 회수되며, 가능시간 변경은 이후 수업 개설·수정에 적용됩니다.",
+              description: "선택한 권한과 수업 가능시간을 적용합니다. 해제한 권한은 회수되며, 가능시간 변경은 이후 수업 개설과 수정에 적용됩니다.",
               submitLabel: "설정 저장",
               danger: true,
               content: <Facts items={[

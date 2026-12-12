@@ -141,7 +141,7 @@ export function PassDetailPage({ passId, onBack }: { passId: number; onBack: () 
           <QueryState query={reservations}>
             <DataTable
               key={passId}
-              title="예약·출결 및 횟수 내역"
+              title="예약, 출결 및 횟수 내역"
               rows={history}
               empty="이 이용권으로 예약한 내역이 없습니다"
               emptyDescription="수업을 예약하면 차감 내역과 출결 상태를 확인할 수 있습니다."
@@ -170,7 +170,7 @@ export function PassDetailPage({ passId, onBack }: { passId: number; onBack: () 
               ]}
             />
             <p className="menu-note">
-              예약 시 1회 차감되고 취소가 확정되면 총 횟수 한도 내에서 최대 1회가 반환됩니다. 출석·노쇼는 추가
+              예약 시 1회 차감되고 취소가 확정되면 총 횟수 한도 내에서 최대 1회가 반환됩니다. 출석과 노쇼는 추가
               차감되지 않습니다. 이 목록은 예약 내역 기준이며, 관리자 횟수 조정 내역은 포함하지
               않습니다.
             </p>

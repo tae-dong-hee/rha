@@ -245,7 +245,7 @@ export function LessonsPage({
   ) : (
     <AdminPage
       title="수업 관리"
-      description="수업 회차와 공개 일정, 예약·출결을 관리합니다."
+      description="수업 회차와 공개 일정, 예약 및 출결을 관리합니다."
     >
       {content}
     </AdminPage>
@@ -349,7 +349,7 @@ export function LessonDetail({ id, onNavigate }: { id: number; onNavigate: Navig
   return (
     <AdminPage
       title={l?.title ?? "수업 상세"}
-      description="수업 정보와 예약자·출결을 확인합니다."
+      description="수업 정보와 예약자의 출결을 확인합니다."
       action={
         <Button
           variant="ghost"
@@ -598,7 +598,7 @@ export function LessonEditor({
       title={id ? "수업 수정" : "수업 개설"}
       description={
         id
-          ? "수업 정보와 시간·담당 강사를 조정합니다."
+          ? "수업 정보, 시간과 담당 강사를 조정합니다."
           : "수업 정보와 공개 상태를 설정합니다. 센터 영업시간과 강사 가능시간을 확인해 주세요."
       }
       action={
@@ -776,6 +776,7 @@ export function ReservationsList({
               : query.data?.pageInfo
           }
           onPage={setPage}
+          tableClassName="roster-table"
           title={lessonId ? "예약자" : undefined}
           titleAction={lessonId ? <LessonReservationSummary lessonId={lessonId} /> : undefined}
           columns={[

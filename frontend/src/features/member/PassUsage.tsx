@@ -1,3 +1,4 @@
+import { isLowBalance } from "@/components/ui/PassBalance";
 import type { CSSProperties } from "react";
 import "./pass-usage.css";
 
@@ -24,6 +25,7 @@ export function PassUsage({ pass, compact = false }: { pass: PassSummary; compac
     <div
       className="pass-usage"
       data-compact={compact}
+      data-pass-low={isLowBalance(available)}
     >
       <div className="pass-usage-visual">
         <div
@@ -47,6 +49,7 @@ export function PassUsage({ pass, compact = false }: { pass: PassSummary; compac
             />
             <circle
               className="pass-usage-value"
+              visibility={available === 0 ? "hidden" : "visible"}
               cx="60"
               cy="60"
               r={radius}
@@ -67,7 +70,7 @@ export function PassUsage({ pass, compact = false }: { pass: PassSummary; compac
           </div>
         </div>
         <p className="pass-usage-counts">
-          총 {total}회 · 사용 {used}회
+          총 {total}회 중 {used}회 사용
         </p>
       </div>
       <dl className="pass-usage-facts">

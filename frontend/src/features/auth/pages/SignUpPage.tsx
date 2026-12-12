@@ -63,7 +63,7 @@ export function SignUpPage({
       title="회원가입"
       description="기본 정보를 입력하고 R.HA와 함께 시작하세요."
     >
-      <p className="auth-step">회원가입 2 / 2 · 회원 정보 입력</p>
+      <p className="auth-step">회원가입 2 / 2 회원 정보 입력</p>
       <form
         noValidate
         onSubmit={handleSubmit(async (values) => {

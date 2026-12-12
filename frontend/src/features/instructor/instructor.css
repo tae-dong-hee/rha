@@ -74,3 +74,8 @@
     }
   }
 }
+
+.instructor-pass-balance {
+  margin-top: var(--space-tight);
+  font-size: var(--font-size-caption);
+}

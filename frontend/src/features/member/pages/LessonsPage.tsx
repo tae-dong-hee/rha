@@ -39,7 +39,7 @@ export function LessonDetailPage({
   return (
     <WorkspacePage
       title="수업 상세"
-      description={lesson ? `${lessonDate} · ${lesson.title}` : "수업 정보를 확인합니다."}
+      description={lesson ? `${lessonDate} ${lesson.title}` : "수업 정보를 확인합니다."}
       action={
         <Button
           variant="outline"
@@ -121,7 +121,7 @@ export function LessonDetailPage({
         <Dialog
           dialog={{
             title: "수업 예약 확인",
-            body: `${lesson.title} · ${lessonDate}`,
+            body: `${lesson.title} ${lessonDate}`,
             action: "수업 예약하기",
             details: [
               { label: "수업", value: lesson.title },

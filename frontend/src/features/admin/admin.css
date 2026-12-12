@@ -1151,9 +1151,98 @@
   }
 }
 
-.member-directory-results > .admin-form[data-variant="filter"] {
-  width: min(100%, var(--admin-filter-search-width));
-  margin-inline-start: auto;
+.directory-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-detail);
+  container: directory / inline-size;
+}
+.directory-toolbar [role="tablist"] {
+  height: auto;
+  max-width: 100%;
+  padding: 0;
+  gap: var(--space-control);
+  background: transparent;
+}
+.directory-toolbar [role="tab"] {
+  flex: auto;
+  gap: var(--space-control);
+  padding: var(--space-control) var(--space-detail);
+  min-height: var(--control-height);
+  border-color: var(--border);
+  color: var(--muted-foreground);
+  background: var(--card);
+  box-shadow: none;
+}
+.directory-toolbar [role="tab"]:hover {
+  color: var(--foreground);
+  background: var(--accent);
+}
+.directory-toolbar [role="tab"][aria-selected="true"] {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-foreground);
+}
+.directory-count {
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--font-weight-heading);
+  font-size: var(--font-size-caption);
+  padding: var(--space-tight) var(--space-control);
+  border-radius: var(--radius-sm);
+  color: var(--accent-foreground);
+  background: var(--accent);
+}
+.directory-toolbar [aria-selected="true"] .directory-count {
+  background: var(--primary-foreground);
+  color: var(--primary);
+}
+.directory-toolbar .admin-form {
+  width: var(--admin-filter-search-width);
+  max-width: 100%;
+}
+.directory-toolbar .admin-filter-submit:empty {
+  display: none;
+}
+.directory-toolbar [data-slot="field-label"] {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.directory-search {
+  position: relative;
+}
+.directory-search svg {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  left: var(--space-detail);
+  width: var(--font-size-body);
+  pointer-events: none;
+  color: var(--muted-foreground);
+}
+.directory-search input {
+  padding-inline-start: var(--control-height-compact);
+}
+@container directory (max-width: 43rem) {
+  .directory-toolbar [role="tablist"],
+  .directory-toolbar .admin-form,
+  .directory-toolbar .admin-form > [data-field="keyword"] {
+    width: 100%;
+    flex-basis: 100%;
+  }
+}
+@container directory (max-width: 25rem) {
+  .directory-toolbar [role="tab"] {
+    flex: 1 1 0;
+    flex-direction: column;
+    padding: var(--space-control) var(--space-tight);
+    gap: var(--space-tight);
+    font-size: var(--font-size-caption);
+  }
 }
 
 /* Keep the complete message above its category, time and read state on narrow screens. */

@@ -109,7 +109,7 @@ export function AbsenceList({
           setPage(1);
         }}
       />
-      <p className="menu-note">승인 대기 우선 · 부재 시작일 빠른 순</p>
+      <p className="menu-note">승인 대기 중인 신청부터 부재 시작일 순으로 표시합니다.</p>
       <QueryState query={query}>
         <DataTable
           rows={rows.slice((visiblePage - 1) * PAGE_SIZE, visiblePage * PAGE_SIZE)}
@@ -188,8 +188,8 @@ export function AbsenceDetail({ id, onNavigate }: { id: number; onNavigate: Navi
   const rows = a ? overlappingLessons(lessons.data?.content ?? [], a) : [];
   const openLessonAdjustment = (lesson: api.Lesson) =>
     setAction({
-      title: `${lesson.title} · 수업 조정`,
-      description: "겹치는 수업의 담당 강사·룸 또는 수업 시간을 조정합니다.",
+      title: `${lesson.title} 수업 조정`,
+      description: "겹치는 수업의 담당 강사와 룸 또는 수업 시간을 조정합니다.",
       submitLabel: "수업 조정 저장",
       fields: [
         { name: "title", label: "수업명", required: true, maxLength: 100 },
@@ -554,7 +554,7 @@ export function ResignationsPage({ onNavigate }: { onNavigate: Navigate }) {
                                 setAction({
                                   title: "퇴사 처리",
                                   description:
-                                    "퇴사일 도래 및 시작 전 수업이 없어야 합니다. 계정 로그인과 권한이 해제되고 대기·미래 부재가 취소됩니다.",
+                                    "퇴사일 도래 및 시작 전 수업이 없어야 합니다. 계정 로그인과 권한이 해제되고 대기 중인 부재와 예정된 부재가 취소됩니다.",
                                   submitLabel: "퇴사 처리",
                                   submitVariant: "destructive",
                                   danger: true,
@@ -599,7 +599,7 @@ export function ResignationsPage({ onNavigate }: { onNavigate: Navigate }) {
       {handoffInstructor && (
         <Dialog
           dialog={{
-            title: `${handoffInstructor.name} · 수업 인계 대상 등록`,
+            title: `${handoffInstructor.name} 수업 인계 대상 등록`,
             body: "퇴사 예정 강사의 수업을 인계받을 강사를 지정합니다.",
           }}
           onClose={() => setHandoffInstructor(null)}
@@ -618,12 +618,12 @@ export function ResignationsPage({ onNavigate }: { onNavigate: Navigate }) {
               />
             </Field>
             <p className="menu-note">
-              기능 적용 필요 · 현재 수업 인계 기능은 대상을 미리 등록하지 않고 수업 담당 강사를 즉시
+              현재 수업 인계 기능은 대상을 미리 등록하지 않고 수업 담당 강사를 즉시
               변경합니다.
             </p>
             TODO(api): 퇴사 예정 강사의 인계 대상 조회·저장 계약이 추가되면 선택한 강사를 저장하고 상태 CHIP을 갱신한다.
             <div className="menu-actions">
-              <Button disabled>인계 대상 저장 · 기능 적용 필요</Button>
+              <Button disabled>인계 대상 저장 기능 적용 필요</Button>
             </div>
           </div>
         </Dialog>
@@ -633,7 +633,7 @@ export function ResignationsPage({ onNavigate }: { onNavigate: Navigate }) {
       {historyInstructor && (
         <Dialog
           dialog={{
-            title: `${historyInstructor.name} · 수업 인계 정보`,
+            title: `${historyInstructor.name} 수업 인계 정보`,
             body: "인계받은 강사와 수업별 변경 내역",
           }}
           onClose={() => setHistoryInstructor(null)}
@@ -686,7 +686,7 @@ function ReassignmentHistory({ instructorId }: { instructorId: number }) {
               key={log.id}
             >
               <summary>
-                {dateTime(log.occurredAt)} · {log.summary}
+                {dateTime(log.occurredAt)} {log.summary}
               </summary>
               <ul className="admin-reassignment-lessons">
                 {log.changes.map((change, index) => (

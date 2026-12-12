@@ -110,3 +110,74 @@
     border-bottom: 1px solid var(--table-header-divider);
   }
 }
+
+/* Use the actual width of the panel, including when it opens in a dialog. */
+.table-container:has(> .roster-table) {
+  container: roster / inline-size;
+}
+.roster-table td {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+@container roster (max-width: 48rem) {
+  .roster-table,
+  .roster-table tbody {
+    display: block;
+    min-width: 0;
+  }
+  .roster-table thead {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .roster-table tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    height: auto;
+    gap: var(--space-control);
+    padding: var(--space-detail);
+    border-bottom: 1px solid var(--table-divider);
+  }
+  .roster-table tbody tr td {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-control);
+    padding: 0;
+    height: auto;
+    border: none;
+    background: transparent;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: end;
+  }
+  .roster-table td:not(:first-child, :last-child, :has(> button))::before {
+    content: attr(data-label);
+    flex: none;
+    color: var(--muted-foreground);
+    font-size: var(--font-size-caption);
+  }
+  .roster-table tbody td:first-child {
+    text-align: start;
+    font-weight: var(--font-weight-heading);
+  }
+  .roster-table td:last-child > div {
+    display: grid;
+    width: 100%;
+    gap: var(--space-control);
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .roster-table td:last-child [data-slot="button"],
+  .roster-table td > [data-slot="button"]:not([data-variant="ghost"]) {
+    inline-size: 100%;
+    max-width: 100%;
+    block-size: var(--control-height);
+  }
+  .roster-table td:last-child > .menu-muted {
+    width: 100%;
+    text-align: center;
+    font-size: var(--font-size-caption);
+  }
+}

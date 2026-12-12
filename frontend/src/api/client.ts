@@ -3,7 +3,7 @@ import { expireSession, getAccessToken, getSessionVersion, renewSession } from "
 
 export class ApiError extends Error {
   constructor(public problem: Pick<ErrorResponse, "status" | "detail"> & Partial<ErrorResponse>) {
-    super(problem.detail);
+    super(typeof problem.detail === "string" ? problem.detail.replace(/ *\u00b7 */g, " ") : problem.detail);
   }
 }
 

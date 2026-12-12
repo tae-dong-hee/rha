@@ -54,7 +54,7 @@ function AppHeader({
             variant="ghost"
             aria-label={`${name} 계정 메뉴`}
           >
-            {name} · 계정 메뉴
+            {name} 계정 메뉴
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">

@@ -70,8 +70,8 @@ export function ReservationsPage({
   return (
     <WorkspacePage
       className="member-reservations-page"
-      title="내 예약·출결"
-      description="예약 완료와 지난 수업의 출결·취소 내역을 확인합니다."
+      title="내 예약과 출결"
+      description="예약 완료와 지난 수업의 출결 및 취소 내역을 확인합니다."
     >
       <Tabs
         value={tab}
@@ -199,7 +199,7 @@ export function ReservationsPage({
         <Dialog
           dialog={{
             title: "예약 취소 신청",
-            body: `${cancelTarget.lesson.title} · ${lessonDate(cancelTarget)}`,
+            body: `${cancelTarget.lesson.title} ${lessonDate(cancelTarget)}`,
             details: [
               { label: "수업", value: cancelTarget.lesson.title },
               { label: "일시", value: lessonDate(cancelTarget) },

@@ -182,7 +182,7 @@ export function AccountPage({
           action={{
             title: "회원 탈퇴",
             description:
-              "계정을 탈퇴하고 로그아웃합니다. 이용권·결제 이력은 보존되지만 남은 이용권은 사용할 수 없습니다.",
+              "계정을 탈퇴하고 로그아웃합니다. 이용권과 결제 이력은 보존되지만 남은 이용권은 사용할 수 없습니다.",
             submitLabel: "탈퇴하기",
             submitVariant: "destructive",
             danger: true,

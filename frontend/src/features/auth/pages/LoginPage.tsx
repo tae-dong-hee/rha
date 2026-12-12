@@ -73,7 +73,7 @@ export function LoginPage({
               <p>공통 비밀번호: {demoAccount.password}</p>
             </details>
             <details className="auth-demo-account">
-              <summary>화면 상태 · {homeViewLabels[homeView]}</summary>
+              <summary>화면 상태 {homeViewLabels[homeView]}</summary>
               <Field className="auth-preview-state">
                 <FieldLabel htmlFor="home-preview-state">홈 화면 상태</FieldLabel>
                 <Select

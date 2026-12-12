@@ -34,7 +34,7 @@ export function InstructorLessonDetail({
     <WorkspacePage
       className="instructor-page"
       title={lesson.data?.title ?? "수업 상세"}
-      description="수업 정보와 예약자·출결을 확인합니다."
+      description="수업 정보와 예약자의 출결을 확인합니다."
       action={
         <Button
           variant="ghost"

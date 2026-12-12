@@ -164,7 +164,7 @@ function LessonTimeField({
     ? "룸과 담당 강사를 먼저 선택하면 사용 중인 시간이 표시됩니다."
     : canSeeInstructorSchedule
       ? undefined
-      : "다른 강사의 가능시간·부재는 저장할 때 확인합니다.";
+      : "다른 강사의 가능 시간과 부재는 저장할 때 확인합니다.";
 
   return (
     <div
