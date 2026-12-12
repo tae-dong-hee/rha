@@ -6,7 +6,7 @@ const name = "김서윤알렉산드라";
 const lesson = {
   id: 32,
   title,
-  instructor: { id: 40, name },
+  instructor: { id: 40, name, color: "#0B2C58" },
   room: { id: 1, name: "리포머 스튜디오 2호실" },
   lessonType: { id: 1, code: "GROUP", name: "그룹" },
   startAt: "2026-12-06T01:00:00Z",
@@ -313,11 +313,23 @@ for (const role of ["MEMBER", "INSTRUCTOR", "ADMIN"] as const) {
     await expect(light).toHaveAttribute("aria-pressed", "true");
     await expect(page.locator("html")).toHaveCSS("color-scheme", /light/);
     await expect(dark).toBeInViewport({ ratio: 0.98 });
+    const stripe = lessonRow.locator(".studio-lesson-copy");
+    await expect(stripe).toHaveCSS("border-left-color", "rgb(11, 44, 88)");
     await dark.click();
     await expect(page.locator("html")).toHaveCSS("color-scheme", "dark");
     await page.reload();
     await expect(dark).toHaveAttribute("aria-pressed", "true");
     await textFits(lessonRow.locator("strong"));
+    const marker = await stripe.evaluate((el) => {
+      const ctx = document.createElement("canvas").getContext("2d")!;
+      ctx.fillStyle = getComputedStyle(el).borderLeftColor;
+      ctx.fillRect(0, 0, 1, 1);
+      return Array.from(ctx.getImageData(0, 0, 1, 1).data);
+    });
+    const [red, green, blue] = marker;
+    expect(blue).toBeGreaterThan(green);
+    expect(green).toBeGreaterThan(red);
+    expect(green).toBeGreaterThan(120);
     if ((page.viewportSize()?.width ?? 0) < 1000) {
       await expect(lessonRow).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
       await expect(lessonRow).toHaveCSS("border-top-width", "1px");
@@ -328,6 +340,7 @@ for (const role of ["MEMBER", "INSTRUCTOR", "ADMIN"] as const) {
       expect(gap).toBeGreaterThanOrEqual(7);
     }
     await light.click();
+    await expect(stripe).toHaveCSS("border-left-color", "rgb(11, 44, 88)");
     await expect(light).toHaveAttribute("aria-pressed", "true");
     await expect(page.locator("html")).toHaveCSS("color-scheme", /light/);
     await lessonRow.click();
