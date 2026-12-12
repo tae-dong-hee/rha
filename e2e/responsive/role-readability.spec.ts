@@ -184,7 +184,7 @@ for (const role of ["MEMBER", "INSTRUCTOR", "ADMIN"] as const) {
       if (!(await menu.isVisible()))
         await page.getByRole("button", { name: "메뉴 열기" }).click();
       await menu.click();
-      await page.getByRole("button", { name: "요일별 보기", exact: true }).click();
+      await page.getByRole("tab", { name: "일간", exact: true }).click();
       const agenda = page.locator(".studio-agenda");
       const weekdays = agenda.getByRole("group", { name: "요일 선택" }).getByRole("button");
       await expect(weekdays).toHaveCount(7);
@@ -382,18 +382,20 @@ for (const role of ["MEMBER", "INSTRUCTOR", "ADMIN"] as const) {
     const button = (name: string) => page.getByRole("button", { name, exact: true });
     await expect(page.getByRole("button", { name: /계정 메뉴/ })).toBeVisible();
     await openMenuItem(page, role === "ADMIN" ? /^수업 조회/ : /^수업$/);
-    const cards = button("주간 시간표");
+    const tabs = page.getByRole("tablist", { name: "수업 보기 방식" });
+    await expect(tabs.getByRole("tab")).toHaveText(["시간표", "주간", "일간", "목록"]);
+    const cards = tabs.getByRole("tab", { name: "주간", exact: true });
     if (role === "ADMIN" && (page.viewportSize()?.width ?? 0) >= 1200)
-      await expect(cards).toHaveAttribute("aria-pressed", "true");
-    await button("요일별 보기").click();
-    await expect(button("주간 격자 보기")).toHaveCount(0);
+      await expect(cards).toHaveAttribute("aria-selected", "true");
+    await page.getByRole("tab", { name: "일간", exact: true }).click();
+
     const legend = page.getByRole("region", { name: "강사별 시간표 색상" });
     await expect(legend.getByText(name)).toBeVisible();
     const swatch = legend.locator(".timetable-legend-swatch");
     const color = await swatch.evaluate(el => getComputedStyle(el).backgroundColor);
     await expect(page.locator(".studio-agenda .studio-lesson-copy")).toHaveCSS("border-left-color", color);
     await cards.click();
-    await expect(cards).toHaveAttribute("aria-pressed", "true");
+    await expect(cards).toHaveAttribute("aria-selected", "true");
     const grid = page.getByRole("region", { name: "주간 수업 카드" });
     await expect(grid.locator(".week-cards-date")).toHaveCount(7);
     await expect(legend.getByText(name)).toBeVisible();
@@ -430,7 +432,7 @@ for (const role of ["MEMBER", "INSTRUCTOR", "ADMIN"] as const) {
     await dialog.getByRole("button", { name: new RegExp(title) }).click();
     await expect(dialog).toHaveAccessibleName(title);
     await dialog.getByRole("button", { name: "닫기", exact: true }).click();
-    await button("요일별 보기").click();
+    await page.getByRole("tab", { name: "일간", exact: true }).click();
     await expect(button("2026-12-06 일요일")).toHaveAttribute("aria-pressed", "true");
   });
 }
@@ -460,7 +462,7 @@ test("주간 시간표는 다음 페이지의 수업과 전날 시작한 수업�
   await page.goto("/");
   await expect(page.locator(".studio-home-heading")).toBeVisible();
   await openMenuItem(page, /^수업 조회/);
-  await page.getByRole("button", { name: "주간 시간표" }).click();
+  await page.getByRole("tab", { name: "주간", exact: true }).click();
   await expect(page.getByRole("button", { name: /11-30 월요일 수업 1개/ })).toBeEnabled();
   const busyDay = page.locator(".week-cards-cell").filter({
     has: page.getByRole("button", { name: /12-06 일요일 수업 99개/ }),
@@ -492,7 +494,7 @@ test("주간 시간표에 반시각과 정원 비율, 긴 수업명을 모두 �
   await expect(page.locator(".studio-home-heading")).toBeVisible();
   await openMenuItem(page, /^수업 조회/);
   const button = (name: string) => page.getByRole("button", { name, exact: true });
-  await button("주간 시간표").click();
+  await page.getByRole("tab", { name: "주간", exact: true }).click();
   const events = page.locator(".week-cards-lesson");
   await expect(events).toHaveCount(classes.length);
   const checkLessons = async () => {
