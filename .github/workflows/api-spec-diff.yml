@@ -1,10 +1,8 @@
 name: API Spec Diff
 
-# 포크에서 온 PR도 코멘트와 Slack 알림이 동작하도록 pull_request_target을 쓴다.
-# 이 이벤트는 base 저장소의 권한과 secret으로 실행되므로, PR의 코드는 절대 실행하지 않는다.
-# PR에서 가져오는 것은 openapi.yaml 파일뿐이며 oasdiff로 읽기만 한다.
+# 공개 저장소에서도 읽기 전용 비교를 지원한다. PR 코드는 실행하지 않는다.
 on:
-  pull_request_target:
+  pull_request:
     paths:
       - api-spec/openapi.yaml
 
@@ -16,18 +14,21 @@ jobs:
   diff:
     runs-on: ubuntu-latest
     steps:
-      # actions/checkout은 pull_request_target에서 포크 PR 코드를 체크아웃하는 것을 거부한다.
-      # base 브랜치만 체크아웃하고, PR에서는 git으로 openapi.yaml 한 파일만 읽어 온다.
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-
       - name: Prepare base and revision specs
-        run: |
-          git show "origin/${{ github.base_ref }}:api-spec/openapi.yaml" > .oasdiff-base.yaml
-          git fetch origin "refs/pull/${{ github.event.pull_request.number }}/merge"
-          git show FETCH_HEAD:api-spec/openapi.yaml > .oasdiff-revision.yaml
+        uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd
+        with:
+          script: |
+            const fs = require('node:fs');
+            for (const [label, ref] of [
+              ['base', context.payload.pull_request.base.sha],
+              ['revision', context.sha],
+            ]) {
+              const { data } = await github.rest.repos.getContent({
+                ...context.repo, ref, path: 'api-spec/openapi.yaml',
+              });
+              if (data.encoding !== 'base64' || !data.content) throw new Error('Invalid OpenAPI file');
+              fs.writeFileSync('.oasdiff-' + label + '.yaml', Buffer.from(data.content, 'base64'));
+            }
 
       # secret이 있는 환경에서 실행되므로 제3자 액션은 커밋 SHA로 고정한다 (v0.1.18).
       - name: Generate changelog
@@ -48,7 +49,8 @@ jobs:
         continue-on-error: true
 
       - name: Comment on PR
-        uses: actions/github-script@v7
+        if: github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]'
+        uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd
         env:
           CHANGELOG: ${{ steps.changelog.outputs.changelog }}
           BREAKING: ${{ steps.breaking.outcome }}
@@ -71,7 +73,7 @@ jobs:
             else await github.rest.issues.createComment({ owner, repo, issue_number, body });
 
       - name: Notify Slack
-        if: always()
+        if: always() && github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]' && steps.breaking.outcome != 'skipped'
         env:
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
           BREAKING: ${{ steps.breaking.outcome }}
