@@ -2,6 +2,7 @@ import { useMediaQuery } from "@/hooks/use-mobile";
 import { InstructorPage, isInstructorScreen } from "@/features/instructor/InstructorPage";
 import { InstructorLessonRoster } from "@/features/instructor/InstructorLessonRoster";
 import { InstructorLessonDetail } from "@/features/instructor/InstructorLessonDetail";
+import { InstructorMembers } from "@/features/instructor/InstructorMembers";
 import { InstructorHomePage } from "@/features/instructor/InstructorHomePage";
 import type { AttendanceChange } from "@/features/instructor/model";
 import { Collapsible } from "radix-ui";
@@ -93,6 +94,7 @@ const menuIcons: Record<MenuScreen, LucideIcon> = {
   "instructor-profiles": GraduationCap,
   reservations: ClipboardCheck,
   profile: UserRound,
+  "instructor-members": UsersRound,
   "admin-members": UsersRound,
   "admin-instructors": GraduationCap,
   "admin-lessons": BookOpen,
@@ -143,7 +145,7 @@ function App({
     selectedId: 101,
     directory: initialDirectory,
   });
-  const { screen, selectedId, timetableInstructorId, directory } = history.route;
+  const { screen: requestedScreen, selectedId, timetableInstructorId, directory } = history.route;
   const data = { lessons: [], reservations: [], absences: [], notifications: [] };
   const [instructorChanges, setInstructorChanges] = useState<AttendanceChange[]>([]);
   const admin = useAdminDashboard(user.role === "ADMIN");
@@ -152,7 +154,25 @@ function App({
     query: { refetchInterval: NOTIFICATION_POLL_MS },
   });
   const unreadCount = homeView === "empty" ? 0 : (unread.data?.unreadCount ?? 0);
-  const navigation = getNavigation(user.role, authenticatedPermissions);
+  const profile = api.useGetMyProfile({
+    query: {
+      enabled: user.role === "INSTRUCTOR",
+      refetchOnWindowFocus: true,
+      refetchInterval: user.role === "INSTRUCTOR" ? 60_000 : false,
+    },
+  });
+  const permissions = new Set(authenticatedPermissions);
+  if (
+    user.role === "INSTRUCTOR" &&
+    profile.isSuccess &&
+    profile.data.id === user.id &&
+    profile.data.permissions?.includes("MEMBER_READ")
+  ) {
+    permissions.add("member.read");
+  }
+  const navigation = getNavigation(user.role, permissions);
+  const screen = requestedScreen === "instructor-members" &&
+    !canAccessScreen(requestedScreen, user.role, permissions) ? "home" : requestedScreen;
 
   const onApiAttendanceRecorded = (
     reservation: api.Reservation,
@@ -194,7 +214,7 @@ function App({
       }
       if (next === "absence-requests") next = "absences";
     }
-    if (!canAccessScreen(next, user.role, authenticatedPermissions)) return;
+    if (!canAccessScreen(next, user.role, permissions)) return;
     if (
       screen === "admin-member-detail" &&
       next === "admin-members" &&
@@ -259,7 +279,9 @@ function App({
           onLogout={onLogout}
         />
         <div className="content">
-          {user.role === "INSTRUCTOR" && isInstructorScreen(screen) ? (
+          {screen === "instructor-members" ? (
+            <InstructorMembers />
+          ) : user.role === "INSTRUCTOR" && isInstructorScreen(screen) ? (
             <InstructorPage
               screen={screen}
               user={user}

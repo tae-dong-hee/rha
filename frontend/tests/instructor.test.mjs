@@ -131,3 +131,14 @@ test("강사는 하나의 수업 메뉴에서 예약자·출결에 접근한다"
     assert.equal(screens.includes(screen), false);
   assert.equal(canAccessScreen("attendees", "INSTRUCTOR", permissions), true);
 });
+
+test("회원 조회는 권한을 받은 강사만 사용할 수 있고 관리자 화면을 열지 않는다", () => {
+  const permissions = new Set(["profile.read", "lesson.read"]);
+  assert.equal(canAccessScreen("instructor-members", "INSTRUCTOR", permissions), false);
+  permissions.add("member.read");
+  assert.equal(canAccessScreen("instructor-members", "INSTRUCTOR", permissions), true);
+  assert.equal(canAccessScreen("instructor-members", "MEMBER", permissions), false);
+  for (const screen of ["admin-members", "admin-member-detail", "admin-instructors"]) {
+    assert.equal(canAccessScreen(screen, "INSTRUCTOR", permissions), false);
+  }
+});
