@@ -2,7 +2,7 @@ import { useState, type CSSProperties } from "react";
 import type { Lesson } from "@/api/generated/api";
 import type { DashboardUser } from "@/features/dashboard/model";
 import { useAllLessonReservations, useAllReservations } from "@/features/admin/queries";
-import { UsersRound } from "lucide-react";
+import { UserRound, UsersRound } from "lucide-react";
 import { Dialog } from "@/components/ui/Dialog";
 import { DayLessons } from "./MemberDaySchedule";
 import { dateInSeoul, layoutDay, shiftDate, scheduleRange, timeInSeoul } from "./model";
@@ -24,6 +24,7 @@ type Props = {
 type RosterState = { isError: boolean; isPending: boolean };
 
 function MemberNames({ names, query }: { names?: string[]; query?: RosterState }) {
+  const MemberIcon = names?.length === 1 ? UserRound : UsersRound;
   const text = query?.isError
     ? "명단 조회 실패"
     : query?.isPending
@@ -31,7 +32,7 @@ function MemberNames({ names, query }: { names?: string[]; query?: RosterState }
       : names?.join(", ") || "예약 없음";
   return (
     <span className="week-cards-roster">
-      <UsersRound
+      <MemberIcon
         size={14}
         aria-hidden="true"
       />
