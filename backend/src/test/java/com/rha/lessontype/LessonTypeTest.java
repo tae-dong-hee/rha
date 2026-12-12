@@ -239,19 +239,21 @@ class LessonTypeTest extends ApiTestSupport {
     // ===== 권한 목록 연동 =====
 
     @Test
-    void 활성_유형마다_개설과_수정_권한이_권한_목록에_나타난다() throws Exception {
+    void 활성_유형마다_개설_수정_취소_권한이_권한_목록에_나타난다() throws Exception {
         insertType("PRIVATE", "개인", 1, true);
         insertType("GROUP_3", "단체 3:1", 3, false);
         String token = adminToken();
 
         mockMvc.perform(get("/permissions").header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.permissions.length()").value(3))
-                .andExpect(jsonPath("$.permissions[0].code").value("LESSON_CREATE:PRIVATE"))
-                .andExpect(jsonPath("$.permissions[0].name").value("개인 수업 개설"))
-                .andExpect(jsonPath("$.permissions[1].code").value("LESSON_UPDATE:PRIVATE"))
-                .andExpect(jsonPath("$.permissions[1].name").value("개인 수업 수정"))
-                .andExpect(jsonPath("$.permissions[2].code").value("MEMBER_READ"));
+                .andExpect(jsonPath("$.permissions.length()").value(5))
+                .andExpect(jsonPath("$.permissions[0].code").value("LESSON_CANCEL:PRIVATE"))
+                .andExpect(jsonPath("$.permissions[2].code").value("LESSON_READ_PUBLIC"))
+                .andExpect(jsonPath("$.permissions[1].code").value("LESSON_CREATE:PRIVATE"))
+                .andExpect(jsonPath("$.permissions[1].name").value("개인 수업 개설"))
+                .andExpect(jsonPath("$.permissions[3].code").value("LESSON_UPDATE:PRIVATE"))
+                .andExpect(jsonPath("$.permissions[3].name").value("개인 수업 수정"))
+                .andExpect(jsonPath("$.permissions[4].code").value("MEMBER_READ"));
     }
 
     @Test
@@ -261,11 +263,11 @@ class LessonTypeTest extends ApiTestSupport {
 
         update(token, id, "{\"name\":\"1:1 수업\"}").andExpect(status().isOk());
         mockMvc.perform(get("/permissions").header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
-                .andExpect(jsonPath("$.permissions[0].name").value("1:1 수업 수업 개설"));
+                .andExpect(jsonPath("$.permissions[1].name").value("1:1 수업 수업 개설"));
 
         update(token, id, "{\"active\":false}").andExpect(status().isOk());
         mockMvc.perform(get("/permissions").header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
-                .andExpect(jsonPath("$.permissions.length()").value(1));
+                .andExpect(jsonPath("$.permissions.length()").value(2));
     }
 
     @Test

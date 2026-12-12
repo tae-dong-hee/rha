@@ -21,7 +21,9 @@ import com.rha.activity.ActivityLogRecorder;
 public class PermissionService {
 
     private static final List<PermissionResponse> BASE_PERMISSIONS = List.of(
-            new PermissionResponse(MemberAdminService.MEMBER_READ, "회원 조회", "회원 목록과 상세 정보를 조회할 수 있다."));
+            new PermissionResponse(MemberPermission.READ_PUBLIC_LESSONS, "다른 강사 공개 수업 조회",
+                    "공개된 일정만 볼 수 있습니다. 예약자 명단은 보이지 않습니다."),
+            new PermissionResponse(MemberAdminService.MEMBER_READ, "회원 조회", "회원 정보와 예약 내역을 조회할 수 있다."));
 
     private final MemberRepository memberRepository;
     private final MemberPermissionRepository permissionRepository;
@@ -41,7 +43,7 @@ public class PermissionService {
         this.activityLogRecorder = activityLogRecorder;
     }
 
-    /** 부여 가능한 권한 목록. 활성 수업 유형마다 LESSON_CREATE, LESSON_UPDATE 권한이 더해진다. */
+    /** 부여 가능한 권한 목록. 활성 수업 유형마다 개설, 수정, 취소 권한이 더해진다. */
     @Transactional(readOnly = true)
     public PermissionListResponse getPermissions(Long callerId) {
         adminGuard.requireAdmin(callerId);
@@ -102,9 +104,11 @@ public class PermissionService {
         List<PermissionResponse> permissions = new ArrayList<>(BASE_PERMISSIONS);
         for (LessonType type : lessonTypeRepository.findByActiveTrueOrderByCodeAsc()) {
             permissions.add(new PermissionResponse("LESSON_CREATE:" + type.getCode(), type.getName() + " 수업 개설",
-                    type.getName() + " 유형의 수업을 개설할 수 있다."));
+                    type.getName() + " 유형의 본인 수업을 개설할 수 있다."));
             permissions.add(new PermissionResponse("LESSON_UPDATE:" + type.getCode(), type.getName() + " 수업 수정",
-                    type.getName() + " 유형의 수업을 수정하고 공개 상태를 바꾸거나 취소할 수 있다."));
+                    type.getName() + " 유형의 본인 수업을 수정하고 공개 상태를 바꿀 수 있다."));
+            permissions.add(new PermissionResponse("LESSON_CANCEL:" + type.getCode(), type.getName() + " 수업 취소",
+                    type.getName() + " 유형의 본인 수업 전체를 취소할 수 있다."));
         }
         return permissions.stream().sorted(Comparator.comparing(PermissionResponse::code)).toList();
     }

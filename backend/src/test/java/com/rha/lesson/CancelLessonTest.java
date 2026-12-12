@@ -132,20 +132,22 @@ class CancelLessonTest extends LessonTestSupport {
     }
 
     @Test
-    void LESSON_UPDATE_권한이_있는_강사는_취소할_수_있다() throws Exception {
+    void 취소_권한만으로_본인_수업만_취소할_수_있다() throws Exception {
         String token = instructorToken();
         long callerId = idOf("t@example.com");
-        grant(callerId, "LESSON_UPDATE:GROUP_3", callerId);
-
-        cancel(token, lesson("PUBLISHED"), null)
+        grant(callerId, "LESSON_CANCEL:GROUP_3", callerId);
+        cancel(token, lesson("PUBLISHED"), null).andExpect(status().isForbidden());
+        long own = insertLesson("내 수업", typeId, callerId, roomId, at(3, 10), at(3, 11), "PUBLISHED");
+        cancel(token, own, null)
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("CANCELED"));
     }
 
     @Test
-    void 권한이_없는_강사는_본인_담당이어도_403이다() throws Exception {
+    void 수정_권한이_있어도_취소_권한이_없으면_본인_수업도_403이다() throws Exception {
         String token = instructorToken();
         long callerId = idOf("t@example.com");
+        grant(callerId, "LESSON_UPDATE:GROUP_3", callerId);
         long own = insertLesson("내 수업", typeId, callerId, roomId, at(2, 10), at(2, 11), "PUBLISHED");
 
         cancel(token, own, null)

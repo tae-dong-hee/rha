@@ -93,7 +93,7 @@ class GetLessonsTest extends LessonTestSupport {
     }
 
     @Test
-    void 강사는_공개된_수업과_본인_담당_수업과_권한이_있는_유형의_수업을_볼_수_있다() throws Exception {
+    void 강사는_본인_수업만_보며_공개_조회_권한을_부여하고_회수할_수_있다() throws Exception {
         String token = instructorToken();
         long callerId = idOf("t@example.com");
         long otherInstructor = insertInstructor("i2@example.com", "박강사");
@@ -101,7 +101,7 @@ class GetLessonsTest extends LessonTestSupport {
         long yogaType = insertLessonType("YOGA", "요가", 10, true);
         grant(callerId, "LESSON_UPDATE:PRIVATE_1", callerId);
 
-        insertLesson("공개", typeId, otherInstructor, roomId, at(1, 9), at(1, 10), "PUBLISHED");
+        long otherId = insertLesson("공개", typeId, otherInstructor, roomId, at(1, 9), at(1, 10), "PUBLISHED");
         insertLesson("내 수업", typeId, callerId, roomId, at(1, 10), at(1, 11), "CREATED");
         insertLesson("내 취소", typeId, callerId, roomId, at(1, 11), at(1, 12), "CANCELED");
         insertLesson("권한 유형", privateType, otherInstructor, roomId, at(1, 12), at(1, 13), "UNPUBLISHED");
@@ -110,23 +110,32 @@ class GetLessonsTest extends LessonTestSupport {
 
         list(token)
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.content.length()").value(4))
-                .andExpect(jsonPath("$.content[0].title").value("공개"))
-                .andExpect(jsonPath("$.content[1].title").value("내 수업"))
-                .andExpect(jsonPath("$.content[2].title").value("내 취소"))
-                .andExpect(jsonPath("$.content[3].title").value("권한 유형"));
+                .andExpect(jsonPath("$.content.length()").value(2))
+                .andExpect(jsonPath("$.content[0].title").value("내 수업"))
+                .andExpect(jsonPath("$.content[1].title").value("내 취소"));
+        list(token, "instructorId", String.valueOf(otherInstructor))
+                .andExpect(jsonPath("$.pageInfo.totalElements").value(0));
+        detail(token, otherId).andExpect(status().isNotFound());
+
+        grant(callerId, "LESSON_READ_PUBLIC", callerId);
+        list(token)
+                .andExpect(jsonPath("$.content.length()").value(3))
+                .andExpect(jsonPath("$.content[0].title").value("공개"));
+        detail(token, otherId).andExpect(status().isOk());
+        jdbc.update("DELETE FROM member_permissions WHERE member_id = ? AND permission_code = 'LESSON_READ_PUBLIC'", callerId);
+        detail(token, otherId).andExpect(status().isNotFound());
     }
 
     @Test
-    void LESSON_CREATE_권한이_있는_유형의_수업도_볼_수_있다() throws Exception {
+    void 개설_취소_회원조회_권한은_다른_강사의_수업_조회를_허용하지_않는다() throws Exception {
         String token = instructorToken();
         long callerId = idOf("t@example.com");
-        long otherInstructor = insertInstructor("i2@example.com", "박강사");
         grant(callerId, "LESSON_CREATE:GROUP_3", callerId);
-        insertLesson("권한 유형", typeId, otherInstructor, roomId, at(1, 9), at(1, 10), "CREATED");
-
-        list(token)
-                .andExpect(jsonPath("$.content.length()").value(1));
+        grant(callerId, "LESSON_CANCEL:GROUP_3", callerId);
+        grant(callerId, "MEMBER_READ", callerId);
+        insertLesson("공개", typeId, instructorId, roomId, at(1, 9), at(1, 10), "PUBLISHED");
+        insertLesson("비공개", typeId, instructorId, roomId, at(1, 10), at(1, 11), "CREATED");
+        list(token).andExpect(jsonPath("$.content.length()").value(0));
     }
 
     // ===== 목록: 응답 형태, 정렬, 필터 =====

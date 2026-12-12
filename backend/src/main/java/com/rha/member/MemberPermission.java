@@ -14,6 +14,8 @@ import java.time.Instant;
 @IdClass(MemberPermission.Key.class)
 public class MemberPermission {
 
+    public static final String READ_PUBLIC_LESSONS = "LESSON_READ_PUBLIC";
+
     public record Key(Long memberId, String permissionCode) implements Serializable {
     }
 

@@ -69,11 +69,16 @@ class CreateLessonTest extends LessonTestSupport {
     }
 
     @Test
-    void 해당_유형의_LESSON_CREATE_권한이_있는_강사는_다른_강사를_담당으로_개설할_수_있다() throws Exception {
+    void 해당_유형의_LESSON_CREATE_권한이_있는_강사는_본인_수업만_개설할_수_있다() throws Exception {
         String token = instructorToken();
         long callerId = idOf("t@example.com");
         grant(callerId, "LESSON_CREATE:GROUP_3", callerId);
 
+        createLesson(token, json()).andExpect(status().isForbidden());
+        instructorId = callerId;
+        for (String day : new String[] {"MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"}) {
+            insertAvailability(callerId, day, "00:00", "23:59");
+        }
         createLesson(token, json())
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.instructor.id").value(instructorId));
