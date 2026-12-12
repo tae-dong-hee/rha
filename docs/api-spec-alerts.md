@@ -16,7 +16,7 @@
 
 URL이 없으면 알림만 건너뛰고 나머지는 정상 동작한다. 웹훅 URL은 커밋하지 않는다.
 
-CI는 포크에서 온 PR에도 secret과 코멘트 권한이 필요해 `pull_request_target`으로 실행한다. 이 이벤트는 base 저장소의 권한으로 돌기 때문에, 워크플로우에서 PR의 코드(빌드, 스크립트 등)를 실행하는 단계를 추가하지 않는다. 워크플로우 파일 자체는 base 브랜치의 것이 쓰이므로, 워크플로우 변경은 머지된 뒤의 PR부터 적용된다. `actions/checkout`은 이 이벤트에서 포크 PR 코드를 체크아웃하면 오류를 내므로, base 브랜치만 체크아웃하고 PR의 `openapi.yaml`은 `git fetch`로 한 파일만 읽어 온다.
+CI는 일반 `pull_request` 이벤트로 실행한다. GitHub API로 기준 커밋과 병합 예정 커밋의 `api-spec/openapi.yaml`만 읽고 PR 코드를 실행하지 않는다. 외부 포크와 Dependabot의 변경은 비교 결과만 Actions에 남기며 PR 코멘트와 Slack 알림은 생략한다. 저장소의 보안 정책을 완화할 필요가 없다.
 
 ## Breaking change 처리
 
