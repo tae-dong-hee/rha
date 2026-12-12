@@ -1,6 +1,8 @@
 package com.rha.member;
 
+import com.rha.auth.EmailVerificationRepository;
 import com.rha.auth.PasswordResetService;
+import com.rha.auth.PasswordResetTokenRepository;
 import com.rha.auth.RefreshTokenRepository;
 import com.rha.common.error.ApiException;
 import com.rha.common.error.ErrorCode;
@@ -37,6 +39,8 @@ public class MemberAdminService {
     private final MemberRepository memberRepository;
     private final MemberPermissionRepository permissionRepository;
     private final PasswordResetService passwordResetService;
+    private final PasswordResetTokenRepository resetTokens;
+    private final EmailVerificationRepository verifications;
     private final RefreshTokenRepository refreshTokenRepository;
     private final LessonRepository lessonRepository;
     private final ReservationRepository reservationRepository;
@@ -48,6 +52,7 @@ public class MemberAdminService {
     public MemberAdminService(MemberRepository memberRepository,
             MemberPermissionRepository permissionRepository,
             PasswordResetService passwordResetService,
+            PasswordResetTokenRepository resetTokens, EmailVerificationRepository verifications,
             RefreshTokenRepository refreshTokenRepository,
             LessonRepository lessonRepository,
             ReservationRepository reservationRepository,
@@ -59,6 +64,8 @@ public class MemberAdminService {
         this.memberRepository = memberRepository;
         this.permissionRepository = permissionRepository;
         this.passwordResetService = passwordResetService;
+        this.resetTokens = resetTokens;
+        this.verifications = verifications;
         this.refreshTokenRepository = refreshTokenRepository;
         this.lessonRepository = lessonRepository;
         this.reservationRepository = reservationRepository;
@@ -207,8 +214,30 @@ public class MemberAdminService {
         requestValidator.validate(request);
     }
 
+    @Transactional
+    public void deleteResignedInstructor(Long callerId, Long memberId) {
+        requireAdmin(callerId);
+        Member member = lockMember(memberId);
+        if (!member.isRole(MemberRole.INSTRUCTOR)) {
+            throw new ApiException(ErrorCode.NOT_FOUND);
+        }
+        if (member.getStatus() != MemberStatus.RESIGNED) {
+            throw new ApiException(ErrorCode.INSTRUCTOR_NOT_RESIGNED);
+        }
+
+        Instant now = Instant.now();
+        refreshTokenRepository.revokeAllOf(memberId, now);
+        resetTokens.deleteUnusedByMemberId(memberId);
+        verifications.deleteAllByEmail(member.getEmail());
+        permissionRepository.deleteAllOf(memberId);
+        member.deleteResignedAccount(now);
+        activityLogRecorder.record(ActivityAction.RESIGNED_INSTRUCTOR_DELETED, callerId, memberId,
+                "MEMBER", memberId, "퇴사 강사 '" + member.getName() + "' 계정 삭제");
+    }
+
     private Member findMember(Long memberId) {
         return memberRepository.findById(memberId)
+                .filter(member -> !member.isDeleted())
                 .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND));
     }
 
@@ -217,7 +246,11 @@ public class MemberAdminService {
      * 새 예약이나 수업이 끼어들지 못한다.
      */
     private Member lockMember(Long memberId) {
-        return rowLock.lock(findMember(memberId));
+        Member member = rowLock.lock(findMember(memberId));
+        if (member.isDeleted()) {
+            throw new ApiException(ErrorCode.NOT_FOUND);
+        }
+        return member;
     }
 
     private List<String> permissionsOf(Long memberId) {
@@ -251,6 +284,7 @@ public class MemberAdminService {
         String pattern = likePattern(keyword);
         return (root, query, cb) -> {
             List<Predicate> predicates = new ArrayList<>();
+            predicates.add(cb.isNull(root.get("deletedAt")));
             if (role != null) {
                 predicates.add(cb.equal(root.get("role"), role));
             }

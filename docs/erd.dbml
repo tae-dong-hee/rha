@@ -103,7 +103,7 @@ Enum settlement_excluded_reason {
 Table members {
   instructor_color varchar(7) [note: '강사 시간표 공통 색상. 강사 배정 시 자동 설정']
   id bigint [pk, increment]
-  email varchar(255) [not null, unique, note: '로그인 아이디. 탈퇴한 계정의 이메일도 재사용할 수 없다']
+  email varchar(255) [unique, note: '삭제한 퇴사 강사만 null. 삭제 후 같은 이메일로 새 계정 가입 가능']
   password_hash varchar(255) [note: '관리자가 초대한 계정은 비밀번호 설정 전까지 null']
   name varchar(50) [not null]
   phone_number varchar(11) [not null, note: '하이픈 없는 휴대폰 번호']
@@ -114,6 +114,7 @@ Table members {
   resignation_date date [note: '강사 퇴사일. 등록 전이거나 강사가 아니면 null. ACTIVE로 복구하면 지운다']
   withdrawn_at timestamp
   resigned_at timestamp
+  deleted_at timestamp [note: '퇴사 강사 계정 삭제 시각. 기존 수업, 이용권, 정산의 참조 ID는 보존']
   created_at timestamp [not null]
   updated_at timestamp [not null]
 
