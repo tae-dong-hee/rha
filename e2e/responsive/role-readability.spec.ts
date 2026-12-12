@@ -184,6 +184,7 @@ for (const role of ["MEMBER", "INSTRUCTOR", "ADMIN"] as const) {
       if (!(await menu.isVisible()))
         await page.getByRole("button", { name: "메뉴 열기" }).click();
       await menu.click();
+      await page.getByRole("button", { name: "요일별 보기", exact: true }).click();
       const agenda = page.locator(".studio-agenda");
       const weekdays = agenda.getByRole("group", { name: "요일 선택" }).getByRole("button");
       await expect(weekdays).toHaveCount(7);
@@ -362,7 +363,7 @@ for (const role of ["MEMBER", "INSTRUCTOR", "ADMIN"] as const) {
 }
 
 for (const role of ["MEMBER", "INSTRUCTOR", "ADMIN"] as const) {
-  test(role + " 월간 시간표에서 달 이동과 날짜별 수업 조회가 가능하다", async ({ page }) => {
+  test(role + " 주간 시간표에서 주 이동과 날짜별 수업 조회가 가능하다", async ({ page }) => {
     await fixture(page, role);
     const pass = { id: 1, passProduct: { name: "그룹 10회" }, totalCount: 10, remainingCount: 5 };
     const roster = [
@@ -381,23 +382,26 @@ for (const role of ["MEMBER", "INSTRUCTOR", "ADMIN"] as const) {
     const button = (name: string) => page.getByRole("button", { name, exact: true });
     await expect(page.getByRole("button", { name: /계정 메뉴/ })).toBeVisible();
     await openMenuItem(page, role === "ADMIN" ? /^수업 조회/ : /^수업$/);
-    const month = button("월간 시간표");
+    const cards = button("주간 시간표");
+    if (role === "ADMIN" && (page.viewportSize()?.width ?? 0) >= 1200)
+      await expect(cards).toHaveAttribute("aria-pressed", "true");
+    await button("요일별 보기").click();
     await expect(button("주간 격자 보기")).toHaveCount(0);
     const legend = page.getByRole("region", { name: "강사별 시간표 색상" });
     await expect(legend.getByText(name)).toBeVisible();
     const swatch = legend.locator(".timetable-legend-swatch");
     const color = await swatch.evaluate(el => getComputedStyle(el).backgroundColor);
     await expect(page.locator(".studio-agenda .studio-lesson-copy")).toHaveCSS("border-left-color", color);
-    await month.click();
-    await expect(month).toHaveAttribute("aria-pressed", "true");
-    const grid = page.getByRole("region", { name: "월간 수업 시간표" });
-    await expect(grid.locator(".studio-month-date")).toHaveCount(31);
+    await cards.click();
+    await expect(cards).toHaveAttribute("aria-pressed", "true");
+    const grid = page.getByRole("region", { name: "주간 수업 카드" });
+    await expect(grid.locator(".week-cards-date")).toHaveCount(7);
     await expect(legend.getByText(name)).toBeVisible();
     await expect(swatch).toHaveCSS("background-color", color);
-    const event = grid.locator(".studio-month-lesson");
+    const event = grid.locator(".week-cards-lesson");
     await expect(event).toBeVisible();
-    await expect(event.locator(".studio-month-teacher")).toHaveText(name + " 강사");
-    const members = event.locator(".studio-month-roster");
+    await expect(event.locator(".week-cards-teacher")).toHaveText(name + " 강사");
+    const members = event.locator(".week-cards-roster");
     if (role === "MEMBER") {
       await expect(members).toHaveCount(0);
     } else {
@@ -413,11 +417,11 @@ for (const role of ["MEMBER", "INSTRUCTOR", "ADMIN"] as const) {
     });
     expect(stripe).toEqual([color, "6px", "0px"]);
     expect(await grid.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
-    await button("다음 달").click();
-    await expect(page.getByRole("heading", { name: /2027년 1월/ })).toBeVisible();
-    await expect(grid.locator(".studio-month-date:enabled")).toHaveCount(0);
+    await button("다음 주").click();
+    await expect(page.getByRole("heading", { name: /2026년 12월 7일/ })).toBeVisible();
+    await expect(grid.locator(".week-cards-date:enabled")).toHaveCount(0);
     await expect(legend).toBeHidden();
-    await button("이전 달").click();
+    await button("이전 주").click();
     const day = button("2026-12-06 일요일 수업 1개");
     await expect(day).toHaveAttribute("aria-current", "date");
     await day.click();
@@ -431,24 +435,20 @@ for (const role of ["MEMBER", "INSTRUCTOR", "ADMIN"] as const) {
   });
 }
 
-test("월간 시간표는 다음 페이지의 수업과 전날 시작한 수업까지 표시하고 취소 수업은 제외한다", async ({ page }) => {
+test("주간 시간표는 다음 페이지의 수업과 전날 시작한 수업까지 표시하고 취소 수업은 제외한다", async ({ page }) => {
   await fixture(page, "ADMIN");
-  await page.goto("/");
-  await expect(page.locator(".studio-home-heading")).toBeVisible();
-  await openMenuItem(page, /^수업 조회/);
-  await expect(page.locator(".studio-agenda")).toBeVisible();
   const overnight = {
     ...lesson, id: 1000,
-    startAt: "2026-11-30T14:30:00Z", endAt: "2026-11-30T15:30:00Z",
+    startAt: "2026-11-29T14:30:00Z", endAt: "2026-11-29T15:30:00Z",
   };
   const last = {
-    ...lesson, id: 1001, title: "월말 수업",
-    startAt: "2026-12-31T14:00:00Z", endAt: "2026-12-31T14:50:00Z",
+    ...lesson, id: 1001, title: "토요일 수업",
+    startAt: "2026-12-05T14:00:00Z", endAt: "2026-12-05T14:50:00Z",
   };
   await page.route("**/v1/lessons?**", async (route) => {
     const params = new URL(route.request().url()).searchParams;
-    if (params.get("from") !== "2026-11-29T15:00:00.000Z" ||
-        params.get("to") !== "2026-12-31T15:00:00.000Z") return route.fallback();
+    if (params.get("from") !== "2026-11-28T15:00:00.000Z" ||
+        params.get("to") !== "2026-12-06T15:00:00.000Z") return route.fallback();
     const current = Number(params.get("page") ?? 1);
     const content = current === 1
       ? [overnight, ...Array.from({ length: 99 }, (_, i) => ({ ...lesson, id: i + 1 }))]
@@ -457,17 +457,20 @@ test("월간 시간표는 다음 페이지의 수업과 전날 시작한 수업�
       content, pageInfo: { page: current, size: 100, totalElements: 102, totalPages: 2 },
     } });
   });
-  await page.getByRole("button", { name: "월간 시간표" }).click();
-  await expect(page.getByRole("button", { name: /12-01 화요일 수업 1개/ })).toBeEnabled();
-  const busyDay = page.locator(".studio-month-cell").filter({
+  await page.goto("/");
+  await expect(page.locator(".studio-home-heading")).toBeVisible();
+  await openMenuItem(page, /^수업 조회/);
+  await page.getByRole("button", { name: "주간 시간표" }).click();
+  await expect(page.getByRole("button", { name: /11-30 월요일 수업 1개/ })).toBeEnabled();
+  const busyDay = page.locator(".week-cards-cell").filter({
     has: page.getByRole("button", { name: /12-06 일요일 수업 99개/ }),
   });
-  await expect(busyDay.locator(".studio-month-lesson:visible")).toHaveCount(99);
-  await page.getByRole("button", { name: /12-31 목요일 수업 1개/ }).click();
-  await expect(page.getByRole("dialog")).toContainText("월말 수업");
+  await expect(busyDay.locator(".week-cards-lesson:visible")).toHaveCount(99);
+  await page.getByRole("button", { name: /12-05 토요일 수업 1개/ }).click();
+  await expect(page.getByRole("dialog")).toContainText("토요일 수업");
 });
 
-test("월간 시간표에 반시각과 정원 비율, 긴 수업명을 모두 표시하고 확대한다", async ({ page }) => {
+test("주간 시간표에 반시각과 정원 비율, 긴 수업명을 모두 표시하고 확대한다", async ({ page }) => {
   await fixture(page, "ADMIN");
   const classes = [
     ["08:30", 1, "Private"],
@@ -489,8 +492,8 @@ test("월간 시간표에 반시각과 정원 비율, 긴 수업명을 모두 �
   await expect(page.locator(".studio-home-heading")).toBeVisible();
   await openMenuItem(page, /^수업 조회/);
   const button = (name: string) => page.getByRole("button", { name, exact: true });
-  await button("월간 시간표").click();
-  const events = page.locator(".studio-month-lesson");
+  await button("주간 시간표").click();
+  const events = page.locator(".week-cards-lesson");
   await expect(events).toHaveCount(classes.length);
   const checkLessons = async () => {
     for (const [index, [time, capacity, title]] of classes.entries()) {
@@ -506,10 +509,9 @@ test("월간 시간표에 반시각과 정원 비율, 긴 수업명을 모두 �
   await checkLessons();
   await button("크게 보기").click();
   await expect(page.locator(".topbar")).toBeHidden();
-  await expect(page.locator(".studio-month-date:visible")).toHaveCount(31);
-  await expect(page.locator(".studio-month-week")).toHaveText(["1주차", "2주차", "3주차", "4주차", "5주차"]);
-  await expect(page.locator(".studio-month-head > span")).toHaveText(["월", "화", "수", "목", "금", "토", "일"]);
-  expect(await page.locator(".studio-month-grid").evaluate(el =>
+  await expect(page.locator(".week-cards-date:visible")).toHaveCount(7);
+  await expect(page.locator(".week-cards-head > span")).toHaveText(["월", "화", "수", "목", "금", "토", "일"]);
+  expect(await page.locator(".week-cards-grid").evaluate(el =>
     getComputedStyle(el).gridTemplateColumns.split(" ").length,
   )).toBe(7);
   await checkLessons();
@@ -518,5 +520,5 @@ test("월간 시간표에 반시각과 정원 비율, 긴 수업명을 모두 �
   await page.keyboard.press("Escape");
   await button("기본 보기").click();
   await expect(page.locator(".topbar")).toBeVisible();
-  await expect(page.locator(".studio-month-date:visible")).toHaveCount(31);
+  await expect(page.locator(".week-cards-date:visible")).toHaveCount(7);
 });
