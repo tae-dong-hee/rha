@@ -4,7 +4,7 @@ import { Dialog } from "@/components/ui/Dialog";
 import { Button } from "@/components/ui/button";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { MonthPicker } from "@/components/ui/month-picker";
-import { shiftDate, shiftMonth } from "./model";
+import { shiftDate } from "./model";
 
 export function WeekDateHeading({ start }: { start: string }) {
   const end = shiftDate(start, 6);
@@ -29,7 +29,6 @@ export function WeekToolbarControls({
   compact = false,
   inlineActions = false,
   calendarHeading = false,
-  monthly = false,
   viewActions,
   monthId,
   date,
@@ -43,7 +42,6 @@ export function WeekToolbarControls({
   compact?: boolean;
   inlineActions?: boolean;
   calendarHeading?: boolean;
-  monthly?: boolean;
   viewActions?: ReactNode;
   monthId: string;
   date: string;
@@ -56,21 +54,19 @@ export function WeekToolbarControls({
 }) {
   const [filtersOpen, setFiltersOpen] = useState(false);
   const dayLabel = (value: string) => value.slice(5).replace("-", ".");
-  const unit = monthly ? "달" : "주";
-  const move = (step: number) =>
-    onChangeDate(monthly ? shiftMonth(start, step) : shiftDate(start, step * 7));
+  const move = (step: number) => onChangeDate(shiftDate(start, step * 7));
   const navigation = (
     <div className="timetable-main-navigation">
       {navigationPrefix}
       <div
         className="timetable-week-nav"
         role="group"
-        aria-label={monthly ? "월 이동" : "주 이동"}
+        aria-label="주 이동"
       >
         <Button
           variant="ghost"
-          aria-label={"이전 " + unit}
-          title={"이전 " + unit}
+          aria-label="이전 주"
+          title="이전 주"
           onClick={() => move(-1)}
         >
           <ChevronLeft aria-hidden="true" />
@@ -79,12 +75,12 @@ export function WeekToolbarControls({
           variant="ghost"
           onClick={() => onChangeDate(today)}
         >
-          {monthly ? "이번 달" : "이번주"}
+          이번주
         </Button>
         <Button
           variant="ghost"
-          aria-label={"다음 " + unit}
-          title={"다음 " + unit}
+          aria-label="다음 주"
+          title="다음 주"
           onClick={() => move(1)}
         >
           <ChevronRight aria-hidden="true" />
@@ -111,29 +107,19 @@ export function WeekToolbarControls({
           onChange={(month) => onChangeDate(`${month}-01`)}
         />
       </Field>
-      {!monthly && (
-        <p
-          className="timetable-period"
-          aria-live="polite"
-        >
-          {dayLabel(start)} – {dayLabel(shiftDate(start, 6))}
-        </p>
-      )}
+      <p
+        className="timetable-period"
+        aria-live="polite"
+      >
+        {dayLabel(start)} – {dayLabel(shiftDate(start, 6))}
+      </p>
     </div>
   );
 
   if (compact) {
     return (
       <div className="timetable-compact-controls">
-        {monthly ? (
-          <h1
-            className="studio-week-title"
-            aria-live="polite"
-          >
-            {start.slice(0, 4)}년 {Number(start.slice(5, 7))}월
-            <span className="sr-only"> 수업 시간표</span>
-          </h1>
-        ) : calendarHeading ? (
+        {calendarHeading ? (
           <WeekDateHeading start={start} />
         ) : (
           <span className="timetable-period">

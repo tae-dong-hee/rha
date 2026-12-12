@@ -920,7 +920,7 @@
   .timetable-page[data-studio="true"] .timetable-period { margin-right: auto; font-variant-numeric: tabular-nums; }
 }
 .lesson-workspace[data-compact="true"]
-  .lesson-views:has(.studio-agenda, .studio-month, .admin-week, [data-weekly="true"]) {
+  .lesson-views:has(.studio-agenda, .week-cards, .admin-week, [data-weekly="true"]) {
   > [role="tabpanel"] {
     overflow-y: auto;
   }
@@ -1015,7 +1015,7 @@
 }
 .studio-list-table tbody tr td:first-child { position: relative; border-inline-start: 0; }
 .studio-list-table tbody tr td:first-child::before,
-.studio-month-lesson::before {
+.week-cards-lesson::before {
   content: "";
   position: absolute;
   inset-block: var(--lesson-stripe-inset, var(--space-control));

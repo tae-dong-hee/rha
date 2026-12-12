@@ -26,6 +26,7 @@ for (const role of ["MEMBER", "INSTRUCTOR", "ADMIN"]) {
     if (!(await menu.isVisible()))
       await page.getByRole("button", { name: "메뉴 열기" }).click();
     await menu.click();
+    await page.getByRole("tab", { name: "일간", exact: true }).click();
     await expect(page.getByText("이날 예정된 수업이 없습니다.", { exact: true })).toBeVisible();
     await page.getByRole("tab", { name: "목록", exact: true }).click();
     const admin = role === "ADMIN";
@@ -106,6 +107,7 @@ async function openPopulatedTimetable(page: Page, role: string) {
 for (const role of ["MEMBER", "INSTRUCTOR", "ADMIN"]) {
   test(`${role} 작은 화면에서 마지막 수업 전체가 요일과 하단 바 사이에 보인다`, async ({ page }) => {
     await openPopulatedTimetable(page, role);
+    await page.getByRole("tab", { name: "일간", exact: true }).click();
     const last = page.locator(".studio-agenda .studio-lesson").last();
     await expect(last).toBeVisible();
     await page.evaluate(() => document.fonts.ready);

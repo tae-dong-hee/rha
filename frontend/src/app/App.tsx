@@ -478,7 +478,7 @@ function LessonViews({
   const [view, setView] = useState<LessonView>(() => {
     if (fixedInstructorId !== undefined) return "week";
     if (screen === "classes" || (user.role === "INSTRUCTOR" && initialLessonId > 0)) return "list";
-    return "calendar";
+    return user.role === "ADMIN" && !narrow ? "cards" : "day";
   });
   const adminList = user.role === "ADMIN" && view === "list" && fixedInstructorId === undefined;
   const compact = narrow && !adminList;
@@ -509,21 +509,16 @@ function LessonViews({
       <Tabs
         value={view}
         onValueChange={(value) => {
-          if (fixedInstructorId !== undefined) setSelectedLessonId(null);
+          setSelectedLessonId(null);
           setView(value as LessonView);
         }}
         className="lesson-views"
       >
         <div className="lesson-view-header">
           <TabsList aria-label="수업 보기 방식">
-            {fixedInstructorId !== undefined ? (
-              <>
-                <TabsTrigger value="week">주간</TabsTrigger>
-                <TabsTrigger value="month">월간</TabsTrigger>
-              </>
-            ) : (
-              <TabsTrigger value="calendar">시간표</TabsTrigger>
-            )}
+            <TabsTrigger value="week">시간표</TabsTrigger>
+            <TabsTrigger value="cards">주간</TabsTrigger>
+            <TabsTrigger value="day">일간</TabsTrigger>
             <TabsTrigger value="list">목록</TabsTrigger>
           </TabsList>
           {fixedInstructorId !== undefined ? (

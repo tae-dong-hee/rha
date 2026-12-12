@@ -78,7 +78,7 @@ test("강사 목록에서 선택한 강사의 수업만 시간표와 목록에 �
   await expect(page.getByText("김하늘 강사 시간표")).toBeVisible();
   const tab = (name: string) => page.getByRole("tab", { name, exact: true });
   const week = page.getByRole("region", { name: "주간 수업 시간표" });
-  await expect(tab("주간")).toHaveAttribute("aria-selected", "true");
+  await expect(tab("시간표")).toHaveAttribute("aria-selected", "true");
   await expect(week.locator(".timetable-day")).toHaveCount(7);
   await expect(week.getByText("체어 그룹")).toHaveCount(0);
   await expect(week.locator(".timetable-slot")).toHaveCount(0);
@@ -101,7 +101,7 @@ test("강사 목록에서 선택한 강사의 수업만 시간표와 목록에 �
   await expect(page.getByRole("heading", { name: /12월 14일/ })).toBeVisible();
   await button("이전 주").click();
   await expect(page.getByText("리포머 기초")).toBeVisible();
-  await tab("월간").click();
+  await tab("주간").click();
   const day = button("2026-12-09 수요일 수업 1개");
   await expect(day).toBeVisible();
   await expect(page.locator(".lesson-view-header")).toBeInViewport();
@@ -111,15 +111,14 @@ test("강사 목록에서 선택한 강사의 수업만 시간표와 목록에 �
   await expect(dialog.getByText("리포머 기초")).toBeVisible();
   await expect(dialog.getByText("체어 그룹")).toHaveCount(0);
   await page.keyboard.press("Escape");
-  await button("다음 달").click();
-  await expect(button("2027-01-09 토요일 수업 0개")).toBeDisabled();
-  await button("이번 달").click();
+  await button("다음 주").click();
+  await expect(button("2026-12-16 수요일 수업 0개")).toBeDisabled();
+  await button("이번주").click();
   await button("조회 설정").click();
   await expect(dialog.getByText("전체 룸")).toBeVisible();
   await expect(dialog.locator("#timetable-instructor")).toHaveCount(0);
   await page.keyboard.press("Escape");
-  await tab("주간").click();
-  await button("요일별 보기").click();
+  await tab("일간").click();
   await expect(page.getByText("리포머 기초")).toBeVisible();
   await expect(page.getByText("체어 그룹")).toHaveCount(0);
   await button("예약 명단 보기").click();
@@ -143,7 +142,7 @@ test("강사 목록에서 선택한 강사의 수업만 시간표와 목록에 �
   await expect(page.getByText("이봄 강사 시간표")).toBeVisible();
   await expect(week.getByText("체어 그룹")).toBeVisible();
   await expect(week.getByText("리포머 기초")).toHaveCount(0);
-  await tab("월간").click();
+  await tab("주간").click();
   await day.click();
   await expect(dialog.getByText("체어 그룹")).toBeVisible();
   expect(requests.at(-1)?.searchParams.get("instructorId")).toBe("42");

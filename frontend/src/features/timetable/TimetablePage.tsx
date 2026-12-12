@@ -5,7 +5,7 @@ import {
   useAllMyReservations,
 } from "@/features/admin/queries";
 import { SchedulePreview, isSchedulePreviewLink } from "./SchedulePreview";
-import { MonthSchedule } from "./MonthSchedule";
+import { WeekCards } from "./WeekCards";
 import { MemberDaySchedule } from "./MemberDaySchedule";
 import { AdminWeekSchedule } from "./AdminWeekSchedule";
 import { LessonEditor } from "@/features/admin/LessonPages";
@@ -48,7 +48,6 @@ import { useLessonPermissions } from "./lessonPermissions";
 import {
   dateInSeoul,
   layoutDayItems,
-  monthStart,
   scheduleRange,
   shiftDate,
   timeInSeoul,
@@ -58,8 +57,8 @@ import "./timetable.css";
 
 const weekdays = ["월", "화", "수", "목", "금", "토", "일"];
 
-export type LessonView = "calendar" | "week" | "month" | "list";
-type CalendarMode = "day" | "week" | "month" | "roster";
+export type LessonView = "day" | "week" | "cards" | "list";
+type CalendarMode = Exclude<LessonView, "list"> | "roster";
 
 export function TimetablePage({
   compact,
@@ -67,7 +66,7 @@ export function TimetablePage({
   user,
   onNavigate,
   canReserve = false,
-  view: activeView = "calendar",
+  view: activeView = "day",
   initialDate,
   selectedLessonId,
   onSelectLesson,
@@ -112,16 +111,18 @@ export function TimetablePage({
     setDate(nextDate);
     setSelectedId(null);
   };
-  const [mode, setMode] = useState<CalendarMode>(activeView === "week" ? "week" : "day");
-  const calendarMode = view === "list" || editing ? "day" : activeView === "month" ? "month" : mode;
-  const monthly = calendarMode === "month";
-  const [monthExpanded, setMonthExpanded] = useState(false);
-  const start = monthly ? monthStart(date) : weekStart(date);
-  const changeMode = (next: CalendarMode) => {
-    setMode(next);
-    setMonthExpanded(false);
-    setSelectedId(null);
-  };
+  const [rosterOpen, setRosterOpen] = useState(false);
+  const [cardsExpanded, setCardsExpanded] = useState(false);
+  useLayoutEffect(() => {
+    setRosterOpen(false);
+    setCardsExpanded(false);
+    setEditing(false);
+    setEditor(null);
+    setLocalSelectedId(null);
+  }, [activeView]);
+  const calendarMode = activeView === "list" || editing ? "day" : rosterOpen ? "roster" : activeView;
+  const showCards = calendarMode === "cards";
+  const start = weekStart(date);
   // 관리자와, 수업 개설·수정 권한을 받은 강사만 시간표를 편집한다.
   const lessonPermissions = useLessonPermissions(user);
   const canEdit = lessonPermissions.canManage && fixedInstructorId === undefined;
@@ -171,36 +172,25 @@ export function TimetablePage({
       <WeekToolbarControls
         compact
         calendarHeading
-        monthly={monthly}
-        navigationPrefix={monthly && (
-          <Button variant="outline" onClick={() => setMonthExpanded((expanded) => !expanded)}>
-            {monthExpanded ? "기본 보기" : "크게 보기"}
+        navigationPrefix={showCards && (
+          <Button variant="outline" onClick={() => setCardsExpanded((expanded) => !expanded)}>
+            {cardsExpanded ? "기본 보기" : "크게 보기"}
           </Button>
         )}
-        viewActions={(activeView === "calendar" || activeView === "week") && !editing && (
-          <div className="studio-view-actions" role="group" aria-label="시간표 표시 방식">
-            {activeView === "week" && (
-              <Button variant="ghost" size="sm" aria-pressed={calendarMode === "week"}
-                onClick={() => changeMode("week")}>
-                주간 격자
-              </Button>
-            )}
-            <Button variant="ghost" size="sm" aria-pressed={calendarMode === "day"}
-              onClick={() => changeMode("day")}>
-              요일별 보기
+        viewActions={user.role === "ADMIN" && view === "calendar" && !editing && (
+          <div className="studio-view-actions">
+            <Button
+              variant="ghost"
+              size="sm"
+              aria-pressed={rosterOpen}
+              onClick={() => {
+                setSelectedId(null);
+                setCardsExpanded(false);
+                setRosterOpen((open) => !open);
+              }}
+            >
+              {rosterOpen ? "시간표로 돌아가기" : "예약 명단 보기"}
             </Button>
-            {activeView === "calendar" && (
-              <Button variant="ghost" size="sm" aria-pressed={monthly}
-                onClick={() => changeMode("month")}>
-                월간 시간표
-              </Button>
-            )}
-            {user.role === "ADMIN" && (
-              <Button variant="ghost" size="sm" aria-pressed={calendarMode === "roster"}
-                onClick={() => changeMode("roster")}>
-                예약 명단 보기
-              </Button>
-            )}
           </div>
         )}
         inlineActions={!compact}
@@ -238,14 +228,14 @@ export function TimetablePage({
     <section
       className="menu-page timetable-page"
       data-studio={view === "calendar"}
-      data-month-expanded={monthly && monthExpanded}
+      data-cards-expanded={showCards && cardsExpanded}
       onKeyDown={(event) => {
         if (event.key === "Escape" && event.currentTarget.contains(event.target as Node))
-          setMonthExpanded(false);
+          setCardsExpanded(false);
       }}
     >
       <ScheduleQuery
-        key={`${user.role}-${user.id}-${start}-${monthly}`}
+        key={`${user.role}-${user.id}-${start}`}
         mode={calendarMode}
         date={date}
         onChangeDate={changeDate}
@@ -326,7 +316,7 @@ function ScheduleQuery({
   renderToolbar,
   ...filters
 }: ScheduleProps) {
-  const range = scheduleRange(start, filters.mode === "month");
+  const range = scheduleRange(start);
   // Include the preceding day for lessons continuing past midnight.
   const query = useAllLessons({
     to: range.to,
@@ -431,14 +421,14 @@ function Schedule({
   view,
 }: ScheduleProps & { lessons: Lesson[] }) {
   const client = useQueryClient();
-  const monthly = mode === "month";
+  const showCards = mode === "cards";
   const reserve = useCreateReservation();
   const catalogTypes = useAllLessonTypes();
   const catalogRooms = useAllRooms();
   const [reservationDialog, setReservationDialog] = useState<DialogState>(null);
   const [groupDialog, setGroupDialog] = useState<{ date: string; lessons: Lesson[] } | null>(null);
   const layoutRef = useRef<HTMLDivElement>(null);
-  const range = scheduleRange(start, monthly);
+  const range = scheduleRange(start);
   const myReservations = useAllMyReservations(
     { lessonFrom: range.queryFrom, lessonTo: range.to, status: "RESERVED" },
     user.role === "MEMBER",
@@ -804,7 +794,7 @@ function Schedule({
         <div
           ref={layoutRef}
           className="timetable-layout"
-          data-monthly={monthly}
+          data-cards={showCards}
           data-weekly={mode === "week"}
           data-editing={editing}
           data-view={view}
@@ -819,8 +809,9 @@ function Schedule({
               onSelect={onSelect}
               showStatus={user.role !== "MEMBER"}
             />
-          ) : monthly ? (
-            <MonthSchedule
+          ) : showCards ? (
+            <WeekCards
+              user={user}
               start={start}
               today={today}
               lessons={visibleRows}
@@ -976,7 +967,7 @@ function Schedule({
               </div>
             </div>
           )}
-          {compact || monthly || mode === "week" ? (
+          {compact || showCards || mode === "week" ? (
             selected && (
               <Dialog
                 dialog={{ title: selected.title, body: "선택한 수업 정보" }}

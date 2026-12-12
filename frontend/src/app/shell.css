@@ -301,7 +301,7 @@
     display: grid;
     grid-auto-flow: column;
     grid-auto-columns: minmax(0, 1fr);
-    inline-size: min(100%, var(--lesson-view-tabs-width));
+    inline-size: min(50%, var(--lesson-view-tabs-width));
     block-size: var(--control-height);
     padding: calc(var(--space-tight) / 2);
     border: 1px solid var(--border);
@@ -325,6 +325,9 @@
     }
     .lesson-views [data-slot="tabs-list"] {
       inline-size: 100%;
+    }
+    .lesson-views [data-slot="tabs-trigger"] {
+      padding-inline: var(--space-tight);
     }
     .lesson-view-legend {
       width: 100%;
@@ -373,7 +376,7 @@
 .member-preview .main-content:not(.home-main) .content:has(> .lesson-workspace) {
   padding-block: var(--page-list-padding-block);
 }
-.member-preview .member-sidebar-shell:has(.timetable-page[data-month-expanded="true"]) {
+.member-preview .member-sidebar-shell:has(.timetable-page[data-cards-expanded="true"]) {
   > [data-slot="sidebar"],
   > .main-content > :is(.topbar, .app-footer) {
     display: none;
