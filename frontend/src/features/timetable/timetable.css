@@ -879,19 +879,28 @@
   .timetable-page[data-studio="true"] .timetable-compact-controls { justify-content: end; }
   .timetable-page[data-studio="true"] .timetable-period { margin-right: auto; font-variant-numeric: tabular-nums; }
 }
+.lesson-workspace[data-compact="true"] .lesson-views:has(.studio-agenda, .studio-month, .admin-week) {
+  > [role="tabpanel"] {
+    overflow-y: auto;
+  }
+  .timetable-page,
+  .timetable-layout,
+  .admin-week {
+    flex: 1 0 auto;
+  }
+  .studio-agenda,
+  .admin-week {
+    overflow: visible;
+  }
+  @media (max-height: 44rem) {
+    flex: none;
+    > [role="tabpanel"] {
+      overflow: visible;
+    }
+  }
+}
 @media (max-height: 520px) {
-  .lesson-workspace[data-compact="true"] .lesson-views > [role="tabpanel"]:has(.studio-agenda) { overflow-y: auto; }
-  .lesson-workspace[data-compact="true"] .timetable-page:has(.studio-agenda),
-  .lesson-workspace[data-compact="true"] .timetable-layout:has(.studio-agenda) { flex: none; }
-  .studio-agenda { overflow: visible; }
   .studio-days { position: static; }
-}
-
-.lesson-workspace[data-compact="true"] .lesson-views > [role="tabpanel"]:has(.admin-week) {
-  overflow-y: auto;
-}
-.lesson-workspace[data-compact="true"] .timetable-page:has(.admin-week) {
-  flex: 1 0 auto;
 }
 
 .studio-view-actions {

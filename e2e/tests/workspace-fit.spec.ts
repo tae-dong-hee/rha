@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
 for (const role of ["MEMBER", "INSTRUCTOR", "ADMIN"]) {
   test(`${role} 빈 시간표에서 요일별 안내와 목록의 여백이 화면에 맞는다`, async ({
@@ -76,30 +76,53 @@ for (const role of ["MEMBER", "INSTRUCTOR", "ADMIN"]) {
   });
 }
 
+async function openPopulatedTimetable(page: Page, role: string) {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.clock.setFixedTime(new Date("2026-12-06T08:00:00+09:00"));
+  const lessons = Array.from({ length: 30 }, (_, index) => ({
+    id: index + 1, title: `수업 ${index + 1}`, status: "PUBLISHED",
+    startAt: "2026-12-06T01:00:00Z", endAt: "2026-12-06T01:50:00Z",
+    instructor: { id: 40, name: "강사" }, room: { id: 1, name: "1호" },
+    lessonType: { id: 1, code: "PILATES", name: "기구" }, capacity: 5, reservedCount: 0,
+  }));
+  await page.route("**/v1/**", async (route) => {
+    const path = new URL(route.request().url()).pathname.split("/v1/")[1];
+    const responses: Record<string, unknown> = {
+      "auth/refresh": { accessToken: "layout-test" },
+      "members/me": { id: 40, name: "검증", role },
+      "notifications/unread-count": { unreadCount: 0 },
+    };
+    const content = path === "lessons" ? lessons : [];
+    await route.fulfill({ json: responses[path] ?? {
+      content, pageInfo: { page: 1, size: 100, totalPages: 1, totalElements: content.length },
+    } });
+  });
+  await page.goto("/");
+  await page.getByRole("navigation").getByRole("button", {
+    name: role === "ADMIN" ? /^수업 조회/ : /^수업$/,
+  }).click();
+}
+
+for (const role of ["MEMBER", "INSTRUCTOR", "ADMIN"]) {
+  test(`${role} 작은 화면에서 마지막 수업 전체가 요일과 하단 바 사이에 보인다`, async ({ page }) => {
+    await openPopulatedTimetable(page, role);
+    const last = page.locator(".studio-agenda .studio-lesson").last();
+    await expect(last).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
+    for (const [width, height] of [[320, 568], [390, 844], [568, 320]]) {
+      await page.setViewportSize({ width, height });
+      await last.evaluate(row => row.scrollIntoView({ block: "end" }));
+      await expect(last).toBeInViewport({ ratio: 0.99 });
+      const days = page.locator(".studio-days");
+      const header = (await days.boundingBox())!;
+      expect((await last.boundingBox())!.y).toBeGreaterThanOrEqual(header.y + header.height - 1);
+    }
+  });
+}
+
 for (const role of ["MEMBER", "INSTRUCTOR"]) {
   test(`${role} 태블릿과 휴대폰에서 수업 목록 끝까지 탭을 고정한다`, async ({ page }) => {
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await page.clock.setFixedTime(new Date("2026-12-06T08:00:00+09:00"));
-    const lessons = Array.from({ length: 30 }, (_, index) => ({
-      id: index + 1, title: `수업 ${index + 1}`, status: "PUBLISHED",
-      startAt: "2026-12-06T01:00:00Z", endAt: "2026-12-06T01:50:00Z",
-      instructor: { id: 40, name: "강사" }, room: { id: 1, name: "1호" },
-      lessonType: { id: 1, code: "PILATES", name: "기구" }, capacity: 5, reservedCount: 0,
-    }));
-    await page.route("**/v1/**", async (route) => {
-      const path = new URL(route.request().url()).pathname.split("/v1/")[1];
-      const responses: Record<string, unknown> = {
-        "auth/refresh": { accessToken: "layout-test" },
-        "members/me": { id: 40, name: "검증", role },
-        "notifications/unread-count": { unreadCount: 0 },
-      };
-      const content = path === "lessons" ? lessons : [];
-      await route.fulfill({ json: responses[path] ?? {
-        content, pageInfo: { page: 1, size: 100, totalPages: 1, totalElements: content.length },
-      } });
-    });
-    await page.goto("/");
-    await page.getByRole("navigation").getByRole("button", { name: "수업", exact: true }).click();
+    await openPopulatedTimetable(page, role);
     const tab = page.getByRole("tab", { name: "목록", exact: true });
     await tab.click();
     const panel = page.locator(".timetable-list-panel");
