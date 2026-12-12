@@ -74,7 +74,7 @@ export const notificationCategories: Record<string, string> = {
   RESERVATION_RESTORED: "예약 복원",
   RESERVATION_KEPT: "예약 유지",
   RESERVATION_CREATED_BY_MEMBER: "회원 예약",
-  RESERVATION_CANCELED_BY_MEMBER: "회원 예약 취소",
+  RESERVATION_CANCELED_BY_MEMBER: "예약 취소 신청",
 };
 
 export function adminBooking(role: UserRole, notice: api.Notification) {
@@ -114,11 +114,15 @@ export function useNotificationDetail(role: UserRole, onNavigate: Navigate) {
     try {
       if (!notification.read) {
         await read.mutateAsync({ notificationId: notification.id });
-        await client.invalidateQueries();
+        void client.invalidateQueries({ queryKey: api.getGetMyNotificationsQueryKey() });
+        void client.invalidateQueries({ queryKey: api.getGetMyNotificationsInfiniteQueryKey() });
+        void client.invalidateQueries({ queryKey: api.getGetMyUnreadNotificationCountQueryKey() });
       }
       setSelected({ ...notification, read: true });
+      return true;
     } catch (error) {
       toast.error(errorMessage(error));
+      return false;
     }
   };
 

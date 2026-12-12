@@ -35,6 +35,8 @@ import { useEffect, useState } from "react";
 import * as api from "@/api/generated/api";
 import type { CSSProperties } from "react";
 import { AppFooter } from "../components/layout/AppFooter";
+import { useNotificationBell } from "../components/layout/NotificationBell";
+import { LiveNotifications } from "../components/layout/LiveNotifications";
 import { AppHeader } from "../components/layout/AppHeader";
 import { BrandLogo } from "../components/layout/BrandLogo";
 import { PageBreadcrumb } from "../components/layout/PageBreadcrumb";
@@ -150,6 +152,7 @@ function App({
   const [instructorChanges, setInstructorChanges] = useState<AttendanceChange[]>([]);
   const admin = useAdminDashboard(user.role === "ADMIN");
   const viewData = user.role === "ADMIN" && homeView !== "empty" ? admin.data : data;
+  const { bell, ring } = useNotificationBell(user.id);
   const unread = api.useGetMyUnreadNotificationCount({
     query: { refetchInterval: NOTIFICATION_POLL_MS },
   });
@@ -263,7 +266,7 @@ function App({
       />
       <main className={`main-content${screen === "home" ? " home-main" : ""}`}>
         <AppHeader
-          userId={user.id}
+          bell={bell}
           location={
             <>
               <MobileMenuButton />
@@ -277,6 +280,11 @@ function App({
           unreadCount={unreadCount}
           onNotificationClick={() => go("notifications")}
           onLogout={onLogout}
+        />
+        <LiveNotifications
+          role={user.role}
+          onArrival={ring}
+          onNavigate={go}
         />
         <div className="content">
           {screen === "instructor-members" ? (
