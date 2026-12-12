@@ -46,7 +46,6 @@ export function DayLessons({ lessons, colors, onSelect }: DayLessonsProps) {
         <StudioLessonRow key={lesson.id} title={lesson.title} startAt={lesson.startAt} endAt={lesson.endAt}
           instructor={lesson.instructor.name} room={lesson.room.name} color={colors[lesson.instructor.id]}
           onClick={() => onSelect(lesson.id)}>
-          <span>{lesson.lessonType.name}</span>
           <span>예약 {lesson.reservedCount}/{lesson.capacity}명</span>
           {lesson.status !== "PUBLISHED" && <span>{getStatusLabel({ domain: "lesson", status: lesson.status })}</span>}
         </StudioLessonRow>
