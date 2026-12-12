@@ -2,14 +2,17 @@
   .auth-page {
     display: flex;
     align-items: center;
-    justify-content: center;
+    flex-direction: column;
     height: 100dvh;
     padding: var(--auth-page-padding);
+    padding-bottom: var(--space-control);
+    gap: var(--space-control);
     background:
       radial-gradient(ellipse at 50% 30%, var(--accent), transparent 65%), var(--background);
   }
   .auth-container {
     width: 100%;
+    margin-block: auto;
     max-width: var(--auth-width);
     max-height: 100%;
     overflow: auto;
@@ -128,8 +131,10 @@
     background: transparent;
   }
   .auth-footer {
-    margin-top: var(--auth-section-gap);
-    text-align: center;
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
     font-size: var(--font-size-caption);
     color: var(--muted-foreground);
   }

@@ -198,7 +198,7 @@
     width: var(--admin-color-swatch-size);
     height: var(--admin-color-swatch-size);
     border-radius: 50%;
-    background: var(--instructor-color);
+    background: var(--instructor-ink);
     vertical-align: middle;
   }
   .admin-color-trigger {

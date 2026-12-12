@@ -110,7 +110,7 @@
   padding-inline: calc(var(--lesson-stripe-width) + var(--space-control)) var(--space-tight);
   border-start-start-radius: 0;
   border-end-start-radius: 0;
-  background: color-mix(in srgb, var(--teacher-ink) 8%, var(--card));
+  background: color-mix(in srgb, var(--instructor-ink) 8%, var(--card));
 }
 .studio-month-colors {
   display: none;

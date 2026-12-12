@@ -2,6 +2,7 @@ import type { ComponentProps, ReactNode } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { AppFooter } from "@/components/layout/AppFooter";
 import { BrandLogo } from "@/components/layout/BrandLogo";
 import "../auth.css";
 
@@ -35,8 +36,8 @@ export function AuthLayout({
           <CardContent>{children}</CardContent>
         </Card>
         {preview && <section className="auth-preview">{preview}</section>}
-        <footer className="auth-footer">R.HA Pilates Center</footer>
       </div>
+      <AppFooter className="auth-footer" />
     </main>
   );
 }

@@ -48,3 +48,13 @@
     letter-spacing: var(--brand-logo-caption-tracking);
   }
 }
+
+.dark .brand-logo-mark {
+  mix-blend-mode: screen;
+}
+.dark .brand-logo-mark img {
+  filter: grayscale(1) invert(1) brightness(1.15);
+}
+.dark .brand-logo-auth img {
+  filter: brightness(0) invert(0.94);
+}

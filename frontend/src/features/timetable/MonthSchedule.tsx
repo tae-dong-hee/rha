@@ -74,7 +74,7 @@ export function MonthSchedule({ start, today, lessons, colors, onChangeDate, onS
                     {rows.length}개
                     <span className="studio-month-colors" aria-hidden="true">
                       {[...new Set(rows.map((row) => row.instructor.id))].map((id) => (
-                        <i key={id} style={{ backgroundColor: colors[id] }} />
+                        <i key={id} className="instructor-tone" style={{ "--instructor-color": colors[id], backgroundColor: "var(--instructor-ink)" } as CSSProperties} />
                       ))}
                     </span>
                   </span>
@@ -89,8 +89,8 @@ export function MonthSchedule({ start, today, lessons, colors, onChangeDate, onS
                   <button
                     type="button"
                     key={lesson.id}
-                    className="studio-month-lesson"
-                    style={{ "--teacher-ink": colors[lesson.instructor.id] } as CSSProperties}
+                    className="studio-month-lesson instructor-tone"
+                    style={{ "--instructor-color": colors[lesson.instructor.id] } as CSSProperties}
                     title={description}
                     aria-label={label + " " + description}
                     onClick={() => {

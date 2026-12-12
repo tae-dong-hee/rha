@@ -160,7 +160,7 @@
     color: var(--muted-foreground);
   }
   .member-preview .topbar .notification-bell[aria-pressed="true"] {
-    color: var(--color-emerald-700, #047857);
+    color: var(--success);
     background: var(--success-soft);
   }
   .member-preview .topbar [data-slot="button"]:hover {
@@ -214,7 +214,9 @@
   .member-preview .main-content .app-footer {
     width: 100%;
     max-width: none;
-    padding: var(--space-control) var(--space-panel);
+    align-items: center;
+    gap: var(--space-control);
+    padding: var(--space-tight) var(--space-panel);
   }
 }
 @media (max-width: 767px) {
