@@ -664,6 +664,29 @@ function MemberInfoDialog({
     </Dialog>
   );
 }
+
+function RestoreReservationAction({
+  reservation,
+  onRestore,
+}: {
+  reservation: api.Reservation;
+  onRestore: () => void;
+}) {
+  // The active booking may be on another roster page or hidden by a status filter.
+  const active = api.useGetReservations({
+    lessonId: reservation.lesson.id,
+    memberId: reservation.member.id,
+    status: "RESERVED",
+    size: 1,
+  });
+  if (active.data?.pageInfo.totalElements) return <span>이미 예약 중</span>;
+  return (
+    <Button variant="outline" disabled={active.isPending} onClick={onRestore}>
+      예약 복원
+    </Button>
+  );
+}
+
 export function ReservationsList({
   memberId,
   lessonId,
@@ -820,12 +843,10 @@ export function ReservationsList({
                     r.cancellationReview === "CONFIRMED" &&
                     r.lesson.status === "PUBLISHED" &&
                     Date.parse(r.lesson.startAt) > Date.parse(currentTime()) && (
-                      <Button
-                        variant="outline"
-                        onClick={() => reviewAction(r, "RESTORE")}
-                      >
-                        예약 복원
-                      </Button>
+                      <RestoreReservationAction
+                        reservation={r}
+                        onRestore={() => reviewAction(r, "RESTORE")}
+                      />
                     )}
                   {r.status === "RESERVED" &&
                     r.cancellationReview !== "PENDING" &&
