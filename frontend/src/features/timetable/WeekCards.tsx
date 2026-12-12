@@ -81,8 +81,25 @@ export function WeekCards({ user, start, today, lessons, colors, onChangeDate, o
     lessons.every(
       (item) => item.title.startsWith(testPrefix) && item.title.length > testPrefix.length,
     );
-  const dayLessons = (date: string) => layoutDay(lessons, date).map((row) => row.lesson);
-  const active = openDay ? dayLessons(openDay) : [];
+  const days = dates.map((date) => {
+    const events = layoutDay(lessons, date);
+    const slots = new Map<number, Lesson[]>();
+    for (const { start, lesson } of events) {
+      const minute = Math.floor(start);
+      const group = slots.get(minute) ?? [];
+      group.push(lesson);
+      slots.set(minute, group);
+    }
+    return { date, events, slots };
+  });
+  // Keep the same time rows across all seven days, including empty half hours.
+  const starts = new Set(days.flatMap(({ slots }) => [...slots.keys()]));
+  const first = Math.floor(Math.min(8 * 60, ...starts) / 30) * 30;
+  const last = Math.max(20 * 60 + 30, ...starts);
+  const ticks = new Set(starts);
+  for (let minute = first; minute <= last; minute += 30) ticks.add(minute);
+  const times = [...ticks].sort((a, b) => a - b);
+  const active = days.find(({ date }) => date === openDay)?.events.map((row) => row.lesson) ?? [];
   const showDay = (date: string) => {
     onChangeDate(date);
     setOpenDay(date);
@@ -112,87 +129,122 @@ export function WeekCards({ user, start, today, lessons, colors, onChangeDate, o
           className="week-cards-head"
           aria-hidden="true"
         >
+          <b>시간</b>
           {weekdays.map((day) => (
             <span key={day}>{day}</span>
           ))}
         </div>
-        <div className="week-cards-grid">
-          {dates.map((date, index) => {
-            const number = Number(date.slice(8));
-            const rows = dayLessons(date);
-            const label = date + " " + weekdays[index] + "요일";
-            return (
-              <div
-                key={date}
-                className="week-cards-cell"
-                data-today={date === today}
+        <div
+          className="week-cards-body"
+          style={{
+            gridTemplateRows:
+              "auto repeat(" + times.length + ", minmax(var(--week-row-height), auto))",
+          }}
+        >
+          <div
+            className="week-cards-axis"
+            aria-hidden="true"
+          >
+            <span className="week-cards-axis-date">날짜</span>
+            {times.map((minute) => (
+              <span
+                key={minute}
+                data-hour={minute % 60 === 0}
               >
-                <button
-                  type="button"
-                  className="week-cards-date"
-                  aria-current={date === today ? "date" : undefined}
-                  aria-label={label + " 수업 " + rows.length + "개"}
-                  disabled={!rows.length}
-                  onClick={() => showDay(date)}
+                {String(Math.floor(minute / 60)).padStart(2, "0")}:
+                {String(minute % 60).padStart(2, "0")}
+              </span>
+            ))}
+          </div>
+          <div className="week-cards-grid">
+            {days.map(({ date, events, slots }, index) => {
+              const number = Number(date.slice(8));
+              const label = date + " " + weekdays[index] + "요일";
+              return (
+                <div
+                  key={date}
+                  className="week-cards-cell"
+                  data-today={date === today}
                 >
-                  <b>{number}</b>
-                  {rows.length > 0 && <span className="week-cards-count">{rows.length}개</span>}
-                </button>
-                <div className="week-cards-lessons">
-                  {rows.map((lesson) => {
-                    const time =
-                      dateInSeoul(lesson.startAt) < date ? "계속" : timeInSeoul(lesson.startAt);
-                    const ratio = "1:" + lesson.capacity;
-                    const description = [
-                      time,
-                      ratio,
-                      lesson.title,
-                      lesson.instructor.name,
-                      "강사",
-                    ].join(" ");
-                    return (
-                      <button
-                        type="button"
-                        key={lesson.id}
-                        className="week-cards-lesson instructor-tone"
-                        style={
-                          { "--instructor-color": colors[lesson.instructor.id] } as CSSProperties
-                        }
-                        title={description}
-                        onClick={() => {
-                          onChangeDate(date);
-                          onSelect(lesson.id);
-                        }}
-                      >
-                        <span className="sr-only">{label}</span>
-                        <span className="week-cards-slot">
-                          <b>{time}</b>
-                          <small data-ratio={lesson.capacity}>{ratio}</small>
-                          <span className="week-cards-teacher">{lesson.instructor.name} 강사</span>
-                        </span>
-                        <span className="week-cards-title">
-                          {testSchedule ? lesson.title.slice(testPrefix.length) : lesson.title}
-                        </span>
-                        {user.role === "ADMIN" && (
-                          <MemberNames
-                            query={reservations}
-                            names={rosters.get(lesson.id)}
-                          />
-                        )}
-                        {user.role === "INSTRUCTOR" &&
-                          lesson.instructor.id === user.id &&
-                          (lesson.reservedCount > 0 ? (
-                            <InstructorRoster lessonId={lesson.id} />
-                          ) : (
-                            <MemberNames />
-                          ))}
-                      </button>
-                    );
-                  })}
+                  <button
+                    type="button"
+                    className="week-cards-date"
+                    aria-current={date === today ? "date" : undefined}
+                    aria-label={label + " 수업 " + events.length + "개"}
+                    disabled={!events.length}
+                    onClick={() => showDay(date)}
+                  >
+                    <b>{number}</b>
+                    {events.length > 0 && (
+                      <span className="week-cards-count">{events.length}개</span>
+                    )}
+                  </button>
+                  {times.map((minute) => (
+                    <div
+                      key={minute}
+                      className="week-cards-lessons"
+                      data-hour={minute % 60 === 0}
+                    >
+                      {slots.get(minute)?.map((lesson) => {
+                        const time =
+                          dateInSeoul(lesson.startAt) < date ? "계속" : timeInSeoul(lesson.startAt);
+                        const ratio = "1:" + lesson.capacity;
+                        const description = [
+                          time,
+                          ratio,
+                          lesson.title,
+                          lesson.instructor.name,
+                          "강사",
+                        ].join(" ");
+                        return (
+                          <button
+                            type="button"
+                            key={lesson.id}
+                            className="week-cards-lesson instructor-tone"
+                            style={
+                              {
+                                "--instructor-color": colors[lesson.instructor.id],
+                              } as CSSProperties
+                            }
+                            title={description}
+                            onClick={() => {
+                              onChangeDate(date);
+                              onSelect(lesson.id);
+                            }}
+                          >
+                            <span className="sr-only">{label}</span>
+                            <span className="week-cards-slot">
+                              <b>{time}</b>
+                              <small data-ratio={lesson.capacity}>{ratio}</small>
+                              <span className="week-cards-teacher">
+                                {lesson.instructor.name} 강사
+                              </span>
+                            </span>
+                            <span className="week-cards-title">
+                              {testSchedule ? lesson.title.slice(testPrefix.length) : lesson.title}
+                            </span>
+                            {user.role === "ADMIN" && (
+                              <MemberNames
+                                query={reservations}
+                                names={rosters.get(lesson.id)}
+                              />
+                            )}
+                            {user.role === "INSTRUCTOR" &&
+                              lesson.instructor.id === user.id &&
+                              (lesson.reservedCount > 0 ? (
+                                <InstructorRoster lessonId={lesson.id} />
+                              ) : (
+                                <MemberNames />
+                              ))}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  ))}
                 </div>
-              </div>
-            );
-          })}
+              );
+            })}
+          </div>
         </div>
       </div>
       {openDay && (
