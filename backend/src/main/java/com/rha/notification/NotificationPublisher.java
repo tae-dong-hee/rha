@@ -6,6 +6,7 @@ import com.rha.member.Member;
 import com.rha.member.MemberRepository;
 import com.rha.member.MemberRole;
 import com.rha.member.MemberStatus;
+import com.rha.pass.Pass;
 import com.rha.reservation.Reservation;
 import java.time.Instant;
 import java.time.ZoneId;
@@ -47,13 +48,16 @@ public class NotificationPublisher {
     }
 
     /** 회원 예약을 해당 수업의 담당 강사와 활동 중인 모든 관리자에게 보낸다. */
-    public void reservationCreatedByMember(Reservation reservation, Lesson lesson, String memberName) {
-        String message = memberName + " 회원이 " + TIME.format(lesson.getStartAt()) + " " + lesson.getTitle()
-                + " 수업을 예약했습니다.";
-        send(lesson.getInstructorId(), "RESERVATION_CREATED_BY_MEMBER", "회원이 수업을 예약했습니다", message,
+    public void reservationCreatedByMember(Reservation reservation, Lesson lesson, String memberName, Pass pass) {
+        String schedule = TIME.format(lesson.getStartAt()) + " " + lesson.getTitle();
+        String instructorMessage = memberName + " 회원이 " + schedule + " 수업을 예약했습니다.";
+        send(lesson.getInstructorId(), "RESERVATION_CREATED_BY_MEMBER", "회원이 수업을 예약했습니다", instructorMessage,
                 "RESERVATION", reservation.getId());
+
+        String adminTitle = memberName + " 회원이 수업을 예약했습니다";
+        String adminMessage = "총 " + pass.getTotalCount() + "회 중 " + pass.getRemainingCount() + "회 남음\n" + schedule;
         for (Member admin : activeAdmins()) {
-            send(admin.getId(), "RESERVATION_CREATED_BY_MEMBER", "회원이 수업을 예약했습니다", message,
+            send(admin.getId(), "RESERVATION_CREATED_BY_MEMBER", adminTitle, adminMessage,
                     "RESERVATION", reservation.getId());
         }
     }

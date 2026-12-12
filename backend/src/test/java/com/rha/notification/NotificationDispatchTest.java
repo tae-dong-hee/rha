@@ -217,6 +217,23 @@ class NotificationDispatchTest extends ApiTestSupport {
     }
 
     @Test
+    void 관리자_예약_알림은_이름과_예약_직후_잔여_횟수를_표시한다() throws Exception {
+        long anotherAdmin = insertMember("admin2@example.com", "ADMIN");
+        jdbc.update("UPDATE passes SET remaining_count = 1 WHERE id = ?", passA);
+
+        send("/reservations", login("a@example.com"), "{\"lessonId\":" + lessonId + "}")
+                .andExpect(status().isCreated());
+
+        assertThat(notificationsOf(anotherAdmin)).singleElement().satisfies(row -> {
+            assertThat(row.get("type")).isEqualTo("RESERVATION_CREATED_BY_MEMBER");
+            assertThat(row.get("title")).isEqualTo("김회원 회원이 수업을 예약했습니다");
+            assertThat(row.get("message")).isEqualTo("총 10회 중 0회 남음\n" + lessonTime() + " 아침 필라테스");
+        });
+        assertThat(notificationsOf(instructorId)).singleElement().satisfies(row ->
+                assertThat(row.get("message")).isEqualTo("김회원 회원이 " + lessonTime() + " 아침 필라테스 수업을 예약했습니다."));
+    }
+
+    @Test
     void 예약_취소확정_복원_알림에_각_처리_직후_횟수가_남는다() throws Exception {
         String member = login("a@example.com");
         send("/reservations", member, "{\"lessonId\":" + lessonId + "}").andExpect(status().isCreated());

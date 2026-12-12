@@ -56,6 +56,17 @@ test("회원 취소 신청, 관리자 확정과 복원, 세 역할의 상태와 
     await balance(5);
 
     await loginAs(admin, "ADMIN");
+    await notificationInbox(admin);
+    const bookingTitle = "테스트회원 봄 회원이 수업을 예약했습니다";
+    const notice = admin.getByRole("button", { name: new RegExp(bookingTitle) });
+    await expect(notice.locator("strong")).toHaveText(bookingTitle);
+    await expect(notice.getByText("총 6회 중 5회 남음")).toBeVisible();
+    await expect(notice).toContainText("리포머 코어");
+    await notice.click();
+    const detail = admin.getByRole("dialog", { name: bookingTitle });
+    await expect(detail.getByText("총 6회 중 5회 남음", { exact: true })).toBeVisible();
+    await expect(detail.getByRole("button", { name: "수업 상세 보기" })).toBeVisible();
+    await detail.getByRole("button", { name: "닫기" }).click();
     await openNotice(
       admin,
       "회원이 예약 취소를 신청했습니다",

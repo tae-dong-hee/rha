@@ -1,6 +1,7 @@
 import { useAllMyNotifications } from "@/features/admin/queries";
 import { useState } from "react";
 import * as api from "@/api/generated/api";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Field, FieldLabel } from "@/components/ui/field";
@@ -16,7 +17,7 @@ import {
 import { Pagination, PAGE_SIZE } from "@/components/ui/Pagination";
 import type { Screen } from "@/app/routes";
 import type { UserRole } from "@/config/access";
-import { notificationCategories, useNotificationDetail } from "./NotificationDetail";
+import { adminBooking, notificationCategories, useNotificationDetail } from "./NotificationDetail";
 
 type Navigate = (screen: Screen, id?: number) => void;
 
@@ -142,24 +143,30 @@ export function NotificationsPage({ role, onNavigate }: { role: UserRole; onNavi
           columns={[
             {
               label: "알림",
-              render: (notification) => (
-                <div
-                  className={`admin-notification-summary${notification.read ? "" : " is-unread"}`}
-                >
-                  <span
-                    className="admin-notification-indicator"
-                    aria-hidden="true"
-                  />
-                  <button
-                    type="button"
-                    className="admin-notification-open"
-                    onClick={() => void detail.open(notification)}
+              render: (notification) => {
+                const booking = adminBooking(role, notification);
+                return (
+                  <div
+                    className={`admin-notification-summary${notification.read ? "" : " is-unread"}`}
                   >
-                    <strong>{notification.title}</strong>
-                    <span className="admin-notification-message">{notification.message}</span>
-                  </button>
-                </div>
-              ),
+                    <span
+                      className="admin-notification-indicator"
+                      aria-hidden="true"
+                    />
+                    <button
+                      type="button"
+                      className="admin-notification-open"
+                      onClick={() => void detail.open(notification)}
+                    >
+                      <strong>{booking?.title ?? notification.title}</strong>
+                      {booking?.balance && <Badge variant="secondary">{booking.balance}</Badge>}
+                      <span className="admin-notification-message">
+                        {booking?.schedule ?? notification.message}
+                      </span>
+                    </button>
+                  </div>
+                );
+              },
             },
             {
               label: "분류",
