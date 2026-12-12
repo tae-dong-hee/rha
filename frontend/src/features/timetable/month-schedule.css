@@ -229,7 +229,7 @@
     }
     .studio-month-cell {
       break-inside: avoid;
-      padding-bottom: var(--space-control);
+      padding-bottom: calc(2 * var(--space-tight));
     }
     .studio-month-date {
       background: var(--secondary);
@@ -240,6 +240,9 @@
     }
     .studio-month-cell .studio-month-lesson {
       font-size: clamp(var(--font-size-body), 1.125cqi, 1.2em);
+      @media (max-height: 50rem) {
+        min-height: calc(var(--space-panel) - 2 * var(--space-tight));
+      }
     }
   }
 }
