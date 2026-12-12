@@ -19,7 +19,7 @@ COPY docs/R.ha.png docs/R.ha_logo_2.png /app/docs/
 RUN npm run build
 
 # 2. Nginx 실행 환경
-FROM nginx:stable-alpine@sha256:8eb04fe3b385090e9aa02961f77398ad09b6bf33ab07f6669a5bb7acce22c0d3
+FROM nginx:stable-alpine@sha256:f0727776f9401cbf050049551a438f4a5343b007220b14c9432af54a0bb9a849
 RUN apk upgrade --no-cache
 
 COPY frontend/nginx.conf /etc/nginx/conf.d/default.conf

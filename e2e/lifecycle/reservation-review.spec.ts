@@ -76,7 +76,29 @@ test("회원 취소 신청, 관리자 확정과 복원, 세 역할의 상태와 
     await expect(
       member.getByRole("button", { name: /예약이 취소되었습니다/ }),
     ).toContainText("6회 남음");
-    await decide("예약 복원");
+    await admin.setViewportSize({ width: 320, height: 568 });
+    const restore = admin.getByRole("button", {
+      name: "예약 복원",
+      exact: true,
+    });
+    await restore.click();
+    const dialog = admin.getByRole("dialog", { name: "예약 복원" });
+    for (const element of [
+      dialog,
+      dialog.locator(".menu-dialog-body"),
+      ...(await dialog.getByRole("button").all()),
+    ]) {
+      const rect = await element.boundingBox();
+      expect(rect).not.toBeNull();
+      expect(rect!.x).toBeGreaterThanOrEqual(0);
+      expect(rect!.x + rect!.width).toBeLessThanOrEqual(321);
+      expect(rect!.y + rect!.height).toBeLessThanOrEqual(569);
+    }
+    await dialog
+      .getByRole("button", { name: "예약 복원", exact: true })
+      .click();
+    await expect(dialog).toHaveCount(0);
+    await admin.setViewportSize({ width: 1366, height: 768 });
     await expect(row).toContainText("예약 완료 (복원)");
     await expect(row.getByRole("button", { name: "예약 복원" })).toHaveCount(0);
     await balance(5);
