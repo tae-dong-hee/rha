@@ -1,5 +1,5 @@
 import { useState, type CSSProperties } from "react";
-import { ChevronRight, MapPin, UsersRound } from "lucide-react";
+import { ChevronRight, MapPin, UserRound, UsersRound } from "lucide-react";
 import type { Lesson } from "@/api/generated/api";
 import { Button } from "@/components/ui/button";
 import { getStatusLabel } from "@/components/ui/StatusBadge";
@@ -125,6 +125,7 @@ export function AdminWeekSchedule({
               {events.map(({ lesson, columns, start: beg, end }) => {
                 const roster = names.get(lesson.id) ?? [];
                 const booked = reservations.data ? roster.length : lesson.reservedCount;
+                const MemberIcon = booked === 1 ? UserRound : UsersRound;
                 const selected = selectedId === lesson.id;
                 const begins = beg === 0 ? "00:00" : timeInSeoul(lesson.startAt),
                   ends = end === 1440 ? "24:00" : timeInSeoul(lesson.endAt);
@@ -168,7 +169,7 @@ export function AdminWeekSchedule({
                       </span>
                       <span className="admin-class-roster">
                         <span>
-                          <UsersRound
+                          <MemberIcon
                             size={14}
                             aria-hidden
                           />{" "}
