@@ -490,6 +490,66 @@ public class ReservationService {
         }
     }
 
+    @Transactional(readOnly = true)
+    public CardioSchedule getCardioSchedule(Long callerId, Instant from, Instant to) {
+        Member caller = findCaller(callerId);
+        requireStaff(caller);
+        if (!from.isBefore(to) || to.isAfter(from.plus(10, ChronoUnit.DAYS))) {
+            throw new ApiException(ErrorCode.INVALID_INPUT);
+        }
+        var reservations = reservationRepository.cardioBetween(from.minus(CardioSchedule.SESSION), to);
+        return new CardioSchedule(reservations.stream().map(reservation -> {
+            Lesson lesson = reservation.scheduledLesson();
+            Instant start = lesson.getStartAt();
+            boolean visible = isAdmin(caller) || lesson.getInstructorId().equals(callerId);
+            return new CardioSchedule.Assignment(reservation.equipment(), start, start.plus(CardioSchedule.SESSION),
+                    visible ? lesson.getId() : null, visible ? reservation.getId() : null);
+        }).toList());
+    }
+
+    private static void requireStaff(Member caller) {
+        if (!isAdmin(caller) && !(caller.isActive() && caller.isRole(MemberRole.INSTRUCTOR))) {
+            throw new ApiException(ErrorCode.PERMISSION_DENIED);
+        }
+    }
+
+    @Transactional
+    public void updateCardioAssignment(Long callerId, Long reservationId, CardioSchedule.Request request) {
+        Member caller = findCaller(callerId);
+        requireStaff(caller);
+        Reservation reservation = reservationRepository.findById(reservationId)
+                .orElseThrow(() -> new ApiException(isAdmin(caller) ? ErrorCode.NOT_FOUND : ErrorCode.PERMISSION_DENIED));
+        Lesson lesson = lessonRepository.findByIdForUpdate(reservation.getLessonId()).orElseThrow();
+        if (!isAdmin(caller) && !lesson.getInstructorId().equals(callerId)) {
+            throw new ApiException(ErrorCode.PERMISSION_DENIED);
+        }
+        rowLock.lock(reservation);
+        if (lesson.getStatus() == LessonStatus.CANCELED || reservation.getStatus() == ReservationStatus.CANCELED
+                || reservation.getStatus() == ReservationStatus.NO_SHOW) {
+            throw new ApiException(ErrorCode.INVALID_RESERVATION_STATUS);
+        }
+        if (request.equipment() == null) throw new ApiException(ErrorCode.INVALID_INPUT);
+        if ("NONE".equals(request.equipment())) {
+            reservation.assignEquipment(null);
+            return;
+        }
+        CardioEquipment target;
+        try {
+            target = CardioEquipment.valueOf(request.equipment());
+        } catch (IllegalArgumentException e) {
+            throw new ApiException(ErrorCode.INVALID_INPUT);
+        }
+        if (target == reservation.equipment()) return;
+        reservationRepository.lockCardioZone();
+        Instant start = lesson.getStartAt();
+        // 두 구간이 경계에서만 만나면 다음 회원이 바로 사용할 수 있다.
+        boolean busy = reservationRepository.cardioBetween(start.minus(CardioSchedule.SESSION),
+                start.plus(CardioSchedule.SESSION)).stream()
+                .anyMatch(other -> other.equipment() == target && !other.getId().equals(reservationId));
+        if (busy) throw new ApiException(ErrorCode.CARDIO_EQUIPMENT_BUSY);
+        reservation.assignEquipment(target);
+    }
+
     // ===== 공통 =====
 
     private Member findCaller(Long callerId) {

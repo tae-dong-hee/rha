@@ -54,6 +54,7 @@ public enum ErrorCode {
     NO_AVAILABLE_PASS(HttpStatus.CONFLICT, "예약에 사용할 수 있는 이용권이 없습니다."),
     PASS_UNPAID(HttpStatus.CONFLICT, "완납한 이용권만 예약에 사용할 수 있습니다."),
     CANCELLATION_DEADLINE_PASSED(HttpStatus.CONFLICT, "예약 취소 가능 시간이 지났습니다."),
+    CARDIO_EQUIPMENT_BUSY(HttpStatus.CONFLICT, "이 시간에는 이미 사용 중인 기구입니다."),
     INVALID_RESERVATION_STATUS(HttpStatus.CONFLICT, "현재 예약 상태에서는 할 수 없는 작업입니다."),
     LESSON_NOT_STARTED(HttpStatus.CONFLICT, "수업이 시작되기 전에는 출결을 기록할 수 없습니다."),
     LESSON_HAS_RESERVATIONS(HttpStatus.CONFLICT, "예약이 있는 수업은 시작·종료 시각을 바꿀 수 없습니다."),

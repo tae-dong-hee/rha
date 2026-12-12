@@ -11,6 +11,21 @@ import org.springframework.data.repository.query.Param;
 public interface ReservationRepository
         extends JpaRepository<Reservation, Long>, JpaSpecificationExecutor<Reservation> {
 
+    // 기구가 아직 비어 있을 때에도 서로 다른 수업 간 배정을 직렬화한다. 트랜잭션 종료 시 자동 해제된다.
+    @Query(value = "select 1 from pg_advisory_xact_lock(724614, 1)", nativeQuery = true)
+    int lockCardioZone();
+
+    @Query("""
+            select r from Reservation r join fetch r.lesson l
+            where r.cardioEquipment is not null
+              and l.startAt > :after and l.startAt < :before
+              and l.status <> com.rha.lesson.LessonStatus.CANCELED
+              and r.status in (com.rha.reservation.ReservationStatus.RESERVED,
+                               com.rha.reservation.ReservationStatus.ATTENDED)
+            order by l.startAt, r.id
+            """)
+    List<Reservation> cardioBetween(@Param("after") Instant after, @Param("before") Instant before);
+
     /** 취소되지 않은 예약 수. 정원 계산과 수업의 reservedCount에 쓴다. */
     long countByLessonIdAndStatusNot(Long lessonId, ReservationStatus status);
 

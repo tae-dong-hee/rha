@@ -26,6 +26,19 @@ public class ReservationController {
         this.reservationService = reservationService;
     }
 
+    @GetMapping("/cardio-schedules")
+    public CardioSchedule getCardioSchedule(@AuthenticationPrincipal AuthenticatedMember me,
+            @RequestParam Instant from, @RequestParam Instant to) {
+        return reservationService.getCardioSchedule(me.id(), from, to);
+    }
+
+    @PutMapping("/reservations/{reservationId}/cardio-assignments")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void updateCardioAssignment(@AuthenticationPrincipal AuthenticatedMember me,
+            @PathVariable Long reservationId, @RequestBody CardioSchedule.Request request) {
+        reservationService.updateCardioAssignment(me.id(), reservationId, request);
+    }
+
     @GetMapping("/reservations")
     public ReservationPageResponse getReservations(@AuthenticationPrincipal AuthenticatedMember me,
             @RequestParam(required = false) Long memberId,
