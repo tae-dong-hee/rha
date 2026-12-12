@@ -1,4 +1,6 @@
 import { WeeklyHoursForm, weekDays } from "./WeeklyHoursForm";
+import "./studio-settings.css";
+import { useAllLessons } from "./queries";
 import { currentTime } from "@/api/runtime";
 import { PAGE_SIZE } from "@/components/ui/Pagination";
 import { useState } from "react";
@@ -9,7 +11,7 @@ import { MenuPanel } from "@/components/layout/MenuPanel";
 import { Dialog } from "@/components/ui/Dialog";
 import {
   AdminPage,
-  AdminLinks,
+  dateTime,
   AdminForm,
   DataTable,
   QueryState,
@@ -33,85 +35,51 @@ export function SettingsPage({ onNavigate }: { onNavigate: Navigate }) {
   const rooms = api.useGetRooms({ page: 1, size: 3 });
   return (
     <AdminPage
+      className="studio-page"
       title="스튜디오 설정"
       description="예약 규칙과 운영시간을 설정하고 상품, 수업 유형과 공간을 관리합니다."
     >
-      <section
-        className="admin-setting-section"
-        aria-labelledby="reservation-settings-heading"
+      <ReservationPolicySettings />
+      <BusinessHoursSettings />
+      <MenuPanel
+        title="상품, 수업, 공간"
+        className="studio-catalog"
       >
-        <header>
-          <h2 id="reservation-settings-heading">예약 규칙</h2>
-          <p>회원의 취소 마감과 미수 이용권 예약 기준을 설정합니다.</p>
-        </header>
-        <ReservationPolicySettings />
-      </section>
-      <section
-        className="admin-setting-section"
-        aria-labelledby="hours-settings-heading"
-      >
-        <header>
-          <h2 id="hours-settings-heading">영업시간과 정기 휴무</h2>
-          <p>요일별 운영시간을 서울 시각으로 설정합니다. 기존 수업은 자동으로 변경되지 않습니다.</p>
-        </header>
-        <BusinessHoursSettings />
-      </section>
-      <section
-        className="admin-setting-section"
-        aria-labelledby="catalog-settings-heading"
-      >
-        <header>
-          <h2 id="catalog-settings-heading">상품, 수업, 공간</h2>
-          <p>회원에게 발급할 상품과 수업 운영에 사용하는 기준 정보를 관리합니다.</p>
-        </header>
-        <MenuPanel className="admin-setting-catalog">
-          {(
-            [
-              {
-                title: "이용권 상품",
-                description: "가격, 총 횟수, 유효 기간",
-                screen: "admin-products",
-                query: products,
-              },
-              {
-                title: "수업 유형",
-                description: "수업 이름, 기본 정원, 활성 상태",
-                screen: "admin-types",
-                query: types,
-              },
-              {
-                title: "룸",
-                description: "공간 이름과 수용 인원",
-                screen: "admin-rooms",
-                query: rooms,
-              },
-            ] as const
-          ).map((item) => (
-            <div
-              className="admin-setting-row"
-              key={item.screen}
-            >
-              <div>
-                <h3>{item.title}</h3>
-                <p className="menu-muted">{item.description}</p>
-                <QueryState query={item.query}>
-                  <p className="menu-muted">
-                    {item.query.data?.content.map((row) => row.name).join(", ") ||
-                      "등록된 항목이 없습니다"}
-                    {(item.query.data?.pageInfo.totalElements ?? 0) > 3 ? " 외" : ""}
-                  </p>
-                </QueryState>
-              </div>
-              <Button
-                variant="outline"
-                onClick={() => onNavigate(item.screen)}
-              >
-                {item.title} 관리
-              </Button>
+        {(
+          [
+            { title: "이용권 상품", screen: "admin-products", query: products },
+            { title: "수업 유형", screen: "admin-types", query: types },
+            { title: "룸", screen: "admin-rooms", query: rooms },
+          ] as const
+        ).map(({ title, screen, query }) => (
+          <div
+            className="studio-catalog-row"
+            key={screen}
+          >
+            <div>
+              <h3>
+                {title}
+                {query.data && <span>{query.data.pageInfo.totalElements}개</span>}
+              </h3>
+              <QueryState query={query}>
+                <p className="menu-note">
+                  {query.data?.content.map((row) => row.name).join(", ") ||
+                    "등록된 항목이 없습니다."}
+                  {query.data &&
+                    query.data.pageInfo.totalElements > query.data.content.length &&
+                    ` 외 ${query.data.pageInfo.totalElements - query.data.content.length}개`}
+                </p>
+              </QueryState>
             </div>
-          ))}
-        </MenuPanel>
-      </section>
+            <Button
+              variant="outline"
+              onClick={() => onNavigate(screen)}
+            >
+              {title} 관리
+            </Button>
+          </div>
+        ))}
+      </MenuPanel>
     </AdminPage>
   );
 }
@@ -193,6 +161,7 @@ export function ProductsPage({ onNavigate }: { onNavigate: Navigate }) {
     });
   return (
     <AdminPage
+      className="studio-page"
       title="이용권 상품"
       description="회원에게 발급할 상품의 기준 정보를 관리합니다."
       action={
@@ -214,14 +183,31 @@ export function ProductsPage({ onNavigate }: { onNavigate: Navigate }) {
       />
       <QueryState query={query}>
         <DataTable
+          tableClassName="studio-table"
           rows={query.data?.content ?? []}
           pageInfo={query.data?.pageInfo}
           onPage={setPage}
           columns={[
-            { label: "상품", render: (p) => <strong>{p.name}</strong> },
+            {
+              label: "상품",
+              render: (p) => (
+                <div>
+                  <strong>{p.name}</strong>
+                  {p.description && (
+                    <p className="menu-note studio-product-description">{p.description}</p>
+                  )}
+                </div>
+              ),
+            },
             { label: "가격", money: true, render: (p) => money(p.price) },
-            { label: "횟수", render: (p) => `${p.totalCount}회` },
-            { label: "유효 기간", render: (p) => `${p.validityDays}일` },
+            {
+              label: "횟수",
+              render: (p) => <span className="studio-number">{p.totalCount}회</span>,
+            },
+            {
+              label: "유효 기간",
+              render: (p) => <span className="studio-number">{p.validityDays}일</span>,
+            },
             {
               label: "관리",
               render: (p) => (
@@ -259,10 +245,28 @@ export function ProductsPage({ onNavigate }: { onNavigate: Navigate }) {
           ]}
         />
       </QueryState>
-      <PendingFeature
-        title="판매 중지 및 재개"
-        description="판매 상태를 관리하는 운영 기준이 확정되면 제공됩니다. 발급 이력이 있는 상품은 삭제할 수 없습니다."
-      />
+      <MenuPanel
+        title="상품 관리 안내"
+        className="studio-product-guide"
+      >
+        <div className="admin-guide">
+          <div>
+            <h3>상품 변경</h3>
+            <p className="menu-note">
+              변경한 가격은 새로 발급하는 이용권부터 적용됩니다. 기존 이용권은 횟수와 기간만 선택해
+              반영할 수 있습니다.
+            </p>
+          </div>
+          <div>
+            <h3>상품 삭제</h3>
+            <p className="menu-note">회원에게 한 번이라도 발급한 상품은 삭제할 수 없습니다.</p>
+          </div>
+          <div>
+            <h3>판매 중지 및 재개</h3>
+            <p className="menu-note">판매를 일시 중지하고 다시 시작하는 기능은 준비 중입니다.</p>
+          </div>
+        </div>
+      </MenuPanel>
       {selected && (
         <Dialog
           dialog={{ title: "상품 상세", body: selected.name }}
@@ -284,7 +288,7 @@ export function ProductsPage({ onNavigate }: { onNavigate: Navigate }) {
           action={action}
           onClose={() => setAction(null)}
         />
-      )}{" "}
+      )}
       {pending && !action && (
         <ProductImpact
           pending={pending}
@@ -401,6 +405,7 @@ export function LessonTypesPage({ onNavigate }: { onNavigate: Navigate }) {
     });
   return (
     <AdminPage
+      className="studio-page"
       title="수업 유형"
       description="수업 정원과 활성 상태, 권한에 사용하는 유형을 관리합니다."
       action={
@@ -429,13 +434,14 @@ export function LessonTypesPage({ onNavigate }: { onNavigate: Navigate }) {
       />
       <QueryState query={query}>
         <DataTable
+          tableClassName="studio-table"
           rows={query.data?.content ?? []}
           pageInfo={query.data?.pageInfo}
           onPage={setPage}
           columns={[
             { label: "유형", render: (t) => t.name },
             { label: "코드", render: (t) => t.code },
-            { label: "정원", render: (t) => `${t.capacity}명` },
+            { label: "정원", render: (t) => <span className="studio-number">{t.capacity}명</span> },
             {
               label: "상태",
               render: (t) => (
@@ -478,6 +484,7 @@ export function LessonTypesPage({ onNavigate }: { onNavigate: Navigate }) {
           ]}
         />
       </QueryState>
+      <UpcomingLessons onNavigate={onNavigate} />
       {action && (
         <ActionDialog
           action={action}
@@ -517,6 +524,7 @@ export function RoomsPage({ onNavigate }: { onNavigate: Navigate }) {
     });
   return (
     <AdminPage
+      className="studio-page"
       title="룸"
       description="센터의 수업 공간과 수용 인원을 관리합니다."
       action={
@@ -530,13 +538,20 @@ export function RoomsPage({ onNavigate }: { onNavigate: Navigate }) {
     >
       <QueryState query={query}>
         <DataTable
+          tableClassName="studio-table"
           rows={query.data?.content ?? []}
           pageInfo={query.data?.pageInfo}
           onPage={setPage}
+          empty="등록된 룸이 없습니다"
+          emptyDescription="룸 등록을 눌러 공간 이름과 수용 인원을 입력하세요."
+          description={query.data && `등록된 룸 ${query.data.pageInfo.totalElements}개`}
           action={<Button onClick={() => edit()}>룸 등록</Button>}
           columns={[
             { label: "룸", render: (r) => r.name },
-            { label: "수용 인원", render: (r) => `${r.capacity}명` },
+            {
+              label: "수용 인원",
+              render: (r) => <span className="studio-number">{r.capacity}명</span>,
+            },
             {
               label: "관리",
               render: (r) => (
@@ -575,13 +590,14 @@ export function RoomsPage({ onNavigate }: { onNavigate: Navigate }) {
           ]}
         />
       </QueryState>
+      <UpcomingLessons onNavigate={onNavigate} />
       {selected && (
         <RoomDetail
           id={selected}
           onClose={() => setSelected(null)}
           onNavigate={onNavigate}
         />
-      )}{" "}
+      )}
       {action && (
         <ActionDialog
           action={action}
@@ -591,6 +607,61 @@ export function RoomsPage({ onNavigate }: { onNavigate: Navigate }) {
     </AdminPage>
   );
 }
+function UpcomingLessons({ onNavigate }: { onNavigate: Navigate }) {
+  const [from] = useState(currentTime);
+  const to = new Date(Date.parse(from) + 7 * 86_400_000).toISOString();
+  const query = useAllLessons({ from, to, order: "ASC" });
+  const lessons = (query.data?.content ?? []).filter((lesson) => lesson.status !== "CANCELED");
+  return (
+    <section
+      className="studio-schedule"
+      aria-labelledby="upcoming-heading"
+    >
+      <h2 id="upcoming-heading">
+        스튜디오 전체 수업 일정 <span>앞으로 7일</span>
+      </h2>
+      <QueryState query={query}>
+        <DataTable
+          tableClassName="studio-table"
+          rows={lessons}
+          empty="예정된 수업이 없습니다"
+          emptyDescription="앞으로 7일 안에 시작하는 수업이 여기에 표시됩니다."
+          columns={[
+            { label: "수업", render: (l) => l.title },
+            {
+              label: "시작 일시",
+              render: (l) => <time dateTime={l.startAt}>{dateTime(l.startAt)}</time>,
+            },
+            { label: "룸", render: (l) => l.room.name },
+            { label: "수업 유형", render: (l) => l.lessonType.name },
+            { label: "담당 강사", render: (l) => l.instructor.name },
+            {
+              label: "상태",
+              render: (l) => (
+                <StatusBadge
+                  domain="lesson"
+                  status={l.status}
+                />
+              ),
+            },
+            {
+              label: "상세",
+              render: (l) => (
+                <Button
+                  variant="ghost"
+                  onClick={() => onNavigate("admin-lesson-detail", l.id)}
+                >
+                  수업 보기
+                </Button>
+              ),
+            },
+          ]}
+        />
+      </QueryState>
+    </section>
+  );
+}
+
 function RoomDetail({
   id,
   onClose,
@@ -600,9 +671,10 @@ function RoomDetail({
   onClose: () => void;
   onNavigate: Navigate;
 }) {
+  const [from] = useState(currentTime);
   const query = api.useGetRoom(id),
     [page, setPage] = useState(1),
-    lessons = api.useGetLessons({ roomId: id, from: currentTime(), page, size: PAGE_SIZE });
+    lessons = api.useGetLessons({ roomId: id, from, page, size: PAGE_SIZE });
   return (
     <Dialog
       dialog={{ title: "룸 상세", body: "룸 정보와 사용 예정 수업" }}
@@ -621,11 +693,22 @@ function RoomDetail({
         </QueryState>
         <QueryState query={lessons}>
           <DataTable
+            tableClassName="studio-table"
+            empty="이 페이지에 사용 예정 수업이 없습니다"
+            emptyDescription="취소된 수업은 목록에서 제외됩니다."
             rows={(lessons.data?.content ?? []).filter((l) => l.status !== "CANCELED")}
             pageInfo={lessons.data?.pageInfo}
             onPage={setPage}
             columns={[
-              { label: "수업", render: (l) => l.title },
+              {
+                label: "수업",
+                render: (l) => (
+                  <div>
+                    <strong>{l.title}</strong>
+                    <p className="menu-note">{dateTime(l.startAt)}</p>
+                  </div>
+                ),
+              },
               {
                 label: "상세",
                 render: (l) => (
@@ -650,6 +733,7 @@ function RoomDetail({
 export function HoursPage({ onNavigate }: { onNavigate: Navigate }) {
   return (
     <AdminPage
+      className="studio-page"
       title="영업시간과 휴무일"
       description="요일별 영업시간은 서울 시각을 기준으로 설정합니다."
       action={
@@ -733,6 +817,7 @@ function BusinessHoursSettings() {
 export function PolicyPage({ onNavigate }: { onNavigate: Navigate }) {
   return (
     <AdminPage
+      className="studio-page"
       title="예약 정책"
       description="회원 예약 취소 마감과 미수 이용권 예약 기준을 설정합니다."
       action={
@@ -756,18 +841,21 @@ function ReservationPolicySettings() {
     <>
       <QueryState query={query}>
         {query.data && (
-          <MenuPanel className="admin-setting-policy">
+          <MenuPanel
+            title="예약 규칙"
+            className="admin-setting-policy"
+          >
             <AdminForm
               key={JSON.stringify(query.data)}
               fields={[
                 {
                   name: "cancelDeadlineHours",
-                  label: "취소 마감 (수업 시작 전 시간)",
+                  label: "회원 취소 마감 (수업 시작 전 시간)",
                   type: "number",
                   required: true,
                   min: 0,
                   max: 720,
-                  description: "0시간은 수업 시작 직전까지 취소할 수 있습니다.",
+                  description: "0을 입력하면 수업 시작 직전까지 취소할 수 있습니다.",
                 },
                 {
                   name: "allowUnpaidReservation",
@@ -809,7 +897,7 @@ function ReservationPolicySettings() {
                 });
               }}
             >
-              <p className="admin-setting-policy-note">
+              <p className="menu-note">
                 관리자는 회원 취소 마감시간과 관계없이 시작 전 예약을 취소할 수 있습니다.
               </p>
             </AdminForm>
