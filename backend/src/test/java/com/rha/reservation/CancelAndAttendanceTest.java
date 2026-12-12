@@ -85,6 +85,20 @@ class CancelAndAttendanceTest extends ReservationTestSupport {
     }
 
     @Test
+    void 같은_회원의_활성_예약이_있으면_이전_예약을_복원하거나_횟수를_차감하지_않는다() throws Exception {
+        String admin = adminToken();
+        cancelReservation(login("mem@example.com"), reservationId, null).andExpect(status().isOk());
+        decide(admin, "CONFIRM").andExpect(status().isOk());
+        long active = insertReservation(futureLesson, memberId, passId, "RESERVED");
+        int before = remaining(passId);
+        decide(admin, "RESTORE").andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("ALREADY_RESERVED"));
+        assertThat(remaining(passId)).isEqualTo(before);
+        assertThat(reservationStatus(reservationId)).isEqualTo("CANCELED");
+        assertThat(reservationStatus(active)).isEqualTo("RESERVED");
+    }
+
+    @Test
     void 자리나_잔여_횟수가_없으면_복원은_그대로_취소_상태를_보존한다() throws Exception {
         String admin = adminToken();
         cancelReservation(login("mem@example.com"), reservationId, null).andExpect(status().isOk());
