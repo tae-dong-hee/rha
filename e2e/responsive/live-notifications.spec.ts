@@ -87,8 +87,16 @@ for (const role of ["ADMIN", "MEMBER", "INSTRUCTOR"] as const) {
     const width = page.viewportSize()!.width;
     expect(box.x).toBeGreaterThan(0);
     expect(box.x + box.width).toBeLessThanOrEqual(width);
-    if (mobile) expect(Math.abs(box.x * 2 + box.width - width)).toBeLessThan(20);
-    else expect(width - box.x - box.width).toBeLessThan(50);
+    if (mobile) {
+      expect(Math.abs(box.x * 2 + box.width - width)).toBeLessThan(20);
+      expect(box.y).toBeLessThan(50);
+    } else {
+      const footer = (await page.locator(".app-footer").boundingBox())!;
+      const gap = footer.y - (box.y + box.height);
+      expect(width - box.x - box.width).toBeLessThan(50);
+      expect(gap).toBeGreaterThanOrEqual(0);
+      expect(gap).toBeLessThan(32);
+    }
     await popup.getByRole("button", { name: "새 알림 닫기" }).click();
     expect(reads).toEqual([]);
     await expect(popup).toContainText("수업 일정 안내");
