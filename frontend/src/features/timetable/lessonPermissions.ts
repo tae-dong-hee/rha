@@ -18,6 +18,7 @@ export function useLessonPermissions(user: DashboardUser) {
   const ownsType = (lesson: api.Lesson, codes: string[]) =>
     lesson.instructor.id === user.id && codes.includes(lesson.lessonType.code);
   return {
+    canReadMembers: admin || permissions.includes("MEMBER_READ"),
     ownOnly: instructor && !permissions.includes("LESSON_READ_PUBLIC"),
     updateCodes: admin ? undefined : updateCodes,
     /** 개설할 수 있는 유형 코드. 관리자는 제한이 없어 undefined이다. */
