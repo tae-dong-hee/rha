@@ -43,6 +43,7 @@ import {
   type Values,
   type Action,
 } from "./AdminUI";
+import { useDeleteInstructorAction } from "./useDeleteInstructorAction";
 import type { Navigate } from "./MemberPages";
 
 const resignationActionStyle = {
@@ -396,6 +397,7 @@ export function ResignationsPage({ onNavigate }: { onNavigate: Navigate }) {
   // const [handoffRecipient, setHandoffRecipient] = useState("");
   const query = api.useGetMembers({ role: "INSTRUCTOR", page, size: PAGE_SIZE });
   const candidates = useAllInstructors({ size: 100 });
+  const deleteInstructor = useDeleteInstructorAction();
   const register = api.useRegisterResignation(),
     cancel = api.useCancelResignation(),
     complete = api.useCompleteResignation();
@@ -575,6 +577,20 @@ export function ResignationsPage({ onNavigate }: { onNavigate: Navigate }) {
                       */}
                       </DropdownMenuContent>
                     </DropdownMenu>
+                  )}
+                  {r.role === "INSTRUCTOR" && r.status === "RESIGNED" && (
+                    <Button
+                      variant="destructive"
+                      style={resignationActionStyle}
+                      aria-label={`${r.name} 강사 삭제`}
+                      onClick={() =>
+                        setAction(deleteInstructor(r, () => {
+                          if (page > 1 && query.data?.content.length === 1) setPage(page - 1);
+                        }))
+                      }
+                    >
+                      강사 삭제
+                    </Button>
                   )}
                   <Button
                     variant="ghost"

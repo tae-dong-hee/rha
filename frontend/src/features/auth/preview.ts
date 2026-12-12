@@ -89,6 +89,18 @@ export class AuthPreview {
     this.verified.delete(input.emailVerificationToken);
   }
 
+  deleteAccount(id: number) {
+    for (const [email, account] of this.accounts) {
+      if (account.id !== id) continue;
+      this.accounts.delete(email);
+      this.codes.delete(email);
+      for (const [token, value] of this.resets)
+        if (value.email === email) this.resets.delete(token);
+      for (const [token, value] of this.verified)
+        if (value.email === email) this.verified.delete(token);
+    }
+  }
+
   changeRole(id: number, role: PreviewMember["role"]) {
     for (const [email, account] of this.accounts) {
       if (account.id === id) this.accounts.set(email, { ...account, role });

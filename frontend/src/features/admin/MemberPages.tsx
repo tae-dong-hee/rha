@@ -1,5 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { InstructorPermissionsDialog, InstructorPermissionFields, permissionState } from "./InstructorPermissions";
+import { useDeleteInstructorAction } from "./useDeleteInstructorAction";
 import { InstructorGrant } from "./InstructorRegistration";
 import { WeeklyHoursForm, weekDays } from "./WeeklyHoursForm";
 import { useAllLessonTypes } from "./queries";
@@ -361,6 +362,7 @@ export function MemberDetail({
     change = api.useChangeMemberStatus();
   const [action, setAction] = useState<Action | null>(null);
   const requestReset = api.useRequestPasswordReset();
+  const deleteInstructor = useDeleteInstructorAction();
   const [grantMemberId, setGrantMemberId] = useState<number | null>(null);
   const [showPayRateDialog, setShowPayRateDialog] = useState(false);
   const p = query.data;
@@ -456,6 +458,16 @@ export function MemberDetail({
                   >
                     상태 변경
                   </Button>
+                  {instructor && p.role === "INSTRUCTOR" && p.status === "RESIGNED" && (
+                    <Button
+                      variant="destructive"
+                      onClick={() =>
+                        setAction(deleteInstructor(p, () => onNavigate("admin-instructors")))
+                      }
+                    >
+                      강사 삭제
+                    </Button>
+                  )}
                 </div>
               }
             >
