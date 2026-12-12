@@ -23,6 +23,7 @@ export function SchedulePreview({ start, today, onClose }: {
   today: string;
   onClose: () => void;
 }) {
+  const [date, setDate] = useState(today);
   const [selected, setSelected] = useState<Lesson>();
   useEffect(() => {
     const url = new URL(window.location.href);
@@ -56,7 +57,7 @@ export function SchedulePreview({ start, today, onClose }: {
       </div>
       <MemberDaySchedule start={start} today={today} lessons={lessons} colors={colors}
         onSelect={id => setSelected(lessons.find(lesson => lesson.id === id))}
-        onChangeDay={() => setSelected(undefined)} />
+        date={date} onChangeDay={day => { setDate(day); setSelected(undefined); }} />
       {selected && (
         <Dialog dialog={{ title: "예시 수업 상세", body: selected.title }} onClose={() => setSelected(undefined)}>
           <LessonSelectionCard lesson={selected} />

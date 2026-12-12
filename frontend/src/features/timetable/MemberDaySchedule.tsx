@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { getStatusLabel } from "@/components/ui/StatusBadge";
 import { StudioLessonRow } from "./StudioLessonRow";
 import type { Lesson } from "@/api/generated/api";
@@ -6,16 +5,19 @@ import { layoutDay, shiftDate } from "./model";
 
 const weekdays = ["월", "화", "수", "목", "금", "토", "일"];
 
-export function MemberDaySchedule({ start, today, lessons, colors, onSelect, onChangeDay }: {
-  start: string;
-  today: string;
+type DayLessonsProps = {
   lessons: Lesson[];
   colors: Record<string, string>;
   onSelect: (id: number) => void;
-  onChangeDay: () => void;
+};
+
+export function MemberDaySchedule({ start, today, date, lessons, colors, onSelect, onChangeDay }: DayLessonsProps & {
+  start: string;
+  today: string;
+  date: string;
+  onChangeDay: (day: string) => void;
 }) {
   const dates = weekdays.map((_, index) => shiftDate(start, index));
-  const [date, setDate] = useState(dates.includes(today) ? today : start);
   const rows = layoutDay(lessons, date);
   return (
     <section className="studio-agenda" aria-label="요일별 수업 시간표">
@@ -23,7 +25,7 @@ export function MemberDaySchedule({ start, today, lessons, colors, onSelect, onC
         {dates.map((day, i) => (
           <button key={day} type="button" aria-pressed={day === date}
             aria-current={day === today ? "date" : undefined}
-            aria-label={day + " " + weekdays[i] + "요일"} onClick={() => { setDate(day); onChangeDay(); }}>
+            aria-label={day + " " + weekdays[i] + "요일"} onClick={() => onChangeDay(day)}>
             <span>{weekdays[i]}</span><b>{Number(day.slice(8))}</b>
           </button>
         ))}
@@ -32,7 +34,15 @@ export function MemberDaySchedule({ start, today, lessons, colors, onSelect, onC
         <h2>{Number(date.slice(5, 7))}월 {Number(date.slice(8))}일 {weekdays[dates.indexOf(date)]}요일</h2>
         <span>수업 {rows.length}개</span>
       </div>
-      {rows.map(({ lesson }) => (
+      <DayLessons lessons={rows.map(row => row.lesson)} colors={colors} onSelect={onSelect} />
+    </section>
+  );
+}
+
+export function DayLessons({ lessons, colors, onSelect }: DayLessonsProps) {
+  return (
+    <>
+      {lessons.map((lesson) => (
         <StudioLessonRow key={lesson.id} title={lesson.title} startAt={lesson.startAt} endAt={lesson.endAt}
           instructor={lesson.instructor.name} room={lesson.room.name} color={colors[lesson.instructor.id]}
           onClick={() => onSelect(lesson.id)}>
@@ -40,7 +50,7 @@ export function MemberDaySchedule({ start, today, lessons, colors, onSelect, onC
           {lesson.status !== "PUBLISHED" && <span>{getStatusLabel({ domain: "lesson", status: lesson.status })}</span>}
         </StudioLessonRow>
       ))}
-      {!rows.length && <p className="studio-empty">이날 예정된 수업이 없습니다.</p>}
-    </section>
+      {!lessons.length && <p className="studio-empty">이날 예정된 수업이 없습니다.</p>}
+    </>
   );
 }
