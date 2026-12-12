@@ -308,9 +308,11 @@ export const MemberStatus = {
 /**
  * 권한 코드. enum으로 고정하지 않으며 `GET /permissions`로 조회한다.
  * 형식은 `{권한}` 또는 `{권한}:{수업유형코드}`이다.
- * - `MEMBER_READ`: 회원 목록/상세 조회
- * - `LESSON_CREATE:{유형코드}`: 해당 수업 유형의 수업 개설 (예 `LESSON_CREATE:PRIVATE`)
- * - `LESSON_UPDATE:{유형코드}`: 해당 수업 유형의 수업 수정, 공개 상태 변경, 취소
+ * - `LESSON_READ_PUBLIC`: 다른 강사가 담당하는 공개 수업 조회
+ * - `MEMBER_READ`: 회원 목록, 상세 및 예약 내역 조회
+ * - `LESSON_CREATE:{유형코드}`: 해당 유형의 본인 수업 개설 (예 `LESSON_CREATE:PRIVATE`)
+ * - `LESSON_UPDATE:{유형코드}`: 해당 유형의 본인 수업 수정 및 공개 상태 변경
+ * - `LESSON_CANCEL:{유형코드}`: 해당 유형의 본인 수업 전체 취소
  * 수업 유형이 추가되면 해당 유형의 권한 코드가 목록에 자동으로 나타난다.
  * @pattern ^[A-Z][A-Z_]*(:[A-Z][A-Z0-9_]*)?$
  */
@@ -1683,41 +1685,39 @@ export type PageQueryParameter = number;
 export type SizeQueryParameter = number;
 
 export type GetMemberDirectoryParams = {
-/**
- * 조회할 페이지 번호 (1부터 시작)
- * @minimum 1
- */
-page?: PageQueryParameter;
-/**
- * 한 페이지에 표시할 항목 수
- * @minimum 1
- * @maximum 100
- */
-size?: SizeQueryParameter;
-group: DirectoryGroup;
-/**
- * @maxLength 100
- */
-keyword?: string;
+  /**
+   * 조회할 페이지 번호 (1부터 시작)
+   * @minimum 1
+   */
+  page?: PageQueryParameter;
+  /**
+   * 한 페이지에 표시할 항목 수
+   * @minimum 1
+   * @maximum 100
+   */
+  size?: SizeQueryParameter;
+  group: DirectoryGroup;
+  /** @maxLength 100 */
+  keyword?: string;
 };
 
 export type GetHistoricalMembersParams = {
-/**
- * 조회할 페이지 번호 (1부터 시작)
- * @minimum 1
- */
-page?: PageQueryParameter;
-/**
- * 한 페이지에 표시할 항목 수
- * @minimum 1
- * @maximum 100
- */
-size?: SizeQueryParameter;
-/**
- * 이름 또는 연락처 부분 검색
- * @maxLength 100
- */
-keyword?: string;
+  /**
+   * 조회할 페이지 번호 (1부터 시작)
+   * @minimum 1
+   */
+  page?: PageQueryParameter;
+  /**
+   * 한 페이지에 표시할 항목 수
+   * @minimum 1
+   * @maximum 100
+   */
+  size?: SizeQueryParameter;
+  /**
+   * 이름 또는 연락처 부분 검색
+   * @maxLength 100
+   */
+  keyword?: string;
 };
 
 export type ImportHistoricalPassBalancesBody = {
@@ -1734,22 +1734,22 @@ export type ImportHistoricalPassBalances200 = {
 };
 
 export type GetHistoricalSalesParams = {
-/**
- * 조회할 페이지 번호 (1부터 시작)
- * @minimum 1
- */
-page?: PageQueryParameter;
-/**
- * 한 페이지에 표시할 항목 수
- * @minimum 1
- * @maximum 100
- */
-size?: SizeQueryParameter;
-/**
- * 기존 회원 목록에서 받은 회원 ID
- * @minimum 1
- */
-memberId?: number;
+  /**
+   * 조회할 페이지 번호 (1부터 시작)
+   * @minimum 1
+   */
+  page?: PageQueryParameter;
+  /**
+   * 한 페이지에 표시할 항목 수
+   * @minimum 1
+   * @maximum 100
+   */
+  size?: SizeQueryParameter;
+  /**
+   * 기존 회원 목록에서 받은 회원 ID
+   * @minimum 1
+   */
+  memberId?: number;
 };
 
 export type CreateInstructorProfileBody = {
@@ -1763,10 +1763,8 @@ export type CreateInstructorProfileBody = {
 };
 
 export type DeleteInstructorProfileParams = {
-/**
- * 삭제를 확인한 사진 버전. 최초 등록된 기존 사진은 original이다.
- */
-revision: string;
+  /** 삭제를 확인한 사진 버전. 최초 등록된 기존 사진은 original이다. */
+  revision: string;
 };
 
 export type ReplaceInstructorPhotoBody = {
@@ -1781,90 +1779,70 @@ export type SaveInstructorProfileOrderBody = {
 };
 
 export type GetMembersParams = {
-/**
- * 조회할 페이지 번호 (1부터 시작)
- * @minimum 1
- */
-page?: PageQueryParameter;
-/**
- * 한 페이지에 표시할 항목 수
- * @minimum 1
- * @maximum 100
- */
-size?: SizeQueryParameter;
-/**
- * 역할 필터
- */
-role?: MemberRole;
-/**
- * 계정 상태 필터
- */
-status?: MemberStatus;
-/**
- * 이름 또는 이메일 검색어
- * @maxLength 100
- */
-keyword?: string;
+  /**
+   * 조회할 페이지 번호 (1부터 시작)
+   * @minimum 1
+   */
+  page?: PageQueryParameter;
+  /**
+   * 한 페이지에 표시할 항목 수
+   * @minimum 1
+   * @maximum 100
+   */
+  size?: SizeQueryParameter;
+  /** 역할 필터 */
+  role?: MemberRole;
+  /** 계정 상태 필터 */
+  status?: MemberStatus;
+  /**
+   * 이름 또는 이메일 검색어
+   * @maxLength 100
+   */
+  keyword?: string;
 };
 
 export type GetLessonTypesParams = {
-/**
- * 조회할 페이지 번호 (1부터 시작)
- * @minimum 1
- */
-page?: PageQueryParameter;
-/**
- * 한 페이지에 표시할 항목 수
- * @minimum 1
- * @maximum 100
- */
-size?: SizeQueryParameter;
-/**
- * 활성 여부 필터
- */
-active?: boolean;
+  /**
+   * 조회할 페이지 번호 (1부터 시작)
+   * @minimum 1
+   */
+  page?: PageQueryParameter;
+  /**
+   * 한 페이지에 표시할 항목 수
+   * @minimum 1
+   * @maximum 100
+   */
+  size?: SizeQueryParameter;
+  /** 활성 여부 필터 */
+  active?: boolean;
 };
 
 export type GetLessonsParams = {
-/**
- * 조회할 페이지 번호 (1부터 시작)
- * @minimum 1
- */
-page?: PageQueryParameter;
-/**
- * 한 페이지에 표시할 항목 수
- * @minimum 1
- * @maximum 100
- */
-size?: SizeQueryParameter;
-/**
- * 조회 시작 시각 (UTC, 포함)
- */
-from?: string;
-/**
- * 조회 종료 시각 (UTC, 미포함). `from`보다 늦어야 한다.
- */
-to?: string;
-/**
- * 수업 유형 필터
- */
-lessonTypeId?: number;
-/**
- * 담당 강사 필터
- */
-instructorId?: number;
-/**
- * 룸 필터
- */
-roomId?: number;
-/**
- * 상태 필터
- */
-status?: LessonStatus;
-/**
- * 시작 시각 정렬 방향 (ASC 오름차순, DESC 내림차순)
- */
-order?: GetLessonsOrder;
+  /**
+   * 조회할 페이지 번호 (1부터 시작)
+   * @minimum 1
+   */
+  page?: PageQueryParameter;
+  /**
+   * 한 페이지에 표시할 항목 수
+   * @minimum 1
+   * @maximum 100
+   */
+  size?: SizeQueryParameter;
+  /** 조회 시작 시각 (UTC, 포함) */
+  from?: string;
+  /** 조회 종료 시각 (UTC, 미포함). `from`보다 늦어야 한다. */
+  to?: string;
+  /** 수업 유형 필터 */
+  lessonTypeId?: number;
+  /** 담당 강사 필터 */
+  instructorId?: number;
+  /** 룸 필터 */
+  roomId?: number;
+  /** 상태 필터 */
+  status?: LessonStatus;
+  /** 시작 시각 정렬 방향 (ASC 오름차순, DESC 내림차순) */
+  order?: GetLessonsOrder;
 };
 
 export type GetLessonsOrder = typeof GetLessonsOrder[keyof typeof GetLessonsOrder];
@@ -1876,77 +1854,59 @@ export const GetLessonsOrder = {
 } as const;
 
 export type GetPassProductsParams = {
-/**
- * 조회할 페이지 번호 (1부터 시작)
- * @minimum 1
- */
-page?: PageQueryParameter;
-/**
- * 한 페이지에 표시할 항목 수
- * @minimum 1
- * @maximum 100
- */
-size?: SizeQueryParameter;
-/**
- * 상품 이름 검색어
- * @maxLength 100
- */
-keyword?: string;
+  /**
+   * 조회할 페이지 번호 (1부터 시작)
+   * @minimum 1
+   */
+  page?: PageQueryParameter;
+  /**
+   * 한 페이지에 표시할 항목 수
+   * @minimum 1
+   * @maximum 100
+   */
+  size?: SizeQueryParameter;
+  /**
+   * 상품 이름 검색어
+   * @maxLength 100
+   */
+  keyword?: string;
 };
 
 export type GetPassesParams = {
-/**
- * 조회할 페이지 번호 (1부터 시작)
- * @minimum 1
- */
-page?: PageQueryParameter;
-/**
- * 한 페이지에 표시할 항목 수
- * @minimum 1
- * @maximum 100
- */
-size?: SizeQueryParameter;
-/**
- * 회원 필터
- */
-memberId?: number;
-/**
- * 회원 이름 검색어
- * @maxLength 50
- */
-keyword?: string;
-/**
- * 담당 강사 필터
- */
-instructorId?: number;
-/**
- * 이용권 상품 필터
- */
-passProductId?: number;
-/**
- * 상태 필터
- */
-status?: PassStatus;
-/**
- * 결제 상태 필터 (미수 이용권 조회에 사용한다). 환불된 이용권은 미수금이 0이므로 `PAID`에만 포함된다.
- */
-paymentStatus?: PaymentStatus;
-/**
- * 등록 시각 범위 시작 (UTC, 포함)
- */
-createdFrom?: string;
-/**
- * 등록 시각 범위 끝 (UTC, 미포함)
- */
-createdTo?: string;
-/**
- * 정렬 기준 (createdAt 등록일, endDate 만료일, totalCount 총 횟수, remainingCount 잔여 횟수)
- */
-sortBy?: GetPassesSortBy;
-/**
- * 정렬 방향 (ASC 오름차순, DESC 내림차순)
- */
-order?: GetPassesOrder;
+  /**
+   * 조회할 페이지 번호 (1부터 시작)
+   * @minimum 1
+   */
+  page?: PageQueryParameter;
+  /**
+   * 한 페이지에 표시할 항목 수
+   * @minimum 1
+   * @maximum 100
+   */
+  size?: SizeQueryParameter;
+  /** 회원 필터 */
+  memberId?: number;
+  /**
+   * 회원 이름 검색어
+   * @maxLength 50
+   */
+  keyword?: string;
+  /** 담당 강사 필터 */
+  instructorId?: number;
+  /** 이용권 상품 필터 */
+  passProductId?: number;
+  /** 상태 필터 */
+  status?: PassStatus;
+  /** 결제 상태 필터 (미수 이용권 조회에 사용한다). 환불된 이용권은 미수금이 0이므로 `PAID`에만 포함된다. */
+  paymentStatus?: PaymentStatus;
+  /** 등록 시각 범위 시작 (UTC, 포함) */
+  createdFrom?: string;
+  /** 등록 시각 범위 끝 (UTC, 미포함) */
+  createdTo?: string;
+  /** 정렬 기준 (createdAt 등록일, endDate 만료일, totalCount 총 횟수, remainingCount 잔여 횟수) */
+  sortBy?: GetPassesSortBy;
+  /** 정렬 방향 (ASC 오름차순, DESC 내림차순) */
+  order?: GetPassesOrder;
 };
 
 export type GetPassesSortBy = typeof GetPassesSortBy[keyof typeof GetPassesSortBy];
@@ -1968,64 +1928,50 @@ export const GetPassesOrder = {
 } as const;
 
 export type GetPassPaymentsParams = {
-/**
- * 조회할 페이지 번호 (1부터 시작)
- * @minimum 1
- */
-page?: PageQueryParameter;
-/**
- * 한 페이지에 표시할 항목 수
- * @minimum 1
- * @maximum 100
- */
-size?: SizeQueryParameter;
+  /**
+   * 조회할 페이지 번호 (1부터 시작)
+   * @minimum 1
+   */
+  page?: PageQueryParameter;
+  /**
+   * 한 페이지에 표시할 항목 수
+   * @minimum 1
+   * @maximum 100
+   */
+  size?: SizeQueryParameter;
 };
 
 export type GetPaymentsParams = {
-/**
- * 조회할 페이지 번호 (1부터 시작)
- * @minimum 1
- */
-page?: PageQueryParameter;
-/**
- * 한 페이지에 표시할 항목 수
- * @minimum 1
- * @maximum 100
- */
-size?: SizeQueryParameter;
-/**
- * 결제일 범위 시작 (센터 현지 날짜, 포함)
- */
-paidFrom?: string;
-/**
- * 결제일 범위 끝 (센터 현지 날짜, 포함). 시작일보다 빠를 수 없다.
- */
-paidTo?: string;
-/**
- * 결제 수단 필터
- */
-method?: PaymentMethod;
-/**
- * 회원 필터
- */
-memberId?: number;
-/**
- * 회원 이름 검색어
- * @maxLength 50
- */
-keyword?: string;
-/**
- * 환불 체크 여부 필터 (true이면 환불로 체크된 기록만, false이면 환불되지 않은 기록만)
- */
-refunded?: boolean;
-/**
- * 정렬 기준 (paidAt 결제일, amount 결제 금액)
- */
-sortBy?: GetPaymentsSortBy;
-/**
- * 정렬 방향 (ASC 오름차순, DESC 내림차순)
- */
-order?: GetPaymentsOrder;
+  /**
+   * 조회할 페이지 번호 (1부터 시작)
+   * @minimum 1
+   */
+  page?: PageQueryParameter;
+  /**
+   * 한 페이지에 표시할 항목 수
+   * @minimum 1
+   * @maximum 100
+   */
+  size?: SizeQueryParameter;
+  /** 결제일 범위 시작 (센터 현지 날짜, 포함) */
+  paidFrom?: string;
+  /** 결제일 범위 끝 (센터 현지 날짜, 포함). 시작일보다 빠를 수 없다. */
+  paidTo?: string;
+  /** 결제 수단 필터 */
+  method?: PaymentMethod;
+  /** 회원 필터 */
+  memberId?: number;
+  /**
+   * 회원 이름 검색어
+   * @maxLength 50
+   */
+  keyword?: string;
+  /** 환불 체크 여부 필터 (true이면 환불로 체크된 기록만, false이면 환불되지 않은 기록만) */
+  refunded?: boolean;
+  /** 정렬 기준 (paidAt 결제일, amount 결제 금액) */
+  sortBy?: GetPaymentsSortBy;
+  /** 정렬 방향 (ASC 오름차순, DESC 내림차순) */
+  order?: GetPaymentsOrder;
 };
 
 export type GetPaymentsSortBy = typeof GetPaymentsSortBy[keyof typeof GetPaymentsSortBy];
@@ -2045,73 +1991,59 @@ export const GetPaymentsOrder = {
 } as const;
 
 export type GetPassPausesParams = {
-/**
- * 조회할 페이지 번호 (1부터 시작)
- * @minimum 1
- */
-page?: PageQueryParameter;
-/**
- * 한 페이지에 표시할 항목 수
- * @minimum 1
- * @maximum 100
- */
-size?: SizeQueryParameter;
+  /**
+   * 조회할 페이지 번호 (1부터 시작)
+   * @minimum 1
+   */
+  page?: PageQueryParameter;
+  /**
+   * 한 페이지에 표시할 항목 수
+   * @minimum 1
+   * @maximum 100
+   */
+  size?: SizeQueryParameter;
 };
 
 export type GetMyPassesParams = {
-/**
- * 조회할 페이지 번호 (1부터 시작)
- * @minimum 1
- */
-page?: PageQueryParameter;
-/**
- * 한 페이지에 표시할 항목 수
- * @minimum 1
- * @maximum 100
- */
-size?: SizeQueryParameter;
-/**
- * 상태 필터. 생략하면 환불된(`REFUNDED`) 이용권을 제외한 전체이고, `REFUNDED`를 지정한 경우에만 환불된 이용권을 조회한다.
- */
-status?: PassStatus;
+  /**
+   * 조회할 페이지 번호 (1부터 시작)
+   * @minimum 1
+   */
+  page?: PageQueryParameter;
+  /**
+   * 한 페이지에 표시할 항목 수
+   * @minimum 1
+   * @maximum 100
+   */
+  size?: SizeQueryParameter;
+  /** 상태 필터. 생략하면 환불된(`REFUNDED`) 이용권을 제외한 전체이고, `REFUNDED`를 지정한 경우에만 환불된 이용권을 조회한다. */
+  status?: PassStatus;
 };
 
 export type GetReservationsParams = {
-/**
- * 조회할 페이지 번호 (1부터 시작)
- * @minimum 1
- */
-page?: PageQueryParameter;
-/**
- * 한 페이지에 표시할 항목 수
- * @minimum 1
- * @maximum 100
- */
-size?: SizeQueryParameter;
-/**
- * 회원 필터
- */
-memberId?: number;
-/**
- * 수업 필터
- */
-lessonId?: number;
-/**
- * 예약 상태 필터
- */
-status?: ReservationStatus;
-/**
- * 수업 시작 시각 범위 시작 (UTC, 포함)
- */
-lessonFrom?: string;
-/**
- * 수업 시작 시각 범위 끝 (UTC, 미포함)
- */
-lessonTo?: string;
-/**
- * 수업 시작 시각 정렬 방향 (ASC 오름차순, DESC 내림차순)
- */
-order?: GetReservationsOrder;
+  /**
+   * 조회할 페이지 번호 (1부터 시작)
+   * @minimum 1
+   */
+  page?: PageQueryParameter;
+  /**
+   * 한 페이지에 표시할 항목 수
+   * @minimum 1
+   * @maximum 100
+   */
+  size?: SizeQueryParameter;
+  /** 회원 필터 */
+  memberId?: number;
+  /** 수업 필터 */
+  lessonId?: number;
+  /** 예약 상태 필터 */
+  status?: ReservationStatus;
+  /** 수업 시작 시각 범위 시작 (UTC, 포함) */
+  lessonFrom?: string;
+  /** 수업 시작 시각 범위 끝 (UTC, 미포함) */
+  lessonTo?: string;
+  /** 수업 시작 시각 정렬 방향 (ASC 오름차순, DESC 내림차순) */
+  order?: GetReservationsOrder;
 };
 
 export type GetReservationsOrder = typeof GetReservationsOrder[keyof typeof GetReservationsOrder];
@@ -2136,51 +2068,41 @@ export type ReviewReservationCancellationBody = {
 };
 
 export type GetLessonReservationsParams = {
-/**
- * 조회할 페이지 번호 (1부터 시작)
- * @minimum 1
- */
-page?: PageQueryParameter;
-/**
- * 한 페이지에 표시할 항목 수
- * @minimum 1
- * @maximum 100
- */
-size?: SizeQueryParameter;
-/**
- * 예약 상태 필터
- */
-status?: ReservationStatus;
+  /**
+   * 조회할 페이지 번호 (1부터 시작)
+   * @minimum 1
+   */
+  page?: PageQueryParameter;
+  /**
+   * 한 페이지에 표시할 항목 수
+   * @minimum 1
+   * @maximum 100
+   */
+  size?: SizeQueryParameter;
+  /** 예약 상태 필터 */
+  status?: ReservationStatus;
 };
 
 export type GetMyReservationsParams = {
-/**
- * 조회할 페이지 번호 (1부터 시작)
- * @minimum 1
- */
-page?: PageQueryParameter;
-/**
- * 한 페이지에 표시할 항목 수
- * @minimum 1
- * @maximum 100
- */
-size?: SizeQueryParameter;
-/**
- * 예약 상태 필터
- */
-status?: ReservationStatus;
-/**
- * 수업 시작 시각 범위 시작 (UTC, 포함)
- */
-lessonFrom?: string;
-/**
- * 수업 시작 시각 범위 끝 (UTC, 미포함)
- */
-lessonTo?: string;
-/**
- * 수업 시작 시각 정렬 방향 (ASC 오름차순, DESC 내림차순)
- */
-order?: GetMyReservationsOrder;
+  /**
+   * 조회할 페이지 번호 (1부터 시작)
+   * @minimum 1
+   */
+  page?: PageQueryParameter;
+  /**
+   * 한 페이지에 표시할 항목 수
+   * @minimum 1
+   * @maximum 100
+   */
+  size?: SizeQueryParameter;
+  /** 예약 상태 필터 */
+  status?: ReservationStatus;
+  /** 수업 시작 시각 범위 시작 (UTC, 포함) */
+  lessonFrom?: string;
+  /** 수업 시작 시각 범위 끝 (UTC, 미포함) */
+  lessonTo?: string;
+  /** 수업 시작 시각 정렬 방향 (ASC 오름차순, DESC 내림차순) */
+  order?: GetMyReservationsOrder;
 };
 
 export type GetMyReservationsOrder = typeof GetMyReservationsOrder[keyof typeof GetMyReservationsOrder];
@@ -2192,57 +2114,37 @@ export const GetMyReservationsOrder = {
 } as const;
 
 export type GetActivityLogsParams = {
-/**
- * 조회할 페이지 번호 (1부터 시작)
- * @minimum 1
- */
-page?: PageQueryParameter;
-/**
- * 한 페이지에 표시할 항목 수
- * @minimum 1
- * @maximum 100
- */
-size?: SizeQueryParameter;
-/**
- * 카테고리 필터 (예 LESSON, RESERVATION)
- */
-category?: string;
-/**
- * 행위 코드 필터 (예 LESSON_CANCELED)
- */
-action?: string;
-/**
- * 행위자 회원 ID 필터
- */
-actorId?: number;
-/**
- * 행위자 역할 필터
- */
-actorRole?: MemberRole;
-/**
- * 영향받은 회원 ID 필터
- */
-subjectMemberId?: number;
-/**
- * 대상 종류 필터 (예 LESSON, PASS)
- */
-targetType?: string;
-/**
- * 대상 ID 필터. targetType과 함께 사용한다.
- */
-targetId?: number;
-/**
- * 발생 시각 범위 시작 (UTC, 포함)
- */
-from?: string;
-/**
- * 발생 시각 범위 끝 (UTC, 미포함)
- */
-to?: string;
-/**
- * 발생 시각 정렬 방향 (ASC 오름차순, DESC 내림차순)
- */
-order?: GetActivityLogsOrder;
+  /**
+   * 조회할 페이지 번호 (1부터 시작)
+   * @minimum 1
+   */
+  page?: PageQueryParameter;
+  /**
+   * 한 페이지에 표시할 항목 수
+   * @minimum 1
+   * @maximum 100
+   */
+  size?: SizeQueryParameter;
+  /** 카테고리 필터 (예 LESSON, RESERVATION) */
+  category?: string;
+  /** 행위 코드 필터 (예 LESSON_CANCELED) */
+  action?: string;
+  /** 행위자 회원 ID 필터 */
+  actorId?: number;
+  /** 행위자 역할 필터 */
+  actorRole?: MemberRole;
+  /** 영향받은 회원 ID 필터 */
+  subjectMemberId?: number;
+  /** 대상 종류 필터 (예 LESSON, PASS) */
+  targetType?: string;
+  /** 대상 ID 필터. targetType과 함께 사용한다. */
+  targetId?: number;
+  /** 발생 시각 범위 시작 (UTC, 포함) */
+  from?: string;
+  /** 발생 시각 범위 끝 (UTC, 미포함) */
+  to?: string;
+  /** 발생 시각 정렬 방향 (ASC 오름차순, DESC 내림차순) */
+  order?: GetActivityLogsOrder;
 };
 
 export type GetActivityLogsOrder = typeof GetActivityLogsOrder[keyof typeof GetActivityLogsOrder];
@@ -2254,51 +2156,41 @@ export const GetActivityLogsOrder = {
 } as const;
 
 export type GetMyNotificationsParams = {
-/**
- * 조회할 페이지 번호 (1부터 시작)
- * @minimum 1
- */
-page?: PageQueryParameter;
-/**
- * 한 페이지에 표시할 항목 수
- * @minimum 1
- * @maximum 100
- */
-size?: SizeQueryParameter;
-/**
- * true이면 읽지 않은 알림만 조회한다
- */
-unread?: boolean;
+  /**
+   * 조회할 페이지 번호 (1부터 시작)
+   * @minimum 1
+   */
+  page?: PageQueryParameter;
+  /**
+   * 한 페이지에 표시할 항목 수
+   * @minimum 1
+   * @maximum 100
+   */
+  size?: SizeQueryParameter;
+  /** true이면 읽지 않은 알림만 조회한다 */
+  unread?: boolean;
 };
 
 export type GetSettlementsParams = {
-/**
- * 조회할 페이지 번호 (1부터 시작)
- * @minimum 1
- */
-page?: PageQueryParameter;
-/**
- * 한 페이지에 표시할 항목 수
- * @minimum 1
- * @maximum 100
- */
-size?: SizeQueryParameter;
-/**
- * 강사 필터
- */
-instructorId?: number;
-/**
- * 정산 상태 필터
- */
-status?: SettlementStatus;
-/**
- * 이 날짜 이후에 끝나는 기간의 정산만 조회 (센터 현지 날짜, 포함)
- */
-periodFrom?: string;
-/**
- * 이 날짜 이전에 시작하는 기간의 정산만 조회 (센터 현지 날짜, 포함)
- */
-periodTo?: string;
+  /**
+   * 조회할 페이지 번호 (1부터 시작)
+   * @minimum 1
+   */
+  page?: PageQueryParameter;
+  /**
+   * 한 페이지에 표시할 항목 수
+   * @minimum 1
+   * @maximum 100
+   */
+  size?: SizeQueryParameter;
+  /** 강사 필터 */
+  instructorId?: number;
+  /** 정산 상태 필터 */
+  status?: SettlementStatus;
+  /** 이 날짜 이후에 끝나는 기간의 정산만 조회 (센터 현지 날짜, 포함) */
+  periodFrom?: string;
+  /** 이 날짜 이전에 시작하는 기간의 정산만 조회 (센터 현지 날짜, 포함) */
+  periodTo?: string;
 };
 
 export type UpdateInstructorColorBody = {
@@ -2306,65 +2198,77 @@ export type UpdateInstructorColorBody = {
 };
 
 export type GetAbsencesParams = {
-/**
- * 조회할 페이지 번호 (1부터 시작)
- * @minimum 1
- */
-page?: PageQueryParameter;
-/**
- * 한 페이지에 표시할 항목 수
- * @minimum 1
- * @maximum 100
- */
-size?: SizeQueryParameter;
-/**
- * 강사 필터 (관리자만 의미가 있다)
- */
-instructorId?: number;
-/**
- * 부재 상태 필터
- */
-status?: AbsenceStatus;
-/**
- * 이 시각 이후에 끝나는 부재만 조회 (UTC, 포함)
- */
-from?: string;
-/**
- * 이 시각 이전에 시작하는 부재만 조회 (UTC, 미포함)
- */
-to?: string;
+  /**
+   * 조회할 페이지 번호 (1부터 시작)
+   * @minimum 1
+   */
+  page?: PageQueryParameter;
+  /**
+   * 한 페이지에 표시할 항목 수
+   * @minimum 1
+   * @maximum 100
+   */
+  size?: SizeQueryParameter;
+  /** 강사 필터 (관리자만 의미가 있다) */
+  instructorId?: number;
+  /** 부재 상태 필터 */
+  status?: AbsenceStatus;
+  /** 이 시각 이후에 끝나는 부재만 조회 (UTC, 포함) */
+  from?: string;
+  /** 이 시각 이전에 시작하는 부재만 조회 (UTC, 미포함) */
+  to?: string;
 };
 
 export type GetInstructorsParams = {
-/**
- * 조회할 페이지 번호 (1부터 시작)
- * @minimum 1
- */
-page?: PageQueryParameter;
-/**
- * 한 페이지에 표시할 항목 수
- * @minimum 1
- * @maximum 100
- */
-size?: SizeQueryParameter;
+  /**
+   * 조회할 페이지 번호 (1부터 시작)
+   * @minimum 1
+   */
+  page?: PageQueryParameter;
+  /**
+   * 한 페이지에 표시할 항목 수
+   * @minimum 1
+   * @maximum 100
+   */
+  size?: SizeQueryParameter;
 };
 
 export type GetRoomsParams = {
-/**
- * 조회할 페이지 번호 (1부터 시작)
- * @minimum 1
- */
-page?: PageQueryParameter;
-/**
- * 한 페이지에 표시할 항목 수
- * @minimum 1
- * @maximum 100
- */
-size?: SizeQueryParameter;
+  /**
+   * 조회할 페이지 번호 (1부터 시작)
+   * @minimum 1
+   */
+  page?: PageQueryParameter;
+  /**
+   * 한 페이지에 표시할 항목 수
+   * @minimum 1
+   * @maximum 100
+   */
+  size?: SizeQueryParameter;
 };
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
+
+const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string | number | boolean | bigint | readonly string[] | undefined>)[]) => {
+  const seen = new Set<string>();
+  const layers: [string, string | readonly string[]][][] = [];
+  for (const source of sources.reverse()) {
+    if (!source) continue;
+    const entries = source instanceof Headers
+      ? source.entries()
+      : Symbol.iterator in source
+        ? Array.from(source as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string])
+        : Object.entries<string | number | boolean | bigint | readonly string[] | undefined>(source);
+    const layer: [string, string | readonly string[]][] = [];
+    for (const [name, value] of entries) {
+      if (value !== undefined && !seen.has(name.toLowerCase())) layer.push([name, typeof value === 'object' ? value : String(value)]);
+    }
+    for (const [name] of layer) seen.add(name.toLowerCase());
+    layers.push(layer);
+  }
+  return Object.fromEntries(layers.reverse().flat()) as Extract<RequestInit['headers'], Record<string, unknown>>;
+};
 
 
 const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
@@ -2398,25 +2302,11 @@ export const getRequestEmailVerificationUrl = () => {
  */
 export const requestEmailVerification = async (emailVerificationRequest: EmailVerificationRequest, options?: Parameters<typeof apiRequest>[1]): Promise<void> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiRequest<void>(getRequestEmailVerificationUrl(),
+  return apiRequest<void>(getRequestEmailVerificationUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(emailVerificationRequest)
   }
 );}
@@ -2460,6 +2350,9 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type RequestEmailVerificationMutationVariables = {data: EmailVerificationRequest}
 
     /**
+ * 회원가입 전 이메일 소유 확인을 위해 인증 코드를 발송한다.
+ * - 이미 가입된 이메일이면 409 (EMAIL_ALREADY_EXISTS)
+ * - 코드 유효 시간은 서버 정책을 따른다. 재요청 시 이전 코드는 무효화된다.
  * @summary 이메일 인증 코드 발송
  */
 export const useRequestEmailVerification = <TError = BadRequestErrorResponse | ConflictErrorResponse | InternalServerErrorResponse,
@@ -2489,25 +2382,11 @@ export const getConfirmEmailVerificationUrl = () => {
  */
 export const confirmEmailVerification = async (emailVerificationConfirmRequest: EmailVerificationConfirmRequest, options?: Parameters<typeof apiRequest>[1]): Promise<EmailVerificationTokenResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiRequest<EmailVerificationTokenResponse>(getConfirmEmailVerificationUrl(),
+  return apiRequest<EmailVerificationTokenResponse>(getConfirmEmailVerificationUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(emailVerificationConfirmRequest)
   }
 );}
@@ -2551,6 +2430,9 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type ConfirmEmailVerificationMutationVariables = {data: EmailVerificationConfirmRequest}
 
     /**
+ * 코드가 일치하면 회원가입에 사용할 `emailVerificationToken`을 발급한다.
+ * - 코드 불일치/만료 시 400 (INVALID_VERIFICATION_CODE)
+ * - 같은 코드로 5회 틀리면 그 코드는 폐기된다. 이후에는 올바른 코드를 보내도 400 (INVALID_VERIFICATION_CODE)이며, 인증 코드를 다시 요청해야 한다.
  * @summary 이메일 인증 코드 확인
  */
 export const useConfirmEmailVerification = <TError = BadRequestErrorResponse | InternalServerErrorResponse,
@@ -2581,25 +2463,11 @@ export const getSignUpUrl = () => {
  */
 export const signUp = async (signUpRequest: SignUpRequest, options?: Parameters<typeof apiRequest>[1]): Promise<Member> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiRequest<Member>(getSignUpUrl(),
+  return apiRequest<Member>(getSignUpUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(signUpRequest)
   }
 );}
@@ -2643,6 +2511,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type SignUpMutationVariables = {data: SignUpRequest}
 
     /**
+ * 이메일 인증이 완료된 `emailVerificationToken`이 필요하다.
+ * - 가입자는 항상 `MEMBER` 역할로 생성된다 (요청에서 역할을 지정할 수 없다).
+ * - 토큰이 유효하지 않거나 요청 이메일과 다르면 400 (INVALID_VERIFICATION_TOKEN)
+ * - 이미 가입된 이메일이면 409 (EMAIL_ALREADY_EXISTS)
  * @summary 회원가입
  */
 export const useSignUp = <TError = BadRequestErrorResponse | ConflictErrorResponse | InternalServerErrorResponse,
@@ -2676,25 +2548,11 @@ export const getLoginUrl = () => {
  */
 export const login = async (loginRequest: LoginRequest, options?: Parameters<typeof apiRequest>[1]): Promise<TokenResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiRequest<TokenResponse>(getLoginUrl(),
+  return apiRequest<TokenResponse>(getLoginUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(loginRequest)
   }
 );}
@@ -2738,6 +2596,13 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type LoginMutationVariables = {data: LoginRequest}
 
     /**
+ * 성공 시 Access Token은 body로, Refresh Token은 HttpOnly 쿠키(Set-Cookie)로 내려간다.
+ * - 이메일 또는 비밀번호 불일치 시 401 (INVALID_CREDENTIALS). 어느 쪽이 틀렸는지는 알려주지 않는다.
+ * - 가입되지 않은 이메일도 같은 응답이며, 응답 시간으로 가입 여부를 알 수 없도록 비밀번호 비교 비용을 맞춘다.
+ * - 비밀번호를 먼저 검증한다. 비밀번호가 틀리면 계정 상태와 관계없이 INVALID_CREDENTIALS이고, ACCOUNT_DISABLED는 올바른 비밀번호를 제시한 경우에만 응답한다.
+ * - 탈퇴, 비활성화, 퇴사한 계정은 로그인할 수 없다 (401, ACCOUNT_DISABLED).
+ * - 관리자가 초대했지만 아직 비밀번호를 설정하지 않은 계정도 로그인할 수 없다 (401, INVALID_CREDENTIALS).
+ * - 로그인할 때마다 새 Refresh Token이 발급되며, 여러 기기에서 동시에 로그인할 수 있다.
  * @summary 로그인
  */
 export const useLogin = <TError = BadRequestErrorResponse | UnauthorizedErrorResponse | InternalServerErrorResponse,
@@ -2818,6 +2683,12 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
     /**
+ * `refreshToken` 쿠키로 Access Token을 재발급한다. Refresh Token도 함께 회전(rotation)되어 새 쿠키로 내려간다.
+ * - 쿠키가 없거나 만료/폐기된 토큰이면 401 (INVALID_REFRESH_TOKEN)
+ * - 이미 회전되어 폐기된 이전 토큰을 다시 보내면 401 (INVALID_REFRESH_TOKEN). 해당 토큰만 거절하며 회원의 다른 토큰은 유지된다.
+ * - 토큰을 가진 회원이 활성(`ACTIVE`) 상태가 아니면 401 (INVALID_REFRESH_TOKEN)
+ * - 같은 토큰으로 동시에 요청하면 하나만 성공한다.
+ * - 새 Access Token에는 재발급 시점의 회원 역할이 반영된다.
  * @summary 토큰 재발급
  */
 export const useRefreshToken = <TError = UnauthorizedErrorResponse | InternalServerErrorResponse,
@@ -2897,6 +2768,11 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
     /**
+ * 쿠키로 받은 Refresh Token을 서버에서 폐기하고, 쿠키를 만료시킨다(Max-Age=0).
+ * - 현재 기기(쿠키의 토큰)만 로그아웃된다. 다른 기기의 Refresh Token은 유지된다.
+ * - 본인의 토큰만 폐기한다. 다른 회원의 토큰이 담겨 와도 폐기하지 않는다.
+ * - 쿠키가 없거나, 알 수 없거나 이미 폐기된 토큰이어도 오류 없이 204로 응답한다(멱등).
+ * - 인증이 필요하다. Access Token이 없거나 유효하지 않으면 401 (UNAUTHENTICATED)이며 토큰은 폐기되지 않는다.
  * @summary 로그아웃
  */
 export const useLogout = <TError = UnauthorizedErrorResponse | InternalServerErrorResponse,
@@ -2929,25 +2805,11 @@ export const getRequestPasswordResetUrl = () => {
  */
 export const requestPasswordReset = async (passwordResetRequest: PasswordResetRequest, options?: Parameters<typeof apiRequest>[1]): Promise<void> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiRequest<void>(getRequestPasswordResetUrl(),
+  return apiRequest<void>(getRequestPasswordResetUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(passwordResetRequest)
   }
 );}
@@ -2991,6 +2853,12 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type RequestPasswordResetMutationVariables = {data: PasswordResetRequest}
 
     /**
+ * 가입된 이메일이면 재설정 링크(토큰 포함)를 발송한다. 초대 메일이 만료된 계정도 이 API로 다시 설정 링크를 받을 수 있다.
+ * 계정 존재 여부 노출을 막기 위해, 가입 여부와 관계없이 항상 204를 반환한다.
+ * - 메일은 ACTIVE 상태인 회원에게만 발송한다. 가입되지 않았거나 ACTIVE가 아닌(INACTIVE, WITHDRAWN, RESIGNED) 계정은 메일을 보내지 않지만 응답은 동일하다 (204).
+ * - 토큰은 `prt_` 접두사의 무작위 값이며 서버에는 해시만 저장한다. 유효 시간은 30분이고, 한 번 사용하면 다시 쓸 수 없다.
+ * - 같은 회원이 다시 요청하면 이전에 발급한 미사용 토큰은 무효화된다.
+ * - 이메일 형식이 올바르지 않으면 400 (INVALID_INPUT)
  * @summary 비밀번호 재설정 메일 요청
  */
 export const useRequestPasswordReset = <TError = BadRequestErrorResponse | InternalServerErrorResponse,
@@ -3025,25 +2893,11 @@ export const getResetPasswordUrl = () => {
  */
 export const resetPassword = async (passwordResetConfirmRequest: PasswordResetConfirmRequest, options?: Parameters<typeof apiRequest>[1]): Promise<void> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiRequest<void>(getResetPasswordUrl(),
+  return apiRequest<void>(getResetPasswordUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(passwordResetConfirmRequest)
   }
 );}
@@ -3087,6 +2941,14 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type ResetPasswordMutationVariables = {data: PasswordResetConfirmRequest}
 
     /**
+ * 메일로 받은 토큰과 새 비밀번호로 비밀번호를 변경한다. 성공 시 기존 Refresh Token은 모두 폐기된다.
+ * 관리자 초대 메일의 비밀번호 설정 링크도 같은 토큰 흐름을 사용한다 (최초 비밀번호 설정).
+ * - 토큰이 유효하지 않거나 만료되면 400 (INVALID_RESET_TOKEN)
+ * - 이미 사용했거나, 존재하지 않거나, 만료되었거나, 토큰의 계정이 ACTIVE가 아닌 경우 모두 같은 400 (INVALID_RESET_TOKEN)으로 응답한다. 사유는 구분하지 않는다.
+ * - 검증 순서는 요청 형식(400 INVALID_INPUT) → 토큰이다. 요청 형식이 잘못된 경우에는 토큰을 사용 처리하지 않는다.
+ * - 새 비밀번호가 기존 비밀번호와 같아도 허용한다 (SAME_AS_CURRENT_PASSWORD는 `changeMyPassword`에만 적용).
+ * - 성공하면 토큰은 사용 처리되어 다시 쓸 수 없고, 그 회원이 발급받은 나머지 미사용 재설정 토큰도 무효화된다.
+ * - 비로그인 요청이므로 Refresh Token 쿠키는 내려주거나 만료시키지 않는다.
  * @summary 비밀번호 재설정
  */
 export const useResetPassword = <TError = BadRequestErrorResponse | InternalServerErrorResponse,
@@ -3155,6 +3017,7 @@ export type GetMyProfileQueryResult = NonNullable<Awaited<ReturnType<typeof getM
 export type GetMyProfileQueryError = UnauthorizedErrorResponse | InternalServerErrorResponse
 
 
+/** @summary 내 정보 조회 */
 export function useGetMyProfile<TData = Awaited<ReturnType<typeof getMyProfile>>, TError = UnauthorizedErrorResponse | InternalServerErrorResponse>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyProfile>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -3165,6 +3028,7 @@ export function useGetMyProfile<TData = Awaited<ReturnType<typeof getMyProfile>>
       >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary 내 정보 조회 */
 export function useGetMyProfile<TData = Awaited<ReturnType<typeof getMyProfile>>, TError = UnauthorizedErrorResponse | InternalServerErrorResponse>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyProfile>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -3175,14 +3039,12 @@ export function useGetMyProfile<TData = Awaited<ReturnType<typeof getMyProfile>>
       >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary 내 정보 조회 */
 export function useGetMyProfile<TData = Awaited<ReturnType<typeof getMyProfile>>, TError = UnauthorizedErrorResponse | InternalServerErrorResponse>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyProfile>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary 내 정보 조회
- */
-
+/** @summary 내 정보 조회 */
 export function useGetMyProfile<TData = Awaited<ReturnType<typeof getMyProfile>>, TError = UnauthorizedErrorResponse | InternalServerErrorResponse>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyProfile>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
@@ -3222,25 +3084,11 @@ export const getUpdateMyProfileUrl = () => {
  */
 export const updateMyProfile = async (memberUpdateRequest: MemberUpdateRequest, options?: Parameters<typeof apiRequest>[1]): Promise<Member> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiRequest<Member>(getUpdateMyProfileUrl(),
+  return apiRequest<Member>(getUpdateMyProfileUrl(),
   {
     ...options,
     method: 'PATCH',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(memberUpdateRequest)
   }
 );}
@@ -3284,6 +3132,14 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type UpdateMyProfileMutationVariables = {data: MemberUpdateRequest}
 
     /**
+ * 전달한 필드만 수정한다 (부분 수정). 최소 1개 필드가 필요하다.
+ * - 이메일은 로그인 아이디이므로 변경할 수 없다.
+ * - `address`에 null을 보내면 주소를 삭제한다. 필드를 아예 보내지 않으면 그대로 둔다.
+ * - `address` 외의 필드에 null을 보내면 전달하지 않은 것으로 본다.
+ * - 수정할 수 있는 필드(`name`, `phoneNumber`, `birthDate`, `address`)가 하나도 없으면 400 (INVALID_INPUT). 이메일, 역할, 상태 등 그 외의 필드는 무시한다.
+ * - `name`은 공백만으로 이루어질 수 없다 (400, INVALID_INPUT).
+ * - 기존과 같은 값을 보내도 오류 없이 200으로 응답한다.
+ * - 활성(`ACTIVE`) 상태가 아닌 회원이 이미 발급된 Access Token으로 호출하면 401 (UNAUTHENTICATED)이다.
  * @summary 내 정보 수정
  */
 export const useUpdateMyProfile = <TError = BadRequestErrorResponse | UnauthorizedErrorResponse | InternalServerErrorResponse,
@@ -3365,6 +3221,13 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
     /**
+ * 로그인한 회원을 탈퇴 처리한다 (soft delete). `MEMBER` 역할만 가능하다.
+ * - `INSTRUCTOR`/`ADMIN`은 스스로 탈퇴할 수 없으며 403 (FORBIDDEN_ROLE). 관리자가 상태를 변경해야 한다.
+ * - 시작 전 예약(`RESERVED`)이 있으면 탈퇴할 수 없다 (409, MEMBER_HAS_UPCOMING_RESERVATIONS). 예약을 먼저 취소해야 한다.
+ * - 남은 이용권은 탈퇴와 함께 사용할 수 없게 된다 (이력은 보존된다).
+ * - 이용권/결제 이력 등 연관 데이터는 보존되고, 계정 상태는 `WITHDRAWN`이 된다. 같은 이메일로 다시 가입할 수 없으며, 필요하면 관리자가 `changeMemberStatus`로 `ACTIVE`로 복구한다.
+ * - 모든 Refresh Token이 폐기되고 쿠키가 만료된다.
+ * - 활성(`ACTIVE`) 상태가 아닌 회원이 이미 발급된 Access Token으로 호출하면 401 (UNAUTHENTICATED)이다.
  * @summary 회원탈퇴
  */
 export const useWithdrawMyAccount = <TError = UnauthorizedErrorResponse | ForbiddenErrorResponse | ConflictErrorResponse | InternalServerErrorResponse,
@@ -3400,25 +3263,11 @@ export const getChangeMyPasswordUrl = () => {
  */
 export const changeMyPassword = async (passwordChangeRequest: PasswordChangeRequest, options?: Parameters<typeof apiRequest>[1]): Promise<void> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiRequest<void>(getChangeMyPasswordUrl(),
+  return apiRequest<void>(getChangeMyPasswordUrl(),
   {
     ...options,
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(passwordChangeRequest)
   }
 );}
@@ -3462,6 +3311,15 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type ChangeMyPasswordMutationVariables = {data: PasswordChangeRequest}
 
     /**
+ * 현재 비밀번호를 확인한 뒤 새 비밀번호로 변경한다. 성공 시 기존 Refresh Token은 모두 폐기되며,
+ * 현재 기기도 다시 로그인해야 한다.
+ * - 현재 비밀번호가 틀리면 400 (INVALID_CURRENT_PASSWORD).
+ *   401을 쓰지 않는 이유는 토큰 만료로 오인되어 재발급 로직이 동작하는 것을 막기 위함이다.
+ * - 새 비밀번호가 현재 비밀번호와 같으면 400 (SAME_AS_CURRENT_PASSWORD)
+ * - 검증은 요청 형식(INVALID_INPUT), 현재 비밀번호(INVALID_CURRENT_PASSWORD), 새 비밀번호 동일 여부(SAME_AS_CURRENT_PASSWORD) 순서로 한다. 현재 비밀번호가 틀리면 새 비밀번호가 같은지는 알려주지 않는다.
+ * - 실패하면 Refresh Token은 폐기되지 않는다.
+ * - 활성(`ACTIVE`) 상태가 아닌 회원이 이미 발급된 Access Token으로 호출하면 401 (UNAUTHENTICATED)이다.
+ * - 이미 발급된 Access Token은 만료될 때까지 유효하다 (서버가 Access Token을 추적하지 않는다). 다만 Refresh Token이 모두 폐기되어 재발급은 할 수 없다.
  * @summary 비밀번호 변경
  */
 export const useChangeMyPassword = <TError = BadRequestErrorResponse | UnauthorizedErrorResponse | InternalServerErrorResponse,
@@ -3541,6 +3399,13 @@ export type GetMemberDirectoryQueryResult = NonNullable<Awaited<ReturnType<typeo
 export type GetMemberDirectoryQueryError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse
 
 
+/**
+ * 활성 관리자 전용. 현재는 서울 날짜 기준 만료일이 지나지 않은 미환불 이용권에 잔여 횟수가 있는 회원이다.
+ * 관리자가 입력한 기존 이용권과 계정에 발급된 이용권을 함께 평가한다. 모두 만료, 소진 또는 환불된 회원은 종료, 어느 쪽에도 기록이 없는 회원은 확인 필요이다.
+ * 기존 판매 회원과 이름, 연락처가 일치하는 단일 가입 회원은 한 번만 표시한다.
+ * counts는 검색 조건에 해당하는 단계별 회원 수다.
+ * @summary 이용권 상태별 회원 목록
+ */
 export function useGetMemberDirectory<TData = Awaited<ReturnType<typeof getMemberDirectory>>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse>(
  params: GetMemberDirectoryParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMemberDirectory>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -3551,6 +3416,13 @@ export function useGetMemberDirectory<TData = Awaited<ReturnType<typeof getMembe
       >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 활성 관리자 전용. 현재는 서울 날짜 기준 만료일이 지나지 않은 미환불 이용권에 잔여 횟수가 있는 회원이다.
+ * 관리자가 입력한 기존 이용권과 계정에 발급된 이용권을 함께 평가한다. 모두 만료, 소진 또는 환불된 회원은 종료, 어느 쪽에도 기록이 없는 회원은 확인 필요이다.
+ * 기존 판매 회원과 이름, 연락처가 일치하는 단일 가입 회원은 한 번만 표시한다.
+ * counts는 검색 조건에 해당하는 단계별 회원 수다.
+ * @summary 이용권 상태별 회원 목록
+ */
 export function useGetMemberDirectory<TData = Awaited<ReturnType<typeof getMemberDirectory>>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse>(
  params: GetMemberDirectoryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMemberDirectory>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -3561,14 +3433,24 @@ export function useGetMemberDirectory<TData = Awaited<ReturnType<typeof getMembe
       >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 활성 관리자 전용. 현재는 서울 날짜 기준 만료일이 지나지 않은 미환불 이용권에 잔여 횟수가 있는 회원이다.
+ * 관리자가 입력한 기존 이용권과 계정에 발급된 이용권을 함께 평가한다. 모두 만료, 소진 또는 환불된 회원은 종료, 어느 쪽에도 기록이 없는 회원은 확인 필요이다.
+ * 기존 판매 회원과 이름, 연락처가 일치하는 단일 가입 회원은 한 번만 표시한다.
+ * counts는 검색 조건에 해당하는 단계별 회원 수다.
+ * @summary 이용권 상태별 회원 목록
+ */
 export function useGetMemberDirectory<TData = Awaited<ReturnType<typeof getMemberDirectory>>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse>(
  params: GetMemberDirectoryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMemberDirectory>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
+ * 활성 관리자 전용. 현재는 서울 날짜 기준 만료일이 지나지 않은 미환불 이용권에 잔여 횟수가 있는 회원이다.
+ * 관리자가 입력한 기존 이용권과 계정에 발급된 이용권을 함께 평가한다. 모두 만료, 소진 또는 환불된 회원은 종료, 어느 쪽에도 기록이 없는 회원은 확인 필요이다.
+ * 기존 판매 회원과 이름, 연락처가 일치하는 단일 가입 회원은 한 번만 표시한다.
+ * counts는 검색 조건에 해당하는 단계별 회원 수다.
  * @summary 이용권 상태별 회원 목록
  */
-
 export function useGetMemberDirectory<TData = Awaited<ReturnType<typeof getMemberDirectory>>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse>(
  params: GetMemberDirectoryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMemberDirectory>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
@@ -3650,6 +3532,10 @@ export type GetHistoricalMembersQueryResult = NonNullable<Awaited<ReturnType<typ
 export type GetHistoricalMembersQueryError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse
 
 
+/**
+ * 활성 관리자 전용. 원본 월과 행 번호로 구별되는 기존 거래를 기준으로 조회한다.
+ * @summary 기존 회원 목록
+ */
 export function useGetHistoricalMembers<TData = Awaited<ReturnType<typeof getHistoricalMembers>>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse>(
  params: undefined |  GetHistoricalMembersParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHistoricalMembers>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -3660,6 +3546,10 @@ export function useGetHistoricalMembers<TData = Awaited<ReturnType<typeof getHis
       >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 활성 관리자 전용. 원본 월과 행 번호로 구별되는 기존 거래를 기준으로 조회한다.
+ * @summary 기존 회원 목록
+ */
 export function useGetHistoricalMembers<TData = Awaited<ReturnType<typeof getHistoricalMembers>>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse>(
  params?: GetHistoricalMembersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHistoricalMembers>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -3670,14 +3560,18 @@ export function useGetHistoricalMembers<TData = Awaited<ReturnType<typeof getHis
       >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 활성 관리자 전용. 원본 월과 행 번호로 구별되는 기존 거래를 기준으로 조회한다.
+ * @summary 기존 회원 목록
+ */
 export function useGetHistoricalMembers<TData = Awaited<ReturnType<typeof getHistoricalMembers>>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse>(
  params?: GetHistoricalMembersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHistoricalMembers>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
+ * 활성 관리자 전용. 원본 월과 행 번호로 구별되는 기존 거래를 기준으로 조회한다.
  * @summary 기존 회원 목록
  */
-
 export function useGetHistoricalMembers<TData = Awaited<ReturnType<typeof getHistoricalMembers>>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse>(
  params?: GetHistoricalMembersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHistoricalMembers>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
@@ -3710,25 +3604,11 @@ export const getImportHistoricalPassBalancesUrl = () => {
  */
 export const importHistoricalPassBalances = async (importHistoricalPassBalancesBody: ImportHistoricalPassBalancesBody, options?: Parameters<typeof apiRequest>[1]): Promise<ImportHistoricalPassBalances200> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiRequest<ImportHistoricalPassBalances200>(getImportHistoricalPassBalancesUrl(),
+  return apiRequest<ImportHistoricalPassBalances200>(getImportHistoricalPassBalancesUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(importHistoricalPassBalancesBody)
   }
 );}
@@ -3772,6 +3652,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type ImportHistoricalPassBalancesMutationVariables = {data: ImportHistoricalPassBalancesBody}
 
     /**
+ * 관리자 화면이 엑셀에서 두 입력 칸을 모두 채운 행만 전송한다. 회원번호, 이름, 연락처 끝 4자리를 대조한 후 확인 필요 회원만 하나의 트랜잭션으로 반영한다. 동일한 입력은 건너뛰고 충돌 또는 오류가 있으면 전체 요청을 취소한다.
  * @summary 확인 필요 회원의 기존 이용권 일괄 입력
  */
 export const useImportHistoricalPassBalances = <TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | ConflictErrorResponse,
@@ -3800,25 +3681,11 @@ export const getSaveHistoricalPassBalanceUrl = (id: number,) => {
 export const saveHistoricalPassBalance = async (id: number,
     historicalPassBalance: HistoricalPassBalance, options?: Parameters<typeof apiRequest>[1]): Promise<void> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiRequest<void>(getSaveHistoricalPassBalanceUrl(id),
+  return apiRequest<void>(getSaveHistoricalPassBalanceUrl(id),
   {
     ...options,
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(historicalPassBalance)
   }
 );}
@@ -3862,6 +3729,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type SaveHistoricalPassBalanceMutationVariables = {id: number;data: HistoricalPassBalance}
 
     /**
+ * 활성 관리자가 확인한 기존 이용권의 만료일과 잔여 횟수를 등록하거나 수정한다. 만료일은 서울 날짜 기준으로 당일까지 유효하며, 가입 계정에 별도 발급한 이용권도 회원 분류에 포함한다.
  * @summary 기존 회원의 이용권 잔여 정보 저장
  */
 export const useSaveHistoricalPassBalance = <TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse,
@@ -3938,6 +3806,10 @@ export type GetHistoricalSalesQueryResult = NonNullable<Awaited<ReturnType<typeo
 export type GetHistoricalSalesQueryError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse
 
 
+/**
+ * 활성 관리자 전용. 원본 월과 행 번호로 구별되는 기존 거래를 기준으로 조회한다.
+ * @summary 기존 판매내역 목록
+ */
 export function useGetHistoricalSales<TData = Awaited<ReturnType<typeof getHistoricalSales>>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse>(
  params: undefined |  GetHistoricalSalesParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHistoricalSales>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -3948,6 +3820,10 @@ export function useGetHistoricalSales<TData = Awaited<ReturnType<typeof getHisto
       >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 활성 관리자 전용. 원본 월과 행 번호로 구별되는 기존 거래를 기준으로 조회한다.
+ * @summary 기존 판매내역 목록
+ */
 export function useGetHistoricalSales<TData = Awaited<ReturnType<typeof getHistoricalSales>>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse>(
  params?: GetHistoricalSalesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHistoricalSales>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -3958,14 +3834,18 @@ export function useGetHistoricalSales<TData = Awaited<ReturnType<typeof getHisto
       >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 활성 관리자 전용. 원본 월과 행 번호로 구별되는 기존 거래를 기준으로 조회한다.
+ * @summary 기존 판매내역 목록
+ */
 export function useGetHistoricalSales<TData = Awaited<ReturnType<typeof getHistoricalSales>>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse>(
  params?: GetHistoricalSalesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHistoricalSales>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
+ * 활성 관리자 전용. 원본 월과 행 번호로 구별되는 기존 거래를 기준으로 조회한다.
  * @summary 기존 판매내역 목록
  */
-
 export function useGetHistoricalSales<TData = Awaited<ReturnType<typeof getHistoricalSales>>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse>(
  params?: GetHistoricalSalesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHistoricalSales>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
@@ -4051,6 +3931,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type CreateInstructorProfileMutationVariables = {data: CreateInstructorProfileBody}
 
     /**
+ * 활성 관리자 전용. 요청마다 고유 키를 지정한다. 같은 키로 중복 등록하면 409이며 새 프로필은 목록 마지막에 표시된다.
  * @summary 강사 소개 등록
  */
 export const useCreateInstructorProfile = <TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | ConflictErrorResponse,
@@ -4135,6 +4016,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type DeleteInstructorProfileMutationVariables = {key: string;params: DeleteInstructorProfileParams}
 
     /**
+ * 활성 관리자가 선택한 소개 카드를 삭제한다. 수정된 카드를 오래된 화면에서 삭제하면 409를 반환한다. 삭제 후 남은 카드의 표시 순서를 유지하며 강사 계정, 퇴사 상태와 수업 내역은 보존한다.
  * @summary 강사 소개 삭제
  */
 export const useDeleteInstructorProfile = <TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse | ConflictErrorResponse,
@@ -4214,6 +4096,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type ReplaceInstructorPhotoMutationVariables = {key: string;data: ReplaceInstructorPhotoBody}
 
     /**
+ * 활성 관리자 전용. 조회 시점의 사진 버전이 일치할 때만 교체하며 기존 사진의 최초 버전은 original이다.
  * @summary 강사 소개 사진 교체
  */
 export const useReplaceInstructorPhoto = <TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse | ConflictErrorResponse,
@@ -4241,25 +4124,11 @@ export const getSaveInstructorProfileOrderUrl = () => {
  */
 export const saveInstructorProfileOrder = async (saveInstructorProfileOrderBody: SaveInstructorProfileOrderBody, options?: Parameters<typeof apiRequest>[1]): Promise<void> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiRequest<void>(getSaveInstructorProfileOrderUrl(),
+  return apiRequest<void>(getSaveInstructorProfileOrderUrl(),
   {
     ...options,
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(saveInstructorProfileOrderBody)
   }
 );}
@@ -4303,6 +4172,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type SaveInstructorProfileOrderMutationVariables = {data: SaveInstructorProfileOrderBody}
 
     /**
+ * 활성 관리자 전용. 이전 순서와 전체 키가 일치해야 저장하며 다른 관리자가 목록을 변경한 경우 409를 반환한다.
  * @summary 강사 소개 표시 순서 저장
  */
 export const useSaveInstructorProfileOrder = <TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | ConflictErrorResponse,
@@ -4390,6 +4260,15 @@ export type GetMembersInfiniteQueryResult = NonNullable<Awaited<ReturnType<typeo
 export type GetMembersInfiniteQueryError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | InternalServerErrorResponse
 
 
+/**
+ * 관리자 또는 `MEMBER_READ` 권한을 가진 강사만 가능하다 (없으면 403, PERMISSION_DENIED). 최신 가입순으로 정렬된다.
+ * - 권한은 호출 시점의 DB 기준으로 확인한다. `ACTIVE` 상태의 관리자, 또는 `MEMBER_READ`를 가진 `ACTIVE` 상태의 강사만 가능하며, 일반 회원은 항상 403이다 (본인 정보는 `getMyProfile`을 사용한다).
+ * - `keyword`는 이름 또는 이메일에 부분 일치한다. 앞뒤 공백은 무시하고 대소문자를 구분하지 않으며, 비어 있으면 필터를 적용하지 않는다.
+ * - `status`를 지정하지 않으면 모든 상태(탈퇴, 비활성, 퇴사 포함)의 회원을 반환한다.
+ * - 가입 시각이 같으면 `id`가 큰 회원이 먼저 나온다.
+ * - `page`가 1 미만이거나 `size`가 1~100 범위 밖이거나 `role`, `status` 값이 올바르지 않으면 400 (INVALID_INPUT). 마지막 페이지를 넘어서면 빈 `content`를 반환한다.
+ * @summary 회원 목록 조회 (관리자 또는 MEMBER_READ)
+ */
 export function useGetMembersInfinite<TData = InfiniteData<Awaited<ReturnType<typeof getMembers>>, GetMembersParams['page']>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | InternalServerErrorResponse>(
  params: undefined |  GetMembersParams, options: { query:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getMembers>>, TError, TData, QueryKey, GetMembersParams['page']>> & Pick<
         DefinedInitialDataOptions<
@@ -4400,6 +4279,15 @@ export function useGetMembersInfinite<TData = InfiniteData<Awaited<ReturnType<ty
       >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  DefinedUseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 관리자 또는 `MEMBER_READ` 권한을 가진 강사만 가능하다 (없으면 403, PERMISSION_DENIED). 최신 가입순으로 정렬된다.
+ * - 권한은 호출 시점의 DB 기준으로 확인한다. `ACTIVE` 상태의 관리자, 또는 `MEMBER_READ`를 가진 `ACTIVE` 상태의 강사만 가능하며, 일반 회원은 항상 403이다 (본인 정보는 `getMyProfile`을 사용한다).
+ * - `keyword`는 이름 또는 이메일에 부분 일치한다. 앞뒤 공백은 무시하고 대소문자를 구분하지 않으며, 비어 있으면 필터를 적용하지 않는다.
+ * - `status`를 지정하지 않으면 모든 상태(탈퇴, 비활성, 퇴사 포함)의 회원을 반환한다.
+ * - 가입 시각이 같으면 `id`가 큰 회원이 먼저 나온다.
+ * - `page`가 1 미만이거나 `size`가 1~100 범위 밖이거나 `role`, `status` 값이 올바르지 않으면 400 (INVALID_INPUT). 마지막 페이지를 넘어서면 빈 `content`를 반환한다.
+ * @summary 회원 목록 조회 (관리자 또는 MEMBER_READ)
+ */
 export function useGetMembersInfinite<TData = InfiniteData<Awaited<ReturnType<typeof getMembers>>, GetMembersParams['page']>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | InternalServerErrorResponse>(
  params?: GetMembersParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getMembers>>, TError, TData, QueryKey, GetMembersParams['page']>> & Pick<
         UndefinedInitialDataOptions<
@@ -4410,14 +4298,28 @@ export function useGetMembersInfinite<TData = InfiniteData<Awaited<ReturnType<ty
       >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 관리자 또는 `MEMBER_READ` 권한을 가진 강사만 가능하다 (없으면 403, PERMISSION_DENIED). 최신 가입순으로 정렬된다.
+ * - 권한은 호출 시점의 DB 기준으로 확인한다. `ACTIVE` 상태의 관리자, 또는 `MEMBER_READ`를 가진 `ACTIVE` 상태의 강사만 가능하며, 일반 회원은 항상 403이다 (본인 정보는 `getMyProfile`을 사용한다).
+ * - `keyword`는 이름 또는 이메일에 부분 일치한다. 앞뒤 공백은 무시하고 대소문자를 구분하지 않으며, 비어 있으면 필터를 적용하지 않는다.
+ * - `status`를 지정하지 않으면 모든 상태(탈퇴, 비활성, 퇴사 포함)의 회원을 반환한다.
+ * - 가입 시각이 같으면 `id`가 큰 회원이 먼저 나온다.
+ * - `page`가 1 미만이거나 `size`가 1~100 범위 밖이거나 `role`, `status` 값이 올바르지 않으면 400 (INVALID_INPUT). 마지막 페이지를 넘어서면 빈 `content`를 반환한다.
+ * @summary 회원 목록 조회 (관리자 또는 MEMBER_READ)
+ */
 export function useGetMembersInfinite<TData = InfiniteData<Awaited<ReturnType<typeof getMembers>>, GetMembersParams['page']>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | InternalServerErrorResponse>(
  params?: GetMembersParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getMembers>>, TError, TData, QueryKey, GetMembersParams['page']>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
+ * 관리자 또는 `MEMBER_READ` 권한을 가진 강사만 가능하다 (없으면 403, PERMISSION_DENIED). 최신 가입순으로 정렬된다.
+ * - 권한은 호출 시점의 DB 기준으로 확인한다. `ACTIVE` 상태의 관리자, 또는 `MEMBER_READ`를 가진 `ACTIVE` 상태의 강사만 가능하며, 일반 회원은 항상 403이다 (본인 정보는 `getMyProfile`을 사용한다).
+ * - `keyword`는 이름 또는 이메일에 부분 일치한다. 앞뒤 공백은 무시하고 대소문자를 구분하지 않으며, 비어 있으면 필터를 적용하지 않는다.
+ * - `status`를 지정하지 않으면 모든 상태(탈퇴, 비활성, 퇴사 포함)의 회원을 반환한다.
+ * - 가입 시각이 같으면 `id`가 큰 회원이 먼저 나온다.
+ * - `page`가 1 미만이거나 `size`가 1~100 범위 밖이거나 `role`, `status` 값이 올바르지 않으면 400 (INVALID_INPUT). 마지막 페이지를 넘어서면 빈 `content`를 반환한다.
  * @summary 회원 목록 조회 (관리자 또는 MEMBER_READ)
  */
-
 export function useGetMembersInfinite<TData = InfiniteData<Awaited<ReturnType<typeof getMembers>>, GetMembersParams['page']>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | InternalServerErrorResponse>(
  params?: GetMembersParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getMembers>>, TError, TData, QueryKey, GetMembersParams['page']>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
@@ -4457,6 +4359,15 @@ export type GetMembersQueryResult = NonNullable<Awaited<ReturnType<typeof getMem
 export type GetMembersQueryError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | InternalServerErrorResponse
 
 
+/**
+ * 관리자 또는 `MEMBER_READ` 권한을 가진 강사만 가능하다 (없으면 403, PERMISSION_DENIED). 최신 가입순으로 정렬된다.
+ * - 권한은 호출 시점의 DB 기준으로 확인한다. `ACTIVE` 상태의 관리자, 또는 `MEMBER_READ`를 가진 `ACTIVE` 상태의 강사만 가능하며, 일반 회원은 항상 403이다 (본인 정보는 `getMyProfile`을 사용한다).
+ * - `keyword`는 이름 또는 이메일에 부분 일치한다. 앞뒤 공백은 무시하고 대소문자를 구분하지 않으며, 비어 있으면 필터를 적용하지 않는다.
+ * - `status`를 지정하지 않으면 모든 상태(탈퇴, 비활성, 퇴사 포함)의 회원을 반환한다.
+ * - 가입 시각이 같으면 `id`가 큰 회원이 먼저 나온다.
+ * - `page`가 1 미만이거나 `size`가 1~100 범위 밖이거나 `role`, `status` 값이 올바르지 않으면 400 (INVALID_INPUT). 마지막 페이지를 넘어서면 빈 `content`를 반환한다.
+ * @summary 회원 목록 조회 (관리자 또는 MEMBER_READ)
+ */
 export function useGetMembers<TData = Awaited<ReturnType<typeof getMembers>>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | InternalServerErrorResponse>(
  params: undefined |  GetMembersParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMembers>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -4467,6 +4378,15 @@ export function useGetMembers<TData = Awaited<ReturnType<typeof getMembers>>, TE
       >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 관리자 또는 `MEMBER_READ` 권한을 가진 강사만 가능하다 (없으면 403, PERMISSION_DENIED). 최신 가입순으로 정렬된다.
+ * - 권한은 호출 시점의 DB 기준으로 확인한다. `ACTIVE` 상태의 관리자, 또는 `MEMBER_READ`를 가진 `ACTIVE` 상태의 강사만 가능하며, 일반 회원은 항상 403이다 (본인 정보는 `getMyProfile`을 사용한다).
+ * - `keyword`는 이름 또는 이메일에 부분 일치한다. 앞뒤 공백은 무시하고 대소문자를 구분하지 않으며, 비어 있으면 필터를 적용하지 않는다.
+ * - `status`를 지정하지 않으면 모든 상태(탈퇴, 비활성, 퇴사 포함)의 회원을 반환한다.
+ * - 가입 시각이 같으면 `id`가 큰 회원이 먼저 나온다.
+ * - `page`가 1 미만이거나 `size`가 1~100 범위 밖이거나 `role`, `status` 값이 올바르지 않으면 400 (INVALID_INPUT). 마지막 페이지를 넘어서면 빈 `content`를 반환한다.
+ * @summary 회원 목록 조회 (관리자 또는 MEMBER_READ)
+ */
 export function useGetMembers<TData = Awaited<ReturnType<typeof getMembers>>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | InternalServerErrorResponse>(
  params?: GetMembersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMembers>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -4477,14 +4397,28 @@ export function useGetMembers<TData = Awaited<ReturnType<typeof getMembers>>, TE
       >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 관리자 또는 `MEMBER_READ` 권한을 가진 강사만 가능하다 (없으면 403, PERMISSION_DENIED). 최신 가입순으로 정렬된다.
+ * - 권한은 호출 시점의 DB 기준으로 확인한다. `ACTIVE` 상태의 관리자, 또는 `MEMBER_READ`를 가진 `ACTIVE` 상태의 강사만 가능하며, 일반 회원은 항상 403이다 (본인 정보는 `getMyProfile`을 사용한다).
+ * - `keyword`는 이름 또는 이메일에 부분 일치한다. 앞뒤 공백은 무시하고 대소문자를 구분하지 않으며, 비어 있으면 필터를 적용하지 않는다.
+ * - `status`를 지정하지 않으면 모든 상태(탈퇴, 비활성, 퇴사 포함)의 회원을 반환한다.
+ * - 가입 시각이 같으면 `id`가 큰 회원이 먼저 나온다.
+ * - `page`가 1 미만이거나 `size`가 1~100 범위 밖이거나 `role`, `status` 값이 올바르지 않으면 400 (INVALID_INPUT). 마지막 페이지를 넘어서면 빈 `content`를 반환한다.
+ * @summary 회원 목록 조회 (관리자 또는 MEMBER_READ)
+ */
 export function useGetMembers<TData = Awaited<ReturnType<typeof getMembers>>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | InternalServerErrorResponse>(
  params?: GetMembersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMembers>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
+ * 관리자 또는 `MEMBER_READ` 권한을 가진 강사만 가능하다 (없으면 403, PERMISSION_DENIED). 최신 가입순으로 정렬된다.
+ * - 권한은 호출 시점의 DB 기준으로 확인한다. `ACTIVE` 상태의 관리자, 또는 `MEMBER_READ`를 가진 `ACTIVE` 상태의 강사만 가능하며, 일반 회원은 항상 403이다 (본인 정보는 `getMyProfile`을 사용한다).
+ * - `keyword`는 이름 또는 이메일에 부분 일치한다. 앞뒤 공백은 무시하고 대소문자를 구분하지 않으며, 비어 있으면 필터를 적용하지 않는다.
+ * - `status`를 지정하지 않으면 모든 상태(탈퇴, 비활성, 퇴사 포함)의 회원을 반환한다.
+ * - 가입 시각이 같으면 `id`가 큰 회원이 먼저 나온다.
+ * - `page`가 1 미만이거나 `size`가 1~100 범위 밖이거나 `role`, `status` 값이 올바르지 않으면 400 (INVALID_INPUT). 마지막 페이지를 넘어서면 빈 `content`를 반환한다.
  * @summary 회원 목록 조회 (관리자 또는 MEMBER_READ)
  */
-
 export function useGetMembers<TData = Awaited<ReturnType<typeof getMembers>>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | InternalServerErrorResponse>(
  params?: GetMembersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMembers>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
@@ -4526,25 +4460,11 @@ export const getCreateMemberUrl = () => {
  */
 export const createMember = async (memberCreateRequest: MemberCreateRequest, options?: Parameters<typeof apiRequest>[1]): Promise<Member> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiRequest<Member>(getCreateMemberUrl(),
+  return apiRequest<Member>(getCreateMemberUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(memberCreateRequest)
   }
 );}
@@ -4588,6 +4508,16 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type CreateMemberMutationVariables = {data: MemberCreateRequest}
 
     /**
+ * 관리자 전용. 강사 또는 관리자 계정을 등록한다.
+ * - 비밀번호 없이 등록하며, 입력한 이메일로 비밀번호 설정 링크(초대 메일)가 발송된다.
+ * - 설정 링크는 `resetPassword`(POST /auth/password-resets)로 처리한다. 링크가 만료되면 `requestPasswordReset`으로 다시 받을 수 있다.
+ * - 비밀번호를 설정하기 전까지는 로그인할 수 없다.
+ * - 설정 링크의 토큰은 `requestPasswordReset`이 발급하는 것과 같은 형식(`prt_`)이며 유효 시간은 30분이다.
+ * - 호출자는 호출 시점의 DB 기준으로 `ACTIVE` 상태의 관리자여야 한다. 아니면 요청 본문의 값 검증보다 먼저 403 (PERMISSION_DENIED)이다.
+ * - 확인 순서: 관리자가 아니면 403 (PERMISSION_DENIED) → 요청 값이 올바르지 않으면 400 (INVALID_INPUT) → 이미 가입된 이메일이면 409 (EMAIL_ALREADY_EXISTS).
+ * - 이미 가입된 이메일은 탈퇴, 비활성화, 퇴사한 계정의 이메일도 포함한다.
+ * - 계정 생성과 초대 메일 발송은 하나의 작업으로 처리한다. 메일 발송에 실패하면 계정도 생성되지 않는다.
+ * - 성공하면 201과 함께 `ACTIVE` 상태의 회원 정보를 반환한다. 권한은 비어 있고 비밀번호는 없다.
  * @summary 강사/관리자 등록 (관리자)
  */
 export const useCreateMember = <TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | ConflictErrorResponse | InternalServerErrorResponse,
@@ -4660,6 +4590,13 @@ export type GetMemberQueryResult = NonNullable<Awaited<ReturnType<typeof getMemb
 export type GetMemberQueryError = UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse | InternalServerErrorResponse
 
 
+/**
+ * 관리자 또는 `MEMBER_READ` 권한을 가진 강사만 가능하다 (없으면 403, PERMISSION_DENIED).
+ * - 권한은 호출 시점의 DB 기준으로 확인한다. `ACTIVE` 상태의 관리자, 또는 `MEMBER_READ`를 가진 `ACTIVE` 상태의 강사만 가능하며, 일반 회원은 자기 `id`를 조회해도 403이다 (본인 정보는 `getMyProfile`을 사용한다).
+ * - 탈퇴, 비활성, 퇴사한 회원도 조회할 수 있다.
+ * - 없는 회원이면 404
+ * @summary 회원 상세 조회 (관리자 또는 MEMBER_READ)
+ */
 export function useGetMember<TData = Awaited<ReturnType<typeof getMember>>, TError = UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse | InternalServerErrorResponse>(
  memberId: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMember>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -4670,6 +4607,13 @@ export function useGetMember<TData = Awaited<ReturnType<typeof getMember>>, TErr
       >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 관리자 또는 `MEMBER_READ` 권한을 가진 강사만 가능하다 (없으면 403, PERMISSION_DENIED).
+ * - 권한은 호출 시점의 DB 기준으로 확인한다. `ACTIVE` 상태의 관리자, 또는 `MEMBER_READ`를 가진 `ACTIVE` 상태의 강사만 가능하며, 일반 회원은 자기 `id`를 조회해도 403이다 (본인 정보는 `getMyProfile`을 사용한다).
+ * - 탈퇴, 비활성, 퇴사한 회원도 조회할 수 있다.
+ * - 없는 회원이면 404
+ * @summary 회원 상세 조회 (관리자 또는 MEMBER_READ)
+ */
 export function useGetMember<TData = Awaited<ReturnType<typeof getMember>>, TError = UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse | InternalServerErrorResponse>(
  memberId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMember>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -4680,14 +4624,24 @@ export function useGetMember<TData = Awaited<ReturnType<typeof getMember>>, TErr
       >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 관리자 또는 `MEMBER_READ` 권한을 가진 강사만 가능하다 (없으면 403, PERMISSION_DENIED).
+ * - 권한은 호출 시점의 DB 기준으로 확인한다. `ACTIVE` 상태의 관리자, 또는 `MEMBER_READ`를 가진 `ACTIVE` 상태의 강사만 가능하며, 일반 회원은 자기 `id`를 조회해도 403이다 (본인 정보는 `getMyProfile`을 사용한다).
+ * - 탈퇴, 비활성, 퇴사한 회원도 조회할 수 있다.
+ * - 없는 회원이면 404
+ * @summary 회원 상세 조회 (관리자 또는 MEMBER_READ)
+ */
 export function useGetMember<TData = Awaited<ReturnType<typeof getMember>>, TError = UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse | InternalServerErrorResponse>(
  memberId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMember>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
+ * 관리자 또는 `MEMBER_READ` 권한을 가진 강사만 가능하다 (없으면 403, PERMISSION_DENIED).
+ * - 권한은 호출 시점의 DB 기준으로 확인한다. `ACTIVE` 상태의 관리자, 또는 `MEMBER_READ`를 가진 `ACTIVE` 상태의 강사만 가능하며, 일반 회원은 자기 `id`를 조회해도 403이다 (본인 정보는 `getMyProfile`을 사용한다).
+ * - 탈퇴, 비활성, 퇴사한 회원도 조회할 수 있다.
+ * - 없는 회원이면 404
  * @summary 회원 상세 조회 (관리자 또는 MEMBER_READ)
  */
-
 export function useGetMember<TData = Awaited<ReturnType<typeof getMember>>, TError = UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse | InternalServerErrorResponse>(
  memberId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMember>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
@@ -4731,25 +4685,11 @@ export const getUpdateMemberUrl = (memberId: number,) => {
 export const updateMember = async (memberId: number,
     memberAdminUpdateRequest: MemberAdminUpdateRequest, options?: Parameters<typeof apiRequest>[1]): Promise<Member> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiRequest<Member>(getUpdateMemberUrl(memberId),
+  return apiRequest<Member>(getUpdateMemberUrl(memberId),
   {
     ...options,
     method: 'PATCH',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(memberAdminUpdateRequest)
   }
 );}
@@ -4793,6 +4733,17 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type UpdateMemberMutationVariables = {memberId: number;data: MemberAdminUpdateRequest}
 
     /**
+ * 관리자 전용. 전달한 필드만 수정한다 (부분 수정). 최소 1개 필드가 필요하다.
+ * - 이메일은 변경할 수 없다.
+ * - 본인의 역할은 변경할 수 없다 (403, CANNOT_CHANGE_OWN_ROLE). 마지막 관리자가 사라지는 것을 막기 위함이다.
+ * - 역할이 바뀌면 해당 회원의 Refresh Token은 폐기된다.
+ * - 강사(`INSTRUCTOR`)의 역할을 다른 역할로 바꾸려는데 시작 전이고 취소되지 않은 담당 수업이 있으면 409 (INSTRUCTOR_HAS_UPCOMING_LESSONS). 담당 강사를 바꾸거나 수업을 취소한 뒤 다시 시도한다.
+ * - 강사에게 부여된 권한은 역할이 바뀌면 모두 회수되고, 등록된 퇴사일(`resignationDate`)도 지워진다.
+ * - 호출자는 호출 시점의 DB 기준으로 `ACTIVE` 상태의 관리자여야 한다. 아니면 요청 본문의 값 검증보다 먼저 403 (PERMISSION_DENIED)이다.
+ * - 확인 순서: 관리자가 아니면 403 (PERMISSION_DENIED) → 요청 값이 올바르지 않으면 400 (INVALID_INPUT) → 없는 회원이면 404 → 본인의 역할을 다른 역할로 바꾸려 하면 403 (CANNOT_CHANGE_OWN_ROLE) → 담당 수업이 있으면 409 (INSTRUCTOR_HAS_UPCOMING_LESSONS).
+ * - 본인 `id`에 `role`을 현재와 같은 값으로 보내면 무시하고 나머지 필드는 정상 수정한다. 본인의 역할을 *다른* 역할로 바꾸려 할 때만 403이다.
+ * - 탈퇴, 비활성, 퇴사한 회원의 정보도 수정할 수 있다.
+ * - 역할이 실제로 바뀌는 경우에만 권한 회수와 Refresh Token 폐기가 일어나며, 정보 수정과 같은 트랜잭션으로 처리한다.
  * @summary 회원 정보 수정 (관리자)
  */
 export const useUpdateMember = <TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse | ConflictErrorResponse | InternalServerErrorResponse,
@@ -4833,25 +4784,11 @@ export const getChangeMemberStatusUrl = (memberId: number,) => {
 export const changeMemberStatus = async (memberId: number,
     memberStatusChangeRequest: MemberStatusChangeRequest, options?: Parameters<typeof apiRequest>[1]): Promise<Member> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiRequest<Member>(getChangeMemberStatusUrl(memberId),
+  return apiRequest<Member>(getChangeMemberStatusUrl(memberId),
   {
     ...options,
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(memberStatusChangeRequest)
   }
 );}
@@ -4895,6 +4832,19 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type ChangeMemberStatusMutationVariables = {memberId: number;data: MemberStatusChangeRequest}
 
     /**
+ * 관리자 전용. 계정을 활성화(`ACTIVE`) 또는 비활성화(`INACTIVE`)한다. 예: 강사 퇴사 처리
+ * - 비활성화되면 로그인할 수 없고 Refresh Token이 모두 폐기된다. 연관 데이터는 보존된다.
+ * - 비활성화하려는 강사에게 시작 전이고 취소되지 않은 수업이 있으면 409 (INSTRUCTOR_HAS_UPCOMING_LESSONS). 담당 강사를 바꾸거나 수업을 취소한 뒤 다시 시도한다.
+ * - 본인 계정의 상태는 변경할 수 없다 (403, CANNOT_CHANGE_OWN_STATUS).
+ * - 탈퇴(`WITHDRAWN`)하거나 퇴사(`RESIGNED`)한 계정은 `ACTIVE`로만 되돌릴 수 있다. 이용권, 수업, 이력 등 데이터는 삭제되지 않고 보존되어 있어 그대로 이어진다. `INACTIVE`로 바꾸려 하면 409 (MEMBER_WITHDRAWN, 퇴사한 강사는 MEMBER_RESIGNED).
+ * - 퇴사한 강사를 복구하면 퇴사일이 지워진다. 퇴사 처리 때 회수된 권한은 복구되지 않으므로 필요하면 다시 부여한다. 수업 가능시간은 그대로 남아 있다. 퇴사는 `completeResignation`으로 처리한다.
+ * - 비활성화하려는 회원에게 시작 전 예약(`RESERVED`)이 있으면 409 (MEMBER_HAS_UPCOMING_RESERVATIONS). 예약을 먼저 취소해야 한다.
+ * - 호출자는 호출 시점의 DB 기준으로 `ACTIVE` 상태의 관리자여야 한다. 아니면 요청 본문의 값 검증보다 먼저 403 (PERMISSION_DENIED)이다.
+ * - 확인 순서: 관리자가 아니면 403 (PERMISSION_DENIED) → 요청 값이 올바르지 않으면 400 (INVALID_INPUT) → 없는 회원이면 404 → 본인 계정이면 403 (CANNOT_CHANGE_OWN_STATUS) → 상태 변경 불가면 409.
+ * - 이미 요청한 상태와 같으면 변경 없이 200으로 현재 회원 정보를 반환한다. Refresh Token 폐기 등 부작용도 없다.
+ * - 탈퇴나 퇴사한 계정을 `ACTIVE`로 복구하면 탈퇴일과 퇴사일(`resignationDate`)이 지워진다. 비활성(`INACTIVE`) 계정을 `ACTIVE`로 되돌릴 때는 등록된 퇴사일을 지우지 않는다.
+ * - 비활성화와 Refresh Token 폐기는 같은 트랜잭션으로 처리한다.
+ * - 비활성화, 탈퇴, 퇴사한 회원이 이미 발급받은 Access Token은 만료(서버 설정, 기본 1시간)될 때까지 유효하다. 그 동안 본인 정보와 목록 조회는 가능하지만 본인 정보 수정, 비밀번호 변경, 탈퇴는 401 (UNAUTHENTICATED)이고, 권한 확인이 필요한 API는 호출 시점의 DB 기준으로 거절된다.
  * @summary 회원 상태 변경 (관리자)
  */
 export const useChangeMemberStatus = <TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse | ConflictErrorResponse | InternalServerErrorResponse,
@@ -4921,8 +4871,8 @@ export const getGetPermissionsUrl = () => {
  * 관리자 화면에서 체크박스 목록을 한 번에 그리기 위해 페이징을 사용하지 않는다.
  * - 호출자는 호출 시점의 DB 기준으로 `ACTIVE` 상태의 관리자여야 한다. 아니면 403 (PERMISSION_DENIED)이다.
  * - 권한 코드 오름차순으로 정렬한다.
- * - 활성 수업 유형이 없으면 `MEMBER_READ`만 반환한다. `MEMBER_READ`의 `name`은 "회원 조회"이다.
- * - 활성 수업 유형마다 `LESSON_CREATE:{code}`(`name`은 "{유형명} 수업 개설")와 `LESSON_UPDATE:{code}`(`name`은 "{유형명} 수업 수정")가 포함된다. 유형명을 바꾸면 이름도 따라 바뀐다.
+ * - 기본 목록에는 `LESSON_READ_PUBLIC`(다른 강사 공개 수업 조회)과 `MEMBER_READ`(회원 조회)가 포함된다. 강사에게 자동 부여하지 않는다.
+ * - 활성 수업 유형마다 `LESSON_CREATE:{code}`(`name`은 "{유형명} 수업 개설"), `LESSON_UPDATE:{code}`(`name`은 "{유형명} 수업 수정"), `LESSON_CANCEL:{code}`(`name`은 "{유형명} 수업 취소")가 포함된다. 유형명을 바꾸면 이름도 따라 바뀐다.
  * @summary 부여 가능한 권한 목록 조회 (관리자)
  */
 export const getPermissions = async ( options?: Parameters<typeof apiRequest>[1]): Promise<PermissionListResponse> => {
@@ -4969,6 +4919,15 @@ export type GetPermissionsQueryResult = NonNullable<Awaited<ReturnType<typeof ge
 export type GetPermissionsQueryError = UnauthorizedErrorResponse | ForbiddenErrorResponse | InternalServerErrorResponse
 
 
+/**
+ * 관리자 전용. 현재 부여 가능한 모든 권한을 반환한다. 활성 상태인 수업 유형별 권한도 포함된다.
+ * 관리자 화면에서 체크박스 목록을 한 번에 그리기 위해 페이징을 사용하지 않는다.
+ * - 호출자는 호출 시점의 DB 기준으로 `ACTIVE` 상태의 관리자여야 한다. 아니면 403 (PERMISSION_DENIED)이다.
+ * - 권한 코드 오름차순으로 정렬한다.
+ * - 기본 목록에는 `LESSON_READ_PUBLIC`(다른 강사 공개 수업 조회)과 `MEMBER_READ`(회원 조회)가 포함된다. 강사에게 자동 부여하지 않는다.
+ * - 활성 수업 유형마다 `LESSON_CREATE:{code}`(`name`은 "{유형명} 수업 개설"), `LESSON_UPDATE:{code}`(`name`은 "{유형명} 수업 수정"), `LESSON_CANCEL:{code}`(`name`은 "{유형명} 수업 취소")가 포함된다. 유형명을 바꾸면 이름도 따라 바뀐다.
+ * @summary 부여 가능한 권한 목록 조회 (관리자)
+ */
 export function useGetPermissions<TData = Awaited<ReturnType<typeof getPermissions>>, TError = UnauthorizedErrorResponse | ForbiddenErrorResponse | InternalServerErrorResponse>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPermissions>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -4979,6 +4938,15 @@ export function useGetPermissions<TData = Awaited<ReturnType<typeof getPermissio
       >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 관리자 전용. 현재 부여 가능한 모든 권한을 반환한다. 활성 상태인 수업 유형별 권한도 포함된다.
+ * 관리자 화면에서 체크박스 목록을 한 번에 그리기 위해 페이징을 사용하지 않는다.
+ * - 호출자는 호출 시점의 DB 기준으로 `ACTIVE` 상태의 관리자여야 한다. 아니면 403 (PERMISSION_DENIED)이다.
+ * - 권한 코드 오름차순으로 정렬한다.
+ * - 기본 목록에는 `LESSON_READ_PUBLIC`(다른 강사 공개 수업 조회)과 `MEMBER_READ`(회원 조회)가 포함된다. 강사에게 자동 부여하지 않는다.
+ * - 활성 수업 유형마다 `LESSON_CREATE:{code}`(`name`은 "{유형명} 수업 개설"), `LESSON_UPDATE:{code}`(`name`은 "{유형명} 수업 수정"), `LESSON_CANCEL:{code}`(`name`은 "{유형명} 수업 취소")가 포함된다. 유형명을 바꾸면 이름도 따라 바뀐다.
+ * @summary 부여 가능한 권한 목록 조회 (관리자)
+ */
 export function useGetPermissions<TData = Awaited<ReturnType<typeof getPermissions>>, TError = UnauthorizedErrorResponse | ForbiddenErrorResponse | InternalServerErrorResponse>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPermissions>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -4989,14 +4957,28 @@ export function useGetPermissions<TData = Awaited<ReturnType<typeof getPermissio
       >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 관리자 전용. 현재 부여 가능한 모든 권한을 반환한다. 활성 상태인 수업 유형별 권한도 포함된다.
+ * 관리자 화면에서 체크박스 목록을 한 번에 그리기 위해 페이징을 사용하지 않는다.
+ * - 호출자는 호출 시점의 DB 기준으로 `ACTIVE` 상태의 관리자여야 한다. 아니면 403 (PERMISSION_DENIED)이다.
+ * - 권한 코드 오름차순으로 정렬한다.
+ * - 기본 목록에는 `LESSON_READ_PUBLIC`(다른 강사 공개 수업 조회)과 `MEMBER_READ`(회원 조회)가 포함된다. 강사에게 자동 부여하지 않는다.
+ * - 활성 수업 유형마다 `LESSON_CREATE:{code}`(`name`은 "{유형명} 수업 개설"), `LESSON_UPDATE:{code}`(`name`은 "{유형명} 수업 수정"), `LESSON_CANCEL:{code}`(`name`은 "{유형명} 수업 취소")가 포함된다. 유형명을 바꾸면 이름도 따라 바뀐다.
+ * @summary 부여 가능한 권한 목록 조회 (관리자)
+ */
 export function useGetPermissions<TData = Awaited<ReturnType<typeof getPermissions>>, TError = UnauthorizedErrorResponse | ForbiddenErrorResponse | InternalServerErrorResponse>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPermissions>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
+ * 관리자 전용. 현재 부여 가능한 모든 권한을 반환한다. 활성 상태인 수업 유형별 권한도 포함된다.
+ * 관리자 화면에서 체크박스 목록을 한 번에 그리기 위해 페이징을 사용하지 않는다.
+ * - 호출자는 호출 시점의 DB 기준으로 `ACTIVE` 상태의 관리자여야 한다. 아니면 403 (PERMISSION_DENIED)이다.
+ * - 권한 코드 오름차순으로 정렬한다.
+ * - 기본 목록에는 `LESSON_READ_PUBLIC`(다른 강사 공개 수업 조회)과 `MEMBER_READ`(회원 조회)가 포함된다. 강사에게 자동 부여하지 않는다.
+ * - 활성 수업 유형마다 `LESSON_CREATE:{code}`(`name`은 "{유형명} 수업 개설"), `LESSON_UPDATE:{code}`(`name`은 "{유형명} 수업 수정"), `LESSON_CANCEL:{code}`(`name`은 "{유형명} 수업 취소")가 포함된다. 유형명을 바꾸면 이름도 따라 바뀐다.
  * @summary 부여 가능한 권한 목록 조회 (관리자)
  */
-
 export function useGetPermissions<TData = Awaited<ReturnType<typeof getPermissions>>, TError = UnauthorizedErrorResponse | ForbiddenErrorResponse | InternalServerErrorResponse>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPermissions>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
@@ -5075,6 +5057,14 @@ export type GetMemberPermissionsQueryResult = NonNullable<Awaited<ReturnType<typ
 export type GetMemberPermissionsQueryError = UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse | InternalServerErrorResponse
 
 
+/**
+ * 관리자 전용. 명시적으로 부여된 권한만 반환한다. 관리자 계정은 암묵적으로 모든 권한을 가지므로 빈 목록이 반환된다.
+ * - 호출자는 호출 시점의 DB 기준으로 `ACTIVE` 상태의 관리자여야 한다. 아니면 403 (PERMISSION_DENIED)이다.
+ * - 없는 회원이면 404이다. 강사가 아닌 회원(일반 회원, 관리자)은 빈 목록을 반환한다.
+ * - 회원의 상태(비활성, 탈퇴, 퇴사)와 관계없이 조회할 수 있다.
+ * - 권한 코드 오름차순으로 정렬한다.
+ * @summary 회원의 보유 권한 조회 (관리자)
+ */
 export function useGetMemberPermissions<TData = Awaited<ReturnType<typeof getMemberPermissions>>, TError = UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse | InternalServerErrorResponse>(
  memberId: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMemberPermissions>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -5085,6 +5075,14 @@ export function useGetMemberPermissions<TData = Awaited<ReturnType<typeof getMem
       >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 관리자 전용. 명시적으로 부여된 권한만 반환한다. 관리자 계정은 암묵적으로 모든 권한을 가지므로 빈 목록이 반환된다.
+ * - 호출자는 호출 시점의 DB 기준으로 `ACTIVE` 상태의 관리자여야 한다. 아니면 403 (PERMISSION_DENIED)이다.
+ * - 없는 회원이면 404이다. 강사가 아닌 회원(일반 회원, 관리자)은 빈 목록을 반환한다.
+ * - 회원의 상태(비활성, 탈퇴, 퇴사)와 관계없이 조회할 수 있다.
+ * - 권한 코드 오름차순으로 정렬한다.
+ * @summary 회원의 보유 권한 조회 (관리자)
+ */
 export function useGetMemberPermissions<TData = Awaited<ReturnType<typeof getMemberPermissions>>, TError = UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse | InternalServerErrorResponse>(
  memberId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMemberPermissions>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -5095,14 +5093,26 @@ export function useGetMemberPermissions<TData = Awaited<ReturnType<typeof getMem
       >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 관리자 전용. 명시적으로 부여된 권한만 반환한다. 관리자 계정은 암묵적으로 모든 권한을 가지므로 빈 목록이 반환된다.
+ * - 호출자는 호출 시점의 DB 기준으로 `ACTIVE` 상태의 관리자여야 한다. 아니면 403 (PERMISSION_DENIED)이다.
+ * - 없는 회원이면 404이다. 강사가 아닌 회원(일반 회원, 관리자)은 빈 목록을 반환한다.
+ * - 회원의 상태(비활성, 탈퇴, 퇴사)와 관계없이 조회할 수 있다.
+ * - 권한 코드 오름차순으로 정렬한다.
+ * @summary 회원의 보유 권한 조회 (관리자)
+ */
 export function useGetMemberPermissions<TData = Awaited<ReturnType<typeof getMemberPermissions>>, TError = UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse | InternalServerErrorResponse>(
  memberId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMemberPermissions>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
+ * 관리자 전용. 명시적으로 부여된 권한만 반환한다. 관리자 계정은 암묵적으로 모든 권한을 가지므로 빈 목록이 반환된다.
+ * - 호출자는 호출 시점의 DB 기준으로 `ACTIVE` 상태의 관리자여야 한다. 아니면 403 (PERMISSION_DENIED)이다.
+ * - 없는 회원이면 404이다. 강사가 아닌 회원(일반 회원, 관리자)은 빈 목록을 반환한다.
+ * - 회원의 상태(비활성, 탈퇴, 퇴사)와 관계없이 조회할 수 있다.
+ * - 권한 코드 오름차순으로 정렬한다.
  * @summary 회원의 보유 권한 조회 (관리자)
  */
-
 export function useGetMemberPermissions<TData = Awaited<ReturnType<typeof getMemberPermissions>>, TError = UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse | InternalServerErrorResponse>(
  memberId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMemberPermissions>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
@@ -5144,25 +5154,11 @@ export const getUpdateMemberPermissionsUrl = (memberId: number,) => {
 export const updateMemberPermissions = async (memberId: number,
     memberPermissionsRequest: MemberPermissionsRequest, options?: Parameters<typeof apiRequest>[1]): Promise<MemberPermissionsResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiRequest<MemberPermissionsResponse>(getUpdateMemberPermissionsUrl(memberId),
+  return apiRequest<MemberPermissionsResponse>(getUpdateMemberPermissionsUrl(memberId),
   {
     ...options,
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(memberPermissionsRequest)
   }
 );}
@@ -5206,6 +5202,15 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type UpdateMemberPermissionsMutationVariables = {memberId: number;data: MemberPermissionsRequest}
 
     /**
+ * 관리자 전용. 보유 권한 목록을 전달한 목록으로 통째로 교체한다. 빈 배열이면 모든 권한을 회수한다.
+ * - 대상이 강사(`INSTRUCTOR`)가 아니면 400 (PERMISSION_TARGET_INVALID)
+ * - 목록에 없는 권한 코드이거나 중복이면 400 (INVALID_PERMISSION)
+ * - 변경은 즉시 반영된다.
+ * - 호출자는 호출 시점의 DB 기준으로 `ACTIVE` 상태의 관리자여야 한다. 아니면 요청 본문의 값 검증보다 먼저 403 (PERMISSION_DENIED)이다.
+ * - 확인 순서: 관리자가 아니면 403 (PERMISSION_DENIED) → 요청 형식이 올바르지 않으면 400 (INVALID_INPUT) → 없는 회원이면 404 → 대상이 강사가 아니면 400 (PERMISSION_TARGET_INVALID) → 권한 코드가 목록에 없거나 중복이면 400 (INVALID_PERMISSION).
+ * - 대상 강사의 상태(비활성, 탈퇴, 퇴사)와 관계없이 설정할 수 있다.
+ * - 형식이 올바르지 않은 코드(`PermissionCode` 패턴 불일치, null 등)는 400 (INVALID_INPUT)이고, 형식은 맞지만 `getPermissions` 목록에 없는 코드는 400 (INVALID_PERMISSION)이다.
+ * - 교체 후에도 유지되는 권한은 부여자와 부여 시각을 그대로 두고, 새로 추가되는 권한만 호출자를 부여자로 기록한다. 응답은 권한 코드 오름차순이다.
  * @summary 회원 권한 설정 (관리자)
  */
 export const useUpdateMemberPermissions = <TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse | InternalServerErrorResponse,
@@ -5289,6 +5294,11 @@ export type GetLessonTypesInfiniteQueryResult = NonNullable<Awaited<ReturnType<t
 export type GetLessonTypesInfiniteQueryError = BadRequestErrorResponse | UnauthorizedErrorResponse | InternalServerErrorResponse
 
 
+/**
+ * 등록 순(`id` 오름차순)으로 정렬된다. `active`를 지정하지 않으면 활성/비활성 유형을 모두 반환한다.
+ * - 로그인한 모든 역할이 조회할 수 있다.
+ * @summary 수업 유형 목록 조회
+ */
 export function useGetLessonTypesInfinite<TData = InfiniteData<Awaited<ReturnType<typeof getLessonTypes>>, GetLessonTypesParams['page']>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | InternalServerErrorResponse>(
  params: undefined |  GetLessonTypesParams, options: { query:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getLessonTypes>>, TError, TData, QueryKey, GetLessonTypesParams['page']>> & Pick<
         DefinedInitialDataOptions<
@@ -5299,6 +5309,11 @@ export function useGetLessonTypesInfinite<TData = InfiniteData<Awaited<ReturnTyp
       >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  DefinedUseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 등록 순(`id` 오름차순)으로 정렬된다. `active`를 지정하지 않으면 활성/비활성 유형을 모두 반환한다.
+ * - 로그인한 모든 역할이 조회할 수 있다.
+ * @summary 수업 유형 목록 조회
+ */
 export function useGetLessonTypesInfinite<TData = InfiniteData<Awaited<ReturnType<typeof getLessonTypes>>, GetLessonTypesParams['page']>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | InternalServerErrorResponse>(
  params?: GetLessonTypesParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getLessonTypes>>, TError, TData, QueryKey, GetLessonTypesParams['page']>> & Pick<
         UndefinedInitialDataOptions<
@@ -5309,14 +5324,20 @@ export function useGetLessonTypesInfinite<TData = InfiniteData<Awaited<ReturnTyp
       >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 등록 순(`id` 오름차순)으로 정렬된다. `active`를 지정하지 않으면 활성/비활성 유형을 모두 반환한다.
+ * - 로그인한 모든 역할이 조회할 수 있다.
+ * @summary 수업 유형 목록 조회
+ */
 export function useGetLessonTypesInfinite<TData = InfiniteData<Awaited<ReturnType<typeof getLessonTypes>>, GetLessonTypesParams['page']>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | InternalServerErrorResponse>(
  params?: GetLessonTypesParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getLessonTypes>>, TError, TData, QueryKey, GetLessonTypesParams['page']>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
+ * 등록 순(`id` 오름차순)으로 정렬된다. `active`를 지정하지 않으면 활성/비활성 유형을 모두 반환한다.
+ * - 로그인한 모든 역할이 조회할 수 있다.
  * @summary 수업 유형 목록 조회
  */
-
 export function useGetLessonTypesInfinite<TData = InfiniteData<Awaited<ReturnType<typeof getLessonTypes>>, GetLessonTypesParams['page']>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | InternalServerErrorResponse>(
  params?: GetLessonTypesParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getLessonTypes>>, TError, TData, QueryKey, GetLessonTypesParams['page']>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
@@ -5356,6 +5377,11 @@ export type GetLessonTypesQueryResult = NonNullable<Awaited<ReturnType<typeof ge
 export type GetLessonTypesQueryError = BadRequestErrorResponse | UnauthorizedErrorResponse | InternalServerErrorResponse
 
 
+/**
+ * 등록 순(`id` 오름차순)으로 정렬된다. `active`를 지정하지 않으면 활성/비활성 유형을 모두 반환한다.
+ * - 로그인한 모든 역할이 조회할 수 있다.
+ * @summary 수업 유형 목록 조회
+ */
 export function useGetLessonTypes<TData = Awaited<ReturnType<typeof getLessonTypes>>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | InternalServerErrorResponse>(
  params: undefined |  GetLessonTypesParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLessonTypes>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -5366,6 +5392,11 @@ export function useGetLessonTypes<TData = Awaited<ReturnType<typeof getLessonTyp
       >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 등록 순(`id` 오름차순)으로 정렬된다. `active`를 지정하지 않으면 활성/비활성 유형을 모두 반환한다.
+ * - 로그인한 모든 역할이 조회할 수 있다.
+ * @summary 수업 유형 목록 조회
+ */
 export function useGetLessonTypes<TData = Awaited<ReturnType<typeof getLessonTypes>>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | InternalServerErrorResponse>(
  params?: GetLessonTypesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLessonTypes>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -5376,14 +5407,20 @@ export function useGetLessonTypes<TData = Awaited<ReturnType<typeof getLessonTyp
       >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 등록 순(`id` 오름차순)으로 정렬된다. `active`를 지정하지 않으면 활성/비활성 유형을 모두 반환한다.
+ * - 로그인한 모든 역할이 조회할 수 있다.
+ * @summary 수업 유형 목록 조회
+ */
 export function useGetLessonTypes<TData = Awaited<ReturnType<typeof getLessonTypes>>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | InternalServerErrorResponse>(
  params?: GetLessonTypesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLessonTypes>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
+ * 등록 순(`id` 오름차순)으로 정렬된다. `active`를 지정하지 않으면 활성/비활성 유형을 모두 반환한다.
+ * - 로그인한 모든 역할이 조회할 수 있다.
  * @summary 수업 유형 목록 조회
  */
-
 export function useGetLessonTypes<TData = Awaited<ReturnType<typeof getLessonTypes>>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | InternalServerErrorResponse>(
  params?: GetLessonTypesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLessonTypes>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
@@ -5411,7 +5448,7 @@ export const getCreateLessonTypeUrl = () => {
 }
 
 /**
- * 관리자 전용. 등록하면 해당 유형의 권한(`LESSON_CREATE:{code}`, `LESSON_UPDATE:{code}`)이 권한 목록에 추가된다.
+ * 관리자 전용. 등록하면 해당 유형의 권한(`LESSON_CREATE:{code}`, `LESSON_UPDATE:{code}`, `LESSON_CANCEL:{code}`)이 권한 목록에 추가된다.
  * 수업의 `capacity`는 개설 시점의 유형 정원이 복사된다.
  * - 이미 같은 `code`가 있으면 409 (LESSON_TYPE_CODE_DUPLICATED). 비활성 유형의 `code`도 포함한다.
  * - 호출자는 호출 시점의 DB 기준으로 `ACTIVE` 상태의 관리자여야 한다. 아니면 요청 본문의 값 검증보다 먼저 403 (PERMISSION_DENIED)이다.
@@ -5422,25 +5459,11 @@ export const getCreateLessonTypeUrl = () => {
  */
 export const createLessonType = async (lessonTypeCreateRequest: LessonTypeCreateRequest, options?: Parameters<typeof apiRequest>[1]): Promise<LessonType> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiRequest<LessonType>(getCreateLessonTypeUrl(),
+  return apiRequest<LessonType>(getCreateLessonTypeUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(lessonTypeCreateRequest)
   }
 );}
@@ -5484,6 +5507,13 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type CreateLessonTypeMutationVariables = {data: LessonTypeCreateRequest}
 
     /**
+ * 관리자 전용. 등록하면 해당 유형의 권한(`LESSON_CREATE:{code}`, `LESSON_UPDATE:{code}`, `LESSON_CANCEL:{code}`)이 권한 목록에 추가된다.
+ * 수업의 `capacity`는 개설 시점의 유형 정원이 복사된다.
+ * - 이미 같은 `code`가 있으면 409 (LESSON_TYPE_CODE_DUPLICATED). 비활성 유형의 `code`도 포함한다.
+ * - 호출자는 호출 시점의 DB 기준으로 `ACTIVE` 상태의 관리자여야 한다. 아니면 요청 본문의 값 검증보다 먼저 403 (PERMISSION_DENIED)이다.
+ * - 확인 순서: 관리자가 아니면 403 (PERMISSION_DENIED) → 요청 값이 올바르지 않으면 400 (INVALID_INPUT) → 코드 중복이면 409 (LESSON_TYPE_CODE_DUPLICATED).
+ * - 새로 등록한 유형은 활성(`active: true`)이다.
+ * - 이름의 앞뒤 공백은 제거해 저장하며, 제거한 뒤 길이가 1~50자여야 한다. 공백만으로 이루어진 이름은 400 (INVALID_INPUT)이다.
  * @summary 수업 유형 등록 (관리자)
  */
 export const useCreateLessonType = <TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | ConflictErrorResponse | InternalServerErrorResponse,
@@ -5519,25 +5549,11 @@ export const getUpdateLessonTypeUrl = (lessonTypeId: number,) => {
 export const updateLessonType = async (lessonTypeId: number,
     lessonTypeUpdateRequest: LessonTypeUpdateRequest, options?: Parameters<typeof apiRequest>[1]): Promise<LessonType> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiRequest<LessonType>(getUpdateLessonTypeUrl(lessonTypeId),
+  return apiRequest<LessonType>(getUpdateLessonTypeUrl(lessonTypeId),
   {
     ...options,
     method: 'PATCH',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(lessonTypeUpdateRequest)
   }
 );}
@@ -5581,6 +5597,14 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type UpdateLessonTypeMutationVariables = {lessonTypeId: number;data: LessonTypeUpdateRequest}
 
     /**
+ * 관리자 전용. 전달한 필드만 수정한다 (부분 수정). 최소 1개 필드가 필요하다.
+ * - `code`는 변경할 수 없다 (권한 코드에 쓰이기 때문).
+ * - 정원(`capacity`)을 바꿔도 이미 개설된 수업의 정원은 바뀌지 않는다.
+ * - `active`를 false로 하면 새 수업을 개설할 수 없고, 권한 목록에서도 제외된다. 기존 수업과 부여된 권한은 유지된다.
+ * - 호출자는 호출 시점의 DB 기준으로 `ACTIVE` 상태의 관리자여야 한다. 아니면 요청 본문의 값 검증보다 먼저 403 (PERMISSION_DENIED)이다.
+ * - 확인 순서: 관리자가 아니면 403 (PERMISSION_DENIED) → 요청 값이 올바르지 않으면 400 (INVALID_INPUT) → 없는 유형이면 404.
+ * - 비활성 유형도 수정할 수 있으며, 다시 활성화하면 권한 목록에 되돌아온다.
+ * - 이름의 앞뒤 공백은 제거해 저장하며, 제거한 뒤 길이가 1~50자여야 한다. 공백만으로 이루어진 이름은 400 (INVALID_INPUT)이다.
  * @summary 수업 유형 수정 (관리자)
  */
 export const useUpdateLessonType = <TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse | InternalServerErrorResponse,
@@ -5614,12 +5638,12 @@ export const getGetLessonsUrl = (params?: GetLessonsParams,) => {
  * 일/월/년 단위 조회는 `from`/`to` 범위로 표현한다. 하루의 경계는 센터 현지 시각(Asia/Seoul) 자정이므로, 클라이언트가 이를 UTC로 변환해 전달한다.
  * 노출 범위는 역할에 따라 다르다.
  * - 관리자: 모든 수업
- * - 강사: 공개된(`PUBLISHED`) 수업 + 본인이 담당하는 수업 + `LESSON_CREATE`/`LESSON_UPDATE` 권한이 있는 유형의 수업
+ * - 강사: 본인이 담당하는 수업만 조회한다. `LESSON_READ_PUBLIC`이 있으면 다른 강사가 담당하는 공개 수업(`PUBLISHED`)도 조회할 수 있다. 이 권한은 회원 조회나 예약자 명단 조회를 허용하지 않는다.
  * - 회원: 공개된(`PUBLISHED`) 수업 중 본인의 예약 가능 이용권에 지정된 담당 강사의 수업만 (`status`로 다른 상태를 지정해도 결과에 나오지 않는다). 여러 이용권에 서로 다른 강사가 지정되어 있으면 해당 강사들의 수업을 모두 포함한다.
  *
  * 회원의 예약 가능 이용권은 수업일(센터 현지 날짜)이 시작일~만료일 안에 있고, 일시정지 기간에 속하지 않으며, 잔여 횟수가 1회 이상이고 환불되지 않은 이용권이다. 예약 정책에서 미수 예약을 허용하지 않으면 완납한 이용권만 해당한다. 이용권이 없거나 조건에 맞지 않으면 빈 목록을 반환한다. `instructorId` 필터로 본인의 노출 범위를 넓힐 수 없다.
  *
- * 시작 시각이 같으면 id 오름차순이다. 강사의 노출 범위는 호출 시점에 부여된 권한 기준이며, 취소된 수업도 본인이 담당했거나 권한이 있는 유형이면 보인다.
+ * 시작 시각이 같으면 id 오름차순이다. 강사의 노출 범위는 호출 시점에 부여된 권한 기준이며, 취소된 수업은 본인이 담당한 경우에만 보인다.
  * `to`가 `from`보다 늦지 않으면 400 (INVALID_INPUT)이다.
  * @summary 수업 목록 조회
  */
@@ -5673,6 +5697,20 @@ export type GetLessonsInfiniteQueryResult = NonNullable<Awaited<ReturnType<typeo
 export type GetLessonsInfiniteQueryError = BadRequestErrorResponse | UnauthorizedErrorResponse | InternalServerErrorResponse
 
 
+/**
+ * 시작 시각(`startAt`) 기준으로 정렬하며, 방향은 `order`로 지정한다 (기본 ASC). `from` 이상 `to` 미만에 시작하는 수업을 조회한다.
+ * 일/월/년 단위 조회는 `from`/`to` 범위로 표현한다. 하루의 경계는 센터 현지 시각(Asia/Seoul) 자정이므로, 클라이언트가 이를 UTC로 변환해 전달한다.
+ * 노출 범위는 역할에 따라 다르다.
+ * - 관리자: 모든 수업
+ * - 강사: 본인이 담당하는 수업만 조회한다. `LESSON_READ_PUBLIC`이 있으면 다른 강사가 담당하는 공개 수업(`PUBLISHED`)도 조회할 수 있다. 이 권한은 회원 조회나 예약자 명단 조회를 허용하지 않는다.
+ * - 회원: 공개된(`PUBLISHED`) 수업 중 본인의 예약 가능 이용권에 지정된 담당 강사의 수업만 (`status`로 다른 상태를 지정해도 결과에 나오지 않는다). 여러 이용권에 서로 다른 강사가 지정되어 있으면 해당 강사들의 수업을 모두 포함한다.
+ *
+ * 회원의 예약 가능 이용권은 수업일(센터 현지 날짜)이 시작일~만료일 안에 있고, 일시정지 기간에 속하지 않으며, 잔여 횟수가 1회 이상이고 환불되지 않은 이용권이다. 예약 정책에서 미수 예약을 허용하지 않으면 완납한 이용권만 해당한다. 이용권이 없거나 조건에 맞지 않으면 빈 목록을 반환한다. `instructorId` 필터로 본인의 노출 범위를 넓힐 수 없다.
+ *
+ * 시작 시각이 같으면 id 오름차순이다. 강사의 노출 범위는 호출 시점에 부여된 권한 기준이며, 취소된 수업은 본인이 담당한 경우에만 보인다.
+ * `to`가 `from`보다 늦지 않으면 400 (INVALID_INPUT)이다.
+ * @summary 수업 목록 조회
+ */
 export function useGetLessonsInfinite<TData = InfiniteData<Awaited<ReturnType<typeof getLessons>>, GetLessonsParams['page']>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | InternalServerErrorResponse>(
  params: undefined |  GetLessonsParams, options: { query:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getLessons>>, TError, TData, QueryKey, GetLessonsParams['page']>> & Pick<
         DefinedInitialDataOptions<
@@ -5683,6 +5721,20 @@ export function useGetLessonsInfinite<TData = InfiniteData<Awaited<ReturnType<ty
       >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  DefinedUseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 시작 시각(`startAt`) 기준으로 정렬하며, 방향은 `order`로 지정한다 (기본 ASC). `from` 이상 `to` 미만에 시작하는 수업을 조회한다.
+ * 일/월/년 단위 조회는 `from`/`to` 범위로 표현한다. 하루의 경계는 센터 현지 시각(Asia/Seoul) 자정이므로, 클라이언트가 이를 UTC로 변환해 전달한다.
+ * 노출 범위는 역할에 따라 다르다.
+ * - 관리자: 모든 수업
+ * - 강사: 본인이 담당하는 수업만 조회한다. `LESSON_READ_PUBLIC`이 있으면 다른 강사가 담당하는 공개 수업(`PUBLISHED`)도 조회할 수 있다. 이 권한은 회원 조회나 예약자 명단 조회를 허용하지 않는다.
+ * - 회원: 공개된(`PUBLISHED`) 수업 중 본인의 예약 가능 이용권에 지정된 담당 강사의 수업만 (`status`로 다른 상태를 지정해도 결과에 나오지 않는다). 여러 이용권에 서로 다른 강사가 지정되어 있으면 해당 강사들의 수업을 모두 포함한다.
+ *
+ * 회원의 예약 가능 이용권은 수업일(센터 현지 날짜)이 시작일~만료일 안에 있고, 일시정지 기간에 속하지 않으며, 잔여 횟수가 1회 이상이고 환불되지 않은 이용권이다. 예약 정책에서 미수 예약을 허용하지 않으면 완납한 이용권만 해당한다. 이용권이 없거나 조건에 맞지 않으면 빈 목록을 반환한다. `instructorId` 필터로 본인의 노출 범위를 넓힐 수 없다.
+ *
+ * 시작 시각이 같으면 id 오름차순이다. 강사의 노출 범위는 호출 시점에 부여된 권한 기준이며, 취소된 수업은 본인이 담당한 경우에만 보인다.
+ * `to`가 `from`보다 늦지 않으면 400 (INVALID_INPUT)이다.
+ * @summary 수업 목록 조회
+ */
 export function useGetLessonsInfinite<TData = InfiniteData<Awaited<ReturnType<typeof getLessons>>, GetLessonsParams['page']>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | InternalServerErrorResponse>(
  params?: GetLessonsParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getLessons>>, TError, TData, QueryKey, GetLessonsParams['page']>> & Pick<
         UndefinedInitialDataOptions<
@@ -5693,14 +5745,38 @@ export function useGetLessonsInfinite<TData = InfiniteData<Awaited<ReturnType<ty
       >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 시작 시각(`startAt`) 기준으로 정렬하며, 방향은 `order`로 지정한다 (기본 ASC). `from` 이상 `to` 미만에 시작하는 수업을 조회한다.
+ * 일/월/년 단위 조회는 `from`/`to` 범위로 표현한다. 하루의 경계는 센터 현지 시각(Asia/Seoul) 자정이므로, 클라이언트가 이를 UTC로 변환해 전달한다.
+ * 노출 범위는 역할에 따라 다르다.
+ * - 관리자: 모든 수업
+ * - 강사: 본인이 담당하는 수업만 조회한다. `LESSON_READ_PUBLIC`이 있으면 다른 강사가 담당하는 공개 수업(`PUBLISHED`)도 조회할 수 있다. 이 권한은 회원 조회나 예약자 명단 조회를 허용하지 않는다.
+ * - 회원: 공개된(`PUBLISHED`) 수업 중 본인의 예약 가능 이용권에 지정된 담당 강사의 수업만 (`status`로 다른 상태를 지정해도 결과에 나오지 않는다). 여러 이용권에 서로 다른 강사가 지정되어 있으면 해당 강사들의 수업을 모두 포함한다.
+ *
+ * 회원의 예약 가능 이용권은 수업일(센터 현지 날짜)이 시작일~만료일 안에 있고, 일시정지 기간에 속하지 않으며, 잔여 횟수가 1회 이상이고 환불되지 않은 이용권이다. 예약 정책에서 미수 예약을 허용하지 않으면 완납한 이용권만 해당한다. 이용권이 없거나 조건에 맞지 않으면 빈 목록을 반환한다. `instructorId` 필터로 본인의 노출 범위를 넓힐 수 없다.
+ *
+ * 시작 시각이 같으면 id 오름차순이다. 강사의 노출 범위는 호출 시점에 부여된 권한 기준이며, 취소된 수업은 본인이 담당한 경우에만 보인다.
+ * `to`가 `from`보다 늦지 않으면 400 (INVALID_INPUT)이다.
+ * @summary 수업 목록 조회
+ */
 export function useGetLessonsInfinite<TData = InfiniteData<Awaited<ReturnType<typeof getLessons>>, GetLessonsParams['page']>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | InternalServerErrorResponse>(
  params?: GetLessonsParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getLessons>>, TError, TData, QueryKey, GetLessonsParams['page']>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
+ * 시작 시각(`startAt`) 기준으로 정렬하며, 방향은 `order`로 지정한다 (기본 ASC). `from` 이상 `to` 미만에 시작하는 수업을 조회한다.
+ * 일/월/년 단위 조회는 `from`/`to` 범위로 표현한다. 하루의 경계는 센터 현지 시각(Asia/Seoul) 자정이므로, 클라이언트가 이를 UTC로 변환해 전달한다.
+ * 노출 범위는 역할에 따라 다르다.
+ * - 관리자: 모든 수업
+ * - 강사: 본인이 담당하는 수업만 조회한다. `LESSON_READ_PUBLIC`이 있으면 다른 강사가 담당하는 공개 수업(`PUBLISHED`)도 조회할 수 있다. 이 권한은 회원 조회나 예약자 명단 조회를 허용하지 않는다.
+ * - 회원: 공개된(`PUBLISHED`) 수업 중 본인의 예약 가능 이용권에 지정된 담당 강사의 수업만 (`status`로 다른 상태를 지정해도 결과에 나오지 않는다). 여러 이용권에 서로 다른 강사가 지정되어 있으면 해당 강사들의 수업을 모두 포함한다.
+ *
+ * 회원의 예약 가능 이용권은 수업일(센터 현지 날짜)이 시작일~만료일 안에 있고, 일시정지 기간에 속하지 않으며, 잔여 횟수가 1회 이상이고 환불되지 않은 이용권이다. 예약 정책에서 미수 예약을 허용하지 않으면 완납한 이용권만 해당한다. 이용권이 없거나 조건에 맞지 않으면 빈 목록을 반환한다. `instructorId` 필터로 본인의 노출 범위를 넓힐 수 없다.
+ *
+ * 시작 시각이 같으면 id 오름차순이다. 강사의 노출 범위는 호출 시점에 부여된 권한 기준이며, 취소된 수업은 본인이 담당한 경우에만 보인다.
+ * `to`가 `from`보다 늦지 않으면 400 (INVALID_INPUT)이다.
  * @summary 수업 목록 조회
  */
-
 export function useGetLessonsInfinite<TData = InfiniteData<Awaited<ReturnType<typeof getLessons>>, GetLessonsParams['page']>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | InternalServerErrorResponse>(
  params?: GetLessonsParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getLessons>>, TError, TData, QueryKey, GetLessonsParams['page']>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
@@ -5740,6 +5816,20 @@ export type GetLessonsQueryResult = NonNullable<Awaited<ReturnType<typeof getLes
 export type GetLessonsQueryError = BadRequestErrorResponse | UnauthorizedErrorResponse | InternalServerErrorResponse
 
 
+/**
+ * 시작 시각(`startAt`) 기준으로 정렬하며, 방향은 `order`로 지정한다 (기본 ASC). `from` 이상 `to` 미만에 시작하는 수업을 조회한다.
+ * 일/월/년 단위 조회는 `from`/`to` 범위로 표현한다. 하루의 경계는 센터 현지 시각(Asia/Seoul) 자정이므로, 클라이언트가 이를 UTC로 변환해 전달한다.
+ * 노출 범위는 역할에 따라 다르다.
+ * - 관리자: 모든 수업
+ * - 강사: 본인이 담당하는 수업만 조회한다. `LESSON_READ_PUBLIC`이 있으면 다른 강사가 담당하는 공개 수업(`PUBLISHED`)도 조회할 수 있다. 이 권한은 회원 조회나 예약자 명단 조회를 허용하지 않는다.
+ * - 회원: 공개된(`PUBLISHED`) 수업 중 본인의 예약 가능 이용권에 지정된 담당 강사의 수업만 (`status`로 다른 상태를 지정해도 결과에 나오지 않는다). 여러 이용권에 서로 다른 강사가 지정되어 있으면 해당 강사들의 수업을 모두 포함한다.
+ *
+ * 회원의 예약 가능 이용권은 수업일(센터 현지 날짜)이 시작일~만료일 안에 있고, 일시정지 기간에 속하지 않으며, 잔여 횟수가 1회 이상이고 환불되지 않은 이용권이다. 예약 정책에서 미수 예약을 허용하지 않으면 완납한 이용권만 해당한다. 이용권이 없거나 조건에 맞지 않으면 빈 목록을 반환한다. `instructorId` 필터로 본인의 노출 범위를 넓힐 수 없다.
+ *
+ * 시작 시각이 같으면 id 오름차순이다. 강사의 노출 범위는 호출 시점에 부여된 권한 기준이며, 취소된 수업은 본인이 담당한 경우에만 보인다.
+ * `to`가 `from`보다 늦지 않으면 400 (INVALID_INPUT)이다.
+ * @summary 수업 목록 조회
+ */
 export function useGetLessons<TData = Awaited<ReturnType<typeof getLessons>>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | InternalServerErrorResponse>(
  params: undefined |  GetLessonsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLessons>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -5750,6 +5840,20 @@ export function useGetLessons<TData = Awaited<ReturnType<typeof getLessons>>, TE
       >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 시작 시각(`startAt`) 기준으로 정렬하며, 방향은 `order`로 지정한다 (기본 ASC). `from` 이상 `to` 미만에 시작하는 수업을 조회한다.
+ * 일/월/년 단위 조회는 `from`/`to` 범위로 표현한다. 하루의 경계는 센터 현지 시각(Asia/Seoul) 자정이므로, 클라이언트가 이를 UTC로 변환해 전달한다.
+ * 노출 범위는 역할에 따라 다르다.
+ * - 관리자: 모든 수업
+ * - 강사: 본인이 담당하는 수업만 조회한다. `LESSON_READ_PUBLIC`이 있으면 다른 강사가 담당하는 공개 수업(`PUBLISHED`)도 조회할 수 있다. 이 권한은 회원 조회나 예약자 명단 조회를 허용하지 않는다.
+ * - 회원: 공개된(`PUBLISHED`) 수업 중 본인의 예약 가능 이용권에 지정된 담당 강사의 수업만 (`status`로 다른 상태를 지정해도 결과에 나오지 않는다). 여러 이용권에 서로 다른 강사가 지정되어 있으면 해당 강사들의 수업을 모두 포함한다.
+ *
+ * 회원의 예약 가능 이용권은 수업일(센터 현지 날짜)이 시작일~만료일 안에 있고, 일시정지 기간에 속하지 않으며, 잔여 횟수가 1회 이상이고 환불되지 않은 이용권이다. 예약 정책에서 미수 예약을 허용하지 않으면 완납한 이용권만 해당한다. 이용권이 없거나 조건에 맞지 않으면 빈 목록을 반환한다. `instructorId` 필터로 본인의 노출 범위를 넓힐 수 없다.
+ *
+ * 시작 시각이 같으면 id 오름차순이다. 강사의 노출 범위는 호출 시점에 부여된 권한 기준이며, 취소된 수업은 본인이 담당한 경우에만 보인다.
+ * `to`가 `from`보다 늦지 않으면 400 (INVALID_INPUT)이다.
+ * @summary 수업 목록 조회
+ */
 export function useGetLessons<TData = Awaited<ReturnType<typeof getLessons>>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | InternalServerErrorResponse>(
  params?: GetLessonsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLessons>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -5760,14 +5864,38 @@ export function useGetLessons<TData = Awaited<ReturnType<typeof getLessons>>, TE
       >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 시작 시각(`startAt`) 기준으로 정렬하며, 방향은 `order`로 지정한다 (기본 ASC). `from` 이상 `to` 미만에 시작하는 수업을 조회한다.
+ * 일/월/년 단위 조회는 `from`/`to` 범위로 표현한다. 하루의 경계는 센터 현지 시각(Asia/Seoul) 자정이므로, 클라이언트가 이를 UTC로 변환해 전달한다.
+ * 노출 범위는 역할에 따라 다르다.
+ * - 관리자: 모든 수업
+ * - 강사: 본인이 담당하는 수업만 조회한다. `LESSON_READ_PUBLIC`이 있으면 다른 강사가 담당하는 공개 수업(`PUBLISHED`)도 조회할 수 있다. 이 권한은 회원 조회나 예약자 명단 조회를 허용하지 않는다.
+ * - 회원: 공개된(`PUBLISHED`) 수업 중 본인의 예약 가능 이용권에 지정된 담당 강사의 수업만 (`status`로 다른 상태를 지정해도 결과에 나오지 않는다). 여러 이용권에 서로 다른 강사가 지정되어 있으면 해당 강사들의 수업을 모두 포함한다.
+ *
+ * 회원의 예약 가능 이용권은 수업일(센터 현지 날짜)이 시작일~만료일 안에 있고, 일시정지 기간에 속하지 않으며, 잔여 횟수가 1회 이상이고 환불되지 않은 이용권이다. 예약 정책에서 미수 예약을 허용하지 않으면 완납한 이용권만 해당한다. 이용권이 없거나 조건에 맞지 않으면 빈 목록을 반환한다. `instructorId` 필터로 본인의 노출 범위를 넓힐 수 없다.
+ *
+ * 시작 시각이 같으면 id 오름차순이다. 강사의 노출 범위는 호출 시점에 부여된 권한 기준이며, 취소된 수업은 본인이 담당한 경우에만 보인다.
+ * `to`가 `from`보다 늦지 않으면 400 (INVALID_INPUT)이다.
+ * @summary 수업 목록 조회
+ */
 export function useGetLessons<TData = Awaited<ReturnType<typeof getLessons>>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | InternalServerErrorResponse>(
  params?: GetLessonsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLessons>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
+ * 시작 시각(`startAt`) 기준으로 정렬하며, 방향은 `order`로 지정한다 (기본 ASC). `from` 이상 `to` 미만에 시작하는 수업을 조회한다.
+ * 일/월/년 단위 조회는 `from`/`to` 범위로 표현한다. 하루의 경계는 센터 현지 시각(Asia/Seoul) 자정이므로, 클라이언트가 이를 UTC로 변환해 전달한다.
+ * 노출 범위는 역할에 따라 다르다.
+ * - 관리자: 모든 수업
+ * - 강사: 본인이 담당하는 수업만 조회한다. `LESSON_READ_PUBLIC`이 있으면 다른 강사가 담당하는 공개 수업(`PUBLISHED`)도 조회할 수 있다. 이 권한은 회원 조회나 예약자 명단 조회를 허용하지 않는다.
+ * - 회원: 공개된(`PUBLISHED`) 수업 중 본인의 예약 가능 이용권에 지정된 담당 강사의 수업만 (`status`로 다른 상태를 지정해도 결과에 나오지 않는다). 여러 이용권에 서로 다른 강사가 지정되어 있으면 해당 강사들의 수업을 모두 포함한다.
+ *
+ * 회원의 예약 가능 이용권은 수업일(센터 현지 날짜)이 시작일~만료일 안에 있고, 일시정지 기간에 속하지 않으며, 잔여 횟수가 1회 이상이고 환불되지 않은 이용권이다. 예약 정책에서 미수 예약을 허용하지 않으면 완납한 이용권만 해당한다. 이용권이 없거나 조건에 맞지 않으면 빈 목록을 반환한다. `instructorId` 필터로 본인의 노출 범위를 넓힐 수 없다.
+ *
+ * 시작 시각이 같으면 id 오름차순이다. 강사의 노출 범위는 호출 시점에 부여된 권한 기준이며, 취소된 수업은 본인이 담당한 경우에만 보인다.
+ * `to`가 `from`보다 늦지 않으면 400 (INVALID_INPUT)이다.
  * @summary 수업 목록 조회
  */
-
 export function useGetLessons<TData = Awaited<ReturnType<typeof getLessons>>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | InternalServerErrorResponse>(
  params?: GetLessonsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLessons>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
@@ -5796,7 +5924,7 @@ export const getCreateLessonUrl = () => {
 
 /**
  * 관리자 또는 해당 유형의 `LESSON_CREATE:{유형코드}` 권한을 가진 강사만 가능하다 (없으면 403, PERMISSION_DENIED).
- * 개설된 수업은 `CREATED` 상태(비공개)이며, 정원은 유형의 정원이 복사된다. 담당 강사는 본인이 아니어도 지정할 수 있다.
+ * 개설된 수업은 `CREATED` 상태(비공개)이며, 정원은 유형의 정원이 복사된다. 강사는 본인만 담당자로 지정할 수 있다. 다른 강사를 지정하면 403 (PERMISSION_DENIED)이다.
  * - `endAt`이 `startAt`보다 늦지 않거나 `startAt`이 과거이면 400 (INVALID_LESSON_TIME)
  * - 비활성 수업 유형이면 400 (LESSON_TYPE_INACTIVE)
  * - 담당 강사가 활성 상태의 강사(`INSTRUCTOR`)가 아니면 400 (INVALID_INSTRUCTOR)
@@ -5815,25 +5943,11 @@ export const getCreateLessonUrl = () => {
  */
 export const createLesson = async (lessonCreateRequest: LessonCreateRequest, options?: Parameters<typeof apiRequest>[1]): Promise<Lesson> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiRequest<Lesson>(getCreateLessonUrl(),
+  return apiRequest<Lesson>(getCreateLessonUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(lessonCreateRequest)
   }
 );}
@@ -5877,6 +5991,22 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type CreateLessonMutationVariables = {data: LessonCreateRequest}
 
     /**
+ * 관리자 또는 해당 유형의 `LESSON_CREATE:{유형코드}` 권한을 가진 강사만 가능하다 (없으면 403, PERMISSION_DENIED).
+ * 개설된 수업은 `CREATED` 상태(비공개)이며, 정원은 유형의 정원이 복사된다. 강사는 본인만 담당자로 지정할 수 있다. 다른 강사를 지정하면 403 (PERMISSION_DENIED)이다.
+ * - `endAt`이 `startAt`보다 늦지 않거나 `startAt`이 과거이면 400 (INVALID_LESSON_TIME)
+ * - 비활성 수업 유형이면 400 (LESSON_TYPE_INACTIVE)
+ * - 담당 강사가 활성 상태의 강사(`INSTRUCTOR`)가 아니면 400 (INVALID_INSTRUCTOR)
+ * - 수업 유형 또는 룸이 없으면 404
+ * - 영업시간 밖이거나 휴무일이면 409 (OUTSIDE_BUSINESS_HOURS)
+ * - 담당 강사의 수업 가능시간 밖이면 409 (INSTRUCTOR_UNAVAILABLE). 가능시간이 설정되지 않은 강사에게는 수업을 배정할 수 없다.
+ * - 담당 강사의 승인된 부재 기간과 겹치면 409 (INSTRUCTOR_ABSENT)
+ * - 퇴사일이 등록된 강사에게 퇴사일 이후(수업일이 퇴사일과 같거나 이후)의 수업을 배정하면 409 (INSTRUCTOR_RESIGNING)
+ * - 같은 시간에 담당 강사의 다른 수업이 있으면 409 (INSTRUCTOR_TIME_CONFLICT). 수업 유형이 개인인지 그룹인지와 무관하게 검사한다.
+ * - 같은 시간에 같은 룸에 다른 수업이 있으면 409 (ROOM_TIME_CONFLICT)
+ * - 취소된(`CANCELED`) 수업은 시간 충돌로 보지 않는다.
+ * - 영업시간은 센터 현지 시각(Asia/Seoul) 기준이다. 시작과 종료가 현지 시각으로 같은 날이어야 하고, 그 요일의 오픈 시각 이상, 마감 시각 이하여야 한다. 자정을 넘기는 수업은 영업시간 밖이다.
+ * - 확인 순서: 개설 권한이 없으면 403 (PERMISSION_DENIED) → 요청 값 오류와 INVALID_LESSON_TIME 400 → 수업 유형 또는 룸이 없으면 404 → LESSON_TYPE_INACTIVE, INVALID_INSTRUCTOR 400 → 그 외 409. 409 안에서는 OUTSIDE_BUSINESS_HOURS → INSTRUCTOR_UNAVAILABLE → INSTRUCTOR_ABSENT → INSTRUCTOR_RESIGNING → INSTRUCTOR_TIME_CONFLICT → ROOM_TIME_CONFLICT 순이다.
+ * - 권한이 없는 강사에게는 수업 유형의 존재 여부와 관계없이 403이다.
  * @summary 수업 개설 (LESSON_CREATE)
  */
 export const useCreateLesson = <TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse | ConflictErrorResponse | InternalServerErrorResponse,
@@ -5946,6 +6076,10 @@ export type GetLessonQueryResult = NonNullable<Awaited<ReturnType<typeof getLess
 export type GetLessonQueryError = UnauthorizedErrorResponse | NotFoundErrorResponse | InternalServerErrorResponse
 
 
+/**
+ * 노출 범위는 목록 조회와 같다. 회원은 해당 수업일에 예약 가능한 본인 이용권의 담당 강사 수업만 볼 수 있다. 볼 수 없는 수업은 존재 여부를 숨기기 위해 404를 반환한다.
+ * @summary 수업 상세 조회
+ */
 export function useGetLesson<TData = Awaited<ReturnType<typeof getLesson>>, TError = UnauthorizedErrorResponse | NotFoundErrorResponse | InternalServerErrorResponse>(
  lessonId: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLesson>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -5956,6 +6090,10 @@ export function useGetLesson<TData = Awaited<ReturnType<typeof getLesson>>, TErr
       >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 노출 범위는 목록 조회와 같다. 회원은 해당 수업일에 예약 가능한 본인 이용권의 담당 강사 수업만 볼 수 있다. 볼 수 없는 수업은 존재 여부를 숨기기 위해 404를 반환한다.
+ * @summary 수업 상세 조회
+ */
 export function useGetLesson<TData = Awaited<ReturnType<typeof getLesson>>, TError = UnauthorizedErrorResponse | NotFoundErrorResponse | InternalServerErrorResponse>(
  lessonId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLesson>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -5966,14 +6104,18 @@ export function useGetLesson<TData = Awaited<ReturnType<typeof getLesson>>, TErr
       >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 노출 범위는 목록 조회와 같다. 회원은 해당 수업일에 예약 가능한 본인 이용권의 담당 강사 수업만 볼 수 있다. 볼 수 없는 수업은 존재 여부를 숨기기 위해 404를 반환한다.
+ * @summary 수업 상세 조회
+ */
 export function useGetLesson<TData = Awaited<ReturnType<typeof getLesson>>, TError = UnauthorizedErrorResponse | NotFoundErrorResponse | InternalServerErrorResponse>(
  lessonId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLesson>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
+ * 노출 범위는 목록 조회와 같다. 회원은 해당 수업일에 예약 가능한 본인 이용권의 담당 강사 수업만 볼 수 있다. 볼 수 없는 수업은 존재 여부를 숨기기 위해 404를 반환한다.
  * @summary 수업 상세 조회
  */
-
 export function useGetLesson<TData = Awaited<ReturnType<typeof getLesson>>, TError = UnauthorizedErrorResponse | NotFoundErrorResponse | InternalServerErrorResponse>(
  lessonId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLesson>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
@@ -6001,7 +6143,7 @@ export const getUpdateLessonUrl = (lessonId: number,) => {
 }
 
 /**
- * 관리자 또는 해당 수업 유형의 `LESSON_UPDATE:{유형코드}` 권한을 가진 강사만 가능하다 (없으면 403, PERMISSION_DENIED).
+ * 관리자 또는 해당 수업 유형의 `LESSON_UPDATE:{유형코드}` 권한을 가진 담당 강사만 가능하다 (없으면 403, PERMISSION_DENIED). 강사는 다른 강사에게 수업을 배정할 수 없다 (403, PERMISSION_DENIED).
  * 전달한 필드만 수정한다 (부분 수정). 최소 1개 필드가 필요하다.
  * - 수업 유형은 변경할 수 없다 (권한 범위가 달라지기 때문).
  * - 시간, 강사, 룸을 바꾸면 개설과 같은 검증(INVALID_LESSON_TIME, INVALID_INSTRUCTOR, OUTSIDE_BUSINESS_HOURS, INSTRUCTOR_UNAVAILABLE, INSTRUCTOR_ABSENT, INSTRUCTOR_RESIGNING, INSTRUCTOR_TIME_CONFLICT, ROOM_TIME_CONFLICT)을 다시 한다. 자기 자신과는 충돌로 보지 않는다.
@@ -6018,25 +6160,11 @@ export const getUpdateLessonUrl = (lessonId: number,) => {
 export const updateLesson = async (lessonId: number,
     lessonUpdateRequest: LessonUpdateRequest, options?: Parameters<typeof apiRequest>[1]): Promise<Lesson> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiRequest<Lesson>(getUpdateLessonUrl(lessonId),
+  return apiRequest<Lesson>(getUpdateLessonUrl(lessonId),
   {
     ...options,
     method: 'PATCH',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(lessonUpdateRequest)
   }
 );}
@@ -6080,6 +6208,18 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type UpdateLessonMutationVariables = {lessonId: number;data: LessonUpdateRequest}
 
     /**
+ * 관리자 또는 해당 수업 유형의 `LESSON_UPDATE:{유형코드}` 권한을 가진 담당 강사만 가능하다 (없으면 403, PERMISSION_DENIED). 강사는 다른 강사에게 수업을 배정할 수 없다 (403, PERMISSION_DENIED).
+ * 전달한 필드만 수정한다 (부분 수정). 최소 1개 필드가 필요하다.
+ * - 수업 유형은 변경할 수 없다 (권한 범위가 달라지기 때문).
+ * - 시간, 강사, 룸을 바꾸면 개설과 같은 검증(INVALID_LESSON_TIME, INVALID_INSTRUCTOR, OUTSIDE_BUSINESS_HOURS, INSTRUCTOR_UNAVAILABLE, INSTRUCTOR_ABSENT, INSTRUCTOR_RESIGNING, INSTRUCTOR_TIME_CONFLICT, ROOM_TIME_CONFLICT)을 다시 한다. 자기 자신과는 충돌로 보지 않는다.
+ * - 이미 시작한 수업은 수정할 수 없다 (409, LESSON_ALREADY_STARTED).
+ * - 취소된 수업은 수정할 수 없다 (409, LESSON_CANCELED).
+ * - 공개 예약(`SCHEDULED`) 중인 수업의 시작 시각(`startAt`)을 `publishAt`보다 앞으로 옮기면 400 (INVALID_PUBLISH_AT). 먼저 공개 예약을 변경하거나 취소(`UNPUBLISHED`)해야 한다.
+ * - 예약(`RESERVED`)이 있는 수업은 시작/종료 시각을 변경할 수 없다 (409, LESSON_HAS_RESERVATIONS). 시간을 바꾸려면 수업을 취소하고 다시 개설한다.
+ * - 예약이 있어도 제목, 강사, 룸은 변경할 수 있다.
+ * - 확인 순서: 수정 권한이 없으면 403 (PERMISSION_DENIED) → 요청 값 오류 400 (필드가 하나도 없는 경우 포함) → 수업이나 룸이 없으면 404 → 수업 상태 409 (LESSON_CANCELED → LESSON_ALREADY_STARTED) → INVALID_LESSON_TIME, INVALID_PUBLISH_AT, INVALID_INSTRUCTOR 400 → 그 외 409 (LESSON_HAS_RESERVATIONS → OUTSIDE_BUSINESS_HOURS → INSTRUCTOR_UNAVAILABLE → INSTRUCTOR_ABSENT → INSTRUCTOR_RESIGNING → INSTRUCTOR_TIME_CONFLICT → ROOM_TIME_CONFLICT).
+ * - 시작 시각만 바꾸면 종료 시각은 기존 값을, 종료 시각만 바꾸면 시작 시각은 기존 값을 기준으로 검증한다.
+ * - 시간, 강사, 룸 중 실제로 바뀐 값이 없으면 시간 검증과 충돌 검사는 다시 하지 않는다.
  * @summary 수업 수정 (LESSON_UPDATE)
  */
 export const useUpdateLesson = <TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse | ConflictErrorResponse | InternalServerErrorResponse,
@@ -6102,7 +6242,7 @@ export const getChangeLessonStatusUrl = (lessonId: number,) => {
 }
 
 /**
- * 관리자 또는 해당 수업 유형의 `LESSON_UPDATE:{유형코드}` 권한을 가진 강사만 가능하다 (없으면 403, PERMISSION_DENIED).
+ * 관리자 또는 해당 수업 유형의 `LESSON_UPDATE:{유형코드}` 권한을 가진 담당 강사만 가능하다 (없으면 403, PERMISSION_DENIED).
  * - `PUBLISHED`: 즉시 공개
  * - `UNPUBLISHED`: 비공개. 공개 예약(`SCHEDULED`)을 취소할 때도 사용한다.
  * - `SCHEDULED`: 공개 예약. `publishAt`이 필수이며, 그 시각이 되면 서버가 자동으로 `PUBLISHED`로 바꾼다.
@@ -6124,25 +6264,11 @@ export const getChangeLessonStatusUrl = (lessonId: number,) => {
 export const changeLessonStatus = async (lessonId: number,
     lessonStatusChangeRequest: LessonStatusChangeRequest, options?: Parameters<typeof apiRequest>[1]): Promise<Lesson> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiRequest<Lesson>(getChangeLessonStatusUrl(lessonId),
+  return apiRequest<Lesson>(getChangeLessonStatusUrl(lessonId),
   {
     ...options,
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(lessonStatusChangeRequest)
   }
 );}
@@ -6186,6 +6312,23 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type ChangeLessonStatusMutationVariables = {lessonId: number;data: LessonStatusChangeRequest}
 
     /**
+ * 관리자 또는 해당 수업 유형의 `LESSON_UPDATE:{유형코드}` 권한을 가진 담당 강사만 가능하다 (없으면 403, PERMISSION_DENIED).
+ * - `PUBLISHED`: 즉시 공개
+ * - `UNPUBLISHED`: 비공개. 공개 예약(`SCHEDULED`)을 취소할 때도 사용한다.
+ * - `SCHEDULED`: 공개 예약. `publishAt`이 필수이며, 그 시각이 되면 서버가 자동으로 `PUBLISHED`로 바꾼다.
+ * - 허용되는 상태 전이는 다음과 같다. 그 외는 409 (INVALID_STATUS_TRANSITION).
+ *   - `CREATED` → `PUBLISHED`, `SCHEDULED`
+ *   - `SCHEDULED` → `PUBLISHED`, `UNPUBLISHED`, `SCHEDULED` (예약 시각 변경)
+ *   - `PUBLISHED` → `UNPUBLISHED`
+ *   - `UNPUBLISHED` → `PUBLISHED`, `SCHEDULED`
+ * - `SCHEDULED`인데 `publishAt`이 없거나, 과거이거나, 수업 시작 시각(`startAt`) 이후이면 400 (INVALID_PUBLISH_AT). `SCHEDULED`가 아닌데 `publishAt`을 보내도 400이다.
+ * - 이미 시작한 수업은 공개할 수 없다 (409, LESSON_ALREADY_STARTED).
+ * - 취소된 수업은 상태를 바꿀 수 없다 (409, LESSON_CANCELED). 수업 취소는 `cancelLesson`을 사용한다.
+ * - 예약이 있는 수업을 비공개(`UNPUBLISHED`)로 바꿔도 기존 예약은 유지되고, 신규 예약만 막힌다.
+ * - `CREATED`나 `CANCELED`를 보내면 400 (INVALID_INPUT)이다.
+ * - 확인 순서: 권한이 없으면 403 (PERMISSION_DENIED) → 요청 형식 400 (INVALID_INPUT, `SCHEDULED`인데 `publishAt`이 없거나 `SCHEDULED`가 아닌데 있는 경우는 INVALID_PUBLISH_AT) → 없는 수업이면 404 → LESSON_CANCELED → LESSON_ALREADY_STARTED → INVALID_STATUS_TRANSITION 409 → `publishAt`이 과거이거나 시작 시각 이후면 400 (INVALID_PUBLISH_AT).
+ * - 공개 예약 시각이 되면 서버가 1분 이내에 `PUBLISHED`로 바꾸고 `publishAt`은 비운다.
+ * - 이미 요청한 상태와 같으면 `SCHEDULED`를 제외하고 409 (INVALID_STATUS_TRANSITION)이다.
  * @summary 수업 공개 상태 변경 (LESSON_UPDATE)
  */
 export const useChangeLessonStatus = <TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse | ConflictErrorResponse | InternalServerErrorResponse,
@@ -6208,7 +6351,7 @@ export const getCancelLessonUrl = (lessonId: number,) => {
 }
 
 /**
- * 관리자 또는 해당 수업 유형의 `LESSON_UPDATE:{유형코드}` 권한을 가진 강사만 가능하다 (없으면 403, PERMISSION_DENIED).
+ * 관리자 또는 해당 수업 유형의 `LESSON_CANCEL:{유형코드}` 권한을 가진 담당 강사만 가능하다 (없으면 403, PERMISSION_DENIED). 수정 권한은 취소 권한을 포함하지 않는다.
  * 수업을 없애는 되돌릴 수 없는 처리이며, 상태는 `CANCELED`가 된다. 비공개(`UNPUBLISHED`)와 달리 다시 공개할 수 없다.
  * - 담당 강사와 룸의 시간 점유가 해제되어 같은 시간에 새 수업을 개설할 수 있다.
  * - 공개 상태와 관계없이 취소할 수 있다 (`CREATED`, `SCHEDULED`, `PUBLISHED`, `UNPUBLISHED`).
@@ -6220,30 +6363,16 @@ export const getCancelLessonUrl = (lessonId: number,) => {
  * - 취소된 예약의 회원에게 인앱 알림이 발송된다. 예약 유무와 관계없이 담당 강사와 활동 중인 모든 관리자에게도 해당 수업 상세로 연결되는 수업 취소 알림이 발송된다.
  * - 확인 순서: 권한이 없으면 403 (PERMISSION_DENIED) → 사유가 200자를 넘으면 400 (INVALID_INPUT) → 없는 수업이면 404 → LESSON_CANCELED → LESSON_ALREADY_STARTED 409.
  * - 요청 본문은 생략할 수 있다.
- * @summary 수업 취소 (LESSON_UPDATE)
+ * @summary 수업 취소 (LESSON_CANCEL)
  */
 export const cancelLesson = async (lessonId: number,
     lessonCancelRequest?: LessonCancelRequest, options?: Parameters<typeof apiRequest>[1]): Promise<Lesson> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiRequest<Lesson>(getCancelLessonUrl(lessonId),
+  return apiRequest<Lesson>(getCancelLessonUrl(lessonId),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(lessonCancelRequest)
   }
 );}
@@ -6287,7 +6416,19 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type CancelLessonMutationVariables = {lessonId: number;data?: LessonCancelRequest}
 
     /**
- * @summary 수업 취소 (LESSON_UPDATE)
+ * 관리자 또는 해당 수업 유형의 `LESSON_CANCEL:{유형코드}` 권한을 가진 담당 강사만 가능하다 (없으면 403, PERMISSION_DENIED). 수정 권한은 취소 권한을 포함하지 않는다.
+ * 수업을 없애는 되돌릴 수 없는 처리이며, 상태는 `CANCELED`가 된다. 비공개(`UNPUBLISHED`)와 달리 다시 공개할 수 없다.
+ * - 담당 강사와 룸의 시간 점유가 해제되어 같은 시간에 새 수업을 개설할 수 있다.
+ * - 공개 상태와 관계없이 취소할 수 있다 (`CREATED`, `SCHEDULED`, `PUBLISHED`, `UNPUBLISHED`).
+ * - 이미 시작한 수업은 취소할 수 없다 (409, LESSON_ALREADY_STARTED).
+ * - 이미 취소된 수업이면 409 (LESSON_CANCELED).
+ * - 수업의 모든 예약(`RESERVED`)이 함께 취소된다 (취소 시간 정책과 무관). 예약의 `canceledBy`는 `LESSON_CANCELED`이다.
+ * - 취소된 예약에 사용된 이용권의 잔여 횟수가 1회씩 복구된다 (만료된 이용권도 횟수만 증가하고 기간은 바뀌지 않는다).
+ * - 자동 취소된 예약의 취소 사유(`cancelReason`)는 수업의 취소 사유와 같다.
+ * - 취소된 예약의 회원에게 인앱 알림이 발송된다. 예약 유무와 관계없이 담당 강사와 활동 중인 모든 관리자에게도 해당 수업 상세로 연결되는 수업 취소 알림이 발송된다.
+ * - 확인 순서: 권한이 없으면 403 (PERMISSION_DENIED) → 사유가 200자를 넘으면 400 (INVALID_INPUT) → 없는 수업이면 404 → LESSON_CANCELED → LESSON_ALREADY_STARTED 409.
+ * - 요청 본문은 생략할 수 있다.
+ * @summary 수업 취소 (LESSON_CANCEL)
  */
 export const useCancelLesson = <TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse | ConflictErrorResponse | InternalServerErrorResponse,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cancelLesson>>, TError,CancelLessonMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
@@ -6370,6 +6511,11 @@ export type GetPassProductsInfiniteQueryResult = NonNullable<Awaited<ReturnType<
 export type GetPassProductsInfiniteQueryError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | InternalServerErrorResponse
 
 
+/**
+ * 관리자 전용. 등록 최신순으로 정렬되며, 등록 시각이 같으면 id 내림차순이다.
+ * `keyword`는 상품 이름에 대소문자를 구분하지 않고 부분 일치한다. 공백뿐이면 필터를 적용하지 않는다.
+ * @summary 이용권 상품 목록 조회 (관리자)
+ */
 export function useGetPassProductsInfinite<TData = InfiniteData<Awaited<ReturnType<typeof getPassProducts>>, GetPassProductsParams['page']>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | InternalServerErrorResponse>(
  params: undefined |  GetPassProductsParams, options: { query:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getPassProducts>>, TError, TData, QueryKey, GetPassProductsParams['page']>> & Pick<
         DefinedInitialDataOptions<
@@ -6380,6 +6526,11 @@ export function useGetPassProductsInfinite<TData = InfiniteData<Awaited<ReturnTy
       >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  DefinedUseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 관리자 전용. 등록 최신순으로 정렬되며, 등록 시각이 같으면 id 내림차순이다.
+ * `keyword`는 상품 이름에 대소문자를 구분하지 않고 부분 일치한다. 공백뿐이면 필터를 적용하지 않는다.
+ * @summary 이용권 상품 목록 조회 (관리자)
+ */
 export function useGetPassProductsInfinite<TData = InfiniteData<Awaited<ReturnType<typeof getPassProducts>>, GetPassProductsParams['page']>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | InternalServerErrorResponse>(
  params?: GetPassProductsParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getPassProducts>>, TError, TData, QueryKey, GetPassProductsParams['page']>> & Pick<
         UndefinedInitialDataOptions<
@@ -6390,14 +6541,20 @@ export function useGetPassProductsInfinite<TData = InfiniteData<Awaited<ReturnTy
       >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 관리자 전용. 등록 최신순으로 정렬되며, 등록 시각이 같으면 id 내림차순이다.
+ * `keyword`는 상품 이름에 대소문자를 구분하지 않고 부분 일치한다. 공백뿐이면 필터를 적용하지 않는다.
+ * @summary 이용권 상품 목록 조회 (관리자)
+ */
 export function useGetPassProductsInfinite<TData = InfiniteData<Awaited<ReturnType<typeof getPassProducts>>, GetPassProductsParams['page']>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | InternalServerErrorResponse>(
  params?: GetPassProductsParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getPassProducts>>, TError, TData, QueryKey, GetPassProductsParams['page']>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
+ * 관리자 전용. 등록 최신순으로 정렬되며, 등록 시각이 같으면 id 내림차순이다.
+ * `keyword`는 상품 이름에 대소문자를 구분하지 않고 부분 일치한다. 공백뿐이면 필터를 적용하지 않는다.
  * @summary 이용권 상품 목록 조회 (관리자)
  */
-
 export function useGetPassProductsInfinite<TData = InfiniteData<Awaited<ReturnType<typeof getPassProducts>>, GetPassProductsParams['page']>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | InternalServerErrorResponse>(
  params?: GetPassProductsParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getPassProducts>>, TError, TData, QueryKey, GetPassProductsParams['page']>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
@@ -6437,6 +6594,11 @@ export type GetPassProductsQueryResult = NonNullable<Awaited<ReturnType<typeof g
 export type GetPassProductsQueryError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | InternalServerErrorResponse
 
 
+/**
+ * 관리자 전용. 등록 최신순으로 정렬되며, 등록 시각이 같으면 id 내림차순이다.
+ * `keyword`는 상품 이름에 대소문자를 구분하지 않고 부분 일치한다. 공백뿐이면 필터를 적용하지 않는다.
+ * @summary 이용권 상품 목록 조회 (관리자)
+ */
 export function useGetPassProducts<TData = Awaited<ReturnType<typeof getPassProducts>>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | InternalServerErrorResponse>(
  params: undefined |  GetPassProductsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPassProducts>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -6447,6 +6609,11 @@ export function useGetPassProducts<TData = Awaited<ReturnType<typeof getPassProd
       >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 관리자 전용. 등록 최신순으로 정렬되며, 등록 시각이 같으면 id 내림차순이다.
+ * `keyword`는 상품 이름에 대소문자를 구분하지 않고 부분 일치한다. 공백뿐이면 필터를 적용하지 않는다.
+ * @summary 이용권 상품 목록 조회 (관리자)
+ */
 export function useGetPassProducts<TData = Awaited<ReturnType<typeof getPassProducts>>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | InternalServerErrorResponse>(
  params?: GetPassProductsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPassProducts>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -6457,14 +6624,20 @@ export function useGetPassProducts<TData = Awaited<ReturnType<typeof getPassProd
       >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 관리자 전용. 등록 최신순으로 정렬되며, 등록 시각이 같으면 id 내림차순이다.
+ * `keyword`는 상품 이름에 대소문자를 구분하지 않고 부분 일치한다. 공백뿐이면 필터를 적용하지 않는다.
+ * @summary 이용권 상품 목록 조회 (관리자)
+ */
 export function useGetPassProducts<TData = Awaited<ReturnType<typeof getPassProducts>>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | InternalServerErrorResponse>(
  params?: GetPassProductsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPassProducts>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
+ * 관리자 전용. 등록 최신순으로 정렬되며, 등록 시각이 같으면 id 내림차순이다.
+ * `keyword`는 상품 이름에 대소문자를 구분하지 않고 부분 일치한다. 공백뿐이면 필터를 적용하지 않는다.
  * @summary 이용권 상품 목록 조회 (관리자)
  */
-
 export function useGetPassProducts<TData = Awaited<ReturnType<typeof getPassProducts>>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | InternalServerErrorResponse>(
  params?: GetPassProductsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPassProducts>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
@@ -6498,25 +6671,11 @@ export const getCreatePassProductUrl = () => {
  */
 export const createPassProduct = async (passProductCreateRequest: PassProductCreateRequest, options?: Parameters<typeof apiRequest>[1]): Promise<PassProduct> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiRequest<PassProduct>(getCreatePassProductUrl(),
+  return apiRequest<PassProduct>(getCreatePassProductUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(passProductCreateRequest)
   }
 );}
@@ -6560,6 +6719,8 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type CreatePassProductMutationVariables = {data: PassProductCreateRequest}
 
     /**
+ * 관리자 전용. 담당 강사는 상품에 포함되지 않는다 (회원에게 발급할 때 지정한다).
+ * 확인 순서: 관리자가 아니면 403 (PERMISSION_DENIED) → 요청 값이 올바르지 않으면 400 (INVALID_INPUT).
  * @summary 이용권 상품 등록 (관리자)
  */
 export const useCreatePassProduct = <TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | InternalServerErrorResponse,
@@ -6628,6 +6789,7 @@ export type GetPassProductQueryResult = NonNullable<Awaited<ReturnType<typeof ge
 export type GetPassProductQueryError = UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse | InternalServerErrorResponse
 
 
+/** @summary 이용권 상품 상세 조회 (관리자) */
 export function useGetPassProduct<TData = Awaited<ReturnType<typeof getPassProduct>>, TError = UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse | InternalServerErrorResponse>(
  passProductId: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPassProduct>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -6638,6 +6800,7 @@ export function useGetPassProduct<TData = Awaited<ReturnType<typeof getPassProdu
       >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary 이용권 상품 상세 조회 (관리자) */
 export function useGetPassProduct<TData = Awaited<ReturnType<typeof getPassProduct>>, TError = UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse | InternalServerErrorResponse>(
  passProductId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPassProduct>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -6648,14 +6811,12 @@ export function useGetPassProduct<TData = Awaited<ReturnType<typeof getPassProdu
       >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary 이용권 상품 상세 조회 (관리자) */
 export function useGetPassProduct<TData = Awaited<ReturnType<typeof getPassProduct>>, TError = UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse | InternalServerErrorResponse>(
  passProductId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPassProduct>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary 이용권 상품 상세 조회 (관리자)
- */
-
+/** @summary 이용권 상품 상세 조회 (관리자) */
 export function useGetPassProduct<TData = Awaited<ReturnType<typeof getPassProduct>>, TError = UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse | InternalServerErrorResponse>(
  passProductId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPassProduct>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
@@ -6699,25 +6860,11 @@ export const getUpdatePassProductUrl = (passProductId: number,) => {
 export const updatePassProduct = async (passProductId: number,
     passProductUpdateRequest: PassProductUpdateRequest, options?: Parameters<typeof apiRequest>[1]): Promise<PassProductUpdateResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiRequest<PassProductUpdateResponse>(getUpdatePassProductUrl(passProductId),
+  return apiRequest<PassProductUpdateResponse>(getUpdatePassProductUrl(passProductId),
   {
     ...options,
     method: 'PATCH',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(passProductUpdateRequest)
   }
 );}
@@ -6761,6 +6908,17 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type UpdatePassProductMutationVariables = {passProductId: number;data: PassProductUpdateRequest}
 
     /**
+ * 관리자 전용. 전달한 필드만 수정한다 (부분 수정). 최소 1개 필드가 필요하다.
+ * 이미 발급된 이용권에 미치는 영향은 필드마다 다르다.
+ * - `name`, `description`: 발급된 이용권에도 즉시 반영된다 (표시용 정보).
+ * - `price`: 이미 발급된 이용권에는 영향이 없다 (발급 시점의 가격이 기록으로 남는다).
+ * - `totalCount`, `validityDays`: 기본적으로 앞으로 발급하는 이용권부터 적용된다.
+ *   `applyToIssued`를 true로 보내면 이 상품으로 발급된 이용권 중 만료되지 않은(`UPCOMING`, `ACTIVE`, `PAUSED`) 모든 이용권에도 반영된다.
+ *   - 총 횟수가 변경되면 변경된 만큼 이용권의 총 횟수와 잔여 횟수를 함께 증감한다. 잔여 횟수는 0 미만이 되지 않고, 총 횟수는 1 미만이 되지 않으며, 잔여 횟수는 총 횟수를 넘지 않는다.
+ *   - 유효 기간이 변경되면 만료일을 `시작일 + 유효 기간 - 1일 + 일시정지로 연장된 일수`로 다시 계산한다. 연장된 일수는 취소되지 않은 정지의 일수 합이며, 조기 해제한 정지는 실제로 정지한 일수만 더한다. 개별 수정한 만료일은 덮어써진다. 새 만료일이 과거이면 해당 이용권은 `EXPIRED`가 된다.
+ * - `applyToIssued`는 보유 회원 전체에 영향을 주므로, 클라이언트는 영향받는 이용권 수를 먼저 확인시킨 뒤 호출해야 한다. 영향 수는 `GET /passes?passProductId=...`의 `pageInfo.totalElements`로 알 수 있다.
+ * - `description`에 null을 보내면 설명이 지워진다. 전달하지 않은 필드는 바뀌지 않는다.
+ * - 확인 순서: 관리자가 아니면 403 (PERMISSION_DENIED) → 요청 값이 올바르지 않거나 필드가 하나도 없으면 400 (INVALID_INPUT) → 없는 상품이면 404.
  * @summary 이용권 상품 수정 (관리자)
  */
 export const useUpdatePassProduct = <TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse | InternalServerErrorResponse,
@@ -6839,6 +6997,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type DeletePassProductMutationVariables = {passProductId: number}
 
     /**
+ * 관리자 전용.
+ * - 이 상품으로 발급된 이용권이 하나라도 있으면 삭제할 수 없다 (409, PASS_PRODUCT_IN_USE).
+ * - 삭제하면 행을 실제로 지운다. 발급 이용권이 없는 상품만 지울 수 있으므로 남는 이력이 없다.
+ * - 확인 순서: 관리자가 아니면 403 (PERMISSION_DENIED) → 없는 상품이면 404 → 발급된 이용권이 있으면 409.
  * @summary 이용권 상품 삭제 (관리자)
  */
 export const useDeletePassProduct = <TError = UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse | ConflictErrorResponse | InternalServerErrorResponse,
@@ -6924,6 +7086,13 @@ export type GetPassesInfiniteQueryResult = NonNullable<Awaited<ReturnType<typeof
 export type GetPassesInfiniteQueryError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | InternalServerErrorResponse
 
 
+/**
+ * 관리자 전용. 정렬 기준은 `sortBy`, 방향은 `order`로 지정한다 (기본은 등록일 내림차순).
+ * - `keyword`는 회원 이름에 부분 일치한다.
+ * - 등록일 범위는 `createdFrom` 이상 `createdTo` 미만이다. `createdTo`가 `createdFrom`보다 늦지 않으면 400 (INVALID_INPUT)이다.
+ * - 정렬 값이 같으면 id가 정렬 방향과 같은 순서로 정렬된다.
+ * @summary 이용권 목록 조회 (관리자)
+ */
 export function useGetPassesInfinite<TData = InfiniteData<Awaited<ReturnType<typeof getPasses>>, GetPassesParams['page']>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | InternalServerErrorResponse>(
  params: undefined |  GetPassesParams, options: { query:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getPasses>>, TError, TData, QueryKey, GetPassesParams['page']>> & Pick<
         DefinedInitialDataOptions<
@@ -6934,6 +7103,13 @@ export function useGetPassesInfinite<TData = InfiniteData<Awaited<ReturnType<typ
       >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  DefinedUseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 관리자 전용. 정렬 기준은 `sortBy`, 방향은 `order`로 지정한다 (기본은 등록일 내림차순).
+ * - `keyword`는 회원 이름에 부분 일치한다.
+ * - 등록일 범위는 `createdFrom` 이상 `createdTo` 미만이다. `createdTo`가 `createdFrom`보다 늦지 않으면 400 (INVALID_INPUT)이다.
+ * - 정렬 값이 같으면 id가 정렬 방향과 같은 순서로 정렬된다.
+ * @summary 이용권 목록 조회 (관리자)
+ */
 export function useGetPassesInfinite<TData = InfiniteData<Awaited<ReturnType<typeof getPasses>>, GetPassesParams['page']>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | InternalServerErrorResponse>(
  params?: GetPassesParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getPasses>>, TError, TData, QueryKey, GetPassesParams['page']>> & Pick<
         UndefinedInitialDataOptions<
@@ -6944,14 +7120,24 @@ export function useGetPassesInfinite<TData = InfiniteData<Awaited<ReturnType<typ
       >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 관리자 전용. 정렬 기준은 `sortBy`, 방향은 `order`로 지정한다 (기본은 등록일 내림차순).
+ * - `keyword`는 회원 이름에 부분 일치한다.
+ * - 등록일 범위는 `createdFrom` 이상 `createdTo` 미만이다. `createdTo`가 `createdFrom`보다 늦지 않으면 400 (INVALID_INPUT)이다.
+ * - 정렬 값이 같으면 id가 정렬 방향과 같은 순서로 정렬된다.
+ * @summary 이용권 목록 조회 (관리자)
+ */
 export function useGetPassesInfinite<TData = InfiniteData<Awaited<ReturnType<typeof getPasses>>, GetPassesParams['page']>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | InternalServerErrorResponse>(
  params?: GetPassesParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getPasses>>, TError, TData, QueryKey, GetPassesParams['page']>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
+ * 관리자 전용. 정렬 기준은 `sortBy`, 방향은 `order`로 지정한다 (기본은 등록일 내림차순).
+ * - `keyword`는 회원 이름에 부분 일치한다.
+ * - 등록일 범위는 `createdFrom` 이상 `createdTo` 미만이다. `createdTo`가 `createdFrom`보다 늦지 않으면 400 (INVALID_INPUT)이다.
+ * - 정렬 값이 같으면 id가 정렬 방향과 같은 순서로 정렬된다.
  * @summary 이용권 목록 조회 (관리자)
  */
-
 export function useGetPassesInfinite<TData = InfiniteData<Awaited<ReturnType<typeof getPasses>>, GetPassesParams['page']>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | InternalServerErrorResponse>(
  params?: GetPassesParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getPasses>>, TError, TData, QueryKey, GetPassesParams['page']>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
@@ -6991,6 +7177,13 @@ export type GetPassesQueryResult = NonNullable<Awaited<ReturnType<typeof getPass
 export type GetPassesQueryError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | InternalServerErrorResponse
 
 
+/**
+ * 관리자 전용. 정렬 기준은 `sortBy`, 방향은 `order`로 지정한다 (기본은 등록일 내림차순).
+ * - `keyword`는 회원 이름에 부분 일치한다.
+ * - 등록일 범위는 `createdFrom` 이상 `createdTo` 미만이다. `createdTo`가 `createdFrom`보다 늦지 않으면 400 (INVALID_INPUT)이다.
+ * - 정렬 값이 같으면 id가 정렬 방향과 같은 순서로 정렬된다.
+ * @summary 이용권 목록 조회 (관리자)
+ */
 export function useGetPasses<TData = Awaited<ReturnType<typeof getPasses>>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | InternalServerErrorResponse>(
  params: undefined |  GetPassesParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPasses>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -7001,6 +7194,13 @@ export function useGetPasses<TData = Awaited<ReturnType<typeof getPasses>>, TErr
       >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 관리자 전용. 정렬 기준은 `sortBy`, 방향은 `order`로 지정한다 (기본은 등록일 내림차순).
+ * - `keyword`는 회원 이름에 부분 일치한다.
+ * - 등록일 범위는 `createdFrom` 이상 `createdTo` 미만이다. `createdTo`가 `createdFrom`보다 늦지 않으면 400 (INVALID_INPUT)이다.
+ * - 정렬 값이 같으면 id가 정렬 방향과 같은 순서로 정렬된다.
+ * @summary 이용권 목록 조회 (관리자)
+ */
 export function useGetPasses<TData = Awaited<ReturnType<typeof getPasses>>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | InternalServerErrorResponse>(
  params?: GetPassesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPasses>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -7011,14 +7211,24 @@ export function useGetPasses<TData = Awaited<ReturnType<typeof getPasses>>, TErr
       >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 관리자 전용. 정렬 기준은 `sortBy`, 방향은 `order`로 지정한다 (기본은 등록일 내림차순).
+ * - `keyword`는 회원 이름에 부분 일치한다.
+ * - 등록일 범위는 `createdFrom` 이상 `createdTo` 미만이다. `createdTo`가 `createdFrom`보다 늦지 않으면 400 (INVALID_INPUT)이다.
+ * - 정렬 값이 같으면 id가 정렬 방향과 같은 순서로 정렬된다.
+ * @summary 이용권 목록 조회 (관리자)
+ */
 export function useGetPasses<TData = Awaited<ReturnType<typeof getPasses>>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | InternalServerErrorResponse>(
  params?: GetPassesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPasses>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
+ * 관리자 전용. 정렬 기준은 `sortBy`, 방향은 `order`로 지정한다 (기본은 등록일 내림차순).
+ * - `keyword`는 회원 이름에 부분 일치한다.
+ * - 등록일 범위는 `createdFrom` 이상 `createdTo` 미만이다. `createdTo`가 `createdFrom`보다 늦지 않으면 400 (INVALID_INPUT)이다.
+ * - 정렬 값이 같으면 id가 정렬 방향과 같은 순서로 정렬된다.
  * @summary 이용권 목록 조회 (관리자)
  */
-
 export function useGetPasses<TData = Awaited<ReturnType<typeof getPasses>>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | InternalServerErrorResponse>(
  params?: GetPassesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPasses>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
@@ -7060,25 +7270,11 @@ export const getCreatePassUrl = () => {
  */
 export const createPass = async (passCreateRequest: PassCreateRequest, options?: Parameters<typeof apiRequest>[1]): Promise<Pass> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiRequest<Pass>(getCreatePassUrl(),
+  return apiRequest<Pass>(getCreatePassUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(passCreateRequest)
   }
 );}
@@ -7122,6 +7318,16 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type CreatePassMutationVariables = {data: PassCreateRequest}
 
     /**
+ * 관리자 전용. 이용권 상품을 기준으로 회원에게 이용권을 발급한다.
+ * - 총 횟수는 발급 시점의 상품 값이 복사된다. 이용권 금액(`price`)은 요청에서 지정하지 않으면 상품 가격이고, 지정하면(예 할인) 그 값이 쓰인다.
+ * - 발급 직후에는 결제 기록이 없는 미결제(`UNPAID`) 상태이다. 결제는 `recordPassPayment`로 기록한다. 금액이 0이면 바로 `PAID`이다.
+ * - 만료일은 `시작일 + 상품의 유효 기간 - 1일`이다 (만료일 당일 끝까지 사용 가능).
+ * - 시작일이 오늘보다 미래이면 `UPCOMING`, 아니면 `ACTIVE`로 발급된다. 시작일은 과거로도 지정할 수 있으나, 만료일이 이미 지났으면 400 (INVALID_START_DATE).
+ * - 회원이 활성 상태의 일반 회원(`MEMBER`)이 아니면 400 (INVALID_MEMBER)
+ * - 담당 강사가 활성 상태의 강사(`INSTRUCTOR`)가 아니면 400 (INVALID_INSTRUCTOR)
+ * - 퇴사일이 등록된 강사는 담당 강사로 지정할 수 없다 (409, INSTRUCTOR_RESIGNING)
+ * - 상품 또는 회원, 강사가 없으면 404
+ * - 확인 순서: 관리자가 아니면 403 (PERMISSION_DENIED) → 요청 형식 400 (INVALID_INPUT) → 상품, 회원, 강사가 없으면 404 → INVALID_START_DATE, INVALID_MEMBER, INVALID_INSTRUCTOR 400 → INSTRUCTOR_RESIGNING 409.
  * @summary 이용권 발급 (관리자)
  */
 export const useCreatePass = <TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse | ConflictErrorResponse | InternalServerErrorResponse,
@@ -7190,6 +7396,7 @@ export type GetPassQueryResult = NonNullable<Awaited<ReturnType<typeof getPass>>
 export type GetPassQueryError = UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse | InternalServerErrorResponse
 
 
+/** @summary 이용권 상세 조회 (관리자) */
 export function useGetPass<TData = Awaited<ReturnType<typeof getPass>>, TError = UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse | InternalServerErrorResponse>(
  passId: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPass>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -7200,6 +7407,7 @@ export function useGetPass<TData = Awaited<ReturnType<typeof getPass>>, TError =
       >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary 이용권 상세 조회 (관리자) */
 export function useGetPass<TData = Awaited<ReturnType<typeof getPass>>, TError = UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse | InternalServerErrorResponse>(
  passId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPass>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -7210,14 +7418,12 @@ export function useGetPass<TData = Awaited<ReturnType<typeof getPass>>, TError =
       >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary 이용권 상세 조회 (관리자) */
 export function useGetPass<TData = Awaited<ReturnType<typeof getPass>>, TError = UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse | InternalServerErrorResponse>(
  passId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPass>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary 이용권 상세 조회 (관리자)
- */
-
+/** @summary 이용권 상세 조회 (관리자) */
 export function useGetPass<TData = Awaited<ReturnType<typeof getPass>>, TError = UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse | InternalServerErrorResponse>(
  passId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPass>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
@@ -7260,25 +7466,11 @@ export const getUpdatePassUrl = (passId: number,) => {
 export const updatePass = async (passId: number,
     passUpdateRequest: PassUpdateRequest, options?: Parameters<typeof apiRequest>[1]): Promise<Pass> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiRequest<Pass>(getUpdatePassUrl(passId),
+  return apiRequest<Pass>(getUpdatePassUrl(passId),
   {
     ...options,
     method: 'PATCH',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(passUpdateRequest)
   }
 );}
@@ -7322,6 +7514,16 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type UpdatePassMutationVariables = {passId: number;data: PassUpdateRequest}
 
     /**
+ * 관리자 전용. 해당 회원의 이용권 한 건만 수정한다 (상품과 다른 회원의 이용권에는 영향이 없다). 전달한 필드만 수정하며 최소 1개 필드가 필요하다.
+ * - 잔여 횟수는 0 이상, 총 횟수 이하여야 한다 (400, INVALID_REMAINING_COUNT).
+ * - 만료일은 시작일 이후여야 한다 (400, INVALID_END_DATE).
+ * - 만료일을 바꾸면 상태가 다시 계산된다. 미래 날짜로 수정하면 만료된 이용권도 `ACTIVE`로 돌아온다.
+ * - 일시정지로 연장된 일수는 이미 만료일에 반영되어 있다. 만료일을 직접 수정하면 그 값이 그대로 적용된다.
+ * - 담당 강사가 활성 상태의 강사(`INSTRUCTOR`)가 아니면 400 (INVALID_INSTRUCTOR)
+ * - 담당 강사를 바꿀 때 퇴사일이 등록된 강사로는 지정할 수 없다 (409, INSTRUCTOR_RESIGNING). 같은 강사로 보내면 바뀌지 않은 것으로 보고 검사하지 않는다.
+ * - 만료일은 시작일과 같아도 된다. 존재하지 않는 강사는 404이다.
+ * - 환불된(`REFUNDED`) 이용권은 수정할 수 없다 (409, PASS_REFUNDED).
+ * - 확인 순서: 관리자가 아니면 403 (PERMISSION_DENIED) → 요청 형식 400 (INVALID_INPUT) → 이용권이나 강사가 없으면 404 → 환불된 이용권 409 (PASS_REFUNDED) → INVALID_REMAINING_COUNT, INVALID_END_DATE, INVALID_INSTRUCTOR 400 → INSTRUCTOR_RESIGNING 409.
  * @summary 이용권 수정 (관리자)
  */
 export const useUpdatePass = <TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse | ConflictErrorResponse | InternalServerErrorResponse,
@@ -7363,25 +7565,11 @@ export const getRefundPassUrl = (passId: number,) => {
 export const refundPass = async (passId: number,
     passRefundRequest: PassRefundRequest, options?: Parameters<typeof apiRequest>[1]): Promise<Pass> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiRequest<Pass>(getRefundPassUrl(passId),
+  return apiRequest<Pass>(getRefundPassUrl(passId),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(passRefundRequest)
   }
 );}
@@ -7425,6 +7613,20 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type RefundPassMutationVariables = {passId: number;data: PassRefundRequest}
 
     /**
+ * 관리자 전용. 이용권을 환불 처리한다. 실제 환불(카드 취소, 계좌 송금 등)은 시스템 밖에서 이뤄지며, 환불한 금액과 날짜를 기록하고 이용권을 더 쓸 수 없게 한다.
+ * 한 번 환불한 이용권은 되돌릴 수 없다.
+ * - 환불 금액(`amount`)은 1원 이상, 환불할 수 있는 금액 이하여야 한다. 환불할 수 있는 금액은 결제 기록 합계에서 `setPassPaymentRefund`로 환불 체크된 기록을 뺀 금액이다. 벗어나면 400 (INVALID_REFUND_AMOUNT). 결제 기록이 없으면 환불할 수 없다.
+ * - 일부만 돌려주는 부분 환불도 같은 방법으로 처리한다. 어느 경우든 이용권은 환불 상태가 된다.
+ * - 환불일(`refundedAt`)을 생략하면 오늘(센터 현지 날짜)이다. 환불일이 미래이거나 첫 결제일보다 빠르면 400 (INVALID_PAYMENT_DATE).
+ * - 만료된 이용권도 환불할 수 있다. 이미 환불된 이용권이면 409 (PASS_REFUNDED).
+ *
+ * **환불하면 함께 처리되는 것 (한 번에 처리된다)**
+ * - 이용권 상태가 `REFUNDED`가 되고, 이후 날짜에 따른 자동 상태 전환(시작, 일시정지, 만료) 대상에서 빠진다.
+ * - 시작 전(`SCHEDULED`) 일시정지는 취소되고, 진행 중(`ACTIVE`) 일시정지는 오늘부터 해제된다. 연장했던 만료일은 `terminatePassPause`와 같은 규칙으로 되돌린다.
+ * - 아직 시작하지 않은 수업의 예약(`RESERVED`)은 자동 취소된다. 이미 시작했거나 끝난 수업의 예약·출결은 그대로 두며, 강사 정산에도 그대로 포함된다.
+ * - 미수금(`unpaidAmount`)은 0이 된다.
+ * - 활동 이력에 `PASS_REFUNDED` 한 건이 남는다. 자동 취소된 예약과 해제된 일시정지는 개별 이력을 남기지 않고 환불 이력의 `summary`에 건수를 적는다.
+ * - 확인 순서: 관리자가 아니면 403 (PERMISSION_DENIED) → 요청 형식 400 (INVALID_INPUT) → 없는 이용권이면 404 → 이미 환불된 이용권 409 (PASS_REFUNDED) → 환불 금액 400 (INVALID_REFUND_AMOUNT) → 환불일 400 (INVALID_PAYMENT_DATE).
  * @summary 이용권 환불 (관리자)
  */
 export const useRefundPass = <TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse | ConflictErrorResponse | InternalServerErrorResponse,
@@ -7505,6 +7707,10 @@ export type GetPassPaymentsQueryResult = NonNullable<Awaited<ReturnType<typeof g
 export type GetPassPaymentsQueryError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse | InternalServerErrorResponse
 
 
+/**
+ * 관리자 전용. 결제일 내림차순(같으면 기록 최신순, 즉 id 내림차순)으로 정렬된다.
+ * @summary 이용권 결제 기록 조회 (관리자)
+ */
 export function useGetPassPayments<TData = Awaited<ReturnType<typeof getPassPayments>>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse | InternalServerErrorResponse>(
  passId: number,
     params: undefined |  GetPassPaymentsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPassPayments>>, TError, TData>> & Pick<
@@ -7516,6 +7722,10 @@ export function useGetPassPayments<TData = Awaited<ReturnType<typeof getPassPaym
       >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 관리자 전용. 결제일 내림차순(같으면 기록 최신순, 즉 id 내림차순)으로 정렬된다.
+ * @summary 이용권 결제 기록 조회 (관리자)
+ */
 export function useGetPassPayments<TData = Awaited<ReturnType<typeof getPassPayments>>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse | InternalServerErrorResponse>(
  passId: number,
     params?: GetPassPaymentsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPassPayments>>, TError, TData>> & Pick<
@@ -7527,15 +7737,19 @@ export function useGetPassPayments<TData = Awaited<ReturnType<typeof getPassPaym
       >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 관리자 전용. 결제일 내림차순(같으면 기록 최신순, 즉 id 내림차순)으로 정렬된다.
+ * @summary 이용권 결제 기록 조회 (관리자)
+ */
 export function useGetPassPayments<TData = Awaited<ReturnType<typeof getPassPayments>>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse | InternalServerErrorResponse>(
  passId: number,
     params?: GetPassPaymentsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPassPayments>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
+ * 관리자 전용. 결제일 내림차순(같으면 기록 최신순, 즉 id 내림차순)으로 정렬된다.
  * @summary 이용권 결제 기록 조회 (관리자)
  */
-
 export function useGetPassPayments<TData = Awaited<ReturnType<typeof getPassPayments>>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse | InternalServerErrorResponse>(
  passId: number,
     params?: GetPassPaymentsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPassPayments>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
@@ -7576,25 +7790,11 @@ export const getRecordPassPaymentUrl = (passId: number,) => {
 export const recordPassPayment = async (passId: number,
     passPaymentCreateRequest: PassPaymentCreateRequest, options?: Parameters<typeof apiRequest>[1]): Promise<PassPayment> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiRequest<PassPayment>(getRecordPassPaymentUrl(passId),
+  return apiRequest<PassPayment>(getRecordPassPaymentUrl(passId),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(passPaymentCreateRequest)
   }
 );}
@@ -7638,6 +7838,13 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type RecordPassPaymentMutationVariables = {passId: number;data: PassPaymentCreateRequest}
 
     /**
+ * 관리자 전용. 센터에서 오프라인으로(카드, 현금 등) 받은 결제를 기록한다. 시스템이 실제 결제를 처리하지는 않는다.
+ * - 여러 번 나누어 기록할 수 있다. 기록된 결제 합계가 이용권 금액(`price`)을 넘으면 409 (PAYMENT_EXCEEDS_PRICE).
+ * - 만료된 이용권에도 기록할 수 있다.
+ * - 결제일이 오늘(센터 현지 날짜)보다 미래이면 400 (INVALID_PAYMENT_DATE)
+ * - 기록하면 이용권의 `paidAmount`, `unpaidAmount`, `paymentStatus`가 갱신된다. 결제 상태는 합계가 0이고 금액이 0보다 크면 `UNPAID`, 합계가 금액보다 작으면 `PARTIAL`, 그 외는 `PAID`(금액이 0인 경우 포함)이다.
+ * - 환불된(`REFUNDED`) 이용권에는 기록할 수 없다 (409, PASS_REFUNDED).
+ * - 확인 순서: 관리자가 아니면 403 (PERMISSION_DENIED) → 요청 값 오류 400 (INVALID_INPUT, INVALID_PAYMENT_DATE) → 없는 이용권이면 404 → 환불된 이용권 409 (PASS_REFUNDED) → 합계 초과 409 (PAYMENT_EXCEEDS_PRICE).
  * @summary 이용권 결제 기록 (관리자)
  */
 export const useRecordPassPayment = <TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse | ConflictErrorResponse | InternalServerErrorResponse,
@@ -7675,25 +7882,11 @@ export const updatePassPayment = async (passId: number,
     paymentId: number,
     passPaymentUpdateRequest: PassPaymentUpdateRequest, options?: Parameters<typeof apiRequest>[1]): Promise<PassPayment> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiRequest<PassPayment>(getUpdatePassPaymentUrl(passId,paymentId),
+  return apiRequest<PassPayment>(getUpdatePassPaymentUrl(passId,paymentId),
   {
     ...options,
     method: 'PATCH',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(passPaymentUpdateRequest)
   }
 );}
@@ -7737,6 +7930,14 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type UpdatePassPaymentMutationVariables = {passId: number;paymentId: number;data: PassPaymentUpdateRequest}
 
     /**
+ * 관리자 전용. 잘못 입력한 결제 기록의 금액, 수단, 결제일, 메모를 고친다. 전달한 필드만 수정하며 최소 1개 필드가 필요하다.
+ * 정정 전후 값은 활동 이력에 남는다.
+ * - 금액을 고친 뒤의 결제 합계가 이용권 금액(`price`)을 넘으면 409 (PAYMENT_EXCEEDS_PRICE)
+ * - 결제일이 오늘(센터 현지 날짜)보다 미래이면 400 (INVALID_PAYMENT_DATE)
+ * - 환불로 체크된 기록은 정정할 수 없다 (409, PAYMENT_REFUNDED). 먼저 환불 체크를 해제해야 한다.
+ * - 환불된(`REFUNDED`) 이용권의 기록은 정정할 수 없다 (409, PASS_REFUNDED).
+ * - 이용권의 `paidAmount`, `unpaidAmount`, `paymentStatus`가 다시 계산된다.
+ * - 확인 순서: 관리자가 아니면 403 (PERMISSION_DENIED) → 요청 값 오류 400 (INVALID_INPUT, INVALID_PAYMENT_DATE) → 없는 이용권이거나 그 이용권의 결제 기록이 아니면 404 → 환불된 이용권 409 (PASS_REFUNDED) → 환불로 체크된 기록 409 (PAYMENT_REFUNDED) → 합계 초과 409 (PAYMENT_EXCEEDS_PRICE).
  * @summary 이용권 결제 기록 정정 (관리자)
  */
 export const useUpdatePassPayment = <TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse | ConflictErrorResponse | InternalServerErrorResponse,
@@ -7818,6 +8019,11 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type DeletePassPaymentMutationVariables = {passId: number;paymentId: number}
 
     /**
+ * 관리자 전용. 잘못 입력한 결제 기록을 삭제한다. 삭제하면 미수금이 다시 늘어난다.
+ * 삭제한 사실은 활동 이력에 남는다. 환불은 삭제가 아니라 `refundPass`로 처리한다.
+ * - 환불로 체크된 기록은 삭제할 수 없다 (409, PAYMENT_REFUNDED). 먼저 환불 체크를 해제해야 한다.
+ * - 환불된(`REFUNDED`) 이용권의 기록은 삭제할 수 없다 (409, PASS_REFUNDED).
+ * - 확인 순서: 관리자가 아니면 403 (PERMISSION_DENIED) → 없는 이용권이거나 그 이용권의 결제 기록이 아니면 404 → 환불된 이용권 409 (PASS_REFUNDED) → 환불로 체크된 기록 409 (PAYMENT_REFUNDED).
  * @summary 이용권 결제 기록 삭제 (관리자)
  */
 export const useDeletePassPayment = <TError = UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse | ConflictErrorResponse | InternalServerErrorResponse,
@@ -7856,25 +8062,11 @@ export const setPassPaymentRefund = async (passId: number,
     paymentId: number,
     passPaymentRefundRequest: PassPaymentRefundRequest, options?: Parameters<typeof apiRequest>[1]): Promise<PassPayment> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiRequest<PassPayment>(getSetPassPaymentRefundUrl(passId,paymentId),
+  return apiRequest<PassPayment>(getSetPassPaymentRefundUrl(passId,paymentId),
   {
     ...options,
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(passPaymentRefundRequest)
   }
 );}
@@ -7918,6 +8110,14 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type SetPassPaymentRefundMutationVariables = {passId: number;paymentId: number;data: PassPaymentRefundRequest}
 
     /**
+ * **폐지 예정.** 환불은 이용권 단위의 `refundPass`로 처리한다. 이 API는 기존 기록을 위해 당분간 유지하며 동작은 바뀌지 않는다.
+ * 관리자 전용. 결제 기록에 환불 여부를 체크하거나 해제한다. 실제 환불은 시스템 밖에서 이뤄지며, 환불했다는 사실만 기록한다.
+ * - 이용권, 예약, 미수금은 자동으로 바뀌지 않는다. 환불로 체크된 기록도 이용권의 결제 합계(`paidAmount`)에 그대로 포함된다. 이용권을 회수하려면 `updatePass`로 잔여 횟수나 만료일을 직접 조정한다.
+ * - `refunded`가 true이면 환불일(`refundedAt`)을 기록한다. 생략하면 오늘(센터 현지 날짜)이다. 환불일이 미래이거나 결제일보다 빠르면 400 (INVALID_PAYMENT_DATE).
+ * - `refunded`가 false이면 환불 체크를 해제하고, 환불일과 메모는 지워진다.
+ * - 같은 값으로 다시 요청해도 오류 없이 처리된다. 이미 환불로 체크된 기록에 `refunded`를 다시 true로 보내면 전달한 환불일과 메모로 갱신하고, 생략한 값은 기존 값을 유지한다.
+ * - 확인 순서: 관리자가 아니면 403 (PERMISSION_DENIED) → 요청 형식 400 (INVALID_INPUT) → 없는 이용권이거나 그 이용권의 결제 기록이 아니면 404 → 환불일 범위 400 (INVALID_PAYMENT_DATE).
+ * - 체크와 해제는 활동 이력에 남는다.
  * @deprecated
  * @summary 결제 기록 환불 여부 체크 (관리자, 폐지 예정)
  */
@@ -8005,6 +8205,14 @@ export type GetPaymentsInfiniteQueryResult = NonNullable<Awaited<ReturnType<type
 export type GetPaymentsInfiniteQueryError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | InternalServerErrorResponse
 
 
+/**
+ * 관리자 전용. 모든 이용권의 결제 기록을 가로질러 조회한다. 정렬 기준은 `sortBy`, 방향은 `order`로 지정한다 (기본은 결제일 내림차순, 같으면 기록 최신순).
+ * - 월, 일, 년 단위 조회는 결제일 범위(`paidFrom`~`paidTo`)로 표현한다. 두 값 모두 센터 현지 날짜이며 시작일과 종료일을 포함한다.
+ * - `keyword`는 회원 이름에 부분 일치한다.
+ * - 환불로 체크된 기록도 기본으로 포함된다. `refunded`로 걸러낼 수 있다.
+ * - 정렬 값이 같으면 id가 정렬 방향과 같은 순서로 정렬된다. `paidTo`가 `paidFrom`보다 빠르면 400 (INVALID_INPUT)이다.
+ * @summary 전체 결제 기록 조회 (관리자)
+ */
 export function useGetPaymentsInfinite<TData = InfiniteData<Awaited<ReturnType<typeof getPayments>>, GetPaymentsParams['page']>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | InternalServerErrorResponse>(
  params: undefined |  GetPaymentsParams, options: { query:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getPayments>>, TError, TData, QueryKey, GetPaymentsParams['page']>> & Pick<
         DefinedInitialDataOptions<
@@ -8015,6 +8223,14 @@ export function useGetPaymentsInfinite<TData = InfiniteData<Awaited<ReturnType<t
       >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  DefinedUseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 관리자 전용. 모든 이용권의 결제 기록을 가로질러 조회한다. 정렬 기준은 `sortBy`, 방향은 `order`로 지정한다 (기본은 결제일 내림차순, 같으면 기록 최신순).
+ * - 월, 일, 년 단위 조회는 결제일 범위(`paidFrom`~`paidTo`)로 표현한다. 두 값 모두 센터 현지 날짜이며 시작일과 종료일을 포함한다.
+ * - `keyword`는 회원 이름에 부분 일치한다.
+ * - 환불로 체크된 기록도 기본으로 포함된다. `refunded`로 걸러낼 수 있다.
+ * - 정렬 값이 같으면 id가 정렬 방향과 같은 순서로 정렬된다. `paidTo`가 `paidFrom`보다 빠르면 400 (INVALID_INPUT)이다.
+ * @summary 전체 결제 기록 조회 (관리자)
+ */
 export function useGetPaymentsInfinite<TData = InfiniteData<Awaited<ReturnType<typeof getPayments>>, GetPaymentsParams['page']>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | InternalServerErrorResponse>(
  params?: GetPaymentsParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getPayments>>, TError, TData, QueryKey, GetPaymentsParams['page']>> & Pick<
         UndefinedInitialDataOptions<
@@ -8025,14 +8241,26 @@ export function useGetPaymentsInfinite<TData = InfiniteData<Awaited<ReturnType<t
       >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 관리자 전용. 모든 이용권의 결제 기록을 가로질러 조회한다. 정렬 기준은 `sortBy`, 방향은 `order`로 지정한다 (기본은 결제일 내림차순, 같으면 기록 최신순).
+ * - 월, 일, 년 단위 조회는 결제일 범위(`paidFrom`~`paidTo`)로 표현한다. 두 값 모두 센터 현지 날짜이며 시작일과 종료일을 포함한다.
+ * - `keyword`는 회원 이름에 부분 일치한다.
+ * - 환불로 체크된 기록도 기본으로 포함된다. `refunded`로 걸러낼 수 있다.
+ * - 정렬 값이 같으면 id가 정렬 방향과 같은 순서로 정렬된다. `paidTo`가 `paidFrom`보다 빠르면 400 (INVALID_INPUT)이다.
+ * @summary 전체 결제 기록 조회 (관리자)
+ */
 export function useGetPaymentsInfinite<TData = InfiniteData<Awaited<ReturnType<typeof getPayments>>, GetPaymentsParams['page']>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | InternalServerErrorResponse>(
  params?: GetPaymentsParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getPayments>>, TError, TData, QueryKey, GetPaymentsParams['page']>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
+ * 관리자 전용. 모든 이용권의 결제 기록을 가로질러 조회한다. 정렬 기준은 `sortBy`, 방향은 `order`로 지정한다 (기본은 결제일 내림차순, 같으면 기록 최신순).
+ * - 월, 일, 년 단위 조회는 결제일 범위(`paidFrom`~`paidTo`)로 표현한다. 두 값 모두 센터 현지 날짜이며 시작일과 종료일을 포함한다.
+ * - `keyword`는 회원 이름에 부분 일치한다.
+ * - 환불로 체크된 기록도 기본으로 포함된다. `refunded`로 걸러낼 수 있다.
+ * - 정렬 값이 같으면 id가 정렬 방향과 같은 순서로 정렬된다. `paidTo`가 `paidFrom`보다 빠르면 400 (INVALID_INPUT)이다.
  * @summary 전체 결제 기록 조회 (관리자)
  */
-
 export function useGetPaymentsInfinite<TData = InfiniteData<Awaited<ReturnType<typeof getPayments>>, GetPaymentsParams['page']>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | InternalServerErrorResponse>(
  params?: GetPaymentsParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getPayments>>, TError, TData, QueryKey, GetPaymentsParams['page']>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
@@ -8072,6 +8300,14 @@ export type GetPaymentsQueryResult = NonNullable<Awaited<ReturnType<typeof getPa
 export type GetPaymentsQueryError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | InternalServerErrorResponse
 
 
+/**
+ * 관리자 전용. 모든 이용권의 결제 기록을 가로질러 조회한다. 정렬 기준은 `sortBy`, 방향은 `order`로 지정한다 (기본은 결제일 내림차순, 같으면 기록 최신순).
+ * - 월, 일, 년 단위 조회는 결제일 범위(`paidFrom`~`paidTo`)로 표현한다. 두 값 모두 센터 현지 날짜이며 시작일과 종료일을 포함한다.
+ * - `keyword`는 회원 이름에 부분 일치한다.
+ * - 환불로 체크된 기록도 기본으로 포함된다. `refunded`로 걸러낼 수 있다.
+ * - 정렬 값이 같으면 id가 정렬 방향과 같은 순서로 정렬된다. `paidTo`가 `paidFrom`보다 빠르면 400 (INVALID_INPUT)이다.
+ * @summary 전체 결제 기록 조회 (관리자)
+ */
 export function useGetPayments<TData = Awaited<ReturnType<typeof getPayments>>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | InternalServerErrorResponse>(
  params: undefined |  GetPaymentsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPayments>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -8082,6 +8318,14 @@ export function useGetPayments<TData = Awaited<ReturnType<typeof getPayments>>, 
       >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 관리자 전용. 모든 이용권의 결제 기록을 가로질러 조회한다. 정렬 기준은 `sortBy`, 방향은 `order`로 지정한다 (기본은 결제일 내림차순, 같으면 기록 최신순).
+ * - 월, 일, 년 단위 조회는 결제일 범위(`paidFrom`~`paidTo`)로 표현한다. 두 값 모두 센터 현지 날짜이며 시작일과 종료일을 포함한다.
+ * - `keyword`는 회원 이름에 부분 일치한다.
+ * - 환불로 체크된 기록도 기본으로 포함된다. `refunded`로 걸러낼 수 있다.
+ * - 정렬 값이 같으면 id가 정렬 방향과 같은 순서로 정렬된다. `paidTo`가 `paidFrom`보다 빠르면 400 (INVALID_INPUT)이다.
+ * @summary 전체 결제 기록 조회 (관리자)
+ */
 export function useGetPayments<TData = Awaited<ReturnType<typeof getPayments>>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | InternalServerErrorResponse>(
  params?: GetPaymentsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPayments>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -8092,14 +8336,26 @@ export function useGetPayments<TData = Awaited<ReturnType<typeof getPayments>>, 
       >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 관리자 전용. 모든 이용권의 결제 기록을 가로질러 조회한다. 정렬 기준은 `sortBy`, 방향은 `order`로 지정한다 (기본은 결제일 내림차순, 같으면 기록 최신순).
+ * - 월, 일, 년 단위 조회는 결제일 범위(`paidFrom`~`paidTo`)로 표현한다. 두 값 모두 센터 현지 날짜이며 시작일과 종료일을 포함한다.
+ * - `keyword`는 회원 이름에 부분 일치한다.
+ * - 환불로 체크된 기록도 기본으로 포함된다. `refunded`로 걸러낼 수 있다.
+ * - 정렬 값이 같으면 id가 정렬 방향과 같은 순서로 정렬된다. `paidTo`가 `paidFrom`보다 빠르면 400 (INVALID_INPUT)이다.
+ * @summary 전체 결제 기록 조회 (관리자)
+ */
 export function useGetPayments<TData = Awaited<ReturnType<typeof getPayments>>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | InternalServerErrorResponse>(
  params?: GetPaymentsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPayments>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
+ * 관리자 전용. 모든 이용권의 결제 기록을 가로질러 조회한다. 정렬 기준은 `sortBy`, 방향은 `order`로 지정한다 (기본은 결제일 내림차순, 같으면 기록 최신순).
+ * - 월, 일, 년 단위 조회는 결제일 범위(`paidFrom`~`paidTo`)로 표현한다. 두 값 모두 센터 현지 날짜이며 시작일과 종료일을 포함한다.
+ * - `keyword`는 회원 이름에 부분 일치한다.
+ * - 환불로 체크된 기록도 기본으로 포함된다. `refunded`로 걸러낼 수 있다.
+ * - 정렬 값이 같으면 id가 정렬 방향과 같은 순서로 정렬된다. `paidTo`가 `paidFrom`보다 빠르면 400 (INVALID_INPUT)이다.
  * @summary 전체 결제 기록 조회 (관리자)
  */
-
 export function useGetPayments<TData = Awaited<ReturnType<typeof getPayments>>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | InternalServerErrorResponse>(
  params?: GetPaymentsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPayments>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
@@ -8185,6 +8441,10 @@ export type GetPassPausesQueryResult = NonNullable<Awaited<ReturnType<typeof get
 export type GetPassPausesQueryError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse | InternalServerErrorResponse
 
 
+/**
+ * 관리자 전용. 정지 시작일 내림차순으로 정렬된다. 취소된 정지도 포함된다.
+ * @summary 이용권 일시정지 이력 조회 (관리자)
+ */
 export function useGetPassPauses<TData = Awaited<ReturnType<typeof getPassPauses>>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse | InternalServerErrorResponse>(
  passId: number,
     params: undefined |  GetPassPausesParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPassPauses>>, TError, TData>> & Pick<
@@ -8196,6 +8456,10 @@ export function useGetPassPauses<TData = Awaited<ReturnType<typeof getPassPauses
       >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 관리자 전용. 정지 시작일 내림차순으로 정렬된다. 취소된 정지도 포함된다.
+ * @summary 이용권 일시정지 이력 조회 (관리자)
+ */
 export function useGetPassPauses<TData = Awaited<ReturnType<typeof getPassPauses>>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse | InternalServerErrorResponse>(
  passId: number,
     params?: GetPassPausesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPassPauses>>, TError, TData>> & Pick<
@@ -8207,15 +8471,19 @@ export function useGetPassPauses<TData = Awaited<ReturnType<typeof getPassPauses
       >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 관리자 전용. 정지 시작일 내림차순으로 정렬된다. 취소된 정지도 포함된다.
+ * @summary 이용권 일시정지 이력 조회 (관리자)
+ */
 export function useGetPassPauses<TData = Awaited<ReturnType<typeof getPassPauses>>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse | InternalServerErrorResponse>(
  passId: number,
     params?: GetPassPausesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPassPauses>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
+ * 관리자 전용. 정지 시작일 내림차순으로 정렬된다. 취소된 정지도 포함된다.
  * @summary 이용권 일시정지 이력 조회 (관리자)
  */
-
 export function useGetPassPauses<TData = Awaited<ReturnType<typeof getPassPauses>>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse | InternalServerErrorResponse>(
  passId: number,
     params?: GetPassPausesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPassPauses>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
@@ -8259,25 +8527,11 @@ export const getCreatePassPauseUrl = (passId: number,) => {
 export const createPassPause = async (passId: number,
     passPauseCreateRequest: PassPauseCreateRequest, options?: Parameters<typeof apiRequest>[1]): Promise<PassPause> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiRequest<PassPause>(getCreatePassPauseUrl(passId),
+  return apiRequest<PassPause>(getCreatePassPauseUrl(passId),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(passPauseCreateRequest)
   }
 );}
@@ -8321,6 +8575,16 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type CreatePassPauseMutationVariables = {passId: number;data: PassPauseCreateRequest}
 
     /**
+ * 관리자 전용. 기간(시작일~종료일, 둘 다 포함)을 정해 이용권을 일시정지한다. 정지 기간이나 횟수에는 제한이 없다.
+ * - 시작일은 오늘이거나 미래일 수 있다. 시작일이 미래이면 정지는 `SCHEDULED`로 등록되고, 그날이 되면 서버가 자동으로 `ACTIVE`로 전환한다.
+ * - 정지 기간에는 이용권 상태가 `PAUSED`이고, 정지 기간에 속한 수업일에는 이 이용권으로 예약할 수 없다.
+ * - 정지 일수(`종료일 - 시작일 + 1`)만큼 이용권의 만료일이 즉시 연장된다. 조기 해제하거나 취소하면 사용하지 않은 일수만큼 다시 줄어든다.
+ * - 시작일이 오늘보다 과거이거나 종료일이 시작일보다 빠르거나, 시작일이 이용권의 시작일~만료일 밖이면 400 (INVALID_PAUSE_PERIOD)
+ * - 이미 만료된 이용권이면 409 (PASS_EXPIRED), 환불된 이용권이면 409 (PASS_REFUNDED)
+ * - 취소되지 않은 다른 정지 기간과 겹치면 409 (PAUSE_PERIOD_OVERLAP)
+ * - 이 이용권으로 한 예약(`RESERVED`) 중 수업일이 정지 기간에 속하는 것이 있으면 409 (PAUSE_HAS_RESERVATIONS). 해당 예약을 먼저 취소해야 한다.
+ * - 정지 등록 후에는 이용권의 만료일이 바뀌므로 클라이언트는 이용권을 다시 조회한다.
+ * - 확인 순서: 관리자가 아니면 403 (PERMISSION_DENIED) → 요청 형식 400 (INVALID_INPUT) → 없는 이용권이면 404 → 환불된 이용권 409 (PASS_REFUNDED) → 만료된 이용권 409 (PASS_EXPIRED) → 기간 오류 400 (INVALID_PAUSE_PERIOD) → 다른 정지와 겹침 409 (PAUSE_PERIOD_OVERLAP) → 정지 기간의 예약 409 (PAUSE_HAS_RESERVATIONS). 환불·만료된 이용권은 기간 검사보다 먼저 거절한다.
  * @summary 이용권 일시정지 등록 (관리자)
  */
 export const useCreatePassPause = <TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse | ConflictErrorResponse | InternalServerErrorResponse,
@@ -8404,6 +8668,13 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type TerminatePassPauseMutationVariables = {passId: number;pauseId: number}
 
     /**
+ * 관리자 전용. 정지를 조기에 끝낸다.
+ * - 아직 시작하지 않은(`SCHEDULED`) 정지는 취소(`CANCELED`)되며, 연장했던 만료일이 모두 원래대로 돌아간다.
+ * - 진행 중인(`ACTIVE`) 정지는 오늘부터 해제된다. 정지 종료일이 어제로 바뀌고(`ENDED`), 사용하지 않은 일수만큼 만료일이 줄어든다. 시작일 당일에 해제하면 사용한 일수가 0이므로 취소와 같이 처리된다.
+ * - 이미 끝났거나(`ENDED`) 취소된(`CANCELED`) 정지이면 409 (INVALID_PAUSE_STATUS)
+ * - 해제로 줄어든 만료일은 이용권의 시작일보다 앞서지 않는다. 만료일을 직접 줄여 둔 경우 시작일에서 멈춘다.
+ * - 해제 후에는 이용권의 만료일과 상태가 바뀌므로 클라이언트는 이용권을 다시 조회한다.
+ * - 확인 순서: 관리자가 아니면 403 (PERMISSION_DENIED) → 이용권이나 그 이용권의 정지가 없으면 404 → 상태 409 (INVALID_PAUSE_STATUS).
  * @summary 이용권 일시정지 해제 (관리자)
  */
 export const useTerminatePassPause = <TError = UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse | ConflictErrorResponse | InternalServerErrorResponse,
@@ -8488,6 +8759,12 @@ export type GetMyPassesInfiniteQueryResult = NonNullable<Awaited<ReturnType<type
 export type GetMyPassesInfiniteQueryError = BadRequestErrorResponse | UnauthorizedErrorResponse | InternalServerErrorResponse
 
 
+/**
+ * 로그인한 회원 본인의 이용권만 조회한다. 만료일 오름차순으로 정렬된다 (예약 시 자동으로 선택되는 순서와 같다). 만료일이 같으면 id 오름차순이다.
+ * 일반 회원이 아닌 계정은 빈 목록이 반환된다.
+ * - `status`를 생략하면 환불된(`REFUNDED`) 이용권은 제외한다. 목록, 전체 건수(`pageInfo`) 모두 환불된 이용권을 세지 않는다.
+ * @summary 내 이용권 목록 조회
+ */
 export function useGetMyPassesInfinite<TData = InfiniteData<Awaited<ReturnType<typeof getMyPasses>>, GetMyPassesParams['page']>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | InternalServerErrorResponse>(
  params: undefined |  GetMyPassesParams, options: { query:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getMyPasses>>, TError, TData, QueryKey, GetMyPassesParams['page']>> & Pick<
         DefinedInitialDataOptions<
@@ -8498,6 +8775,12 @@ export function useGetMyPassesInfinite<TData = InfiniteData<Awaited<ReturnType<t
       >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  DefinedUseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 로그인한 회원 본인의 이용권만 조회한다. 만료일 오름차순으로 정렬된다 (예약 시 자동으로 선택되는 순서와 같다). 만료일이 같으면 id 오름차순이다.
+ * 일반 회원이 아닌 계정은 빈 목록이 반환된다.
+ * - `status`를 생략하면 환불된(`REFUNDED`) 이용권은 제외한다. 목록, 전체 건수(`pageInfo`) 모두 환불된 이용권을 세지 않는다.
+ * @summary 내 이용권 목록 조회
+ */
 export function useGetMyPassesInfinite<TData = InfiniteData<Awaited<ReturnType<typeof getMyPasses>>, GetMyPassesParams['page']>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | InternalServerErrorResponse>(
  params?: GetMyPassesParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getMyPasses>>, TError, TData, QueryKey, GetMyPassesParams['page']>> & Pick<
         UndefinedInitialDataOptions<
@@ -8508,14 +8791,22 @@ export function useGetMyPassesInfinite<TData = InfiniteData<Awaited<ReturnType<t
       >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 로그인한 회원 본인의 이용권만 조회한다. 만료일 오름차순으로 정렬된다 (예약 시 자동으로 선택되는 순서와 같다). 만료일이 같으면 id 오름차순이다.
+ * 일반 회원이 아닌 계정은 빈 목록이 반환된다.
+ * - `status`를 생략하면 환불된(`REFUNDED`) 이용권은 제외한다. 목록, 전체 건수(`pageInfo`) 모두 환불된 이용권을 세지 않는다.
+ * @summary 내 이용권 목록 조회
+ */
 export function useGetMyPassesInfinite<TData = InfiniteData<Awaited<ReturnType<typeof getMyPasses>>, GetMyPassesParams['page']>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | InternalServerErrorResponse>(
  params?: GetMyPassesParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getMyPasses>>, TError, TData, QueryKey, GetMyPassesParams['page']>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
+ * 로그인한 회원 본인의 이용권만 조회한다. 만료일 오름차순으로 정렬된다 (예약 시 자동으로 선택되는 순서와 같다). 만료일이 같으면 id 오름차순이다.
+ * 일반 회원이 아닌 계정은 빈 목록이 반환된다.
+ * - `status`를 생략하면 환불된(`REFUNDED`) 이용권은 제외한다. 목록, 전체 건수(`pageInfo`) 모두 환불된 이용권을 세지 않는다.
  * @summary 내 이용권 목록 조회
  */
-
 export function useGetMyPassesInfinite<TData = InfiniteData<Awaited<ReturnType<typeof getMyPasses>>, GetMyPassesParams['page']>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | InternalServerErrorResponse>(
  params?: GetMyPassesParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getMyPasses>>, TError, TData, QueryKey, GetMyPassesParams['page']>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
@@ -8555,6 +8846,12 @@ export type GetMyPassesQueryResult = NonNullable<Awaited<ReturnType<typeof getMy
 export type GetMyPassesQueryError = BadRequestErrorResponse | UnauthorizedErrorResponse | InternalServerErrorResponse
 
 
+/**
+ * 로그인한 회원 본인의 이용권만 조회한다. 만료일 오름차순으로 정렬된다 (예약 시 자동으로 선택되는 순서와 같다). 만료일이 같으면 id 오름차순이다.
+ * 일반 회원이 아닌 계정은 빈 목록이 반환된다.
+ * - `status`를 생략하면 환불된(`REFUNDED`) 이용권은 제외한다. 목록, 전체 건수(`pageInfo`) 모두 환불된 이용권을 세지 않는다.
+ * @summary 내 이용권 목록 조회
+ */
 export function useGetMyPasses<TData = Awaited<ReturnType<typeof getMyPasses>>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | InternalServerErrorResponse>(
  params: undefined |  GetMyPassesParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyPasses>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -8565,6 +8862,12 @@ export function useGetMyPasses<TData = Awaited<ReturnType<typeof getMyPasses>>, 
       >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 로그인한 회원 본인의 이용권만 조회한다. 만료일 오름차순으로 정렬된다 (예약 시 자동으로 선택되는 순서와 같다). 만료일이 같으면 id 오름차순이다.
+ * 일반 회원이 아닌 계정은 빈 목록이 반환된다.
+ * - `status`를 생략하면 환불된(`REFUNDED`) 이용권은 제외한다. 목록, 전체 건수(`pageInfo`) 모두 환불된 이용권을 세지 않는다.
+ * @summary 내 이용권 목록 조회
+ */
 export function useGetMyPasses<TData = Awaited<ReturnType<typeof getMyPasses>>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | InternalServerErrorResponse>(
  params?: GetMyPassesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyPasses>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -8575,14 +8878,22 @@ export function useGetMyPasses<TData = Awaited<ReturnType<typeof getMyPasses>>, 
       >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 로그인한 회원 본인의 이용권만 조회한다. 만료일 오름차순으로 정렬된다 (예약 시 자동으로 선택되는 순서와 같다). 만료일이 같으면 id 오름차순이다.
+ * 일반 회원이 아닌 계정은 빈 목록이 반환된다.
+ * - `status`를 생략하면 환불된(`REFUNDED`) 이용권은 제외한다. 목록, 전체 건수(`pageInfo`) 모두 환불된 이용권을 세지 않는다.
+ * @summary 내 이용권 목록 조회
+ */
 export function useGetMyPasses<TData = Awaited<ReturnType<typeof getMyPasses>>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | InternalServerErrorResponse>(
  params?: GetMyPassesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyPasses>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
+ * 로그인한 회원 본인의 이용권만 조회한다. 만료일 오름차순으로 정렬된다 (예약 시 자동으로 선택되는 순서와 같다). 만료일이 같으면 id 오름차순이다.
+ * 일반 회원이 아닌 계정은 빈 목록이 반환된다.
+ * - `status`를 생략하면 환불된(`REFUNDED`) 이용권은 제외한다. 목록, 전체 건수(`pageInfo`) 모두 환불된 이용권을 세지 않는다.
  * @summary 내 이용권 목록 조회
  */
-
 export function useGetMyPasses<TData = Awaited<ReturnType<typeof getMyPasses>>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | InternalServerErrorResponse>(
  params?: GetMyPassesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyPasses>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
@@ -8672,6 +8983,12 @@ export type GetReservationsInfiniteQueryResult = NonNullable<Awaited<ReturnType<
 export type GetReservationsInfiniteQueryError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | InternalServerErrorResponse
 
 
+/**
+ * 관리자 또는 `MEMBER_READ` 권한을 가진 강사만 가능하다 (없으면 403, PERMISSION_DENIED). 회원별, 수업별 예약을 조회할 때 사용한다.
+ * 수업 시작 시각 기준으로 정렬하며 방향은 `order`로 지정한다 (기본 DESC). 같으면 id가 정렬 방향과 같은 순서이다.
+ * `lessonTo`가 `lessonFrom`보다 늦지 않으면 400 (INVALID_INPUT)이다.
+ * @summary 예약 목록 조회 (관리자 또는 MEMBER_READ)
+ */
 export function useGetReservationsInfinite<TData = InfiniteData<Awaited<ReturnType<typeof getReservations>>, GetReservationsParams['page']>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | InternalServerErrorResponse>(
  params: undefined |  GetReservationsParams, options: { query:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getReservations>>, TError, TData, QueryKey, GetReservationsParams['page']>> & Pick<
         DefinedInitialDataOptions<
@@ -8682,6 +8999,12 @@ export function useGetReservationsInfinite<TData = InfiniteData<Awaited<ReturnTy
       >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  DefinedUseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 관리자 또는 `MEMBER_READ` 권한을 가진 강사만 가능하다 (없으면 403, PERMISSION_DENIED). 회원별, 수업별 예약을 조회할 때 사용한다.
+ * 수업 시작 시각 기준으로 정렬하며 방향은 `order`로 지정한다 (기본 DESC). 같으면 id가 정렬 방향과 같은 순서이다.
+ * `lessonTo`가 `lessonFrom`보다 늦지 않으면 400 (INVALID_INPUT)이다.
+ * @summary 예약 목록 조회 (관리자 또는 MEMBER_READ)
+ */
 export function useGetReservationsInfinite<TData = InfiniteData<Awaited<ReturnType<typeof getReservations>>, GetReservationsParams['page']>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | InternalServerErrorResponse>(
  params?: GetReservationsParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getReservations>>, TError, TData, QueryKey, GetReservationsParams['page']>> & Pick<
         UndefinedInitialDataOptions<
@@ -8692,14 +9015,22 @@ export function useGetReservationsInfinite<TData = InfiniteData<Awaited<ReturnTy
       >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 관리자 또는 `MEMBER_READ` 권한을 가진 강사만 가능하다 (없으면 403, PERMISSION_DENIED). 회원별, 수업별 예약을 조회할 때 사용한다.
+ * 수업 시작 시각 기준으로 정렬하며 방향은 `order`로 지정한다 (기본 DESC). 같으면 id가 정렬 방향과 같은 순서이다.
+ * `lessonTo`가 `lessonFrom`보다 늦지 않으면 400 (INVALID_INPUT)이다.
+ * @summary 예약 목록 조회 (관리자 또는 MEMBER_READ)
+ */
 export function useGetReservationsInfinite<TData = InfiniteData<Awaited<ReturnType<typeof getReservations>>, GetReservationsParams['page']>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | InternalServerErrorResponse>(
  params?: GetReservationsParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getReservations>>, TError, TData, QueryKey, GetReservationsParams['page']>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
+ * 관리자 또는 `MEMBER_READ` 권한을 가진 강사만 가능하다 (없으면 403, PERMISSION_DENIED). 회원별, 수업별 예약을 조회할 때 사용한다.
+ * 수업 시작 시각 기준으로 정렬하며 방향은 `order`로 지정한다 (기본 DESC). 같으면 id가 정렬 방향과 같은 순서이다.
+ * `lessonTo`가 `lessonFrom`보다 늦지 않으면 400 (INVALID_INPUT)이다.
  * @summary 예약 목록 조회 (관리자 또는 MEMBER_READ)
  */
-
 export function useGetReservationsInfinite<TData = InfiniteData<Awaited<ReturnType<typeof getReservations>>, GetReservationsParams['page']>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | InternalServerErrorResponse>(
  params?: GetReservationsParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getReservations>>, TError, TData, QueryKey, GetReservationsParams['page']>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
@@ -8739,6 +9070,12 @@ export type GetReservationsQueryResult = NonNullable<Awaited<ReturnType<typeof g
 export type GetReservationsQueryError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | InternalServerErrorResponse
 
 
+/**
+ * 관리자 또는 `MEMBER_READ` 권한을 가진 강사만 가능하다 (없으면 403, PERMISSION_DENIED). 회원별, 수업별 예약을 조회할 때 사용한다.
+ * 수업 시작 시각 기준으로 정렬하며 방향은 `order`로 지정한다 (기본 DESC). 같으면 id가 정렬 방향과 같은 순서이다.
+ * `lessonTo`가 `lessonFrom`보다 늦지 않으면 400 (INVALID_INPUT)이다.
+ * @summary 예약 목록 조회 (관리자 또는 MEMBER_READ)
+ */
 export function useGetReservations<TData = Awaited<ReturnType<typeof getReservations>>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | InternalServerErrorResponse>(
  params: undefined |  GetReservationsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReservations>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -8749,6 +9086,12 @@ export function useGetReservations<TData = Awaited<ReturnType<typeof getReservat
       >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 관리자 또는 `MEMBER_READ` 권한을 가진 강사만 가능하다 (없으면 403, PERMISSION_DENIED). 회원별, 수업별 예약을 조회할 때 사용한다.
+ * 수업 시작 시각 기준으로 정렬하며 방향은 `order`로 지정한다 (기본 DESC). 같으면 id가 정렬 방향과 같은 순서이다.
+ * `lessonTo`가 `lessonFrom`보다 늦지 않으면 400 (INVALID_INPUT)이다.
+ * @summary 예약 목록 조회 (관리자 또는 MEMBER_READ)
+ */
 export function useGetReservations<TData = Awaited<ReturnType<typeof getReservations>>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | InternalServerErrorResponse>(
  params?: GetReservationsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReservations>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -8759,14 +9102,22 @@ export function useGetReservations<TData = Awaited<ReturnType<typeof getReservat
       >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 관리자 또는 `MEMBER_READ` 권한을 가진 강사만 가능하다 (없으면 403, PERMISSION_DENIED). 회원별, 수업별 예약을 조회할 때 사용한다.
+ * 수업 시작 시각 기준으로 정렬하며 방향은 `order`로 지정한다 (기본 DESC). 같으면 id가 정렬 방향과 같은 순서이다.
+ * `lessonTo`가 `lessonFrom`보다 늦지 않으면 400 (INVALID_INPUT)이다.
+ * @summary 예약 목록 조회 (관리자 또는 MEMBER_READ)
+ */
 export function useGetReservations<TData = Awaited<ReturnType<typeof getReservations>>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | InternalServerErrorResponse>(
  params?: GetReservationsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReservations>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
+ * 관리자 또는 `MEMBER_READ` 권한을 가진 강사만 가능하다 (없으면 403, PERMISSION_DENIED). 회원별, 수업별 예약을 조회할 때 사용한다.
+ * 수업 시작 시각 기준으로 정렬하며 방향은 `order`로 지정한다 (기본 DESC). 같으면 id가 정렬 방향과 같은 순서이다.
+ * `lessonTo`가 `lessonFrom`보다 늦지 않으면 400 (INVALID_INPUT)이다.
  * @summary 예약 목록 조회 (관리자 또는 MEMBER_READ)
  */
-
 export function useGetReservations<TData = Awaited<ReturnType<typeof getReservations>>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | InternalServerErrorResponse>(
  params?: GetReservationsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReservations>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
@@ -8811,25 +9162,11 @@ export const getCreateReservationUrl = () => {
  */
 export const createReservation = async (reservationCreateRequest: ReservationCreateRequest, options?: Parameters<typeof apiRequest>[1]): Promise<Reservation> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiRequest<Reservation>(getCreateReservationUrl(),
+  return apiRequest<Reservation>(getCreateReservationUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(reservationCreateRequest)
   }
 );}
@@ -8873,6 +9210,19 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type CreateReservationMutationVariables = {data: ReservationCreateRequest}
 
     /**
+ * 일반 회원(`MEMBER`)만 가능하며 본인 명의로만 예약한다 (그 외 역할은 403). 예약 즉시 확정되고, 이용권의 잔여 횟수가 1회 차감된다.
+ * 사용할 이용권은 서버가 자동으로 선택한다.
+ * - 수업일(센터 현지 날짜)이 시작일~만료일 안에 있고, 일시정지 기간에 속하지 않으며, 잔여 횟수가 1회 이상인 이용권 중, 만료일이 가장 이른 것 (같으면 먼저 발급된 것)을 사용한다. 환불된(`REFUNDED`) 이용권은 사용하지 않는다.
+ * - 이용권의 담당 강사가 예약할 수업의 담당 강사와 같아야 한다. 다른 강사의 이용권만 있으면 409 (NO_AVAILABLE_PASS)이다.
+ * - 예약 정책에서 미수 예약을 허용하지 않으면(`allowUnpaidReservation`이 false) 완납(`PAID`)한 이용권만 대상이다.
+ * - 공개된(`PUBLISHED`) 수업만 예약할 수 있다. 존재하지 않는 수업은 404.
+ * - 비공개, 취소, 이미 시작한 수업이면 409 (LESSON_NOT_RESERVABLE)
+ * - 정원이 찼으면 409 (LESSON_FULL). 대기 예약은 없다.
+ * - 이미 같은 수업을 예약 중(`RESERVED`)이면 409 (ALREADY_RESERVED). 취소한 수업은 다시 예약할 수 있다.
+ * - 사용할 수 있는 이용권이 없으면 409 (NO_AVAILABLE_PASS). 미수 예약이 허용되지 않아서 완납하지 않은 이용권만 있는 경우에는 409 (PASS_UNPAID)이다.
+ * - 정원은 취소되지 않은 예약(`RESERVED`, `ATTENDED`, `NO_SHOW`)의 수로 센다. 수업의 `reservedCount`도 같은 값이다.
+ * - 예약이 성공하면 해당 수업의 담당 강사와 활동 중인(`ACTIVE`) 모든 관리자에게 인앱 알림(`RESERVATION_CREATED_BY_MEMBER`)이 생성된다. 회원 본인에게는 RESERVATION_BOOKED 알림을 보낸다. 실패한 예약에는 알림이 생성되지 않는다.
+ * - 확인 순서: 일반 회원이 아니면 403 (PERMISSION_DENIED) → 요청 값 오류 400 (INVALID_INPUT) → 없는 수업 404 → LESSON_NOT_RESERVABLE → ALREADY_RESERVED → LESSON_FULL → NO_AVAILABLE_PASS 또는 PASS_UNPAID 409.
  * @summary 수업 예약 (회원)
  */
 export const useCreateReservation = <TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse | ConflictErrorResponse | InternalServerErrorResponse,
@@ -8943,6 +9293,11 @@ export type GetReservationQueryResult = NonNullable<Awaited<ReturnType<typeof ge
 export type GetReservationQueryError = UnauthorizedErrorResponse | NotFoundErrorResponse | InternalServerErrorResponse
 
 
+/**
+ * 예약한 본인, 관리자, 해당 수업의 담당 강사, `MEMBER_READ` 권한을 가진 강사만 볼 수 있다.
+ * 볼 수 없는 예약은 존재 여부를 숨기기 위해 404를 반환한다.
+ * @summary 예약 상세 조회
+ */
 export function useGetReservation<TData = Awaited<ReturnType<typeof getReservation>>, TError = UnauthorizedErrorResponse | NotFoundErrorResponse | InternalServerErrorResponse>(
  reservationId: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReservation>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -8953,6 +9308,11 @@ export function useGetReservation<TData = Awaited<ReturnType<typeof getReservati
       >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 예약한 본인, 관리자, 해당 수업의 담당 강사, `MEMBER_READ` 권한을 가진 강사만 볼 수 있다.
+ * 볼 수 없는 예약은 존재 여부를 숨기기 위해 404를 반환한다.
+ * @summary 예약 상세 조회
+ */
 export function useGetReservation<TData = Awaited<ReturnType<typeof getReservation>>, TError = UnauthorizedErrorResponse | NotFoundErrorResponse | InternalServerErrorResponse>(
  reservationId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReservation>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -8963,14 +9323,20 @@ export function useGetReservation<TData = Awaited<ReturnType<typeof getReservati
       >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 예약한 본인, 관리자, 해당 수업의 담당 강사, `MEMBER_READ` 권한을 가진 강사만 볼 수 있다.
+ * 볼 수 없는 예약은 존재 여부를 숨기기 위해 404를 반환한다.
+ * @summary 예약 상세 조회
+ */
 export function useGetReservation<TData = Awaited<ReturnType<typeof getReservation>>, TError = UnauthorizedErrorResponse | NotFoundErrorResponse | InternalServerErrorResponse>(
  reservationId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReservation>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
+ * 예약한 본인, 관리자, 해당 수업의 담당 강사, `MEMBER_READ` 권한을 가진 강사만 볼 수 있다.
+ * 볼 수 없는 예약은 존재 여부를 숨기기 위해 404를 반환한다.
  * @summary 예약 상세 조회
  */
-
 export function useGetReservation<TData = Awaited<ReturnType<typeof getReservation>>, TError = UnauthorizedErrorResponse | NotFoundErrorResponse | InternalServerErrorResponse>(
  reservationId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReservation>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
@@ -9007,25 +9373,11 @@ export const getCancelReservationUrl = (reservationId: number,) => {
 export const cancelReservation = async (reservationId: number,
     reservationCancelRequest?: ReservationCancelRequest, options?: Parameters<typeof apiRequest>[1]): Promise<Reservation> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiRequest<Reservation>(getCancelReservationUrl(reservationId),
+  return apiRequest<Reservation>(getCancelReservationUrl(reservationId),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(reservationCancelRequest)
   }
 );}
@@ -9069,6 +9421,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type CancelReservationMutationVariables = {reservationId: number;data?: ReservationCancelRequest}
 
     /**
+ * 회원은 본인 예약별로 한 번만 취소를 신청할 수 있다. 신청 중에는 RESERVED 상태, 자리와 이용권 횟수가 유지된다.
+ * 마감 이후 신청은 CANCELLATION_DEADLINE_PASSED, 중복 신청은 INVALID_RESERVATION_STATUS 오류다.
+ * 신청 시 활성 관리자에게 RESERVATION_CANCELED_BY_MEMBER 알림을 발송한다.
+ * 관리자는 신청 대기 중인 예약을 cancellation-review에서 처리한다. 다른 시작 전 예약은 직접 취소할 수 있다.
  * @summary 회원 취소 신청 또는 관리자 직접 취소
  */
 export const useCancelReservation = <TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse | ConflictErrorResponse | InternalServerErrorResponse,
@@ -9101,25 +9457,11 @@ export const getReviewReservationCancellationUrl = (reservationId: number,) => {
 export const reviewReservationCancellation = async (reservationId: number,
     reviewReservationCancellationBody: ReviewReservationCancellationBody, options?: Parameters<typeof apiRequest>[1]): Promise<Reservation> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiRequest<Reservation>(getReviewReservationCancellationUrl(reservationId),
+  return apiRequest<Reservation>(getReviewReservationCancellationUrl(reservationId),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(reviewReservationCancellationBody)
   }
 );}
@@ -9163,6 +9505,11 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type ReviewReservationCancellationMutationVariables = {reservationId: number;data: ReviewReservationCancellationBody}
 
     /**
+ * KEEP은 대기 건의 예약을 유지하고 CONFIRM은 자리를 비우고 원래 이용권에 1회를 반환한다(총 횟수 상한).
+ * RESTORE는 시작 전 확정 건을 같은 예약으로 되돌리고 반환한 횟수를 재차감한다.
+ * 정원, 중복 예약, 회원과 이용권의 예약 가능 조건을 다시 확인한다. 이미 처리한 요청은 409이다.
+ * 회원은 유지 또는 복원 후에도 같은 예약의 취소를 다시 신청할 수 없다.
+ * 예약 회원에게 처리 결과에 따라 RESERVATION_KEPT, RESERVATION_CANCELED, RESERVATION_RESTORED 알림을 보낸다.
  * @summary 회원 취소 신청 처리 (관리자)
  */
 export const useReviewReservationCancellation = <TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse | ConflictErrorResponse | InternalServerErrorResponse,
@@ -9196,25 +9543,11 @@ export const getConfirmAttendanceUrl = (reservationId: number,) => {
 export const confirmAttendance = async (reservationId: number,
     attendanceRequest: AttendanceRequest, options?: Parameters<typeof apiRequest>[1]): Promise<Reservation> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiRequest<Reservation>(getConfirmAttendanceUrl(reservationId),
+  return apiRequest<Reservation>(getConfirmAttendanceUrl(reservationId),
   {
     ...options,
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(attendanceRequest)
   }
 );}
@@ -9258,6 +9591,12 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type ConfirmAttendanceMutationVariables = {reservationId: number;data: AttendanceRequest}
 
     /**
+ * 관리자 또는 해당 수업의 담당 강사만 가능하다 (아니면 403). 출석(`ATTENDED`) 또는 노쇼(`NO_SHOW`)를 기록하며, 이미 기록된 출결도 같은 API로 정정한다.
+ * - 이용권 횟수는 예약할 때 이미 차감되었으므로, 출석과 노쇼 모두 횟수에 영향이 없다. 노쇼도 차감이 유지되며 출석으로 기록되지 않는다.
+ * - 수업이 시작되기 전이면 409 (LESSON_NOT_STARTED). 정정은 기간 제한이 없다.
+ * - 이미 강사 정산에 포함된 수업은 출결을 정정할 수 없다 (409, LESSON_SETTLED). 정산을 폐기(`discardSettlement`)하면 다시 정정할 수 있다. 수업이 시작되었는지 확인한 뒤에 확인한다.
+ * - 취소된(`CANCELED`) 예약은 409 (INVALID_RESERVATION_STATUS)
+ * - 확인 순서: 관리자나 담당 강사가 아니면 403 (PERMISSION_DENIED) → 요청 값 오류 400 (INVALID_INPUT) → 없는 예약 404 → INVALID_RESERVATION_STATUS → LESSON_NOT_STARTED → LESSON_SETTLED 409.
  * @summary 출결 기록 (관리자 또는 담당 강사)
  */
 export const useConfirmAttendance = <TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse | ConflictErrorResponse | InternalServerErrorResponse,
@@ -9346,6 +9685,11 @@ export type GetLessonReservationsInfiniteQueryResult = NonNullable<Awaited<Retur
 export type GetLessonReservationsInfiniteQueryError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse | InternalServerErrorResponse
 
 
+/**
+ * 관리자 또는 해당 수업의 담당 강사만 가능하다 (아니면 403). 예약한 시각 오름차순으로 정렬되며 같으면 id 오름차순이다. 출결 화면에서 사용한다.
+ * 확인 순서: 관리자나 담당 강사가 아니면 403 (PERMISSION_DENIED) → 없는 수업이면 404.
+ * @summary 수업 예약자 목록 조회 (관리자 또는 담당 강사)
+ */
 export function useGetLessonReservationsInfinite<TData = InfiniteData<Awaited<ReturnType<typeof getLessonReservations>>, GetLessonReservationsParams['page']>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse | InternalServerErrorResponse>(
  lessonId: number,
     params: undefined |  GetLessonReservationsParams, options: { query:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getLessonReservations>>, TError, TData, QueryKey, GetLessonReservationsParams['page']>> & Pick<
@@ -9357,6 +9701,11 @@ export function useGetLessonReservationsInfinite<TData = InfiniteData<Awaited<Re
       >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  DefinedUseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 관리자 또는 해당 수업의 담당 강사만 가능하다 (아니면 403). 예약한 시각 오름차순으로 정렬되며 같으면 id 오름차순이다. 출결 화면에서 사용한다.
+ * 확인 순서: 관리자나 담당 강사가 아니면 403 (PERMISSION_DENIED) → 없는 수업이면 404.
+ * @summary 수업 예약자 목록 조회 (관리자 또는 담당 강사)
+ */
 export function useGetLessonReservationsInfinite<TData = InfiniteData<Awaited<ReturnType<typeof getLessonReservations>>, GetLessonReservationsParams['page']>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse | InternalServerErrorResponse>(
  lessonId: number,
     params?: GetLessonReservationsParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getLessonReservations>>, TError, TData, QueryKey, GetLessonReservationsParams['page']>> & Pick<
@@ -9368,15 +9717,21 @@ export function useGetLessonReservationsInfinite<TData = InfiniteData<Awaited<Re
       >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 관리자 또는 해당 수업의 담당 강사만 가능하다 (아니면 403). 예약한 시각 오름차순으로 정렬되며 같으면 id 오름차순이다. 출결 화면에서 사용한다.
+ * 확인 순서: 관리자나 담당 강사가 아니면 403 (PERMISSION_DENIED) → 없는 수업이면 404.
+ * @summary 수업 예약자 목록 조회 (관리자 또는 담당 강사)
+ */
 export function useGetLessonReservationsInfinite<TData = InfiniteData<Awaited<ReturnType<typeof getLessonReservations>>, GetLessonReservationsParams['page']>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse | InternalServerErrorResponse>(
  lessonId: number,
     params?: GetLessonReservationsParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getLessonReservations>>, TError, TData, QueryKey, GetLessonReservationsParams['page']>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
+ * 관리자 또는 해당 수업의 담당 강사만 가능하다 (아니면 403). 예약한 시각 오름차순으로 정렬되며 같으면 id 오름차순이다. 출결 화면에서 사용한다.
+ * 확인 순서: 관리자나 담당 강사가 아니면 403 (PERMISSION_DENIED) → 없는 수업이면 404.
  * @summary 수업 예약자 목록 조회 (관리자 또는 담당 강사)
  */
-
 export function useGetLessonReservationsInfinite<TData = InfiniteData<Awaited<ReturnType<typeof getLessonReservations>>, GetLessonReservationsParams['page']>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse | InternalServerErrorResponse>(
  lessonId: number,
     params?: GetLessonReservationsParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getLessonReservations>>, TError, TData, QueryKey, GetLessonReservationsParams['page']>>, request?: SecondParameter<typeof apiRequest>}
@@ -9418,6 +9773,11 @@ export type GetLessonReservationsQueryResult = NonNullable<Awaited<ReturnType<ty
 export type GetLessonReservationsQueryError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse | InternalServerErrorResponse
 
 
+/**
+ * 관리자 또는 해당 수업의 담당 강사만 가능하다 (아니면 403). 예약한 시각 오름차순으로 정렬되며 같으면 id 오름차순이다. 출결 화면에서 사용한다.
+ * 확인 순서: 관리자나 담당 강사가 아니면 403 (PERMISSION_DENIED) → 없는 수업이면 404.
+ * @summary 수업 예약자 목록 조회 (관리자 또는 담당 강사)
+ */
 export function useGetLessonReservations<TData = Awaited<ReturnType<typeof getLessonReservations>>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse | InternalServerErrorResponse>(
  lessonId: number,
     params: undefined |  GetLessonReservationsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLessonReservations>>, TError, TData>> & Pick<
@@ -9429,6 +9789,11 @@ export function useGetLessonReservations<TData = Awaited<ReturnType<typeof getLe
       >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 관리자 또는 해당 수업의 담당 강사만 가능하다 (아니면 403). 예약한 시각 오름차순으로 정렬되며 같으면 id 오름차순이다. 출결 화면에서 사용한다.
+ * 확인 순서: 관리자나 담당 강사가 아니면 403 (PERMISSION_DENIED) → 없는 수업이면 404.
+ * @summary 수업 예약자 목록 조회 (관리자 또는 담당 강사)
+ */
 export function useGetLessonReservations<TData = Awaited<ReturnType<typeof getLessonReservations>>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse | InternalServerErrorResponse>(
  lessonId: number,
     params?: GetLessonReservationsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLessonReservations>>, TError, TData>> & Pick<
@@ -9440,15 +9805,21 @@ export function useGetLessonReservations<TData = Awaited<ReturnType<typeof getLe
       >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 관리자 또는 해당 수업의 담당 강사만 가능하다 (아니면 403). 예약한 시각 오름차순으로 정렬되며 같으면 id 오름차순이다. 출결 화면에서 사용한다.
+ * 확인 순서: 관리자나 담당 강사가 아니면 403 (PERMISSION_DENIED) → 없는 수업이면 404.
+ * @summary 수업 예약자 목록 조회 (관리자 또는 담당 강사)
+ */
 export function useGetLessonReservations<TData = Awaited<ReturnType<typeof getLessonReservations>>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse | InternalServerErrorResponse>(
  lessonId: number,
     params?: GetLessonReservationsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLessonReservations>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
+ * 관리자 또는 해당 수업의 담당 강사만 가능하다 (아니면 403). 예약한 시각 오름차순으로 정렬되며 같으면 id 오름차순이다. 출결 화면에서 사용한다.
+ * 확인 순서: 관리자나 담당 강사가 아니면 403 (PERMISSION_DENIED) → 없는 수업이면 404.
  * @summary 수업 예약자 목록 조회 (관리자 또는 담당 강사)
  */
-
 export function useGetLessonReservations<TData = Awaited<ReturnType<typeof getLessonReservations>>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse | InternalServerErrorResponse>(
  lessonId: number,
     params?: GetLessonReservationsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLessonReservations>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
@@ -9538,6 +9909,11 @@ export type GetMyReservationsInfiniteQueryResult = NonNullable<Awaited<ReturnTyp
 export type GetMyReservationsInfiniteQueryError = BadRequestErrorResponse | UnauthorizedErrorResponse | InternalServerErrorResponse
 
 
+/**
+ * 로그인한 회원 본인의 예약만 조회한다. 취소된 수업의 예약도 포함된다. 수업 시작 시각 기준으로 정렬하며 방향은 `order`로 지정한다 (기본 DESC).
+ * 일반 회원이 아닌 계정은 빈 목록이 반환된다.
+ * @summary 내 예약 목록 조회
+ */
 export function useGetMyReservationsInfinite<TData = InfiniteData<Awaited<ReturnType<typeof getMyReservations>>, GetMyReservationsParams['page']>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | InternalServerErrorResponse>(
  params: undefined |  GetMyReservationsParams, options: { query:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getMyReservations>>, TError, TData, QueryKey, GetMyReservationsParams['page']>> & Pick<
         DefinedInitialDataOptions<
@@ -9548,6 +9924,11 @@ export function useGetMyReservationsInfinite<TData = InfiniteData<Awaited<Return
       >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  DefinedUseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 로그인한 회원 본인의 예약만 조회한다. 취소된 수업의 예약도 포함된다. 수업 시작 시각 기준으로 정렬하며 방향은 `order`로 지정한다 (기본 DESC).
+ * 일반 회원이 아닌 계정은 빈 목록이 반환된다.
+ * @summary 내 예약 목록 조회
+ */
 export function useGetMyReservationsInfinite<TData = InfiniteData<Awaited<ReturnType<typeof getMyReservations>>, GetMyReservationsParams['page']>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | InternalServerErrorResponse>(
  params?: GetMyReservationsParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getMyReservations>>, TError, TData, QueryKey, GetMyReservationsParams['page']>> & Pick<
         UndefinedInitialDataOptions<
@@ -9558,14 +9939,20 @@ export function useGetMyReservationsInfinite<TData = InfiniteData<Awaited<Return
       >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 로그인한 회원 본인의 예약만 조회한다. 취소된 수업의 예약도 포함된다. 수업 시작 시각 기준으로 정렬하며 방향은 `order`로 지정한다 (기본 DESC).
+ * 일반 회원이 아닌 계정은 빈 목록이 반환된다.
+ * @summary 내 예약 목록 조회
+ */
 export function useGetMyReservationsInfinite<TData = InfiniteData<Awaited<ReturnType<typeof getMyReservations>>, GetMyReservationsParams['page']>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | InternalServerErrorResponse>(
  params?: GetMyReservationsParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getMyReservations>>, TError, TData, QueryKey, GetMyReservationsParams['page']>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
+ * 로그인한 회원 본인의 예약만 조회한다. 취소된 수업의 예약도 포함된다. 수업 시작 시각 기준으로 정렬하며 방향은 `order`로 지정한다 (기본 DESC).
+ * 일반 회원이 아닌 계정은 빈 목록이 반환된다.
  * @summary 내 예약 목록 조회
  */
-
 export function useGetMyReservationsInfinite<TData = InfiniteData<Awaited<ReturnType<typeof getMyReservations>>, GetMyReservationsParams['page']>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | InternalServerErrorResponse>(
  params?: GetMyReservationsParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getMyReservations>>, TError, TData, QueryKey, GetMyReservationsParams['page']>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
@@ -9605,6 +9992,11 @@ export type GetMyReservationsQueryResult = NonNullable<Awaited<ReturnType<typeof
 export type GetMyReservationsQueryError = BadRequestErrorResponse | UnauthorizedErrorResponse | InternalServerErrorResponse
 
 
+/**
+ * 로그인한 회원 본인의 예약만 조회한다. 취소된 수업의 예약도 포함된다. 수업 시작 시각 기준으로 정렬하며 방향은 `order`로 지정한다 (기본 DESC).
+ * 일반 회원이 아닌 계정은 빈 목록이 반환된다.
+ * @summary 내 예약 목록 조회
+ */
 export function useGetMyReservations<TData = Awaited<ReturnType<typeof getMyReservations>>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | InternalServerErrorResponse>(
  params: undefined |  GetMyReservationsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyReservations>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -9615,6 +10007,11 @@ export function useGetMyReservations<TData = Awaited<ReturnType<typeof getMyRese
       >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 로그인한 회원 본인의 예약만 조회한다. 취소된 수업의 예약도 포함된다. 수업 시작 시각 기준으로 정렬하며 방향은 `order`로 지정한다 (기본 DESC).
+ * 일반 회원이 아닌 계정은 빈 목록이 반환된다.
+ * @summary 내 예약 목록 조회
+ */
 export function useGetMyReservations<TData = Awaited<ReturnType<typeof getMyReservations>>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | InternalServerErrorResponse>(
  params?: GetMyReservationsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyReservations>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -9625,14 +10022,20 @@ export function useGetMyReservations<TData = Awaited<ReturnType<typeof getMyRese
       >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 로그인한 회원 본인의 예약만 조회한다. 취소된 수업의 예약도 포함된다. 수업 시작 시각 기준으로 정렬하며 방향은 `order`로 지정한다 (기본 DESC).
+ * 일반 회원이 아닌 계정은 빈 목록이 반환된다.
+ * @summary 내 예약 목록 조회
+ */
 export function useGetMyReservations<TData = Awaited<ReturnType<typeof getMyReservations>>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | InternalServerErrorResponse>(
  params?: GetMyReservationsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyReservations>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
+ * 로그인한 회원 본인의 예약만 조회한다. 취소된 수업의 예약도 포함된다. 수업 시작 시각 기준으로 정렬하며 방향은 `order`로 지정한다 (기본 DESC).
+ * 일반 회원이 아닌 계정은 빈 목록이 반환된다.
  * @summary 내 예약 목록 조회
  */
-
 export function useGetMyReservations<TData = Awaited<ReturnType<typeof getMyReservations>>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | InternalServerErrorResponse>(
  params?: GetMyReservationsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyReservations>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
@@ -9708,6 +10111,11 @@ export type GetReservationPolicyQueryResult = NonNullable<Awaited<ReturnType<typ
 export type GetReservationPolicyQueryError = UnauthorizedErrorResponse | InternalServerErrorResponse
 
 
+/**
+ * 로그인한 모든 사용자가 조회할 수 있다 (회원 화면에 취소 마감 시간과 미수 예약 가능 여부를 안내하기 위해).
+ * 설정한 적이 없으면 취소 마감 24시간, 미수 예약 허용(`true`)이다.
+ * @summary 예약 정책 조회
+ */
 export function useGetReservationPolicy<TData = Awaited<ReturnType<typeof getReservationPolicy>>, TError = UnauthorizedErrorResponse | InternalServerErrorResponse>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReservationPolicy>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -9718,6 +10126,11 @@ export function useGetReservationPolicy<TData = Awaited<ReturnType<typeof getRes
       >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 로그인한 모든 사용자가 조회할 수 있다 (회원 화면에 취소 마감 시간과 미수 예약 가능 여부를 안내하기 위해).
+ * 설정한 적이 없으면 취소 마감 24시간, 미수 예약 허용(`true`)이다.
+ * @summary 예약 정책 조회
+ */
 export function useGetReservationPolicy<TData = Awaited<ReturnType<typeof getReservationPolicy>>, TError = UnauthorizedErrorResponse | InternalServerErrorResponse>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReservationPolicy>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -9728,14 +10141,20 @@ export function useGetReservationPolicy<TData = Awaited<ReturnType<typeof getRes
       >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 로그인한 모든 사용자가 조회할 수 있다 (회원 화면에 취소 마감 시간과 미수 예약 가능 여부를 안내하기 위해).
+ * 설정한 적이 없으면 취소 마감 24시간, 미수 예약 허용(`true`)이다.
+ * @summary 예약 정책 조회
+ */
 export function useGetReservationPolicy<TData = Awaited<ReturnType<typeof getReservationPolicy>>, TError = UnauthorizedErrorResponse | InternalServerErrorResponse>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReservationPolicy>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
+ * 로그인한 모든 사용자가 조회할 수 있다 (회원 화면에 취소 마감 시간과 미수 예약 가능 여부를 안내하기 위해).
+ * 설정한 적이 없으면 취소 마감 24시간, 미수 예약 허용(`true`)이다.
  * @summary 예약 정책 조회
  */
-
 export function useGetReservationPolicy<TData = Awaited<ReturnType<typeof getReservationPolicy>>, TError = UnauthorizedErrorResponse | InternalServerErrorResponse>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReservationPolicy>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
@@ -9770,25 +10189,11 @@ export const getUpdateReservationPolicyUrl = () => {
  */
 export const updateReservationPolicy = async (reservationPolicy: ReservationPolicy, options?: Parameters<typeof apiRequest>[1]): Promise<ReservationPolicy> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiRequest<ReservationPolicy>(getUpdateReservationPolicyUrl(),
+  return apiRequest<ReservationPolicy>(getUpdateReservationPolicyUrl(),
   {
     ...options,
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(reservationPolicy)
   }
 );}
@@ -9832,6 +10237,9 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type UpdateReservationPolicyMutationVariables = {data: ReservationPolicy}
 
     /**
+ * 관리자 전용. 정책 값을 교체한다. 이미 예약된 건에도 변경된 값이 적용되며, 이후 취소 요청부터 새 마감 시간으로 판단한다.
+ * 미수 예약 허용 여부는 이후 예약부터 적용되고, 이미 한 예약에는 영향이 없다.
+ * 두 필드가 모두 필요하며, 범위를 벗어나거나 빠지면 400 (INVALID_INPUT)이다. 관리자가 아니면 값 검증보다 먼저 403 (PERMISSION_DENIED)이다.
  * @summary 예약 정책 설정 (관리자)
  */
 export const useUpdateReservationPolicy = <TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | InternalServerErrorResponse,
@@ -9929,6 +10337,31 @@ export type GetActivityLogsQueryResult = NonNullable<Awaited<ReturnType<typeof g
 export type GetActivityLogsQueryError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | InternalServerErrorResponse
 
 
+/**
+ * 관리자 전용. 발생 시각 기준으로 정렬하며 방향은 `order`로 지정한다 (기본 DESC, 최신순).
+ * 카테고리, 행위 코드, 행위자, 대상, 기간 등 필터를 함께 사용할 수 있다.
+ * - 사용 가능한 카테고리와 행위 코드는 `GET /activity-log-actions`로 조회한다.
+ * - 특정 이용권의 이력은 `targetType=PASS&targetId={passId}`로, 특정 수업의 이력은 `targetType=LESSON&targetId={lessonId}`로 조회한다.
+ * - `actorId`는 행동을 한 사람, `subjectMemberId`는 그 행동의 영향을 받은 회원이다. 예를 들어 강사 A가 수업을 변경했다면 `actorId`가 A이다.
+ *
+ * **기록 규칙**
+ * - 성공한 변경 행위만 업무 변경과 같은 트랜잭션에서 기록한다. 거절된 요청(4xx)은 기록하지 않으며, 예외로 로그인 실패(`LOGIN_FAILED`)는 기록한다.
+ * - 조회, 토큰 재발급, 이메일 인증 코드 발송·확인, 비밀번호 재설정 메일 요청, 알림 읽음 처리는 기록하지 않는다.
+ * - 이력은 추가만 하며 수정·삭제하지 않는다. `actor`와 `subjectMember`의 이름은 조회 시점의 회원 이름이다.
+ * - 로그인 실패는 이메일이 가입된 계정이면 그 회원을 `actor`로, 가입되지 않은 이메일이면 `actor`를 null로 기록한다. 이메일은 `summary`에 마스킹해 남기고 비밀번호는 남기지 않는다.
+ * - 회원이 자신에게 하는 행위(로그인, 비밀번호 변경 등)와 이용권·예약·결제·정산·강사 설정처럼 특정 회원의 데이터를 바꾸는 행위는 그 회원을 `subjectMember`로 기록한다. 대상 회원이 여럿이거나 없는 행위(수업 개설·수정·취소, 설정 변경 등)는 null이다.
+ * - 수업 취소로 자동 취소되는 예약은 개별 이력을 남기지 않고 수업 취소 이력의 `summary`에 취소된 예약 수를 적는다.
+ * - 부재 승인으로 자동 취소되는 수업은 수업마다 `LESSON_CANCELED`로 기록하며 `actor`는 승인한 관리자이다. 시스템이 자동으로 한 처리(`LESSON_PUBLISHED`, `PASS_EXPIRED`)는 `actor`가 null이다.
+ * - 대상 종류(`targetType`)와 대상 ID: 결제 이력은 `PASS_PAYMENT`(결제 기록 ID), 일시정지 이력은 `PASS_PAUSE`(정지 ID), 예약과 출결 이력은 `RESERVATION`, 이용권 자체의 이력(발급·수정·만료)은 `PASS`이다. 결제·일시정지 이력의 이용권 ID는 `summary`에 `이용권 #{id}`로 적는다. 수당 단가, 권한, 수업 가능시간, 퇴사, 수업 인계처럼 강사 설정에 대한 이력은 `MEMBER`(강사 ID)이다. 삭제되거나 폐기된 대상(룸, 이용권 상품, 정산, 결제 기록)의 이력도 대상 ID로 계속 조회된다.
+ * - `changes`에는 값이 바뀐 필드만 담으며, 값은 문자열이다. 개인정보는 마스킹한다: 전화번호 `010****5678`, 생년월일 `1990-**-**`, 주소는 첫 단어만(`서울시 ***`), 이메일 `a***@example.com`. 비밀번호와 토큰은 기록하지 않는다.
+ *
+ * **조회 규칙**
+ * - 확인 순서: 인증(401) → 관리자(403) → 필터 형식(400).
+ * - 형식 오류는 400 `INVALID_INPUT`이며 `invalidParams`에 해당 필드를 담는다. `from`이 `to`보다 늦거나 같을 때, `targetId`만 있고 `targetType`이 없을 때, `actorRole`·`order`·`from`·`to`·숫자 필드의 형식이 맞지 않을 때가 해당한다.
+ * - `category`, `action`, `targetType`은 알 수 없는 값이어도 400이 아니며 결과가 없을 뿐이다.
+ * - 발생 시각이 같으면 `id`를 같은 방향으로 정렬한다.
+ * @summary 활동 이력 조회 (관리자)
+ */
 export function useGetActivityLogs<TData = Awaited<ReturnType<typeof getActivityLogs>>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | InternalServerErrorResponse>(
  params: undefined |  GetActivityLogsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getActivityLogs>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -9939,6 +10372,31 @@ export function useGetActivityLogs<TData = Awaited<ReturnType<typeof getActivity
       >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 관리자 전용. 발생 시각 기준으로 정렬하며 방향은 `order`로 지정한다 (기본 DESC, 최신순).
+ * 카테고리, 행위 코드, 행위자, 대상, 기간 등 필터를 함께 사용할 수 있다.
+ * - 사용 가능한 카테고리와 행위 코드는 `GET /activity-log-actions`로 조회한다.
+ * - 특정 이용권의 이력은 `targetType=PASS&targetId={passId}`로, 특정 수업의 이력은 `targetType=LESSON&targetId={lessonId}`로 조회한다.
+ * - `actorId`는 행동을 한 사람, `subjectMemberId`는 그 행동의 영향을 받은 회원이다. 예를 들어 강사 A가 수업을 변경했다면 `actorId`가 A이다.
+ *
+ * **기록 규칙**
+ * - 성공한 변경 행위만 업무 변경과 같은 트랜잭션에서 기록한다. 거절된 요청(4xx)은 기록하지 않으며, 예외로 로그인 실패(`LOGIN_FAILED`)는 기록한다.
+ * - 조회, 토큰 재발급, 이메일 인증 코드 발송·확인, 비밀번호 재설정 메일 요청, 알림 읽음 처리는 기록하지 않는다.
+ * - 이력은 추가만 하며 수정·삭제하지 않는다. `actor`와 `subjectMember`의 이름은 조회 시점의 회원 이름이다.
+ * - 로그인 실패는 이메일이 가입된 계정이면 그 회원을 `actor`로, 가입되지 않은 이메일이면 `actor`를 null로 기록한다. 이메일은 `summary`에 마스킹해 남기고 비밀번호는 남기지 않는다.
+ * - 회원이 자신에게 하는 행위(로그인, 비밀번호 변경 등)와 이용권·예약·결제·정산·강사 설정처럼 특정 회원의 데이터를 바꾸는 행위는 그 회원을 `subjectMember`로 기록한다. 대상 회원이 여럿이거나 없는 행위(수업 개설·수정·취소, 설정 변경 등)는 null이다.
+ * - 수업 취소로 자동 취소되는 예약은 개별 이력을 남기지 않고 수업 취소 이력의 `summary`에 취소된 예약 수를 적는다.
+ * - 부재 승인으로 자동 취소되는 수업은 수업마다 `LESSON_CANCELED`로 기록하며 `actor`는 승인한 관리자이다. 시스템이 자동으로 한 처리(`LESSON_PUBLISHED`, `PASS_EXPIRED`)는 `actor`가 null이다.
+ * - 대상 종류(`targetType`)와 대상 ID: 결제 이력은 `PASS_PAYMENT`(결제 기록 ID), 일시정지 이력은 `PASS_PAUSE`(정지 ID), 예약과 출결 이력은 `RESERVATION`, 이용권 자체의 이력(발급·수정·만료)은 `PASS`이다. 결제·일시정지 이력의 이용권 ID는 `summary`에 `이용권 #{id}`로 적는다. 수당 단가, 권한, 수업 가능시간, 퇴사, 수업 인계처럼 강사 설정에 대한 이력은 `MEMBER`(강사 ID)이다. 삭제되거나 폐기된 대상(룸, 이용권 상품, 정산, 결제 기록)의 이력도 대상 ID로 계속 조회된다.
+ * - `changes`에는 값이 바뀐 필드만 담으며, 값은 문자열이다. 개인정보는 마스킹한다: 전화번호 `010****5678`, 생년월일 `1990-**-**`, 주소는 첫 단어만(`서울시 ***`), 이메일 `a***@example.com`. 비밀번호와 토큰은 기록하지 않는다.
+ *
+ * **조회 규칙**
+ * - 확인 순서: 인증(401) → 관리자(403) → 필터 형식(400).
+ * - 형식 오류는 400 `INVALID_INPUT`이며 `invalidParams`에 해당 필드를 담는다. `from`이 `to`보다 늦거나 같을 때, `targetId`만 있고 `targetType`이 없을 때, `actorRole`·`order`·`from`·`to`·숫자 필드의 형식이 맞지 않을 때가 해당한다.
+ * - `category`, `action`, `targetType`은 알 수 없는 값이어도 400이 아니며 결과가 없을 뿐이다.
+ * - 발생 시각이 같으면 `id`를 같은 방향으로 정렬한다.
+ * @summary 활동 이력 조회 (관리자)
+ */
 export function useGetActivityLogs<TData = Awaited<ReturnType<typeof getActivityLogs>>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | InternalServerErrorResponse>(
  params?: GetActivityLogsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getActivityLogs>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -9949,14 +10407,60 @@ export function useGetActivityLogs<TData = Awaited<ReturnType<typeof getActivity
       >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 관리자 전용. 발생 시각 기준으로 정렬하며 방향은 `order`로 지정한다 (기본 DESC, 최신순).
+ * 카테고리, 행위 코드, 행위자, 대상, 기간 등 필터를 함께 사용할 수 있다.
+ * - 사용 가능한 카테고리와 행위 코드는 `GET /activity-log-actions`로 조회한다.
+ * - 특정 이용권의 이력은 `targetType=PASS&targetId={passId}`로, 특정 수업의 이력은 `targetType=LESSON&targetId={lessonId}`로 조회한다.
+ * - `actorId`는 행동을 한 사람, `subjectMemberId`는 그 행동의 영향을 받은 회원이다. 예를 들어 강사 A가 수업을 변경했다면 `actorId`가 A이다.
+ *
+ * **기록 규칙**
+ * - 성공한 변경 행위만 업무 변경과 같은 트랜잭션에서 기록한다. 거절된 요청(4xx)은 기록하지 않으며, 예외로 로그인 실패(`LOGIN_FAILED`)는 기록한다.
+ * - 조회, 토큰 재발급, 이메일 인증 코드 발송·확인, 비밀번호 재설정 메일 요청, 알림 읽음 처리는 기록하지 않는다.
+ * - 이력은 추가만 하며 수정·삭제하지 않는다. `actor`와 `subjectMember`의 이름은 조회 시점의 회원 이름이다.
+ * - 로그인 실패는 이메일이 가입된 계정이면 그 회원을 `actor`로, 가입되지 않은 이메일이면 `actor`를 null로 기록한다. 이메일은 `summary`에 마스킹해 남기고 비밀번호는 남기지 않는다.
+ * - 회원이 자신에게 하는 행위(로그인, 비밀번호 변경 등)와 이용권·예약·결제·정산·강사 설정처럼 특정 회원의 데이터를 바꾸는 행위는 그 회원을 `subjectMember`로 기록한다. 대상 회원이 여럿이거나 없는 행위(수업 개설·수정·취소, 설정 변경 등)는 null이다.
+ * - 수업 취소로 자동 취소되는 예약은 개별 이력을 남기지 않고 수업 취소 이력의 `summary`에 취소된 예약 수를 적는다.
+ * - 부재 승인으로 자동 취소되는 수업은 수업마다 `LESSON_CANCELED`로 기록하며 `actor`는 승인한 관리자이다. 시스템이 자동으로 한 처리(`LESSON_PUBLISHED`, `PASS_EXPIRED`)는 `actor`가 null이다.
+ * - 대상 종류(`targetType`)와 대상 ID: 결제 이력은 `PASS_PAYMENT`(결제 기록 ID), 일시정지 이력은 `PASS_PAUSE`(정지 ID), 예약과 출결 이력은 `RESERVATION`, 이용권 자체의 이력(발급·수정·만료)은 `PASS`이다. 결제·일시정지 이력의 이용권 ID는 `summary`에 `이용권 #{id}`로 적는다. 수당 단가, 권한, 수업 가능시간, 퇴사, 수업 인계처럼 강사 설정에 대한 이력은 `MEMBER`(강사 ID)이다. 삭제되거나 폐기된 대상(룸, 이용권 상품, 정산, 결제 기록)의 이력도 대상 ID로 계속 조회된다.
+ * - `changes`에는 값이 바뀐 필드만 담으며, 값은 문자열이다. 개인정보는 마스킹한다: 전화번호 `010****5678`, 생년월일 `1990-**-**`, 주소는 첫 단어만(`서울시 ***`), 이메일 `a***@example.com`. 비밀번호와 토큰은 기록하지 않는다.
+ *
+ * **조회 규칙**
+ * - 확인 순서: 인증(401) → 관리자(403) → 필터 형식(400).
+ * - 형식 오류는 400 `INVALID_INPUT`이며 `invalidParams`에 해당 필드를 담는다. `from`이 `to`보다 늦거나 같을 때, `targetId`만 있고 `targetType`이 없을 때, `actorRole`·`order`·`from`·`to`·숫자 필드의 형식이 맞지 않을 때가 해당한다.
+ * - `category`, `action`, `targetType`은 알 수 없는 값이어도 400이 아니며 결과가 없을 뿐이다.
+ * - 발생 시각이 같으면 `id`를 같은 방향으로 정렬한다.
+ * @summary 활동 이력 조회 (관리자)
+ */
 export function useGetActivityLogs<TData = Awaited<ReturnType<typeof getActivityLogs>>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | InternalServerErrorResponse>(
  params?: GetActivityLogsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getActivityLogs>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
+ * 관리자 전용. 발생 시각 기준으로 정렬하며 방향은 `order`로 지정한다 (기본 DESC, 최신순).
+ * 카테고리, 행위 코드, 행위자, 대상, 기간 등 필터를 함께 사용할 수 있다.
+ * - 사용 가능한 카테고리와 행위 코드는 `GET /activity-log-actions`로 조회한다.
+ * - 특정 이용권의 이력은 `targetType=PASS&targetId={passId}`로, 특정 수업의 이력은 `targetType=LESSON&targetId={lessonId}`로 조회한다.
+ * - `actorId`는 행동을 한 사람, `subjectMemberId`는 그 행동의 영향을 받은 회원이다. 예를 들어 강사 A가 수업을 변경했다면 `actorId`가 A이다.
+ *
+ * **기록 규칙**
+ * - 성공한 변경 행위만 업무 변경과 같은 트랜잭션에서 기록한다. 거절된 요청(4xx)은 기록하지 않으며, 예외로 로그인 실패(`LOGIN_FAILED`)는 기록한다.
+ * - 조회, 토큰 재발급, 이메일 인증 코드 발송·확인, 비밀번호 재설정 메일 요청, 알림 읽음 처리는 기록하지 않는다.
+ * - 이력은 추가만 하며 수정·삭제하지 않는다. `actor`와 `subjectMember`의 이름은 조회 시점의 회원 이름이다.
+ * - 로그인 실패는 이메일이 가입된 계정이면 그 회원을 `actor`로, 가입되지 않은 이메일이면 `actor`를 null로 기록한다. 이메일은 `summary`에 마스킹해 남기고 비밀번호는 남기지 않는다.
+ * - 회원이 자신에게 하는 행위(로그인, 비밀번호 변경 등)와 이용권·예약·결제·정산·강사 설정처럼 특정 회원의 데이터를 바꾸는 행위는 그 회원을 `subjectMember`로 기록한다. 대상 회원이 여럿이거나 없는 행위(수업 개설·수정·취소, 설정 변경 등)는 null이다.
+ * - 수업 취소로 자동 취소되는 예약은 개별 이력을 남기지 않고 수업 취소 이력의 `summary`에 취소된 예약 수를 적는다.
+ * - 부재 승인으로 자동 취소되는 수업은 수업마다 `LESSON_CANCELED`로 기록하며 `actor`는 승인한 관리자이다. 시스템이 자동으로 한 처리(`LESSON_PUBLISHED`, `PASS_EXPIRED`)는 `actor`가 null이다.
+ * - 대상 종류(`targetType`)와 대상 ID: 결제 이력은 `PASS_PAYMENT`(결제 기록 ID), 일시정지 이력은 `PASS_PAUSE`(정지 ID), 예약과 출결 이력은 `RESERVATION`, 이용권 자체의 이력(발급·수정·만료)은 `PASS`이다. 결제·일시정지 이력의 이용권 ID는 `summary`에 `이용권 #{id}`로 적는다. 수당 단가, 권한, 수업 가능시간, 퇴사, 수업 인계처럼 강사 설정에 대한 이력은 `MEMBER`(강사 ID)이다. 삭제되거나 폐기된 대상(룸, 이용권 상품, 정산, 결제 기록)의 이력도 대상 ID로 계속 조회된다.
+ * - `changes`에는 값이 바뀐 필드만 담으며, 값은 문자열이다. 개인정보는 마스킹한다: 전화번호 `010****5678`, 생년월일 `1990-**-**`, 주소는 첫 단어만(`서울시 ***`), 이메일 `a***@example.com`. 비밀번호와 토큰은 기록하지 않는다.
+ *
+ * **조회 규칙**
+ * - 확인 순서: 인증(401) → 관리자(403) → 필터 형식(400).
+ * - 형식 오류는 400 `INVALID_INPUT`이며 `invalidParams`에 해당 필드를 담는다. `from`이 `to`보다 늦거나 같을 때, `targetId`만 있고 `targetType`이 없을 때, `actorRole`·`order`·`from`·`to`·숫자 필드의 형식이 맞지 않을 때가 해당한다.
+ * - `category`, `action`, `targetType`은 알 수 없는 값이어도 400이 아니며 결과가 없을 뿐이다.
+ * - 발생 시각이 같으면 `id`를 같은 방향으로 정렬한다.
  * @summary 활동 이력 조회 (관리자)
  */
-
 export function useGetActivityLogs<TData = Awaited<ReturnType<typeof getActivityLogs>>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | InternalServerErrorResponse>(
  params?: GetActivityLogsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getActivityLogs>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
@@ -10053,6 +10557,32 @@ export type GetActivityLogActionsQueryResult = NonNullable<Awaited<ReturnType<ty
 export type GetActivityLogActionsQueryError = UnauthorizedErrorResponse | ForbiddenErrorResponse | InternalServerErrorResponse
 
 
+/**
+ * 관리자 전용. 이력 조회 화면의 필터를 그리기 위한 카테고리별 행위 코드 목록을 반환한다. 카테고리는 이력을 묶어 보는 태그 역할을 한다.
+ * 새로운 기능이 추가되면 카테고리나 행위 코드가 늘어날 수 있으므로, 클라이언트는 이 목록을 기준으로 필터를 구성하고 알 수 없는 값도 그대로 표시할 수 있어야 한다.
+ * 페이징을 사용하지 않는다. 카테고리와 행위 코드는 아래 순서로 반환하며, 아직 기록된 적 없는 행위 코드도 포함한다.
+ *
+ * | 카테고리 | 행위 코드 |
+ * |---|---|
+ * | AUTH 인증 | SIGN_UP 회원가입, LOGIN 로그인, LOGIN_FAILED 로그인 실패, LOGOUT 로그아웃, PASSWORD_CHANGED 비밀번호 변경, PASSWORD_RESET 비밀번호 재설정, ACCOUNT_WITHDRAWN 회원탈퇴 |
+ * | MEMBER 회원 | MEMBER_CREATED 강사/관리자 등록, MEMBER_PROFILE_UPDATED 내 정보 수정, MEMBER_UPDATED 회원 정보 수정, MEMBER_STATUS_CHANGED 회원 상태 변경 |
+ * | PERMISSION 권한 | PERMISSIONS_UPDATED 권한 설정 |
+ * | LESSON 수업 | LESSON_CREATED 수업 개설, LESSON_UPDATED 수업 수정, LESSON_STATUS_CHANGED 수업 공개 상태 변경, LESSON_CANCELED 수업 취소, LESSON_PUBLISHED 수업 자동 공개 |
+ * | RESERVATION 예약 | RESERVATION_CREATED 예약 생성, RESERVATION_CANCELED 예약 취소, RESERVATION_CANCELLATION_REVIEW 취소 신청 처리 |
+ * | ATTENDANCE 출결 | ATTENDANCE_RECORDED 출결 기록 |
+ * | PASS 이용권 | PASS_ISSUED 이용권 발급, PASS_UPDATED 이용권 수정, PASS_PAUSED 일시정지 등록, PASS_PAUSE_TERMINATED 일시정지 해제, PASS_EXPIRED 이용권 만료, PASS_REFUNDED 이용권 환불 |
+ * | PAYMENT 결제 | PAYMENT_RECORDED 결제 기록, PAYMENT_UPDATED 결제 정정, PAYMENT_DELETED 결제 삭제, PAYMENT_REFUND_CHECKED 환불 체크, PAYMENT_REFUND_UNCHECKED 환불 체크 해제 |
+ * | PASS_PRODUCT 이용권 상품 | PASS_PRODUCT_CREATED 등록, PASS_PRODUCT_UPDATED 수정, PASS_PRODUCT_DELETED 삭제 |
+ * | LESSON_TYPE 수업 유형 | LESSON_TYPE_CREATED 등록, LESSON_TYPE_UPDATED 수정 |
+ * | ROOM 룸 | ROOM_CREATED 등록, ROOM_UPDATED 수정, ROOM_DELETED 삭제 |
+ * | BUSINESS_HOUR 영업시간 | BUSINESS_HOURS_UPDATED 영업시간 설정 |
+ * | POLICY 예약 정책 | RESERVATION_POLICY_UPDATED 예약 정책 설정 |
+ * | PAY_RATE 수당 단가 | PAY_RATES_UPDATED 수당 단가 설정 |
+ * | SETTLEMENT 정산 | SETTLEMENT_CREATED 정산 계산, SETTLEMENT_DISCARDED 정산 폐기, SETTLEMENT_REVIEW_REQUESTED 검토 요청, SETTLEMENT_CONFIRMED 정산 확정, SETTLEMENT_PAID 지급 기록 |
+ * | INSTRUCTOR 강사 | INSTRUCTOR_PROFILE_CREATED 강사 소개 등록, INSTRUCTOR_PHOTO_CHANGED 강사 사진 교체, INSTRUCTOR_PROFILE_ORDERED 강사 소개 순서 변경, INSTRUCTOR_PROFILE_DELETED 강사 소개 삭제, AVAILABILITY_UPDATED 수업 가능시간 설정, RESIGNATION_REGISTERED 퇴사일 등록, RESIGNATION_CANCELED 퇴사일 등록 취소, RESIGNATION_COMPLETED 퇴사 처리, LESSONS_REASSIGNED 수업 인계 |
+ * | ABSENCE 부재 | ABSENCE_REQUESTED 부재 신청, ABSENCE_APPROVED 부재 승인, ABSENCE_REJECTED 부재 반려, ABSENCE_CANCELED 부재 취소 |
+ * @summary 활동 이력 카테고리와 행위 코드 목록 조회 (관리자)
+ */
 export function useGetActivityLogActions<TData = Awaited<ReturnType<typeof getActivityLogActions>>, TError = UnauthorizedErrorResponse | ForbiddenErrorResponse | InternalServerErrorResponse>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getActivityLogActions>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -10063,6 +10593,32 @@ export function useGetActivityLogActions<TData = Awaited<ReturnType<typeof getAc
       >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 관리자 전용. 이력 조회 화면의 필터를 그리기 위한 카테고리별 행위 코드 목록을 반환한다. 카테고리는 이력을 묶어 보는 태그 역할을 한다.
+ * 새로운 기능이 추가되면 카테고리나 행위 코드가 늘어날 수 있으므로, 클라이언트는 이 목록을 기준으로 필터를 구성하고 알 수 없는 값도 그대로 표시할 수 있어야 한다.
+ * 페이징을 사용하지 않는다. 카테고리와 행위 코드는 아래 순서로 반환하며, 아직 기록된 적 없는 행위 코드도 포함한다.
+ *
+ * | 카테고리 | 행위 코드 |
+ * |---|---|
+ * | AUTH 인증 | SIGN_UP 회원가입, LOGIN 로그인, LOGIN_FAILED 로그인 실패, LOGOUT 로그아웃, PASSWORD_CHANGED 비밀번호 변경, PASSWORD_RESET 비밀번호 재설정, ACCOUNT_WITHDRAWN 회원탈퇴 |
+ * | MEMBER 회원 | MEMBER_CREATED 강사/관리자 등록, MEMBER_PROFILE_UPDATED 내 정보 수정, MEMBER_UPDATED 회원 정보 수정, MEMBER_STATUS_CHANGED 회원 상태 변경 |
+ * | PERMISSION 권한 | PERMISSIONS_UPDATED 권한 설정 |
+ * | LESSON 수업 | LESSON_CREATED 수업 개설, LESSON_UPDATED 수업 수정, LESSON_STATUS_CHANGED 수업 공개 상태 변경, LESSON_CANCELED 수업 취소, LESSON_PUBLISHED 수업 자동 공개 |
+ * | RESERVATION 예약 | RESERVATION_CREATED 예약 생성, RESERVATION_CANCELED 예약 취소, RESERVATION_CANCELLATION_REVIEW 취소 신청 처리 |
+ * | ATTENDANCE 출결 | ATTENDANCE_RECORDED 출결 기록 |
+ * | PASS 이용권 | PASS_ISSUED 이용권 발급, PASS_UPDATED 이용권 수정, PASS_PAUSED 일시정지 등록, PASS_PAUSE_TERMINATED 일시정지 해제, PASS_EXPIRED 이용권 만료, PASS_REFUNDED 이용권 환불 |
+ * | PAYMENT 결제 | PAYMENT_RECORDED 결제 기록, PAYMENT_UPDATED 결제 정정, PAYMENT_DELETED 결제 삭제, PAYMENT_REFUND_CHECKED 환불 체크, PAYMENT_REFUND_UNCHECKED 환불 체크 해제 |
+ * | PASS_PRODUCT 이용권 상품 | PASS_PRODUCT_CREATED 등록, PASS_PRODUCT_UPDATED 수정, PASS_PRODUCT_DELETED 삭제 |
+ * | LESSON_TYPE 수업 유형 | LESSON_TYPE_CREATED 등록, LESSON_TYPE_UPDATED 수정 |
+ * | ROOM 룸 | ROOM_CREATED 등록, ROOM_UPDATED 수정, ROOM_DELETED 삭제 |
+ * | BUSINESS_HOUR 영업시간 | BUSINESS_HOURS_UPDATED 영업시간 설정 |
+ * | POLICY 예약 정책 | RESERVATION_POLICY_UPDATED 예약 정책 설정 |
+ * | PAY_RATE 수당 단가 | PAY_RATES_UPDATED 수당 단가 설정 |
+ * | SETTLEMENT 정산 | SETTLEMENT_CREATED 정산 계산, SETTLEMENT_DISCARDED 정산 폐기, SETTLEMENT_REVIEW_REQUESTED 검토 요청, SETTLEMENT_CONFIRMED 정산 확정, SETTLEMENT_PAID 지급 기록 |
+ * | INSTRUCTOR 강사 | INSTRUCTOR_PROFILE_CREATED 강사 소개 등록, INSTRUCTOR_PHOTO_CHANGED 강사 사진 교체, INSTRUCTOR_PROFILE_ORDERED 강사 소개 순서 변경, INSTRUCTOR_PROFILE_DELETED 강사 소개 삭제, AVAILABILITY_UPDATED 수업 가능시간 설정, RESIGNATION_REGISTERED 퇴사일 등록, RESIGNATION_CANCELED 퇴사일 등록 취소, RESIGNATION_COMPLETED 퇴사 처리, LESSONS_REASSIGNED 수업 인계 |
+ * | ABSENCE 부재 | ABSENCE_REQUESTED 부재 신청, ABSENCE_APPROVED 부재 승인, ABSENCE_REJECTED 부재 반려, ABSENCE_CANCELED 부재 취소 |
+ * @summary 활동 이력 카테고리와 행위 코드 목록 조회 (관리자)
+ */
 export function useGetActivityLogActions<TData = Awaited<ReturnType<typeof getActivityLogActions>>, TError = UnauthorizedErrorResponse | ForbiddenErrorResponse | InternalServerErrorResponse>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getActivityLogActions>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -10073,14 +10629,62 @@ export function useGetActivityLogActions<TData = Awaited<ReturnType<typeof getAc
       >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 관리자 전용. 이력 조회 화면의 필터를 그리기 위한 카테고리별 행위 코드 목록을 반환한다. 카테고리는 이력을 묶어 보는 태그 역할을 한다.
+ * 새로운 기능이 추가되면 카테고리나 행위 코드가 늘어날 수 있으므로, 클라이언트는 이 목록을 기준으로 필터를 구성하고 알 수 없는 값도 그대로 표시할 수 있어야 한다.
+ * 페이징을 사용하지 않는다. 카테고리와 행위 코드는 아래 순서로 반환하며, 아직 기록된 적 없는 행위 코드도 포함한다.
+ *
+ * | 카테고리 | 행위 코드 |
+ * |---|---|
+ * | AUTH 인증 | SIGN_UP 회원가입, LOGIN 로그인, LOGIN_FAILED 로그인 실패, LOGOUT 로그아웃, PASSWORD_CHANGED 비밀번호 변경, PASSWORD_RESET 비밀번호 재설정, ACCOUNT_WITHDRAWN 회원탈퇴 |
+ * | MEMBER 회원 | MEMBER_CREATED 강사/관리자 등록, MEMBER_PROFILE_UPDATED 내 정보 수정, MEMBER_UPDATED 회원 정보 수정, MEMBER_STATUS_CHANGED 회원 상태 변경 |
+ * | PERMISSION 권한 | PERMISSIONS_UPDATED 권한 설정 |
+ * | LESSON 수업 | LESSON_CREATED 수업 개설, LESSON_UPDATED 수업 수정, LESSON_STATUS_CHANGED 수업 공개 상태 변경, LESSON_CANCELED 수업 취소, LESSON_PUBLISHED 수업 자동 공개 |
+ * | RESERVATION 예약 | RESERVATION_CREATED 예약 생성, RESERVATION_CANCELED 예약 취소, RESERVATION_CANCELLATION_REVIEW 취소 신청 처리 |
+ * | ATTENDANCE 출결 | ATTENDANCE_RECORDED 출결 기록 |
+ * | PASS 이용권 | PASS_ISSUED 이용권 발급, PASS_UPDATED 이용권 수정, PASS_PAUSED 일시정지 등록, PASS_PAUSE_TERMINATED 일시정지 해제, PASS_EXPIRED 이용권 만료, PASS_REFUNDED 이용권 환불 |
+ * | PAYMENT 결제 | PAYMENT_RECORDED 결제 기록, PAYMENT_UPDATED 결제 정정, PAYMENT_DELETED 결제 삭제, PAYMENT_REFUND_CHECKED 환불 체크, PAYMENT_REFUND_UNCHECKED 환불 체크 해제 |
+ * | PASS_PRODUCT 이용권 상품 | PASS_PRODUCT_CREATED 등록, PASS_PRODUCT_UPDATED 수정, PASS_PRODUCT_DELETED 삭제 |
+ * | LESSON_TYPE 수업 유형 | LESSON_TYPE_CREATED 등록, LESSON_TYPE_UPDATED 수정 |
+ * | ROOM 룸 | ROOM_CREATED 등록, ROOM_UPDATED 수정, ROOM_DELETED 삭제 |
+ * | BUSINESS_HOUR 영업시간 | BUSINESS_HOURS_UPDATED 영업시간 설정 |
+ * | POLICY 예약 정책 | RESERVATION_POLICY_UPDATED 예약 정책 설정 |
+ * | PAY_RATE 수당 단가 | PAY_RATES_UPDATED 수당 단가 설정 |
+ * | SETTLEMENT 정산 | SETTLEMENT_CREATED 정산 계산, SETTLEMENT_DISCARDED 정산 폐기, SETTLEMENT_REVIEW_REQUESTED 검토 요청, SETTLEMENT_CONFIRMED 정산 확정, SETTLEMENT_PAID 지급 기록 |
+ * | INSTRUCTOR 강사 | INSTRUCTOR_PROFILE_CREATED 강사 소개 등록, INSTRUCTOR_PHOTO_CHANGED 강사 사진 교체, INSTRUCTOR_PROFILE_ORDERED 강사 소개 순서 변경, INSTRUCTOR_PROFILE_DELETED 강사 소개 삭제, AVAILABILITY_UPDATED 수업 가능시간 설정, RESIGNATION_REGISTERED 퇴사일 등록, RESIGNATION_CANCELED 퇴사일 등록 취소, RESIGNATION_COMPLETED 퇴사 처리, LESSONS_REASSIGNED 수업 인계 |
+ * | ABSENCE 부재 | ABSENCE_REQUESTED 부재 신청, ABSENCE_APPROVED 부재 승인, ABSENCE_REJECTED 부재 반려, ABSENCE_CANCELED 부재 취소 |
+ * @summary 활동 이력 카테고리와 행위 코드 목록 조회 (관리자)
+ */
 export function useGetActivityLogActions<TData = Awaited<ReturnType<typeof getActivityLogActions>>, TError = UnauthorizedErrorResponse | ForbiddenErrorResponse | InternalServerErrorResponse>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getActivityLogActions>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
+ * 관리자 전용. 이력 조회 화면의 필터를 그리기 위한 카테고리별 행위 코드 목록을 반환한다. 카테고리는 이력을 묶어 보는 태그 역할을 한다.
+ * 새로운 기능이 추가되면 카테고리나 행위 코드가 늘어날 수 있으므로, 클라이언트는 이 목록을 기준으로 필터를 구성하고 알 수 없는 값도 그대로 표시할 수 있어야 한다.
+ * 페이징을 사용하지 않는다. 카테고리와 행위 코드는 아래 순서로 반환하며, 아직 기록된 적 없는 행위 코드도 포함한다.
+ *
+ * | 카테고리 | 행위 코드 |
+ * |---|---|
+ * | AUTH 인증 | SIGN_UP 회원가입, LOGIN 로그인, LOGIN_FAILED 로그인 실패, LOGOUT 로그아웃, PASSWORD_CHANGED 비밀번호 변경, PASSWORD_RESET 비밀번호 재설정, ACCOUNT_WITHDRAWN 회원탈퇴 |
+ * | MEMBER 회원 | MEMBER_CREATED 강사/관리자 등록, MEMBER_PROFILE_UPDATED 내 정보 수정, MEMBER_UPDATED 회원 정보 수정, MEMBER_STATUS_CHANGED 회원 상태 변경 |
+ * | PERMISSION 권한 | PERMISSIONS_UPDATED 권한 설정 |
+ * | LESSON 수업 | LESSON_CREATED 수업 개설, LESSON_UPDATED 수업 수정, LESSON_STATUS_CHANGED 수업 공개 상태 변경, LESSON_CANCELED 수업 취소, LESSON_PUBLISHED 수업 자동 공개 |
+ * | RESERVATION 예약 | RESERVATION_CREATED 예약 생성, RESERVATION_CANCELED 예약 취소, RESERVATION_CANCELLATION_REVIEW 취소 신청 처리 |
+ * | ATTENDANCE 출결 | ATTENDANCE_RECORDED 출결 기록 |
+ * | PASS 이용권 | PASS_ISSUED 이용권 발급, PASS_UPDATED 이용권 수정, PASS_PAUSED 일시정지 등록, PASS_PAUSE_TERMINATED 일시정지 해제, PASS_EXPIRED 이용권 만료, PASS_REFUNDED 이용권 환불 |
+ * | PAYMENT 결제 | PAYMENT_RECORDED 결제 기록, PAYMENT_UPDATED 결제 정정, PAYMENT_DELETED 결제 삭제, PAYMENT_REFUND_CHECKED 환불 체크, PAYMENT_REFUND_UNCHECKED 환불 체크 해제 |
+ * | PASS_PRODUCT 이용권 상품 | PASS_PRODUCT_CREATED 등록, PASS_PRODUCT_UPDATED 수정, PASS_PRODUCT_DELETED 삭제 |
+ * | LESSON_TYPE 수업 유형 | LESSON_TYPE_CREATED 등록, LESSON_TYPE_UPDATED 수정 |
+ * | ROOM 룸 | ROOM_CREATED 등록, ROOM_UPDATED 수정, ROOM_DELETED 삭제 |
+ * | BUSINESS_HOUR 영업시간 | BUSINESS_HOURS_UPDATED 영업시간 설정 |
+ * | POLICY 예약 정책 | RESERVATION_POLICY_UPDATED 예약 정책 설정 |
+ * | PAY_RATE 수당 단가 | PAY_RATES_UPDATED 수당 단가 설정 |
+ * | SETTLEMENT 정산 | SETTLEMENT_CREATED 정산 계산, SETTLEMENT_DISCARDED 정산 폐기, SETTLEMENT_REVIEW_REQUESTED 검토 요청, SETTLEMENT_CONFIRMED 정산 확정, SETTLEMENT_PAID 지급 기록 |
+ * | INSTRUCTOR 강사 | INSTRUCTOR_PROFILE_CREATED 강사 소개 등록, INSTRUCTOR_PHOTO_CHANGED 강사 사진 교체, INSTRUCTOR_PROFILE_ORDERED 강사 소개 순서 변경, INSTRUCTOR_PROFILE_DELETED 강사 소개 삭제, AVAILABILITY_UPDATED 수업 가능시간 설정, RESIGNATION_REGISTERED 퇴사일 등록, RESIGNATION_CANCELED 퇴사일 등록 취소, RESIGNATION_COMPLETED 퇴사 처리, LESSONS_REASSIGNED 수업 인계 |
+ * | ABSENCE 부재 | ABSENCE_REQUESTED 부재 신청, ABSENCE_APPROVED 부재 승인, ABSENCE_REJECTED 부재 반려, ABSENCE_CANCELED 부재 취소 |
  * @summary 활동 이력 카테고리와 행위 코드 목록 조회 (관리자)
  */
-
 export function useGetActivityLogActions<TData = Awaited<ReturnType<typeof getActivityLogActions>>, TError = UnauthorizedErrorResponse | ForbiddenErrorResponse | InternalServerErrorResponse>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getActivityLogActions>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
@@ -10169,6 +10773,11 @@ export type GetMyNotificationsInfiniteQueryResult = NonNullable<Awaited<ReturnTy
 export type GetMyNotificationsInfiniteQueryError = BadRequestErrorResponse | UnauthorizedErrorResponse | InternalServerErrorResponse
 
 
+/**
+ * 로그인한 사용자 본인의 알림만 조회한다. 최신순으로 정렬되며, 같으면 id 내림차순이다.
+ * `unread`를 false로 보내거나 생략하면 읽은 알림도 포함한다.
+ * @summary 내 알림 목록 조회
+ */
 export function useGetMyNotificationsInfinite<TData = InfiniteData<Awaited<ReturnType<typeof getMyNotifications>>, GetMyNotificationsParams['page']>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | InternalServerErrorResponse>(
  params: undefined |  GetMyNotificationsParams, options: { query:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getMyNotifications>>, TError, TData, QueryKey, GetMyNotificationsParams['page']>> & Pick<
         DefinedInitialDataOptions<
@@ -10179,6 +10788,11 @@ export function useGetMyNotificationsInfinite<TData = InfiniteData<Awaited<Retur
       >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  DefinedUseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 로그인한 사용자 본인의 알림만 조회한다. 최신순으로 정렬되며, 같으면 id 내림차순이다.
+ * `unread`를 false로 보내거나 생략하면 읽은 알림도 포함한다.
+ * @summary 내 알림 목록 조회
+ */
 export function useGetMyNotificationsInfinite<TData = InfiniteData<Awaited<ReturnType<typeof getMyNotifications>>, GetMyNotificationsParams['page']>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | InternalServerErrorResponse>(
  params?: GetMyNotificationsParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getMyNotifications>>, TError, TData, QueryKey, GetMyNotificationsParams['page']>> & Pick<
         UndefinedInitialDataOptions<
@@ -10189,14 +10803,20 @@ export function useGetMyNotificationsInfinite<TData = InfiniteData<Awaited<Retur
       >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 로그인한 사용자 본인의 알림만 조회한다. 최신순으로 정렬되며, 같으면 id 내림차순이다.
+ * `unread`를 false로 보내거나 생략하면 읽은 알림도 포함한다.
+ * @summary 내 알림 목록 조회
+ */
 export function useGetMyNotificationsInfinite<TData = InfiniteData<Awaited<ReturnType<typeof getMyNotifications>>, GetMyNotificationsParams['page']>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | InternalServerErrorResponse>(
  params?: GetMyNotificationsParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getMyNotifications>>, TError, TData, QueryKey, GetMyNotificationsParams['page']>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
+ * 로그인한 사용자 본인의 알림만 조회한다. 최신순으로 정렬되며, 같으면 id 내림차순이다.
+ * `unread`를 false로 보내거나 생략하면 읽은 알림도 포함한다.
  * @summary 내 알림 목록 조회
  */
-
 export function useGetMyNotificationsInfinite<TData = InfiniteData<Awaited<ReturnType<typeof getMyNotifications>>, GetMyNotificationsParams['page']>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | InternalServerErrorResponse>(
  params?: GetMyNotificationsParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getMyNotifications>>, TError, TData, QueryKey, GetMyNotificationsParams['page']>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
@@ -10236,6 +10856,11 @@ export type GetMyNotificationsQueryResult = NonNullable<Awaited<ReturnType<typeo
 export type GetMyNotificationsQueryError = BadRequestErrorResponse | UnauthorizedErrorResponse | InternalServerErrorResponse
 
 
+/**
+ * 로그인한 사용자 본인의 알림만 조회한다. 최신순으로 정렬되며, 같으면 id 내림차순이다.
+ * `unread`를 false로 보내거나 생략하면 읽은 알림도 포함한다.
+ * @summary 내 알림 목록 조회
+ */
 export function useGetMyNotifications<TData = Awaited<ReturnType<typeof getMyNotifications>>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | InternalServerErrorResponse>(
  params: undefined |  GetMyNotificationsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyNotifications>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -10246,6 +10871,11 @@ export function useGetMyNotifications<TData = Awaited<ReturnType<typeof getMyNot
       >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 로그인한 사용자 본인의 알림만 조회한다. 최신순으로 정렬되며, 같으면 id 내림차순이다.
+ * `unread`를 false로 보내거나 생략하면 읽은 알림도 포함한다.
+ * @summary 내 알림 목록 조회
+ */
 export function useGetMyNotifications<TData = Awaited<ReturnType<typeof getMyNotifications>>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | InternalServerErrorResponse>(
  params?: GetMyNotificationsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyNotifications>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -10256,14 +10886,20 @@ export function useGetMyNotifications<TData = Awaited<ReturnType<typeof getMyNot
       >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 로그인한 사용자 본인의 알림만 조회한다. 최신순으로 정렬되며, 같으면 id 내림차순이다.
+ * `unread`를 false로 보내거나 생략하면 읽은 알림도 포함한다.
+ * @summary 내 알림 목록 조회
+ */
 export function useGetMyNotifications<TData = Awaited<ReturnType<typeof getMyNotifications>>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | InternalServerErrorResponse>(
  params?: GetMyNotificationsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyNotifications>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
+ * 로그인한 사용자 본인의 알림만 조회한다. 최신순으로 정렬되며, 같으면 id 내림차순이다.
+ * `unread`를 false로 보내거나 생략하면 읽은 알림도 포함한다.
  * @summary 내 알림 목록 조회
  */
-
 export function useGetMyNotifications<TData = Awaited<ReturnType<typeof getMyNotifications>>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | InternalServerErrorResponse>(
  params?: GetMyNotificationsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyNotifications>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
@@ -10338,6 +10974,10 @@ export type GetMyUnreadNotificationCountQueryResult = NonNullable<Awaited<Return
 export type GetMyUnreadNotificationCountQueryError = UnauthorizedErrorResponse | InternalServerErrorResponse
 
 
+/**
+ * 화면 상단의 알림 뱃지용이다. 실시간 전송이 없으므로 클라이언트가 주기적으로 조회한다.
+ * @summary 내 읽지 않은 알림 수 조회
+ */
 export function useGetMyUnreadNotificationCount<TData = Awaited<ReturnType<typeof getMyUnreadNotificationCount>>, TError = UnauthorizedErrorResponse | InternalServerErrorResponse>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyUnreadNotificationCount>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -10348,6 +10988,10 @@ export function useGetMyUnreadNotificationCount<TData = Awaited<ReturnType<typeo
       >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 화면 상단의 알림 뱃지용이다. 실시간 전송이 없으므로 클라이언트가 주기적으로 조회한다.
+ * @summary 내 읽지 않은 알림 수 조회
+ */
 export function useGetMyUnreadNotificationCount<TData = Awaited<ReturnType<typeof getMyUnreadNotificationCount>>, TError = UnauthorizedErrorResponse | InternalServerErrorResponse>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyUnreadNotificationCount>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -10358,14 +11002,18 @@ export function useGetMyUnreadNotificationCount<TData = Awaited<ReturnType<typeo
       >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 화면 상단의 알림 뱃지용이다. 실시간 전송이 없으므로 클라이언트가 주기적으로 조회한다.
+ * @summary 내 읽지 않은 알림 수 조회
+ */
 export function useGetMyUnreadNotificationCount<TData = Awaited<ReturnType<typeof getMyUnreadNotificationCount>>, TError = UnauthorizedErrorResponse | InternalServerErrorResponse>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyUnreadNotificationCount>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
+ * 화면 상단의 알림 뱃지용이다. 실시간 전송이 없으므로 클라이언트가 주기적으로 조회한다.
  * @summary 내 읽지 않은 알림 수 조회
  */
-
 export function useGetMyUnreadNotificationCount<TData = Awaited<ReturnType<typeof getMyUnreadNotificationCount>>, TError = UnauthorizedErrorResponse | InternalServerErrorResponse>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyUnreadNotificationCount>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
@@ -10446,6 +11094,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
     /**
+ * 본인의 읽지 않은 알림을 모두 읽음 처리한다. 이미 모두 읽은 상태여도 204를 반환한다.
  * @summary 내 알림 전체 읽음 처리
  */
 export const useReadAllNotifications = <TError = UnauthorizedErrorResponse | InternalServerErrorResponse,
@@ -10522,6 +11171,8 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type ReadNotificationMutationVariables = {notificationId: number}
 
     /**
+ * 본인의 알림만 처리할 수 있다. 이미 읽은 알림이어도 204를 반환한다.
+ * 다른 사용자의 알림이거나 없는 알림이면 404.
  * @summary 알림 읽음 처리
  */
 export const useReadNotification = <TError = UnauthorizedErrorResponse | NotFoundErrorResponse | InternalServerErrorResponse,
@@ -10592,6 +11243,11 @@ export type GetPayRatesQueryResult = NonNullable<Awaited<ReturnType<typeof getPa
 export type GetPayRatesQueryError = UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse | InternalServerErrorResponse
 
 
+/**
+ * 관리자 전용. 단가가 설정된 수업 유형만 반환하며 수업 유형 id 오름차순으로 정렬된다. 비활성 수업 유형의 단가도 포함한다.
+ * 대상이 강사(`INSTRUCTOR`)가 아니면 404이다. 퇴사한 강사도 조회할 수 있다.
+ * @summary 강사의 수당 단가 조회 (관리자)
+ */
 export function useGetPayRates<TData = Awaited<ReturnType<typeof getPayRates>>, TError = UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse | InternalServerErrorResponse>(
  memberId: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPayRates>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -10602,6 +11258,11 @@ export function useGetPayRates<TData = Awaited<ReturnType<typeof getPayRates>>, 
       >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 관리자 전용. 단가가 설정된 수업 유형만 반환하며 수업 유형 id 오름차순으로 정렬된다. 비활성 수업 유형의 단가도 포함한다.
+ * 대상이 강사(`INSTRUCTOR`)가 아니면 404이다. 퇴사한 강사도 조회할 수 있다.
+ * @summary 강사의 수당 단가 조회 (관리자)
+ */
 export function useGetPayRates<TData = Awaited<ReturnType<typeof getPayRates>>, TError = UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse | InternalServerErrorResponse>(
  memberId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPayRates>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -10612,14 +11273,20 @@ export function useGetPayRates<TData = Awaited<ReturnType<typeof getPayRates>>, 
       >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 관리자 전용. 단가가 설정된 수업 유형만 반환하며 수업 유형 id 오름차순으로 정렬된다. 비활성 수업 유형의 단가도 포함한다.
+ * 대상이 강사(`INSTRUCTOR`)가 아니면 404이다. 퇴사한 강사도 조회할 수 있다.
+ * @summary 강사의 수당 단가 조회 (관리자)
+ */
 export function useGetPayRates<TData = Awaited<ReturnType<typeof getPayRates>>, TError = UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse | InternalServerErrorResponse>(
  memberId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPayRates>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
+ * 관리자 전용. 단가가 설정된 수업 유형만 반환하며 수업 유형 id 오름차순으로 정렬된다. 비활성 수업 유형의 단가도 포함한다.
+ * 대상이 강사(`INSTRUCTOR`)가 아니면 404이다. 퇴사한 강사도 조회할 수 있다.
  * @summary 강사의 수당 단가 조회 (관리자)
  */
-
 export function useGetPayRates<TData = Awaited<ReturnType<typeof getPayRates>>, TError = UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse | InternalServerErrorResponse>(
  memberId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPayRates>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
@@ -10658,25 +11325,11 @@ export const getUpdatePayRatesUrl = (memberId: number,) => {
 export const updatePayRates = async (memberId: number,
     payRatesRequest: PayRatesRequest, options?: Parameters<typeof apiRequest>[1]): Promise<PayRatesResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiRequest<PayRatesResponse>(getUpdatePayRatesUrl(memberId),
+  return apiRequest<PayRatesResponse>(getUpdatePayRatesUrl(memberId),
   {
     ...options,
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(payRatesRequest)
   }
 );}
@@ -10720,6 +11373,12 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type UpdatePayRatesMutationVariables = {memberId: number;data: PayRatesRequest}
 
     /**
+ * 관리자 전용. 강사의 수업 유형별 수업당 단가 목록을 전달한 목록으로 통째로 교체한다. 목록에 없는 수업 유형의 단가는 삭제된다.
+ * 단가는 수업에 출석한 인원 수와 무관하게 수업 유형으로만 정해진다.
+ * - 변경된 단가는 이후에 계산하는 정산부터 적용된다. 이미 계산된 정산은 계산 시점의 단가를 유지한다.
+ * - 대상이 강사(`INSTRUCTOR`)가 아니면 400 (INVALID_INSTRUCTOR). 퇴사한 강사의 단가도 설정할 수 있다.
+ * - 수업 유형이 중복되거나 존재하지 않으면 400 (INVALID_PAY_RATE). 비활성 수업 유형의 단가도 설정할 수 있다.
+ * - 확인 순서: 관리자가 아니면 403 (PERMISSION_DENIED) → 요청 형식 400 (INVALID_INPUT) → 없는 회원이면 404 → 강사가 아니면 400 (INVALID_INSTRUCTOR) → 단가 목록 오류 400 (INVALID_PAY_RATE).
  * @summary 강사의 수당 단가 설정 (관리자)
  */
 export const useUpdatePayRates = <TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse | InternalServerErrorResponse,
@@ -10797,6 +11456,11 @@ export type GetSettlementsQueryResult = NonNullable<Awaited<ReturnType<typeof ge
 export type GetSettlementsQueryError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | InternalServerErrorResponse
 
 
+/**
+ * 관리자 전용. 생성 최신순으로 정렬되며, 같으면 id 내림차순이다.
+ * `periodTo`가 `periodFrom`보다 빠르면 400 (INVALID_INPUT)이다.
+ * @summary 정산 목록 조회 (관리자)
+ */
 export function useGetSettlements<TData = Awaited<ReturnType<typeof getSettlements>>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | InternalServerErrorResponse>(
  params: undefined |  GetSettlementsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSettlements>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -10807,6 +11471,11 @@ export function useGetSettlements<TData = Awaited<ReturnType<typeof getSettlemen
       >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 관리자 전용. 생성 최신순으로 정렬되며, 같으면 id 내림차순이다.
+ * `periodTo`가 `periodFrom`보다 빠르면 400 (INVALID_INPUT)이다.
+ * @summary 정산 목록 조회 (관리자)
+ */
 export function useGetSettlements<TData = Awaited<ReturnType<typeof getSettlements>>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | InternalServerErrorResponse>(
  params?: GetSettlementsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSettlements>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -10817,14 +11486,20 @@ export function useGetSettlements<TData = Awaited<ReturnType<typeof getSettlemen
       >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 관리자 전용. 생성 최신순으로 정렬되며, 같으면 id 내림차순이다.
+ * `periodTo`가 `periodFrom`보다 빠르면 400 (INVALID_INPUT)이다.
+ * @summary 정산 목록 조회 (관리자)
+ */
 export function useGetSettlements<TData = Awaited<ReturnType<typeof getSettlements>>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | InternalServerErrorResponse>(
  params?: GetSettlementsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSettlements>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
+ * 관리자 전용. 생성 최신순으로 정렬되며, 같으면 id 내림차순이다.
+ * `periodTo`가 `periodFrom`보다 빠르면 400 (INVALID_INPUT)이다.
  * @summary 정산 목록 조회 (관리자)
  */
-
 export function useGetSettlements<TData = Awaited<ReturnType<typeof getSettlements>>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | InternalServerErrorResponse>(
  params?: GetSettlementsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSettlements>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
@@ -10870,25 +11545,11 @@ export const getCreateSettlementUrl = () => {
  */
 export const createSettlement = async (settlementCreateRequest: SettlementCreateRequest, options?: Parameters<typeof apiRequest>[1]): Promise<SettlementDetail> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiRequest<SettlementDetail>(getCreateSettlementUrl(),
+  return apiRequest<SettlementDetail>(getCreateSettlementUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(settlementCreateRequest)
   }
 );}
@@ -10932,6 +11593,20 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type CreateSettlementMutationVariables = {data: SettlementCreateRequest}
 
     /**
+ * 관리자 전용. 강사 한 명의 지정한 기간(정산 기간)에 대한 수당을 계산하고 `CALCULATED` 상태의 정산을 만든다.
+ * 계산과 동시에 기간 안의 수업 실적이 확정(정산에 편입)되며, 이때의 수업 유형별 단가가 기록된다.
+ * - 기간은 센터 현지 날짜이며 시작일과 종료일을 모두 포함한다. 시작일이 종료일보다 늦거나 종료일이 오늘 이후이면 400 (INVALID_PERIOD)이다. 종료일은 오늘보다 과거여야 한다.
+ * - 수업 시작일이 기간 안에 있는 담당 수업 중, 취소되지 않았고 이미 끝난 수업이 대상이다.
+ * - 수업당 금액은 담당 강사와 수업 유형으로 정해진 단가이며 출석 인원 수와 무관하다.
+ * - 정산 여부는 예약을 기준으로 정한다. 취소되지 않은 예약(`RESERVED`, `ATTENDED`, `NO_SHOW`)이 한 건이라도 있으면 수업이 진행된 것으로 보아 정산하며, 전원 노쇼여도 정산 대상이다.
+ * - 취소되지 않은 예약이 한 건도 없는 수업은 진행되지 않은 것으로 보아 미정산 처리된다 (`excludedReason`은 NO_RESERVATION). 금액은 0이며 정산 내역에는 사유와 함께 남는다.
+ * - 기간 안에 출결이 기록되지 않은(`RESERVED`) 예약이 있는 수업이 있으면 409 (UNRECORDED_ATTENDANCE_EXISTS). 해당 수업 ID 목록이 `invalidParams`에 담긴다.
+ * - 정산 대상 수업 중 단가가 설정되지 않은 수업 유형이 있으면 409 (PAY_RATE_NOT_SET). 해당 수업 유형이 `invalidParams`에 담긴다.
+ * - 같은 강사의 폐기되지 않은 정산과 기간이 겹치면 409 (SETTLEMENT_PERIOD_OVERLAP). 한 수업은 하나의 정산에만 포함된다.
+ * - 대상이 강사(`INSTRUCTOR`)가 아니면 400 (INVALID_INSTRUCTOR). 퇴사한 강사도 정산할 수 있다 (퇴사 후 정산은 관리자가 직접 처리한다).
+ * - 대상 수업이 하나도 없어도 정산은 만들어진다 (금액 0, 수업 수 0). 이미 다른 정산에 포함된 수업은 대상에서 제외한다.
+ * - `invalidParams`의 각 항목은 UNRECORDED_ATTENDANCE_EXISTS의 경우 `field`에 수업 ID를, PAY_RATE_NOT_SET의 경우 `field`에 수업 유형 ID를 담고, `reason`에 에러 코드를 담는다.
+ * - 확인 순서: 관리자가 아니면 403 (PERMISSION_DENIED) → 요청 형식 400 (INVALID_INPUT) → INVALID_PERIOD 400 → 없는 회원이면 404 → INVALID_INSTRUCTOR 400 → SETTLEMENT_PERIOD_OVERLAP → UNRECORDED_ATTENDANCE_EXISTS → PAY_RATE_NOT_SET 409.
  * @summary 정산 계산 (관리자)
  */
 export const useCreateSettlement = <TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse | ConflictErrorResponse | InternalServerErrorResponse,
@@ -11001,6 +11676,10 @@ export type GetSettlementQueryResult = NonNullable<Awaited<ReturnType<typeof get
 export type GetSettlementQueryError = UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse | InternalServerErrorResponse
 
 
+/**
+ * 관리자 전용. 수업별 내역(`items`)을 포함하며 수업 시작 시각 오름차순이다.
+ * @summary 정산 상세 조회 (관리자)
+ */
 export function useGetSettlement<TData = Awaited<ReturnType<typeof getSettlement>>, TError = UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse | InternalServerErrorResponse>(
  settlementId: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSettlement>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -11011,6 +11690,10 @@ export function useGetSettlement<TData = Awaited<ReturnType<typeof getSettlement
       >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 관리자 전용. 수업별 내역(`items`)을 포함하며 수업 시작 시각 오름차순이다.
+ * @summary 정산 상세 조회 (관리자)
+ */
 export function useGetSettlement<TData = Awaited<ReturnType<typeof getSettlement>>, TError = UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse | InternalServerErrorResponse>(
  settlementId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSettlement>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -11021,14 +11704,18 @@ export function useGetSettlement<TData = Awaited<ReturnType<typeof getSettlement
       >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 관리자 전용. 수업별 내역(`items`)을 포함하며 수업 시작 시각 오름차순이다.
+ * @summary 정산 상세 조회 (관리자)
+ */
 export function useGetSettlement<TData = Awaited<ReturnType<typeof getSettlement>>, TError = UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse | InternalServerErrorResponse>(
  settlementId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSettlement>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
+ * 관리자 전용. 수업별 내역(`items`)을 포함하며 수업 시작 시각 오름차순이다.
  * @summary 정산 상세 조회 (관리자)
  */
-
 export function useGetSettlement<TData = Awaited<ReturnType<typeof getSettlement>>, TError = UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse | InternalServerErrorResponse>(
  settlementId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSettlement>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
@@ -11112,6 +11799,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type DiscardSettlementMutationVariables = {settlementId: number}
 
     /**
+ * 관리자 전용. 정산을 폐기하면 포함됐던 수업이 정산에서 풀려 다시 출결을 정정하고 새로 계산할 수 있다.
+ * - `CALCULATED`, `REVIEW_REQUESTED` 상태에서만 가능하다. 확정(`CONFIRMED`) 이후는 409 (INVALID_SETTLEMENT_STATUS).
+ * - 확인 순서: 관리자가 아니면 403 (PERMISSION_DENIED) → 없는 정산이면 404 → 상태 409.
+ * - 폐기 이력은 활동 이력에 남는다.
  * @summary 정산 폐기 (관리자)
  */
 export const useDiscardSettlement = <TError = UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse | ConflictErrorResponse | InternalServerErrorResponse,
@@ -11189,6 +11880,9 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type RequestSettlementReviewMutationVariables = {settlementId: number}
 
     /**
+ * 관리자 전용. `CALCULATED`에서 `REVIEW_REQUESTED`로 바뀐다.
+ * - `CALCULATED`가 아니면 409 (INVALID_SETTLEMENT_STATUS)
+ * - 확인 순서: 관리자가 아니면 403 (PERMISSION_DENIED) → 없는 정산이면 404 → 상태 409.
  * @summary 정산 검토 요청 (관리자)
  */
 export const useRequestSettlementReview = <TError = UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse | ConflictErrorResponse | InternalServerErrorResponse,
@@ -11266,6 +11960,9 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type ConfirmSettlementMutationVariables = {settlementId: number}
 
     /**
+ * 관리자 전용. `REVIEW_REQUESTED`에서 `CONFIRMED`로 바뀌며, 확정되면 금액을 더 이상 바꿀 수 없다.
+ * - `REVIEW_REQUESTED`가 아니면 409 (INVALID_SETTLEMENT_STATUS)
+ * - 확인 순서: 관리자가 아니면 403 (PERMISSION_DENIED) → 없는 정산이면 404 → 상태 409.
  * @summary 정산 확정 (관리자)
  */
 export const useConfirmSettlement = <TError = UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse | ConflictErrorResponse | InternalServerErrorResponse,
@@ -11297,25 +11994,11 @@ export const getRecordSettlementPaymentUrl = (settlementId: number,) => {
 export const recordSettlementPayment = async (settlementId: number,
     settlementPaymentRequest: SettlementPaymentRequest, options?: Parameters<typeof apiRequest>[1]): Promise<Settlement> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiRequest<Settlement>(getRecordSettlementPaymentUrl(settlementId),
+  return apiRequest<Settlement>(getRecordSettlementPaymentUrl(settlementId),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(settlementPaymentRequest)
   }
 );}
@@ -11359,6 +12042,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type RecordSettlementPaymentMutationVariables = {settlementId: number;data: SettlementPaymentRequest}
 
     /**
+ * 관리자 전용. 실제 지급은 시스템 밖에서 이뤄지며, 지급했다는 사실만 기록한다. 지급 금액은 정산의 확정 금액과 같고 분할 지급은 지원하지 않는다.
+ * - `CONFIRMED`에서 `PAID`로 바뀐다. `CONFIRMED`가 아니면 409 (INVALID_SETTLEMENT_STATUS).
+ * - 지급일에는 제한이 없다 (과거와 미래 모두 가능하다).
+ * - 확인 순서: 관리자가 아니면 403 (PERMISSION_DENIED) → 요청 형식 400 (INVALID_INPUT) → 없는 정산이면 404 → 상태 409.
  * @summary 외부 지급 기록 (관리자)
  */
 export const useRecordSettlementPayment = <TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse | ConflictErrorResponse | InternalServerErrorResponse,
@@ -11387,25 +12074,11 @@ export const getUpdateInstructorColorUrl = (memberId: number,) => {
 export const updateInstructorColor = async (memberId: number,
     updateInstructorColorBody: UpdateInstructorColorBody, options?: Parameters<typeof apiRequest>[1]): Promise<InstructorSummary> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiRequest<InstructorSummary>(getUpdateInstructorColorUrl(memberId),
+  return apiRequest<InstructorSummary>(getUpdateInstructorColorUrl(memberId),
   {
     ...options,
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(updateInstructorColorBody)
   }
 );}
@@ -11449,6 +12122,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type UpdateInstructorColorMutationVariables = {memberId: number;data: UpdateInstructorColorBody}
 
     /**
+ * 관리자가 지정하면 모든 기기에서 같은 색을 사용한다. 지정 전에는 서버가 테마 색상 중 하나를 무작위 배정하여 보관한다.
  * @summary 강사의 공통 시간표 색상 지정 (관리자)
  */
 export const useUpdateInstructorColor = <TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse,
@@ -11521,6 +12195,13 @@ export type GetInstructorAvailabilityQueryResult = NonNullable<Awaited<ReturnTyp
 export type GetInstructorAvailabilityQueryError = UnauthorizedErrorResponse | NotFoundErrorResponse | InternalServerErrorResponse
 
 
+/**
+ * 관리자 또는 해당 강사 본인만 가능하다. 대상이 강사(`INSTRUCTOR`)가 아니거나 다른 강사의 가능시간이면 404이다.
+ * 요일별로 시간대가 여러 개일 수 있다. 가능시간이 설정되지 않았으면 빈 목록이며, 그 강사에게는 수업을 배정할 수 없다.
+ * 가능시간을 별도 목록이 아닌 요일별 시간대 모음으로 반환하므로 페이징을 사용하지 않는다.
+ * 관리자와 본인이 아닌 호출자(회원, 다른 강사 포함)는 존재 여부를 숨기기 위해 404이다. 시간대는 요일(월~일), 시작 시각 순으로 정렬된다.
+ * @summary 강사의 수업 가능시간 조회 (관리자 또는 본인)
+ */
 export function useGetInstructorAvailability<TData = Awaited<ReturnType<typeof getInstructorAvailability>>, TError = UnauthorizedErrorResponse | NotFoundErrorResponse | InternalServerErrorResponse>(
  memberId: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getInstructorAvailability>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -11531,6 +12212,13 @@ export function useGetInstructorAvailability<TData = Awaited<ReturnType<typeof g
       >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 관리자 또는 해당 강사 본인만 가능하다. 대상이 강사(`INSTRUCTOR`)가 아니거나 다른 강사의 가능시간이면 404이다.
+ * 요일별로 시간대가 여러 개일 수 있다. 가능시간이 설정되지 않았으면 빈 목록이며, 그 강사에게는 수업을 배정할 수 없다.
+ * 가능시간을 별도 목록이 아닌 요일별 시간대 모음으로 반환하므로 페이징을 사용하지 않는다.
+ * 관리자와 본인이 아닌 호출자(회원, 다른 강사 포함)는 존재 여부를 숨기기 위해 404이다. 시간대는 요일(월~일), 시작 시각 순으로 정렬된다.
+ * @summary 강사의 수업 가능시간 조회 (관리자 또는 본인)
+ */
 export function useGetInstructorAvailability<TData = Awaited<ReturnType<typeof getInstructorAvailability>>, TError = UnauthorizedErrorResponse | NotFoundErrorResponse | InternalServerErrorResponse>(
  memberId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getInstructorAvailability>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -11541,14 +12229,24 @@ export function useGetInstructorAvailability<TData = Awaited<ReturnType<typeof g
       >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 관리자 또는 해당 강사 본인만 가능하다. 대상이 강사(`INSTRUCTOR`)가 아니거나 다른 강사의 가능시간이면 404이다.
+ * 요일별로 시간대가 여러 개일 수 있다. 가능시간이 설정되지 않았으면 빈 목록이며, 그 강사에게는 수업을 배정할 수 없다.
+ * 가능시간을 별도 목록이 아닌 요일별 시간대 모음으로 반환하므로 페이징을 사용하지 않는다.
+ * 관리자와 본인이 아닌 호출자(회원, 다른 강사 포함)는 존재 여부를 숨기기 위해 404이다. 시간대는 요일(월~일), 시작 시각 순으로 정렬된다.
+ * @summary 강사의 수업 가능시간 조회 (관리자 또는 본인)
+ */
 export function useGetInstructorAvailability<TData = Awaited<ReturnType<typeof getInstructorAvailability>>, TError = UnauthorizedErrorResponse | NotFoundErrorResponse | InternalServerErrorResponse>(
  memberId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getInstructorAvailability>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
+ * 관리자 또는 해당 강사 본인만 가능하다. 대상이 강사(`INSTRUCTOR`)가 아니거나 다른 강사의 가능시간이면 404이다.
+ * 요일별로 시간대가 여러 개일 수 있다. 가능시간이 설정되지 않았으면 빈 목록이며, 그 강사에게는 수업을 배정할 수 없다.
+ * 가능시간을 별도 목록이 아닌 요일별 시간대 모음으로 반환하므로 페이징을 사용하지 않는다.
+ * 관리자와 본인이 아닌 호출자(회원, 다른 강사 포함)는 존재 여부를 숨기기 위해 404이다. 시간대는 요일(월~일), 시작 시각 순으로 정렬된다.
  * @summary 강사의 수업 가능시간 조회 (관리자 또는 본인)
  */
-
 export function useGetInstructorAvailability<TData = Awaited<ReturnType<typeof getInstructorAvailability>>, TError = UnauthorizedErrorResponse | NotFoundErrorResponse | InternalServerErrorResponse>(
  memberId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getInstructorAvailability>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
@@ -11588,25 +12286,11 @@ export const getUpdateInstructorAvailabilityUrl = (memberId: number,) => {
 export const updateInstructorAvailability = async (memberId: number,
     availabilityRequest: AvailabilityRequest, options?: Parameters<typeof apiRequest>[1]): Promise<AvailabilityResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiRequest<AvailabilityResponse>(getUpdateInstructorAvailabilityUrl(memberId),
+  return apiRequest<AvailabilityResponse>(getUpdateInstructorAvailabilityUrl(memberId),
   {
     ...options,
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(availabilityRequest)
   }
 );}
@@ -11650,6 +12334,13 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type UpdateInstructorAvailabilityMutationVariables = {memberId: number;data: AvailabilityRequest}
 
     /**
+ * 관리자 전용. 요일별 가능 시간대 목록을 전달한 목록으로 통째로 교체한다. 목록에 없는 요일은 수업을 할 수 없는 날이다.
+ * 시간은 센터 현지 시각(Asia/Seoul) `HH:mm`이며, 이 API만 UTC가 아닌 현지 시각을 사용한다.
+ * - 수업 개설과 수정 때 수업 시간이 강사의 가능 시간대 하나 안에 모두 들어와야 한다 (강제). 아니면 수업 개설과 수정이 거부된다.
+ * - 이미 개설된 수업에는 영향을 주지 않는다. 이후 개설과 수정 때만 검증한다.
+ * - 시작 시각이 종료 시각보다 늦거나 같은 시간대, 같은 요일 안에서 겹치는 시간대가 있으면 400 (INVALID_AVAILABILITY)
+ * - 대상이 강사(`INSTRUCTOR`)가 아니면 404
+ * - 확인 순서: 관리자가 아니면 403 (PERMISSION_DENIED) → 요청 형식과 시간대 오류 400 (INVALID_INPUT, INVALID_AVAILABILITY) → 강사가 아니거나 없는 회원이면 404.
  * @summary 강사의 수업 가능시간 설정 (관리자)
  */
 export const useUpdateInstructorAvailability = <TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse | InternalServerErrorResponse,
@@ -11683,25 +12374,11 @@ export const getRegisterResignationUrl = (memberId: number,) => {
 export const registerResignation = async (memberId: number,
     resignationRequest: ResignationRequest, options?: Parameters<typeof apiRequest>[1]): Promise<Member> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiRequest<Member>(getRegisterResignationUrl(memberId),
+  return apiRequest<Member>(getRegisterResignationUrl(memberId),
   {
     ...options,
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(resignationRequest)
   }
 );}
@@ -11745,6 +12422,12 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type RegisterResignationMutationVariables = {memberId: number;data: ResignationRequest}
 
     /**
+ * 관리자 전용. 퇴사일을 등록하거나 이미 등록된 퇴사일을 바꾼다. 퇴사일은 퇴사 효력이 생기는 날이며, 아직 퇴사 처리가 된 것은 아니다 (`completeResignation`으로 처리한다).
+ * - 퇴사일 이후(수업일이 퇴사일과 같거나 이후)에는 그 강사에게 새 수업과 새 이용권 담당을 배정할 수 없다 (수업 개설, 수정, 이용권 발급이 거부된다).
+ * - 퇴사일 이후에 시작하는 기존 수업은 `reassignLessons`로 다른 강사에게 인계한다.
+ * - 퇴사일이 오늘(센터 현지 날짜)보다 과거이면 400 (INVALID_RESIGNATION_DATE)
+ * - 대상이 활성 상태의 강사(`INSTRUCTOR`)가 아니면 400 (INVALID_INSTRUCTOR). 이미 퇴사한 강사이면 409 (MEMBER_RESIGNED).
+ * - 확인 순서: 관리자가 아니면 403 (PERMISSION_DENIED) → 요청 형식 400 (INVALID_INPUT) → 없는 회원이면 404 → 이미 퇴사한 강사이면 409 (MEMBER_RESIGNED) → 활성 강사가 아니면 400 (INVALID_INSTRUCTOR) → 퇴사일이 과거이면 400 (INVALID_RESIGNATION_DATE).
  * @summary 강사 퇴사일 등록 (관리자)
  */
 export const useRegisterResignation = <TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse | ConflictErrorResponse | InternalServerErrorResponse,
@@ -11823,6 +12506,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type CancelResignationMutationVariables = {memberId: number}
 
     /**
+ * 관리자 전용. 등록된 퇴사일을 없애고 새 배정 차단을 푼다. 퇴사 처리가 끝난 강사(`RESIGNED`)에는 사용할 수 없다.
+ * - 등록된 퇴사일이 없으면 409 (RESIGNATION_NOT_REGISTERED)
+ * - 이미 퇴사한 강사이면 409 (MEMBER_RESIGNED)
+ * - 확인 순서: 관리자가 아니면 403 (PERMISSION_DENIED) → 강사가 아니거나 없는 회원이면 404 → 이미 퇴사한 강사이면 409 (MEMBER_RESIGNED) → 퇴사일이 없으면 409 (RESIGNATION_NOT_REGISTERED).
  * @summary 강사 퇴사일 등록 취소 (관리자)
  */
 export const useCancelResignation = <TError = UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse | ConflictErrorResponse | InternalServerErrorResponse,
@@ -11906,6 +12593,15 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type CompleteResignationMutationVariables = {memberId: number}
 
     /**
+ * 관리자 전용. 퇴사일이 등록된 강사를 퇴사 처리한다. 상태가 `RESIGNED`가 된다.
+ * - 처리하면 로그인할 수 없고, Refresh Token이 모두 폐기되며, 부여된 권한이 모두 회수된다. 승인 대기 중인 부재와 아직 시작하지 않은 승인된 부재는 취소되며, 처리자는 퇴사 처리한 관리자이다.
+ * - 담당 이용권은 그대로 남는다 (필요하면 `updatePass`로 담당 강사를 바꾼다).
+ * - 퇴사한 강사의 수당 단가와 정산은 계속 처리할 수 있다.
+ * - 등록된 퇴사일이 없으면 409 (RESIGNATION_NOT_REGISTERED)
+ * - 퇴사일이 아직 오지 않았으면 409 (RESIGNATION_DATE_NOT_REACHED)
+ * - 시작 전이고 취소되지 않은 담당 수업이 남아 있으면 409 (INSTRUCTOR_HAS_UPCOMING_LESSONS). `reassignLessons`로 먼저 인계해야 한다.
+ * - 이미 퇴사한 강사이면 409 (MEMBER_RESIGNED)
+ * - 확인 순서: 관리자가 아니면 403 (PERMISSION_DENIED) → 강사가 아니거나 없는 회원이면 404 → MEMBER_RESIGNED → RESIGNATION_NOT_REGISTERED → RESIGNATION_DATE_NOT_REACHED → INSTRUCTOR_HAS_UPCOMING_LESSONS 409. 퇴사일 당일부터 처리할 수 있다.
  * @summary 강사 퇴사 처리 (관리자)
  */
 export const useCompleteResignation = <TError = UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse | ConflictErrorResponse | InternalServerErrorResponse,
@@ -11944,25 +12640,11 @@ export const getReassignLessonsUrl = (memberId: number,) => {
 export const reassignLessons = async (memberId: number,
     lessonReassignmentRequest: LessonReassignmentRequest, options?: Parameters<typeof apiRequest>[1]): Promise<LessonReassignmentResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiRequest<LessonReassignmentResponse>(getReassignLessonsUrl(memberId),
+  return apiRequest<LessonReassignmentResponse>(getReassignLessonsUrl(memberId),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(lessonReassignmentRequest)
   }
 );}
@@ -12006,6 +12688,17 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type ReassignLessonsMutationVariables = {memberId: number;data: LessonReassignmentRequest}
 
     /**
+ * 관리자 전용. 대상 강사가 담당하는 수업 중 `from` 이후에 시작하고 취소되지 않은 수업을 모두 다른 강사에게 넘긴다. 퇴사 전에 수업을 인계할 때 쓴다.
+ * - 모두 성공하거나 모두 실패한다. 넘기려는 수업 중 하나라도 새 강사에게 배정할 수 없으면 아무것도 바뀌지 않고 409 (REASSIGNMENT_FAILED)이며, 실패한 수업 ID와 사유가 `invalidParams`에 담긴다.
+ * - 새 강사는 `updateLesson`으로 강사를 바꿀 때와 같은 검증(활성 상태, 영업시간, 수업 가능시간, 부재, 퇴사일, 강사와 룸의 시간 겹침)을 통과해야 한다.
+ * - `from`을 생략하면 현재 시각이다.
+ * - `from`이 과거여도 이미 시작한 수업은 넘기지 않는다.
+ * - 예약이 있는 수업도 넘길 수 있다 (예약은 그대로 유지된다).
+ * - 새 강사가 활성 상태의 강사(`INSTRUCTOR`)가 아니거나 대상 강사와 같으면 400 (INVALID_INSTRUCTOR)
+ * - 대상 강사가 강사(`INSTRUCTOR`)가 아니거나 새 강사가 없으면 404
+ * - 확인 순서: 관리자가 아니면 403 (PERMISSION_DENIED) → 요청 형식 400 (INVALID_INPUT) → 대상 강사나 새 강사가 없으면 404 → 새 강사가 활성 강사가 아니거나 대상 강사와 같으면 400 (INVALID_INSTRUCTOR) → 수업별 검증 실패 409 (REASSIGNMENT_FAILED).
+ * - `invalidParams`의 각 항목은 `field`에 실패한 수업 ID, `reason`에 실패 사유의 에러 코드(예: `INSTRUCTOR_TIME_CONFLICT`)를 담는다. 한 수업에서 여러 검증이 실패하면 확인 순서상 가장 먼저 걸린 것 하나만 담는다.
+ * - 인계할 수업이 없으면 `reassignedCount`가 0인 200이다.
  * @summary 강사의 미래 수업 인계 (관리자)
  */
 export const useReassignLessons = <TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse | ConflictErrorResponse | InternalServerErrorResponse,
@@ -12090,6 +12783,12 @@ export type GetAbsencesInfiniteQueryResult = NonNullable<Awaited<ReturnType<type
 export type GetAbsencesInfiniteQueryError = BadRequestErrorResponse | UnauthorizedErrorResponse | InternalServerErrorResponse
 
 
+/**
+ * 관리자는 모든 부재를, 강사는 본인의 부재만 조회한다 (강사가 다른 강사의 `instructorId`를 지정해도 본인 것만 반환된다). 시작 시각 내림차순으로 정렬된다.
+ * `from` 이상 `to` 미만과 기간이 겹치는 부재를 조회한다.
+ * 시작 시각이 같으면 id 내림차순이다. 회원(`MEMBER`)이 호출하면 빈 목록이다. `to`가 `from`보다 늦지 않으면 400 (INVALID_INPUT)이다.
+ * @summary 부재 목록 조회
+ */
 export function useGetAbsencesInfinite<TData = InfiniteData<Awaited<ReturnType<typeof getAbsences>>, GetAbsencesParams['page']>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | InternalServerErrorResponse>(
  params: undefined |  GetAbsencesParams, options: { query:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getAbsences>>, TError, TData, QueryKey, GetAbsencesParams['page']>> & Pick<
         DefinedInitialDataOptions<
@@ -12100,6 +12799,12 @@ export function useGetAbsencesInfinite<TData = InfiniteData<Awaited<ReturnType<t
       >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  DefinedUseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 관리자는 모든 부재를, 강사는 본인의 부재만 조회한다 (강사가 다른 강사의 `instructorId`를 지정해도 본인 것만 반환된다). 시작 시각 내림차순으로 정렬된다.
+ * `from` 이상 `to` 미만과 기간이 겹치는 부재를 조회한다.
+ * 시작 시각이 같으면 id 내림차순이다. 회원(`MEMBER`)이 호출하면 빈 목록이다. `to`가 `from`보다 늦지 않으면 400 (INVALID_INPUT)이다.
+ * @summary 부재 목록 조회
+ */
 export function useGetAbsencesInfinite<TData = InfiniteData<Awaited<ReturnType<typeof getAbsences>>, GetAbsencesParams['page']>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | InternalServerErrorResponse>(
  params?: GetAbsencesParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getAbsences>>, TError, TData, QueryKey, GetAbsencesParams['page']>> & Pick<
         UndefinedInitialDataOptions<
@@ -12110,14 +12815,22 @@ export function useGetAbsencesInfinite<TData = InfiniteData<Awaited<ReturnType<t
       >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 관리자는 모든 부재를, 강사는 본인의 부재만 조회한다 (강사가 다른 강사의 `instructorId`를 지정해도 본인 것만 반환된다). 시작 시각 내림차순으로 정렬된다.
+ * `from` 이상 `to` 미만과 기간이 겹치는 부재를 조회한다.
+ * 시작 시각이 같으면 id 내림차순이다. 회원(`MEMBER`)이 호출하면 빈 목록이다. `to`가 `from`보다 늦지 않으면 400 (INVALID_INPUT)이다.
+ * @summary 부재 목록 조회
+ */
 export function useGetAbsencesInfinite<TData = InfiniteData<Awaited<ReturnType<typeof getAbsences>>, GetAbsencesParams['page']>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | InternalServerErrorResponse>(
  params?: GetAbsencesParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getAbsences>>, TError, TData, QueryKey, GetAbsencesParams['page']>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
+ * 관리자는 모든 부재를, 강사는 본인의 부재만 조회한다 (강사가 다른 강사의 `instructorId`를 지정해도 본인 것만 반환된다). 시작 시각 내림차순으로 정렬된다.
+ * `from` 이상 `to` 미만과 기간이 겹치는 부재를 조회한다.
+ * 시작 시각이 같으면 id 내림차순이다. 회원(`MEMBER`)이 호출하면 빈 목록이다. `to`가 `from`보다 늦지 않으면 400 (INVALID_INPUT)이다.
  * @summary 부재 목록 조회
  */
-
 export function useGetAbsencesInfinite<TData = InfiniteData<Awaited<ReturnType<typeof getAbsences>>, GetAbsencesParams['page']>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | InternalServerErrorResponse>(
  params?: GetAbsencesParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getAbsences>>, TError, TData, QueryKey, GetAbsencesParams['page']>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
@@ -12157,6 +12870,12 @@ export type GetAbsencesQueryResult = NonNullable<Awaited<ReturnType<typeof getAb
 export type GetAbsencesQueryError = BadRequestErrorResponse | UnauthorizedErrorResponse | InternalServerErrorResponse
 
 
+/**
+ * 관리자는 모든 부재를, 강사는 본인의 부재만 조회한다 (강사가 다른 강사의 `instructorId`를 지정해도 본인 것만 반환된다). 시작 시각 내림차순으로 정렬된다.
+ * `from` 이상 `to` 미만과 기간이 겹치는 부재를 조회한다.
+ * 시작 시각이 같으면 id 내림차순이다. 회원(`MEMBER`)이 호출하면 빈 목록이다. `to`가 `from`보다 늦지 않으면 400 (INVALID_INPUT)이다.
+ * @summary 부재 목록 조회
+ */
 export function useGetAbsences<TData = Awaited<ReturnType<typeof getAbsences>>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | InternalServerErrorResponse>(
  params: undefined |  GetAbsencesParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAbsences>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -12167,6 +12886,12 @@ export function useGetAbsences<TData = Awaited<ReturnType<typeof getAbsences>>, 
       >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 관리자는 모든 부재를, 강사는 본인의 부재만 조회한다 (강사가 다른 강사의 `instructorId`를 지정해도 본인 것만 반환된다). 시작 시각 내림차순으로 정렬된다.
+ * `from` 이상 `to` 미만과 기간이 겹치는 부재를 조회한다.
+ * 시작 시각이 같으면 id 내림차순이다. 회원(`MEMBER`)이 호출하면 빈 목록이다. `to`가 `from`보다 늦지 않으면 400 (INVALID_INPUT)이다.
+ * @summary 부재 목록 조회
+ */
 export function useGetAbsences<TData = Awaited<ReturnType<typeof getAbsences>>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | InternalServerErrorResponse>(
  params?: GetAbsencesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAbsences>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -12177,14 +12902,22 @@ export function useGetAbsences<TData = Awaited<ReturnType<typeof getAbsences>>, 
       >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 관리자는 모든 부재를, 강사는 본인의 부재만 조회한다 (강사가 다른 강사의 `instructorId`를 지정해도 본인 것만 반환된다). 시작 시각 내림차순으로 정렬된다.
+ * `from` 이상 `to` 미만과 기간이 겹치는 부재를 조회한다.
+ * 시작 시각이 같으면 id 내림차순이다. 회원(`MEMBER`)이 호출하면 빈 목록이다. `to`가 `from`보다 늦지 않으면 400 (INVALID_INPUT)이다.
+ * @summary 부재 목록 조회
+ */
 export function useGetAbsences<TData = Awaited<ReturnType<typeof getAbsences>>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | InternalServerErrorResponse>(
  params?: GetAbsencesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAbsences>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
+ * 관리자는 모든 부재를, 강사는 본인의 부재만 조회한다 (강사가 다른 강사의 `instructorId`를 지정해도 본인 것만 반환된다). 시작 시각 내림차순으로 정렬된다.
+ * `from` 이상 `to` 미만과 기간이 겹치는 부재를 조회한다.
+ * 시작 시각이 같으면 id 내림차순이다. 회원(`MEMBER`)이 호출하면 빈 목록이다. `to`가 `from`보다 늦지 않으면 400 (INVALID_INPUT)이다.
  * @summary 부재 목록 조회
  */
-
 export function useGetAbsences<TData = Awaited<ReturnType<typeof getAbsences>>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | InternalServerErrorResponse>(
  params?: GetAbsencesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAbsences>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
@@ -12220,25 +12953,11 @@ export const getCreateAbsenceUrl = () => {
  */
 export const createAbsence = async (absenceCreateRequest: AbsenceCreateRequest, options?: Parameters<typeof apiRequest>[1]): Promise<Absence> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiRequest<Absence>(getCreateAbsenceUrl(),
+  return apiRequest<Absence>(getCreateAbsenceUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(absenceCreateRequest)
   }
 );}
@@ -12282,6 +13001,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type CreateAbsenceMutationVariables = {data: AbsenceCreateRequest}
 
     /**
+ * 강사(`INSTRUCTOR`)만 본인 명의로 신청할 수 있다 (그 외 역할은 403, PERMISSION_DENIED). `REQUESTED` 상태로 등록되며 관리자에게 인앱 알림이 발송된다.
+ * - 시작 시각이 종료 시각보다 늦거나 같거나, 시작 시각이 과거이면 400 (INVALID_ABSENCE_PERIOD)
+ * - 같은 강사의 승인 대기(`REQUESTED`) 또는 승인된(`APPROVED`) 부재와 기간이 겹치면 409 (ABSENCE_PERIOD_OVERLAP)
+ * - 확인 순서: 강사가 아니면 403 (PERMISSION_DENIED) → 요청 값 오류 400 (INVALID_INPUT, INVALID_ABSENCE_PERIOD) → 기간 겹침 409.
  * @summary 부재 신청 (강사)
  */
 export const useCreateAbsence = <TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | ConflictErrorResponse | InternalServerErrorResponse,
@@ -12351,6 +13074,10 @@ export type GetAbsenceQueryResult = NonNullable<Awaited<ReturnType<typeof getAbs
 export type GetAbsenceQueryError = UnauthorizedErrorResponse | NotFoundErrorResponse | InternalServerErrorResponse
 
 
+/**
+ * 관리자 또는 신청한 강사 본인만 볼 수 있다. 다른 강사의 부재는 존재 여부를 숨기기 위해 404를 반환한다.
+ * @summary 부재 상세 조회
+ */
 export function useGetAbsence<TData = Awaited<ReturnType<typeof getAbsence>>, TError = UnauthorizedErrorResponse | NotFoundErrorResponse | InternalServerErrorResponse>(
  absenceId: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAbsence>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -12361,6 +13088,10 @@ export function useGetAbsence<TData = Awaited<ReturnType<typeof getAbsence>>, TE
       >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 관리자 또는 신청한 강사 본인만 볼 수 있다. 다른 강사의 부재는 존재 여부를 숨기기 위해 404를 반환한다.
+ * @summary 부재 상세 조회
+ */
 export function useGetAbsence<TData = Awaited<ReturnType<typeof getAbsence>>, TError = UnauthorizedErrorResponse | NotFoundErrorResponse | InternalServerErrorResponse>(
  absenceId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAbsence>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -12371,14 +13102,18 @@ export function useGetAbsence<TData = Awaited<ReturnType<typeof getAbsence>>, TE
       >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 관리자 또는 신청한 강사 본인만 볼 수 있다. 다른 강사의 부재는 존재 여부를 숨기기 위해 404를 반환한다.
+ * @summary 부재 상세 조회
+ */
 export function useGetAbsence<TData = Awaited<ReturnType<typeof getAbsence>>, TError = UnauthorizedErrorResponse | NotFoundErrorResponse | InternalServerErrorResponse>(
  absenceId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAbsence>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
+ * 관리자 또는 신청한 강사 본인만 볼 수 있다. 다른 강사의 부재는 존재 여부를 숨기기 위해 404를 반환한다.
  * @summary 부재 상세 조회
  */
-
 export function useGetAbsence<TData = Awaited<ReturnType<typeof getAbsence>>, TError = UnauthorizedErrorResponse | NotFoundErrorResponse | InternalServerErrorResponse>(
  absenceId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAbsence>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
@@ -12466,6 +13201,14 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type ApproveAbsenceMutationVariables = {absenceId: number}
 
     /**
+ * 관리자 전용. `REQUESTED`에서 `APPROVED`로 바뀌며 신청한 강사에게 인앱 알림이 발송된다.
+ * - 부재 기간과 겹치는 그 강사의 수업(취소되지 않은 것)에 예약이 하나라도 있으면 승인할 수 없다 (409, ABSENCE_HAS_RESERVATIONS). 해당 수업 ID가 `invalidParams`에 담기며, 부재는 `REQUESTED`로 남는다. 관리자는 예약을 정리하거나 반려할 수 있다.
+ * - `invalidParams`의 각 항목은 `field`에 수업 ID, `reason`에 `ABSENCE_HAS_RESERVATIONS`를 담는다. 이미 시작한 수업은 확인하지 않는다.
+ * - 예약이 없는 수업은 승인과 동시에 자동으로 취소된다 (예약이 없으면 진행되지 않는 수업이므로 영향이 없다).
+ * - 승인된 부재 기간에는 그 강사에게 수업을 배정할 수 없다 (수업 개설, 수정, 인계가 거부된다).
+ * - `REQUESTED`가 아니면 409 (INVALID_ABSENCE_STATUS)
+ * - 자동 취소되는 수업은 아직 시작하지 않은 수업이며, 취소 사유는 "강사 부재 승인으로 자동 취소"이다. 자동 취소된 수업마다 담당 강사와 활동 중인 모든 관리자에게 수업 취소 알림이 발송된다.
+ * - 확인 순서: 관리자가 아니면 403 (PERMISSION_DENIED) → 없는 부재이면 404 → 상태 409 (INVALID_ABSENCE_STATUS) → 예약이 있는 수업 409 (ABSENCE_HAS_RESERVATIONS).
  * @summary 부재 승인 (관리자)
  */
 export const useApproveAbsence = <TError = UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse | ConflictErrorResponse | InternalServerErrorResponse,
@@ -12497,25 +13240,11 @@ export const getRejectAbsenceUrl = (absenceId: number,) => {
 export const rejectAbsence = async (absenceId: number,
     absenceRejectRequest?: AbsenceRejectRequest, options?: Parameters<typeof apiRequest>[1]): Promise<Absence> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiRequest<Absence>(getRejectAbsenceUrl(absenceId),
+  return apiRequest<Absence>(getRejectAbsenceUrl(absenceId),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(absenceRejectRequest)
   }
 );}
@@ -12559,6 +13288,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type RejectAbsenceMutationVariables = {absenceId: number;data?: AbsenceRejectRequest}
 
     /**
+ * 관리자 전용. `REQUESTED`에서 `REJECTED`로 바뀌며 신청한 강사에게 인앱 알림이 발송된다.
+ * - `REQUESTED`가 아니면 409 (INVALID_ABSENCE_STATUS)
+ * - 확인 순서: 관리자가 아니면 403 (PERMISSION_DENIED) → 사유가 200자를 넘으면 400 (INVALID_INPUT) → 없는 부재이면 404 → 상태 409 (INVALID_ABSENCE_STATUS).
+ * - 요청 본문은 생략할 수 있다.
  * @summary 부재 반려 (관리자)
  */
 export const useRejectAbsence = <TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse | ConflictErrorResponse | InternalServerErrorResponse,
@@ -12640,6 +13373,13 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type CancelAbsenceMutationVariables = {absenceId: number}
 
     /**
+ * 신청한 강사 본인 또는 관리자만 가능하다. `CANCELED`로 바뀌며 배정 금지도 풀린다.
+ * - 강사 본인은 승인 전(`REQUESTED`)에만 철회할 수 있다. 승인된(`APPROVED`) 부재를 강사가 취소하려 하면 403 (PERMISSION_DENIED).
+ * - 관리자는 `REQUESTED`와 `APPROVED` 모두 취소할 수 있다. 승인된(`APPROVED`) 부재를 취소하면 신청한 강사에게 승인 취소 인앱 알림(`ABSENCE_CANCELED`)이 발송된다. 승인 때 자동으로 취소된 수업은 되살아나지 않는다.
+ * - 그 외 상태이면 409 (INVALID_ABSENCE_STATUS)
+ * - 다른 강사의 부재이면 404
+ * - 확인 순서: 없는 부재이거나 관리자와 신청한 강사가 아니면 404 → 강사가 승인된 부재를 취소하면 403 (PERMISSION_DENIED) → 상태 409 (INVALID_ABSENCE_STATUS).
+ * - 처리자(`processedBy`)는 취소한 사람이다.
  * @summary 부재 취소
  */
 export const useCancelAbsence = <TError = UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse | ConflictErrorResponse | InternalServerErrorResponse,
@@ -12723,6 +13463,11 @@ export type GetInstructorsInfiniteQueryResult = NonNullable<Awaited<ReturnType<t
 export type GetInstructorsInfiniteQueryError = BadRequestErrorResponse | UnauthorizedErrorResponse | InternalServerErrorResponse
 
 
+/**
+ * 활동 중인(`ACTIVE`) 강사의 ID, 이름, 시간표 색상을 이름 오름차순(같으면 id 오름차순)으로 반환한다. 수업을 개설하거나 이용권을 발급할 때 담당 강사를 고르는 용도이다.
+ * `MEMBER_READ` 권한이 없는 강사도 담당 강사를 선택할 수 있도록, 로그인한 모든 사용자가 조회할 수 있다. 연락처 같은 개인정보는 포함하지 않는다.
+ * @summary 강사 목록 조회
+ */
 export function useGetInstructorsInfinite<TData = InfiniteData<Awaited<ReturnType<typeof getInstructors>>, GetInstructorsParams['page']>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | InternalServerErrorResponse>(
  params: undefined |  GetInstructorsParams, options: { query:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getInstructors>>, TError, TData, QueryKey, GetInstructorsParams['page']>> & Pick<
         DefinedInitialDataOptions<
@@ -12733,6 +13478,11 @@ export function useGetInstructorsInfinite<TData = InfiniteData<Awaited<ReturnTyp
       >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  DefinedUseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 활동 중인(`ACTIVE`) 강사의 ID, 이름, 시간표 색상을 이름 오름차순(같으면 id 오름차순)으로 반환한다. 수업을 개설하거나 이용권을 발급할 때 담당 강사를 고르는 용도이다.
+ * `MEMBER_READ` 권한이 없는 강사도 담당 강사를 선택할 수 있도록, 로그인한 모든 사용자가 조회할 수 있다. 연락처 같은 개인정보는 포함하지 않는다.
+ * @summary 강사 목록 조회
+ */
 export function useGetInstructorsInfinite<TData = InfiniteData<Awaited<ReturnType<typeof getInstructors>>, GetInstructorsParams['page']>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | InternalServerErrorResponse>(
  params?: GetInstructorsParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getInstructors>>, TError, TData, QueryKey, GetInstructorsParams['page']>> & Pick<
         UndefinedInitialDataOptions<
@@ -12743,14 +13493,20 @@ export function useGetInstructorsInfinite<TData = InfiniteData<Awaited<ReturnTyp
       >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 활동 중인(`ACTIVE`) 강사의 ID, 이름, 시간표 색상을 이름 오름차순(같으면 id 오름차순)으로 반환한다. 수업을 개설하거나 이용권을 발급할 때 담당 강사를 고르는 용도이다.
+ * `MEMBER_READ` 권한이 없는 강사도 담당 강사를 선택할 수 있도록, 로그인한 모든 사용자가 조회할 수 있다. 연락처 같은 개인정보는 포함하지 않는다.
+ * @summary 강사 목록 조회
+ */
 export function useGetInstructorsInfinite<TData = InfiniteData<Awaited<ReturnType<typeof getInstructors>>, GetInstructorsParams['page']>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | InternalServerErrorResponse>(
  params?: GetInstructorsParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getInstructors>>, TError, TData, QueryKey, GetInstructorsParams['page']>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
+ * 활동 중인(`ACTIVE`) 강사의 ID, 이름, 시간표 색상을 이름 오름차순(같으면 id 오름차순)으로 반환한다. 수업을 개설하거나 이용권을 발급할 때 담당 강사를 고르는 용도이다.
+ * `MEMBER_READ` 권한이 없는 강사도 담당 강사를 선택할 수 있도록, 로그인한 모든 사용자가 조회할 수 있다. 연락처 같은 개인정보는 포함하지 않는다.
  * @summary 강사 목록 조회
  */
-
 export function useGetInstructorsInfinite<TData = InfiniteData<Awaited<ReturnType<typeof getInstructors>>, GetInstructorsParams['page']>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | InternalServerErrorResponse>(
  params?: GetInstructorsParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getInstructors>>, TError, TData, QueryKey, GetInstructorsParams['page']>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
@@ -12790,6 +13546,11 @@ export type GetInstructorsQueryResult = NonNullable<Awaited<ReturnType<typeof ge
 export type GetInstructorsQueryError = BadRequestErrorResponse | UnauthorizedErrorResponse | InternalServerErrorResponse
 
 
+/**
+ * 활동 중인(`ACTIVE`) 강사의 ID, 이름, 시간표 색상을 이름 오름차순(같으면 id 오름차순)으로 반환한다. 수업을 개설하거나 이용권을 발급할 때 담당 강사를 고르는 용도이다.
+ * `MEMBER_READ` 권한이 없는 강사도 담당 강사를 선택할 수 있도록, 로그인한 모든 사용자가 조회할 수 있다. 연락처 같은 개인정보는 포함하지 않는다.
+ * @summary 강사 목록 조회
+ */
 export function useGetInstructors<TData = Awaited<ReturnType<typeof getInstructors>>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | InternalServerErrorResponse>(
  params: undefined |  GetInstructorsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getInstructors>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -12800,6 +13561,11 @@ export function useGetInstructors<TData = Awaited<ReturnType<typeof getInstructo
       >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 활동 중인(`ACTIVE`) 강사의 ID, 이름, 시간표 색상을 이름 오름차순(같으면 id 오름차순)으로 반환한다. 수업을 개설하거나 이용권을 발급할 때 담당 강사를 고르는 용도이다.
+ * `MEMBER_READ` 권한이 없는 강사도 담당 강사를 선택할 수 있도록, 로그인한 모든 사용자가 조회할 수 있다. 연락처 같은 개인정보는 포함하지 않는다.
+ * @summary 강사 목록 조회
+ */
 export function useGetInstructors<TData = Awaited<ReturnType<typeof getInstructors>>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | InternalServerErrorResponse>(
  params?: GetInstructorsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getInstructors>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -12810,14 +13576,20 @@ export function useGetInstructors<TData = Awaited<ReturnType<typeof getInstructo
       >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 활동 중인(`ACTIVE`) 강사의 ID, 이름, 시간표 색상을 이름 오름차순(같으면 id 오름차순)으로 반환한다. 수업을 개설하거나 이용권을 발급할 때 담당 강사를 고르는 용도이다.
+ * `MEMBER_READ` 권한이 없는 강사도 담당 강사를 선택할 수 있도록, 로그인한 모든 사용자가 조회할 수 있다. 연락처 같은 개인정보는 포함하지 않는다.
+ * @summary 강사 목록 조회
+ */
 export function useGetInstructors<TData = Awaited<ReturnType<typeof getInstructors>>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | InternalServerErrorResponse>(
  params?: GetInstructorsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getInstructors>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
+ * 활동 중인(`ACTIVE`) 강사의 ID, 이름, 시간표 색상을 이름 오름차순(같으면 id 오름차순)으로 반환한다. 수업을 개설하거나 이용권을 발급할 때 담당 강사를 고르는 용도이다.
+ * `MEMBER_READ` 권한이 없는 강사도 담당 강사를 선택할 수 있도록, 로그인한 모든 사용자가 조회할 수 있다. 연락처 같은 개인정보는 포함하지 않는다.
  * @summary 강사 목록 조회
  */
-
 export function useGetInstructors<TData = Awaited<ReturnType<typeof getInstructors>>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | InternalServerErrorResponse>(
  params?: GetInstructorsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getInstructors>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
@@ -12907,6 +13679,12 @@ export type GetRoomsInfiniteQueryResult = NonNullable<Awaited<ReturnType<typeof 
 export type GetRoomsInfiniteQueryError = BadRequestErrorResponse | UnauthorizedErrorResponse | InternalServerErrorResponse
 
 
+/**
+ * 이름 오름차순으로 정렬되며, 이름이 같으면 `id` 오름차순이다.
+ * - 로그인한 모든 역할이 조회할 수 있다.
+ * - 삭제된 룸은 포함하지 않는다.
+ * @summary 룸 목록 조회
+ */
 export function useGetRoomsInfinite<TData = InfiniteData<Awaited<ReturnType<typeof getRooms>>, GetRoomsParams['page']>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | InternalServerErrorResponse>(
  params: undefined |  GetRoomsParams, options: { query:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getRooms>>, TError, TData, QueryKey, GetRoomsParams['page']>> & Pick<
         DefinedInitialDataOptions<
@@ -12917,6 +13695,12 @@ export function useGetRoomsInfinite<TData = InfiniteData<Awaited<ReturnType<type
       >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  DefinedUseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 이름 오름차순으로 정렬되며, 이름이 같으면 `id` 오름차순이다.
+ * - 로그인한 모든 역할이 조회할 수 있다.
+ * - 삭제된 룸은 포함하지 않는다.
+ * @summary 룸 목록 조회
+ */
 export function useGetRoomsInfinite<TData = InfiniteData<Awaited<ReturnType<typeof getRooms>>, GetRoomsParams['page']>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | InternalServerErrorResponse>(
  params?: GetRoomsParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getRooms>>, TError, TData, QueryKey, GetRoomsParams['page']>> & Pick<
         UndefinedInitialDataOptions<
@@ -12927,14 +13711,22 @@ export function useGetRoomsInfinite<TData = InfiniteData<Awaited<ReturnType<type
       >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 이름 오름차순으로 정렬되며, 이름이 같으면 `id` 오름차순이다.
+ * - 로그인한 모든 역할이 조회할 수 있다.
+ * - 삭제된 룸은 포함하지 않는다.
+ * @summary 룸 목록 조회
+ */
 export function useGetRoomsInfinite<TData = InfiniteData<Awaited<ReturnType<typeof getRooms>>, GetRoomsParams['page']>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | InternalServerErrorResponse>(
  params?: GetRoomsParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getRooms>>, TError, TData, QueryKey, GetRoomsParams['page']>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
+ * 이름 오름차순으로 정렬되며, 이름이 같으면 `id` 오름차순이다.
+ * - 로그인한 모든 역할이 조회할 수 있다.
+ * - 삭제된 룸은 포함하지 않는다.
  * @summary 룸 목록 조회
  */
-
 export function useGetRoomsInfinite<TData = InfiniteData<Awaited<ReturnType<typeof getRooms>>, GetRoomsParams['page']>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | InternalServerErrorResponse>(
  params?: GetRoomsParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getRooms>>, TError, TData, QueryKey, GetRoomsParams['page']>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
@@ -12974,6 +13766,12 @@ export type GetRoomsQueryResult = NonNullable<Awaited<ReturnType<typeof getRooms
 export type GetRoomsQueryError = BadRequestErrorResponse | UnauthorizedErrorResponse | InternalServerErrorResponse
 
 
+/**
+ * 이름 오름차순으로 정렬되며, 이름이 같으면 `id` 오름차순이다.
+ * - 로그인한 모든 역할이 조회할 수 있다.
+ * - 삭제된 룸은 포함하지 않는다.
+ * @summary 룸 목록 조회
+ */
 export function useGetRooms<TData = Awaited<ReturnType<typeof getRooms>>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | InternalServerErrorResponse>(
  params: undefined |  GetRoomsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRooms>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -12984,6 +13782,12 @@ export function useGetRooms<TData = Awaited<ReturnType<typeof getRooms>>, TError
       >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 이름 오름차순으로 정렬되며, 이름이 같으면 `id` 오름차순이다.
+ * - 로그인한 모든 역할이 조회할 수 있다.
+ * - 삭제된 룸은 포함하지 않는다.
+ * @summary 룸 목록 조회
+ */
 export function useGetRooms<TData = Awaited<ReturnType<typeof getRooms>>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | InternalServerErrorResponse>(
  params?: GetRoomsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRooms>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -12994,14 +13798,22 @@ export function useGetRooms<TData = Awaited<ReturnType<typeof getRooms>>, TError
       >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 이름 오름차순으로 정렬되며, 이름이 같으면 `id` 오름차순이다.
+ * - 로그인한 모든 역할이 조회할 수 있다.
+ * - 삭제된 룸은 포함하지 않는다.
+ * @summary 룸 목록 조회
+ */
 export function useGetRooms<TData = Awaited<ReturnType<typeof getRooms>>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | InternalServerErrorResponse>(
  params?: GetRoomsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRooms>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
+ * 이름 오름차순으로 정렬되며, 이름이 같으면 `id` 오름차순이다.
+ * - 로그인한 모든 역할이 조회할 수 있다.
+ * - 삭제된 룸은 포함하지 않는다.
  * @summary 룸 목록 조회
  */
-
 export function useGetRooms<TData = Awaited<ReturnType<typeof getRooms>>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | InternalServerErrorResponse>(
  params?: GetRoomsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRooms>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
@@ -13038,25 +13850,11 @@ export const getCreateRoomUrl = () => {
  */
 export const createRoom = async (roomCreateRequest: RoomCreateRequest, options?: Parameters<typeof apiRequest>[1]): Promise<Room> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiRequest<Room>(getCreateRoomUrl(),
+  return apiRequest<Room>(getCreateRoomUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(roomCreateRequest)
   }
 );}
@@ -13100,6 +13898,11 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type CreateRoomMutationVariables = {data: RoomCreateRequest}
 
     /**
+ * 관리자 전용.
+ * - 이미 같은 이름의 룸이 있으면 409 (ROOM_NAME_DUPLICATED). 삭제된 룸의 이름은 다시 사용할 수 있다.
+ * - 호출자는 호출 시점의 DB 기준으로 `ACTIVE` 상태의 관리자여야 한다. 아니면 요청 본문의 값 검증보다 먼저 403 (PERMISSION_DENIED)이다.
+ * - 확인 순서: 관리자가 아니면 403 (PERMISSION_DENIED) → 요청 값이 올바르지 않으면 400 (INVALID_INPUT) → 이름 중복이면 409 (ROOM_NAME_DUPLICATED).
+ * - 이름의 앞뒤 공백은 제거해 저장하며, 제거한 뒤 길이가 1~50자여야 한다. 공백만으로 이루어진 이름은 400 (INVALID_INPUT)이다.
  * @summary 룸 등록 (관리자)
  */
 export const useCreateRoom = <TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | ConflictErrorResponse | InternalServerErrorResponse,
@@ -13169,6 +13972,10 @@ export type GetRoomQueryResult = NonNullable<Awaited<ReturnType<typeof getRoom>>
 export type GetRoomQueryError = UnauthorizedErrorResponse | NotFoundErrorResponse | InternalServerErrorResponse
 
 
+/**
+ * 로그인한 모든 역할이 조회할 수 있다. 없거나 삭제된 룸이면 404이다.
+ * @summary 룸 상세 조회
+ */
 export function useGetRoom<TData = Awaited<ReturnType<typeof getRoom>>, TError = UnauthorizedErrorResponse | NotFoundErrorResponse | InternalServerErrorResponse>(
  roomId: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRoom>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -13179,6 +13986,10 @@ export function useGetRoom<TData = Awaited<ReturnType<typeof getRoom>>, TError =
       >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 로그인한 모든 역할이 조회할 수 있다. 없거나 삭제된 룸이면 404이다.
+ * @summary 룸 상세 조회
+ */
 export function useGetRoom<TData = Awaited<ReturnType<typeof getRoom>>, TError = UnauthorizedErrorResponse | NotFoundErrorResponse | InternalServerErrorResponse>(
  roomId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRoom>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -13189,14 +14000,18 @@ export function useGetRoom<TData = Awaited<ReturnType<typeof getRoom>>, TError =
       >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 로그인한 모든 역할이 조회할 수 있다. 없거나 삭제된 룸이면 404이다.
+ * @summary 룸 상세 조회
+ */
 export function useGetRoom<TData = Awaited<ReturnType<typeof getRoom>>, TError = UnauthorizedErrorResponse | NotFoundErrorResponse | InternalServerErrorResponse>(
  roomId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRoom>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
+ * 로그인한 모든 역할이 조회할 수 있다. 없거나 삭제된 룸이면 404이다.
  * @summary 룸 상세 조회
  */
-
 export function useGetRoom<TData = Awaited<ReturnType<typeof getRoom>>, TError = UnauthorizedErrorResponse | NotFoundErrorResponse | InternalServerErrorResponse>(
  roomId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRoom>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
@@ -13234,25 +14049,11 @@ export const getUpdateRoomUrl = (roomId: number,) => {
 export const updateRoom = async (roomId: number,
     roomUpdateRequest: RoomUpdateRequest, options?: Parameters<typeof apiRequest>[1]): Promise<Room> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiRequest<Room>(getUpdateRoomUrl(roomId),
+  return apiRequest<Room>(getUpdateRoomUrl(roomId),
   {
     ...options,
     method: 'PATCH',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(roomUpdateRequest)
   }
 );}
@@ -13296,6 +14097,11 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type UpdateRoomMutationVariables = {roomId: number;data: RoomUpdateRequest}
 
     /**
+ * 관리자 전용. 전달한 필드만 수정한다 (부분 수정). 최소 1개 필드가 필요하다.
+ * - 이미 같은 이름의 룸이 있으면 409 (ROOM_NAME_DUPLICATED). 자기 자신과 같은 이름으로 수정하는 것은 허용한다.
+ * - 호출자는 호출 시점의 DB 기준으로 `ACTIVE` 상태의 관리자여야 한다. 아니면 요청 본문의 값 검증보다 먼저 403 (PERMISSION_DENIED)이다.
+ * - 확인 순서: 관리자가 아니면 403 (PERMISSION_DENIED) → 요청 값이 올바르지 않으면 400 (INVALID_INPUT) → 없거나 삭제된 룸이면 404 → 이름 중복이면 409 (ROOM_NAME_DUPLICATED).
+ * - 이름의 앞뒤 공백은 제거해 저장하며, 제거한 뒤 길이가 1~50자여야 한다. 공백만으로 이루어진 이름은 400 (INVALID_INPUT)이다.
  * @summary 룸 수정 (관리자)
  */
 export const useUpdateRoom = <TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse | ConflictErrorResponse | InternalServerErrorResponse,
@@ -13375,6 +14181,11 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type DeleteRoomMutationVariables = {roomId: number}
 
     /**
+ * 관리자 전용.
+ * - 시작 전이고 취소되지 않은 수업이 있는 룸은 삭제할 수 없다 (409, ROOM_IN_USE). 취소된 수업은 포함하지 않는다.
+ * - 지난 수업이 참조하므로 데이터는 지우지 않고 삭제 처리만 한다. 삭제된 룸은 조회, 수정, 삭제 모두 404이다.
+ * - 호출자는 호출 시점의 DB 기준으로 `ACTIVE` 상태의 관리자여야 한다. 아니면 403 (PERMISSION_DENIED)이다.
+ * - 확인 순서: 관리자가 아니면 403 (PERMISSION_DENIED) → 없거나 이미 삭제된 룸이면 404 → 시작 전 수업이 있으면 409 (ROOM_IN_USE).
  * @summary 룸 삭제 (관리자)
  */
 export const useDeleteRoom = <TError = UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse | ConflictErrorResponse | InternalServerErrorResponse,
@@ -13447,6 +14258,13 @@ export type GetBusinessHoursQueryResult = NonNullable<Awaited<ReturnType<typeof 
 export type GetBusinessHoursQueryError = UnauthorizedErrorResponse | InternalServerErrorResponse
 
 
+/**
+ * 요일별 영업시간을 조회한다. 항상 7개 요일이 모두 반환되므로(고정 크기) 페이징을 사용하지 않는다.
+ * 아직 설정한 적이 없으면 모든 요일이 휴무(`closed: true`)로 반환된다.
+ * - 로그인한 모든 역할이 조회할 수 있다.
+ * - 월요일(`MON`)부터 일요일(`SUN`) 순으로 반환한다.
+ * @summary 영업시간 조회
+ */
 export function useGetBusinessHours<TData = Awaited<ReturnType<typeof getBusinessHours>>, TError = UnauthorizedErrorResponse | InternalServerErrorResponse>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBusinessHours>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -13457,6 +14275,13 @@ export function useGetBusinessHours<TData = Awaited<ReturnType<typeof getBusines
       >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 요일별 영업시간을 조회한다. 항상 7개 요일이 모두 반환되므로(고정 크기) 페이징을 사용하지 않는다.
+ * 아직 설정한 적이 없으면 모든 요일이 휴무(`closed: true`)로 반환된다.
+ * - 로그인한 모든 역할이 조회할 수 있다.
+ * - 월요일(`MON`)부터 일요일(`SUN`) 순으로 반환한다.
+ * @summary 영업시간 조회
+ */
 export function useGetBusinessHours<TData = Awaited<ReturnType<typeof getBusinessHours>>, TError = UnauthorizedErrorResponse | InternalServerErrorResponse>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBusinessHours>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -13467,14 +14292,24 @@ export function useGetBusinessHours<TData = Awaited<ReturnType<typeof getBusines
       >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 요일별 영업시간을 조회한다. 항상 7개 요일이 모두 반환되므로(고정 크기) 페이징을 사용하지 않는다.
+ * 아직 설정한 적이 없으면 모든 요일이 휴무(`closed: true`)로 반환된다.
+ * - 로그인한 모든 역할이 조회할 수 있다.
+ * - 월요일(`MON`)부터 일요일(`SUN`) 순으로 반환한다.
+ * @summary 영업시간 조회
+ */
 export function useGetBusinessHours<TData = Awaited<ReturnType<typeof getBusinessHours>>, TError = UnauthorizedErrorResponse | InternalServerErrorResponse>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBusinessHours>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
+ * 요일별 영업시간을 조회한다. 항상 7개 요일이 모두 반환되므로(고정 크기) 페이징을 사용하지 않는다.
+ * 아직 설정한 적이 없으면 모든 요일이 휴무(`closed: true`)로 반환된다.
+ * - 로그인한 모든 역할이 조회할 수 있다.
+ * - 월요일(`MON`)부터 일요일(`SUN`) 순으로 반환한다.
  * @summary 영업시간 조회
  */
-
 export function useGetBusinessHours<TData = Awaited<ReturnType<typeof getBusinessHours>>, TError = UnauthorizedErrorResponse | InternalServerErrorResponse>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBusinessHours>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
@@ -13516,25 +14351,11 @@ export const getUpdateBusinessHoursUrl = () => {
  */
 export const updateBusinessHours = async (businessHoursRequest: BusinessHoursRequest, options?: Parameters<typeof apiRequest>[1]): Promise<BusinessHoursResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiRequest<BusinessHoursResponse>(getUpdateBusinessHoursUrl(),
+  return apiRequest<BusinessHoursResponse>(getUpdateBusinessHoursUrl(),
   {
     ...options,
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(businessHoursRequest)
   }
 );}
@@ -13578,6 +14399,16 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type UpdateBusinessHoursMutationVariables = {data: BusinessHoursRequest}
 
     /**
+ * 관리자 전용. 7개 요일 전체를 한 번에 교체한다.
+ * - 요일이 누락되거나 중복되면 400 (INVALID_BUSINESS_HOURS)
+ * - `closed`가 false인 요일은 `openTime`이 `closeTime`보다 빨라야 한다 (400, INVALID_BUSINESS_HOURS)
+ * - 이미 개설된 수업에는 영향을 주지 않는다. 이후 수업 개설 시 검증에만 적용된다.
+ * - 호출자는 호출 시점의 DB 기준으로 `ACTIVE` 상태의 관리자여야 한다. 아니면 요청 본문의 값 검증보다 먼저 403 (PERMISSION_DENIED)이다.
+ * - 확인 순서: 관리자가 아니면 403 (PERMISSION_DENIED) → 요청 형식이 올바르지 않으면 400 (INVALID_INPUT) → 요일 구성이나 시각이 올바르지 않으면 400 (INVALID_BUSINESS_HOURS).
+ * - 요일은 `MON`~`SUN` 7개가 정확히 한 번씩 있어야 한다. 개수가 7개가 아니거나 중복되면 400 (INVALID_BUSINESS_HOURS)이다.
+ * - `closed`가 true인 요일에 `openTime` 또는 `closeTime`을 보내면 400 (INVALID_BUSINESS_HOURS)이다. `closed`가 false인 요일은 두 시각이 모두 있어야 한다.
+ * - 형식이 올바르지 않은 값(`HH:mm`이 아닌 시각, 정의되지 않은 요일 등)은 400 (INVALID_INPUT)이다.
+ * - 응답은 월요일부터 일요일 순이다.
  * @summary 영업시간 설정 (관리자)
  */
 export const useUpdateBusinessHours = <TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | InternalServerErrorResponse,
