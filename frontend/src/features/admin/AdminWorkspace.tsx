@@ -7,6 +7,7 @@ import type { Screen } from "@/app/routes";
 import type { DashboardData } from "@/features/dashboard/model";
 import { InstructorProfiles } from "@/features/member/pages/InstructorProfiles";
 import { MemberDirectory, type DirectoryView } from "./MemberDirectory";
+import { InstructorRegistration } from "./InstructorRegistration";
 import { MembersPage, MemberDetail, type Navigate } from "./MemberPages";
 import { AbsencesPage, AbsenceDetail, ResignationsPage } from "./InstructorPages";
 import { LessonsPage, LessonDetail, LessonEditor } from "./LessonPages";
@@ -110,6 +111,9 @@ export function AdminWorkspace({
           onNavigate={onNavigate}
         />
       );
+      break;
+    case "admin-instructor-register":
+      content = <InstructorRegistration onNavigate={onNavigate} />;
       break;
     case "admin-instructor-profiles":
       content = <InstructorProfiles editable />;

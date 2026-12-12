@@ -26,9 +26,11 @@
 | --- | --- | --- |
 | 관리용 강사 목록·검색 | `GET /members` · `getMembers` | role=INSTRUCTOR, keyword(이름/이메일), status, page, size. /instructors는 활성 강사의 ID·이름만 주므로 관리용 목록으로 대체하지 않음 |
 | 강사 상세보기 | `GET /members/{memberId}` · `getMember` | 목록의 강사 회원 ID로 조회 |
-| 강사 등록 | `POST /members` · `createMember` | email, name, phoneNumber, birthDate, address?, role=INSTRUCTOR. 비밀번호 입력 없음. API는 비밀번호 설정 링크를 이메일로 발송. 화면은 성공 후 신규 강사 상세로 이동 |
-| 이메일 설정 링크 | `POST /auth/password-resets` · `resetPassword` | 실제 초대 메일 링크에서 사용. 이번 관리자 화면에는 링크를 수신하는 후속 화면을 추가하지 않음 |
-| 정보 수정 → 저장 | `PATCH /members/{memberId}` · `updateMember` | 변경한 name/phoneNumber/birthDate/address만 전송. 이메일은 수정 불가. 주소 삭제 null. 역할 변경 기능은 제공하지 않음 |
+| 강사 등록, 이메일 인증 | `requestEmailVerification`, `confirmEmailVerification` | 이메일로 받은 6자리 코드를 확인하고 인증 토큰을 받는다. |
+| 기본 정보와 비밀번호 설정 | `POST /auth/sign-up` (`signUp`) | 인증한 이메일과 토큰을 사용한다. 회원 계정으로 생성되며 관리자 로그인은 유지된다. |
+| 권한 부여 | `PATCH /members/{memberId}` (`updateMember`) | 관리자가 ‘강사’를 선택하고 저장할 때만 `role=INSTRUCTOR`를 전송한다. 취소하거나 저장에 실패하면 회원 상세에서 다시 진행할 수 있다. |
+| 기존 강사 비밀번호 설정 | `requestPasswordReset`, `resetPassword` | 강사 상세에서 설정 메일을 보낸다. 강사 본인이 메일 링크에서 비밀번호를 설정한다. |
+| 정보 수정 → 저장 | `PATCH /members/{memberId}` (`updateMember`) | 변경한 name/phoneNumber/birthDate/address만 전송. 이메일은 수정 불가. 주소 삭제 null. |
 | 계정 상태 변경 | `PUT /members/{memberId}/status` · `changeMemberStatus` | ACTIVE/INACTIVE. 시작 전 비취소 담당 수업이 있으면 비활성 차단. RESIGNED는 ACTIVE로만 복구. 복구 시 퇴사일 제거, 권한은 자동 복구되지 않음 |
 | 권한 목록 구성 | `GET /permissions` · `getPermissions` | API가 반환한 권한 코드·이름·설명으로 체크박스 구성. 유형 추가 시 목록도 변경되므로 실제 코드에서 고정 enum으로 사용하지 않음 |
 | 강사 보유 권한 | `GET /members/{memberId}/permissions` · `getMemberPermissions` | 현재 보유 코드 체크 표시 |
@@ -99,7 +101,7 @@
 
 ## 확인할 예시
 
-1. 강사 관리 → `＋ 강사 등록` → 입력·등록 → 신규 강사 상세. 예시 저장이며 메일 발송 없음.
+1. 강사 관리 → 강사 목록 → 강사 등록 → 이메일 인증 → 기본 정보와 비밀번호 설정 → 권한 부여에서 강사 체크 → 강사 권한 저장 → 강사 상세.
 2. 김강사 상세 → 권한 → 수업 유형별 권한 체크·저장 → 보유 권한 확인.
 3. 부재 관리 → 김강사 `10/12 17:00~20:00` → 예약 있는 수업 때문에 승인 차단.
 4. 겹치는 `저녁 코어 필라테스`의 강사를 박강사로 바꾸거나 수업 취소 → 부재 승인 재시도.

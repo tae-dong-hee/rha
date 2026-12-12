@@ -257,7 +257,33 @@ export const adminHandlers = [
       (!q.get(from) || value >= q.get(from)!) && (!q.get(to) || value < q.get(to)!);
     try {
       let result: unknown;
-      if (path === "/member-directory" && method === "GET") {
+      if (path === "/auth/sign-up" && method === "POST") {
+        const input = payload<API.SignUpRequest>();
+        if (db.members.some((m) => m.email === input.email))
+          fail("EMAIL_ALREADY_EXISTS", "이미 등록된 이메일입니다.");
+        const member: API.Member = {
+          id: nextId(),
+          email: input.email,
+          name: input.name,
+          phoneNumber: input.phoneNumber,
+          birthDate: input.birthDate,
+          address: input.address,
+          role: "MEMBER",
+          status: "ACTIVE",
+          permissions: [],
+          createdAt: previewNow,
+        };
+        try {
+          authPreview.signUp(input, member.id);
+        } catch (error) {
+          fail("INVALID_INPUT", error instanceof Error ? error.message : "가입 정보를 확인해 주세요.", 400);
+        }
+        db.members.unshift(member);
+        return HttpResponse.json(member, { status: 201 });
+      } else if (path === "/auth/password-reset-requests" && method === "POST") {
+        authPreview.requestReset(payload<API.PasswordResetRequest>().email);
+        return new HttpResponse(null, { status: 204 });
+      } else if (path === "/member-directory" && method === "GET") {
         if (authPreview.session?.role !== "ADMIN")
           fail("PERMISSION_DENIED", "관리자 권한이 필요합니다.", 403);
         const counts = { CURRENT: 0, ENDED: 0, UNKNOWN: 0 };
@@ -394,9 +420,17 @@ export const adminHandlers = [
         const row = find(db.members, id);
         if (method === "GET") result = row;
         if (method === "PATCH") {
+          const input = payload<API.MemberAdminUpdateRequest>();
+          if (authPreview.session?.role !== "ADMIN")
+            fail("PERMISSION_DENIED", "관리자 권한이 필요합니다.", 403);
+          if (input.role && input.role !== row.role) {
+            authPreview.changeRole(id, input.role);
+            row.permissions = [];
+            row.instructorColor = input.role === "INSTRUCTOR" ? randomInstructorColor() : null;
+          }
           result = update(
             row,
-            payload<API.MemberAdminUpdateRequest>(),
+            input,
             "MEMBER",
             "회원 정보 수정",
             id,

@@ -1,5 +1,5 @@
 import * as api from "@/api/generated/api";
-import { mocksEnabled, todayInSeoul } from "@/api/runtime";
+import { todayInSeoul } from "@/api/runtime";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -8,13 +8,7 @@ import { Button } from "@/components/ui/button";
 import { DatePicker } from "@/components/ui/date-picker";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { AuthField, AuthLayout } from "../components/AuthLayout";
-import {
-  authPreview,
-  errorMessage,
-  passwordRule,
-  previewDelay,
-  type VerifiedEmail,
-} from "../preview";
+import { errorMessage, passwordRule, type VerifiedEmail } from "../preview";
 
 type Values = {
   name: string;
@@ -44,7 +38,37 @@ export function SignUpPage({
   onVerify: () => void;
   onLogin: () => void;
 }) {
-  const signUp = api.useSignUp();
+  return (
+    <AuthLayout
+      title="회원가입"
+      description="기본 정보를 입력하고 R.HA와 함께 시작하세요."
+    >
+      <p className="auth-step">회원가입 2 / 2 회원 정보 입력</p>
+      <SignUpForm
+        verified={verified}
+        onVerify={onVerify}
+        onLogin={onLogin}
+        onComplete={(member) => {
+          toast.success("회원가입이 완료되었습니다. 로그인해 주세요.");
+          onComplete(member.email);
+        }}
+      />
+    </AuthLayout>
+  );
+}
+
+export function SignUpForm({
+  verified,
+  onComplete,
+  onVerify,
+  onLogin,
+}: {
+  verified: VerifiedEmail;
+  onComplete: (member: api.Member) => void;
+  onVerify: () => void;
+  onLogin?: () => void;
+}) {
+  const signUp = api.useSignUp({ mutation: { gcTime: 0 } });
   const [error, setError] = useState("");
   const {
     register,
@@ -59,11 +83,7 @@ export function SignUpPage({
       /^01\d{8,9}$/.test(value.replace(/-/g, "")) || "올바른 휴대전화 번호를 입력해 주세요.",
   });
   return (
-    <AuthLayout
-      title="회원가입"
-      description="기본 정보를 입력하고 R.HA와 함께 시작하세요."
-    >
-      <p className="auth-step">회원가입 2 / 2 회원 정보 입력</p>
+    <>
       <form
         noValidate
         onSubmit={handleSubmit(async (values) => {
@@ -78,12 +98,8 @@ export function SignUpPage({
               email: verified.email,
               emailVerificationToken: verified.token,
             };
-            if (mocksEnabled) {
-              await previewDelay();
-              authPreview.signUp(data);
-            } else await signUp.mutateAsync({ data });
-            toast.success("회원가입이 완료되었습니다. 로그인해 주세요.");
-            onComplete(verified.email);
+            const member = await signUp.mutateAsync({ data });
+            onComplete(member);
           } catch (error) {
             setError(errorMessage(error));
           }
@@ -199,23 +215,27 @@ export function SignUpPage({
           className="auth-submit"
           disabled={isSubmitting}
         >
-          {isSubmitting ? "가입 중…" : "회원가입"}
+          {isSubmitting ? "가입 중…" : onLogin ? "회원가입" : "회원 계정 만들고 권한 부여로 이동"}
         </Button>
       </form>
       <div className="auth-actions">
         <Button
           variant="ghost"
+          disabled={isSubmitting}
           onClick={onVerify}
         >
           이메일 다시 인증
         </Button>
-        <Button
-          variant="ghost"
-          onClick={onLogin}
-        >
-          로그인으로
-        </Button>
+        {onLogin && (
+          <Button
+            variant="ghost"
+            disabled={isSubmitting}
+            onClick={onLogin}
+          >
+            로그인으로
+          </Button>
+        )}
       </div>
-    </AuthLayout>
+    </>
   );
 }
