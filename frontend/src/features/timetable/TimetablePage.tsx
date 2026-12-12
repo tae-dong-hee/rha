@@ -821,6 +821,7 @@ function Schedule({
             />
           ) : monthly ? (
             <MonthSchedule
+              user={user}
               start={start}
               today={today}
               lessons={visibleRows}
