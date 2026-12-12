@@ -136,9 +136,7 @@ function namesFit(row: Element) {
   );
 }
 
-test("동시 수업의 강사와 예약 회원이 잘리지 않고 상세 명단과 일치한다", async ({
-  page,
-}) => {
+async function openTimetable(page: Page) {
   await serveFixtures(page);
   await page.clock.setFixedTime(new Date("2026-12-06T08:00:00+09:00"));
   await page.goto("/");
@@ -147,6 +145,12 @@ test("동시 수업의 강사와 예약 회원이 잘리지 않고 상세 명단
   if (!(await menu.isVisible()))
     await page.getByRole("button", { name: "메뉴 열기" }).click();
   await menu.click();
+}
+
+test("동시 수업의 강사와 예약 회원이 잘리지 않고 상세 명단과 일치한다", async ({
+  page,
+}) => {
+  await openTimetable(page);
   const week = page.getByRole("region", { name: "관리자 주간 시간표" });
   const showRoster = page.getByRole("button", { name: "예약 명단 보기" });
   await showRoster.click();
@@ -192,4 +196,84 @@ test("동시 수업의 강사와 예약 회원이 잘리지 않고 상세 명단
     await page.getByRole("button", { name: "목록으로", exact: true }).click();
   }
   expect(colors.size).toBe(classes.length);
+});
+
+test("시간표와 목록 조회 설정에서 모든 필터를 열 수 있다", async ({ page }) => {
+  await openTimetable(page);
+  for (const tab of ["시간표", "목록"]) {
+    await page.getByRole("tab", { name: tab, exact: true }).click();
+    await page.getByRole("button", { name: "조회 설정", exact: true }).click();
+    const dialog = page.getByRole("dialog", { name: "시간표 조회 설정" });
+    const controls = dialog.getByRole("combobox");
+    await expect(controls).toHaveCount(4);
+    for (const control of await controls.all()) {
+      await control.scrollIntoViewIfNeeded();
+      expect(
+        await control.evaluate((el) => {
+          const r = el.getBoundingClientRect();
+          const clip = el
+            .closest(".menu-dialog-content")!
+            .getBoundingClientRect();
+          return (
+            r.left >= Math.max(0, clip.left) &&
+            r.right <= Math.min(innerWidth, clip.right) + 1
+          );
+        }),
+      ).toBe(true);
+      await control.click();
+      await page.getByRole("option").first().click();
+    }
+    await dialog.getByRole("button", { name: "닫기", exact: true }).click();
+    await expect(dialog).toHaveCount(0);
+  }
+});
+
+test("취소 이력이 있어도 같은 수업에 이미 예약한 회원은 다시 복원할 수 없다", async ({
+  page,
+}) => {
+  await openTimetable(page);
+  const booking = reservations[0];
+  const history = {
+    ...booking,
+    id: 99888,
+    status: "CANCELED",
+    cancellationReview: "CONFIRMED",
+  };
+  // Only the historical record appears on this roster page.
+  await page.route("**/v1/lessons/811/reservations?**", (route) =>
+    route.fulfill({
+      json: {
+        content: [history],
+        pageInfo: { page: 1, size: 1, totalElements: 2, totalPages: 2 },
+      },
+    }),
+  );
+  await page.route("**/v1/reservations?**", (route) => {
+    const params = new URL(route.request().url()).searchParams;
+    if (
+      params.get("memberId") !== String(booking.member.id) ||
+      params.get("lessonId") !== "811" ||
+      params.get("status") !== "RESERVED"
+    )
+      return route.fallback();
+    return route.fulfill({
+      json: {
+        content: [booking],
+        pageInfo: { page: 1, size: 1, totalElements: 1, totalPages: 1 },
+      },
+    });
+  });
+  await page.getByRole("button", { name: "예약 명단 보기" }).click();
+  const week = page.getByRole("region", { name: "관리자 주간 시간표" });
+  await week
+    .locator(".admin-schedule-row")
+    .filter({ hasText: booking.lesson.title })
+    .click();
+  await week.getByRole("button", { name: "수업 상세 보기" }).click();
+  const roster = page.locator(".admin-lesson-roster");
+  await expect(roster.getByText("취소 확정", { exact: true })).toBeVisible();
+  await expect(roster.getByText("이미 예약 중", { exact: true })).toBeVisible();
+  await expect(roster.getByRole("button", { name: "예약 복원" })).toHaveCount(
+    0,
+  );
 });
