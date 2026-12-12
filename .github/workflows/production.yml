@@ -52,3 +52,24 @@ jobs:
         run: bash scripts/ssm-deploy.sh backend "$BACKEND"
       - name: Deploy and check frontend
         run: bash scripts/ssm-deploy.sh frontend "$FRONTEND"
+
+  storage:
+    needs: [deploy, backend, frontend]
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        task: [artwork, retention]
+    env:
+      RHA_STAGE: prod
+      BACKEND: ${{ needs.backend.outputs.image }}
+      FRONTEND: ${{ needs.frontend.outputs.image }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aws-actions/configure-aws-credentials@v6.3.0
+        with:
+          role-to-assume: arn:aws:iam::710911221548:role/rha-prod-github-deploy
+          allowed-account-ids: '710911221548'
+          aws-region: ap-northeast-2
+      - run: bash scripts/production-storage.sh "${{ matrix.task }}"
