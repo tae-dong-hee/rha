@@ -991,3 +991,45 @@
   .studio-row-action { position: absolute; inset-inline-end: var(--space-detail); }
   .studio-row-action > span { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
 }
+
+@media (max-width: 999px) {
+  .studio-home-lessons {
+    padding: var(--space-control);
+  }
+  .studio-agenda {
+    padding-bottom: var(--space-control);
+  }
+  .studio-agenda .studio-lesson {
+    width: calc(100% - 2 * var(--space-control));
+    margin-inline: var(--space-control);
+    margin-top: var(--space-control);
+  }
+  .studio-lesson {
+    appearance: none;
+    background: transparent;
+    color: var(--card-foreground);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding-block: var(--space-detail);
+  }
+  .studio-home-lessons .studio-lesson + .studio-lesson {
+    margin-top: var(--space-control);
+  }
+  .studio-lesson:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+  }
+}
+
+@media (max-width: 767px) {
+  .studio-list-table tbody {
+    padding: var(--space-control);
+  }
+  .studio-list-table tbody tr {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+  .studio-list-table tbody tr + tr {
+    margin-top: var(--space-control);
+  }
+}
