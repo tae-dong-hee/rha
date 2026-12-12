@@ -12,7 +12,7 @@ const dateFormat = new Intl.DateTimeFormat("ko-KR", {
   weekday: "long",
 });
 
-const artwork = ["reformer", "barrel", "mat", "ring"];
+const artwork = ["reformer", "barrel", "mat", "chair", "roller", "spine", "treadmill"];
 const lastArtKey = "studio-home-art";
 
 function chooseArtwork() {
