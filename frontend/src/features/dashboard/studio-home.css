@@ -162,11 +162,7 @@
     gap: var(--space-control);
     padding: var(--space-control) var(--space-detail);
   }
-  .home-metric + .home-metric::before {
-    inset: -1px var(--space-detail) auto;
-    border-left: 0;
-    border-top: 1px solid var(--border);
-  }
+
   .home-metric-arrow,
   .home-metric-icon {
     grid-area: auto;
@@ -199,5 +195,37 @@
   .studio-home-summary .home-metric {
     min-height: var(--control-height);
     padding-block: var(--space-tight);
+  }
+}
+
+@media (max-width: 999px) {
+  :is(.home-page, .dashboard-page, .home-columns, .dashboard-columns, .home-side, .dashboard-side) {
+    row-gap: var(--panel-padding);
+  }
+  .studio-home-summary {
+    gap: var(--space-control);
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+  }
+  .studio-home-summary .home-metric {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-panel);
+  }
+  .studio-home-summary .home-metric:hover {
+    background: var(--accent);
+  }
+  .home-metric + .home-metric::before {
+    content: none;
+  }
+  .home-reservation-list {
+    gap: var(--space-control);
+    padding-block: var(--space-control);
+  }
+  .home-reservation-list .home-reservation {
+    padding: var(--space-control);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
   }
 }

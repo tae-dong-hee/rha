@@ -159,7 +159,7 @@ export function MembersPage({
                     }}
                   >
                     <span
-                      className="admin-instructor-swatch"
+                      className="admin-instructor-swatch instructor-tone"
                       style={
                         { "--instructor-color": r.instructorColor ?? fallbackInstructorColor(r.id) } as CSSProperties
                       }
