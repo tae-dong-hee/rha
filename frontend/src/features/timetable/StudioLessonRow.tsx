@@ -17,7 +17,7 @@ type Props = {
 
 export function StudioLessonRow({ title, startAt, endAt, instructor, room, color, dateLabel, action, children, onClick }: Props) {
   return (
-    <button type="button" className="studio-lesson" style={{ "--teacher-ink": color } as CSSProperties} onClick={onClick}>
+    <button type="button" className="studio-lesson instructor-tone" style={{ "--instructor-color": color } as CSSProperties} onClick={onClick}>
       <span className="studio-time">
         {dateLabel && <small>{dateLabel}</small>}
         <b>{timeInSeoul(startAt)}</b><small>{timeInSeoul(endAt)}</small>

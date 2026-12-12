@@ -136,12 +136,12 @@ export function AdminWeekSchedule({
                   >
                     <button
                       type="button"
-                      className="admin-schedule-row"
+                      className="admin-schedule-row instructor-tone"
                       aria-pressed={selected}
                       onClick={() => onSelect(lesson.id)}
                       style={
                         {
-                          "--lesson-color": colors[lesson.instructor.id],
+                          "--instructor-color": colors[lesson.instructor.id],
                         } as CSSProperties
                       }
                     >

@@ -7,6 +7,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { useScreenHistory } from "./app/useScreenHistory";
 import { App as MemberApp } from "./app/App";
+import { ThemeContext, useAppTheme } from "@/components/layout/ThemeSwitch";
 import { Toaster } from "@/components/ui/sonner";
 import {
   AlertDialog,
@@ -27,6 +28,7 @@ import type { HomeView } from "@/features/dashboard/viewState";
 
 type Screen = "login" | "verify" | "signup" | "reset-request" | "new-password";
 export function App({ initialEmailToken = "" }: { initialEmailToken?: string }) {
+  const appearance = useAppTheme();
   const [emailToken, setEmailToken] = useState(initialEmailToken);
   const queryClient = useQueryClient();
   const [verified, setVerified] = useState<VerifiedEmail | null>(null);
@@ -200,10 +202,10 @@ export function App({ initialEmailToken = "" }: { initialEmailToken?: string }) 
     );
   }
   return (
-    <>
+    <ThemeContext.Provider value={appearance}>
       {page}
       <Toaster
-        theme="light"
+        theme={appearance.theme}
         icons={{ success: null, error: null, info: null, warning: null, loading: null }}
       />
       <AlertDialog
@@ -250,6 +252,6 @@ export function App({ initialEmailToken = "" }: { initialEmailToken?: string }) 
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </>
+    </ThemeContext.Provider>
   );
 }

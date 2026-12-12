@@ -625,7 +625,7 @@ function Schedule({
           {instructors.map((instructor) => (
             <li key={instructor.id}>
               <span
-                className="timetable-legend-swatch"
+                className="timetable-legend-swatch instructor-tone"
                 style={
                   {
                     "--instructor-color":
@@ -862,7 +862,7 @@ function Schedule({
                         <button
                           type="button"
                           key={lesson.id}
-                          className="timetable-event"
+                          className="timetable-event instructor-tone"
                           data-short={end - eventStart < 45}
                           data-status={lesson.status}
                           data-instructor-color={lesson.instructor.id % 6}

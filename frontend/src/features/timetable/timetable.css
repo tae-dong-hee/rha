@@ -39,7 +39,7 @@
     width: var(--space-detail);
     height: var(--space-detail);
     border-radius: 50%;
-    background: var(--instructor-color);
+    background: var(--instructor-ink);
   }
   .timetable-loading {
     height: var(--timetable-height);
@@ -495,7 +495,7 @@
   }
   .timetable-event[data-status="PUBLISHED"] {
     background: var(--card);
-    border-left-color: var(--instructor-color);
+    border-left-color: var(--instructor-ink);
   }
   .timetable-event[data-instructor-color="0"] {
     --instructor-color: var(--instructor-0);
@@ -841,13 +841,13 @@
 .studio-time, .studio-lesson-copy { display: grid; gap: .05rem; }
 .studio-time { align-self: start; }
 .studio-time b { color: var(--primary); font-size: 1.35rem; line-height: 1.15; }
-.studio-lesson-copy { padding-left: .7rem; border-left: 6px solid var(--teacher-ink); overflow-wrap: anywhere; }
+.studio-lesson-copy { padding-left: .7rem; border-left: 6px solid var(--instructor-ink); overflow-wrap: anywhere; }
 .studio-lesson-copy strong { font-size: 1rem; line-height: 1.45; }
 .studio-lesson-copy span { font-size: .85rem; }
 .studio-lesson-location { display: flex; gap: .45rem; align-items: baseline; flex-wrap: wrap; }
 .studio-lesson-copy .studio-teacher-name, .studio-list-table .studio-teacher-name {
-  color: color-mix(in srgb, var(--teacher-ink) 28%, var(--foreground));
-  background-color: color-mix(in srgb, var(--teacher-ink) 18%, var(--card));
+  color: color-mix(in srgb, var(--instructor-ink) 28%, var(--foreground));
+  background-color: color-mix(in srgb, var(--instructor-ink) 18%, var(--card));
   border-radius: .3rem;
   padding-inline: .35rem;
   font-weight: 650;
@@ -939,7 +939,7 @@
   inset-block: var(--space-control);
   inset-inline-start: 0;
   width: 6px;
-  background: var(--teacher-ink);
+  background: var(--instructor-ink);
   pointer-events: none;
 }
 .studio-lesson-facts { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-control); }
@@ -990,4 +990,52 @@
   .studio-lesson-location, .studio-lesson-facts { display: grid; justify-items: start; gap: var(--space-tight); }
   .studio-row-action { position: absolute; inset-inline-end: var(--space-detail); }
   .studio-row-action > span { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+}
+
+@media (max-width: 999px) {
+  .studio-home-lessons {
+    padding: var(--space-control);
+  }
+  .studio-agenda {
+    padding-bottom: var(--space-control);
+  }
+  .studio-agenda .studio-lesson {
+    width: calc(100% - 2 * var(--space-control));
+    margin-inline: var(--space-control);
+    margin-top: var(--space-control);
+  }
+  .studio-lesson {
+    appearance: none;
+    background: transparent;
+    color: var(--card-foreground);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding-block: var(--space-detail);
+  }
+  .studio-home-lessons .studio-lesson + .studio-lesson {
+    margin-top: var(--space-control);
+  }
+  .studio-lesson:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+  }
+}
+
+@media (max-width: 767px) {
+  .studio-list-table tbody {
+    padding: var(--space-control);
+  }
+  .studio-list-table tbody tr {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+  .studio-list-table tbody tr + tr {
+    margin-top: var(--space-control);
+  }
+}
+
+.dark :is(.studio-lesson-copy, .studio-list-table) .studio-teacher-name,
+.dark .admin-schedule-row .admin-class-teacher {
+  color: color-mix(in srgb, var(--instructor-ink) 80%, var(--foreground));
+  background: color-mix(in srgb, var(--instructor-ink) 13%, var(--card));
 }
