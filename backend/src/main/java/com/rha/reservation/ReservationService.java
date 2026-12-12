@@ -219,10 +219,7 @@ public class ReservationService {
             return toResponses(List.of(reservation)).get(0);
         }
 
-        reservation.cancel(CanceledBy.ADMIN, body.reason(), now);
-        Pass pass = passRepository.findByIdForUpdate(reservation.getPassId()).orElseThrow();
-        pass.restoreOne(now);
-        notificationPublisher.memberReservation(reservation, lesson, MemberReservationNotice.CANCELED, pass.getRemainingCount());
+        cancelAndCredit(reservation, lesson, body.reason(), now);
         activityLogRecorder.record(ActivityAction.RESERVATION_CANCELED, callerId, reservation.getMemberId(),
                 "RESERVATION", reservation.getId(), memberLabel(reservation, callerId) + "수업 '" + lesson.getTitle()
                         + "'(" + ActivityTime.format(lesson.getStartAt()) + ") 예약 취소",
@@ -258,20 +255,26 @@ public class ReservationService {
                     || reservation.getStatus() != ReservationStatus.RESERVED) {
                 throw new ApiException(ErrorCode.INVALID_RESERVATION_STATUS);
             }
-            Pass pass = passRepository.findByIdForUpdate(reservation.getPassId()).orElseThrow();
             if (request.decision() == CancellationDecisionRequest.Decision.KEEP) {
+                Pass pass = passRepository.findByIdForUpdate(reservation.getPassId()).orElseThrow();
                 reservation.review(CancellationReview.KEPT, now);
                 notificationPublisher.memberReservation(reservation, lesson, MemberReservationNotice.KEPT, pass.getRemainingCount());
                 recordReview(callerId, reservation, lesson, "예약 유지");
             } else {
-                int before = pass.getRemainingCount();
-                pass.restoreOne(now);
-                reservation.confirmCancellation(pass.getRemainingCount() - before, now);
-                notificationPublisher.memberReservation(reservation, lesson, MemberReservationNotice.CANCELED, pass.getRemainingCount());
+                cancelAndCredit(reservation, lesson, reservation.getCancelReason(), now);
                 recordReview(callerId, reservation, lesson, "취소 확정");
             }
         }
         return toResponses(List.of(reservation)).get(0);
+    }
+
+    // 수업과 예약을 잠그고 취소 가능 여부를 검사한 뒤에만 호출한다.
+    private void cancelAndCredit(Reservation reservation, Lesson lesson, String reason, Instant now) {
+        Pass pass = passRepository.findByIdForUpdate(reservation.getPassId()).orElseThrow();
+        int before = pass.getRemainingCount();
+        pass.restoreOne(now);
+        reservation.confirmCancellation(reason, pass.getRemainingCount() - before, now);
+        notificationPublisher.memberReservation(reservation, lesson, MemberReservationNotice.CANCELED, pass.getRemainingCount());
     }
 
     private void restoreConfirmedCancellation(Reservation reservation, Lesson lesson, Instant now) {
@@ -308,7 +311,7 @@ public class ReservationService {
     }
 
     /**
-     * 출석 또는 노쇼를 기록하거나 정정한다. 이용권 횟수에는 영향이 없다.
+     * 출석과 노쇼는 횟수를 유지한다. 관리자가 예약을 취소할 때만 횟수를 반환한다.
      * 확인 순서: 관리자·담당 강사(403) → 입력(400) → 예약(404) → 상태 → 시작 전(409).
      */
     @Transactional
@@ -328,6 +331,9 @@ public class ReservationService {
             throw new ApiException(ErrorCode.PERMISSION_DENIED);
         }
         ReservationStatus target = attendanceStatus(request.status());
+        if (target == ReservationStatus.CANCELED && !isAdmin(caller)) {
+            throw new ApiException(ErrorCode.PERMISSION_DENIED);
+        }
         if (reservation == null) {
             throw new ApiException(ErrorCode.NOT_FOUND);
         }
@@ -342,6 +348,17 @@ public class ReservationService {
             throw new ApiException(ErrorCode.LESSON_SETTLED);
         }
         ReservationStatus beforeStatus = reservation.getStatus();
+        if (target == ReservationStatus.CANCELED) {
+            String reason = reservation.getCancellationReview() == CancellationReview.PENDING
+                    ? reservation.getCancelReason() : null;
+            cancelAndCredit(reservation, lesson, reason, now);
+            activityLogRecorder.record(ActivityAction.RESERVATION_CANCELED, callerId, reservation.getMemberId(),
+                    "RESERVATION", reservation.getId(), memberLabel(reservation, callerId) + "수업 '" + lesson.getTitle()
+                            + "'(" + ActivityTime.format(lesson.getStartAt()) + ") 출결 정정으로 예약 취소",
+                    ActivityChange.of("status", beforeStatus, target),
+                    ActivityChange.of("cancellationCredit", null, reservation.getCancellationCredit()));
+            return toResponses(List.of(reservation)).get(0);
+        }
         reservation.confirmAttendance(target, now);
         activityLogRecorder.record(ActivityAction.ATTENDANCE_RECORDED, callerId, reservation.getMemberId(),
                 "RESERVATION", reservation.getId(), memberLabel(reservation, null) + "수업 '" + lesson.getTitle()
@@ -363,6 +380,9 @@ public class ReservationService {
     private static ReservationStatus attendanceStatus(String value) {
         if ("ATTENDED".equals(value)) {
             return ReservationStatus.ATTENDED;
+        }
+        if ("CANCELED".equals(value)) {
+            return ReservationStatus.CANCELED;
         }
         if ("NO_SHOW".equals(value)) {
             return ReservationStatus.NO_SHOW;

@@ -4,7 +4,7 @@ import { InstructorLessonRoster } from "@/features/instructor/InstructorLessonRo
 import { InstructorLessonDetail } from "@/features/instructor/InstructorLessonDetail";
 import { InstructorMembers } from "@/features/instructor/InstructorMembers";
 import { InstructorHomePage } from "@/features/instructor/InstructorHomePage";
-import type { AttendanceChange } from "@/features/instructor/model";
+import type { AttendanceChange, AttendanceStatus } from "@/features/instructor/model";
 import { Collapsible } from "radix-ui";
 import {
   BookOpen,
@@ -176,7 +176,7 @@ function App({
 
   const onApiAttendanceRecorded = (
     reservation: api.Reservation,
-    status: api.AttendanceRequestStatus,
+    status: AttendanceStatus,
     reason: string,
   ) => {
     setInstructorChanges((previous) => [
@@ -407,7 +407,7 @@ function LessonViews({
   changes: AttendanceChange[];
   onRecorded: (
     reservation: api.Reservation,
-    status: api.AttendanceRequestStatus,
+    status: AttendanceStatus,
     reason: string,
   ) => void;
 }) {

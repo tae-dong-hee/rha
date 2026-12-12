@@ -6,7 +6,7 @@ import { isLessonEditable, LessonStatusActions } from "@/features/admin/LessonPa
 import { LessonInfoCard } from "@/features/timetable/LessonInfoCard";
 import { useLessonPermissions } from "@/features/timetable/lessonPermissions";
 import type { DashboardUser } from "@/features/dashboard/model";
-import type { AttendanceChange } from "./model";
+import type { AttendanceChange, AttendanceStatus } from "./model";
 import { InstructorLessonRoster } from "./InstructorLessonRoster";
 
 export function InstructorLessonDetail({
@@ -23,7 +23,7 @@ export function InstructorLessonDetail({
   changes: AttendanceChange[];
   onRecorded: (
     reservation: api.Reservation,
-    status: api.AttendanceRequestStatus,
+    status: AttendanceStatus,
     reason: string,
   ) => void;
   onBack: () => void;

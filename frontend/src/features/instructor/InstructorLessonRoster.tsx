@@ -21,7 +21,7 @@ import {
 } from "@/components/ui/table";
 import { ActionDialog, Facts, QueryState, textValue, type Action } from "@/features/admin/AdminUI";
 import { seoulDate, seoulTime, type DashboardUser } from "@/features/dashboard/model";
-import type { AttendanceChange } from "./model";
+import type { AttendanceChange, AttendanceStatus } from "./model";
 import "./instructor.css";
 
 type Props = {
@@ -31,7 +31,7 @@ type Props = {
   changes: AttendanceChange[];
   onRecorded: (
     reservation: api.Reservation,
-    status: api.AttendanceRequestStatus,
+    status: AttendanceStatus,
     reason: string,
   ) => void;
 };
@@ -93,7 +93,7 @@ export function InstructorLessonRoster({
       ],
       initial: { status: reservation.status === "ATTENDED" ? "NO_SHOW" : "ATTENDED" },
       onSubmit: async (values) => {
-        const status = textValue(values, "status") as api.AttendanceRequestStatus;
+        const status = textValue(values, "status") as AttendanceStatus;
         const reason = textValue(values, "reason").trim();
         if (correction && reservation.status === status)
           throw new Error("현재 출결과 다른 상태를 선택해 주세요.");

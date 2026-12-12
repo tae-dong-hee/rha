@@ -85,7 +85,7 @@ test("회원 취소 신청, 관리자 확정과 복원, 세 역할의 상태와 
     const dialog = admin.getByRole("dialog", { name: "예약 복원" });
     for (const element of [
       dialog,
-      dialog.locator(".menu-dialog-body"),
+      dialog.locator(".menu-dialog-content"),
       ...(await dialog.getByRole("button").all()),
     ]) {
       const rect = await element.boundingBox();

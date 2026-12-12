@@ -131,18 +131,31 @@ function cancelReservation(
   reason = "",
   by: API.Reservation["canceledBy"] = "ADMIN",
 ) {
-  if (r.status !== "RESERVED" || r.lesson.startAt <= previewNow)
-    fail("INVALID_RESERVATION_STATUS", "시작 전 예약 완료 상태만 취소할 수 있습니다.");
+  const pass = find(db.passes, r.pass.id);
+  const before = pass.remainingCount;
+  pass.remainingCount = Math.min(pass.totalCount, before + 1);
   update(
     r,
-    { status: "CANCELED", canceledAt: previewNow, canceledBy: by, cancelReason: reason },
+    {
+      status: "CANCELED",
+      canceledAt: previewNow,
+      canceledBy: by,
+      cancelReason: reason,
+      attendanceConfirmedAt: null,
+      ...(by === "ADMIN"
+        ? {
+            cancellationReview: "CONFIRMED" as const,
+            cancellationConfirmedAt: previewNow,
+            cancellationRestoredAt: null,
+            cancellationCredit: pass.remainingCount - before,
+          }
+        : {}),
+    },
     "RESERVATION",
     "예약 취소",
     r.id,
     r.member,
   );
-  const pass = find(db.passes, r.pass.id);
-  pass.remainingCount = Math.min(pass.totalCount, pass.remainingCount + 1);
   const lesson = find(db.lessons, r.lesson.id);
   lesson.reservedCount--;
 }
@@ -952,16 +965,13 @@ export const adminHandlers = [
               fail("INVALID_RESERVATION_STATUS", "대기 중인 신청만 처리할 수 있습니다.");
             if (decision === "KEEP") row.cancellationReview = "KEPT";
             else if (decision === "CONFIRM") {
-              const before = pass.remainingCount;
               cancelReservation(row, row.cancelReason ?? "");
-              Object.assign(row, {
-                cancellationReview: "CONFIRMED",
-                cancellationConfirmedAt: previewNow,
-                cancellationCredit: pass.remainingCount - before,
-              });
             } else fail("INVALID_INPUT", "유효하지 않은 처리입니다.", 400);
           }
         } else if (parts[2] === "attendance") {
+          const { status } = payload<API.AttendanceRequest>();
+          if (status === "CANCELED" && authPreview.session?.role !== "ADMIN")
+            fail("PERMISSION_DENIED", "관리자만 예약을 취소할 수 있습니다.", 403);
           if (row.lesson.startAt > previewNow || row.status === "CANCELED")
             fail(
               "INVALID_RESERVATION_STATUS",
@@ -972,14 +982,22 @@ export const adminHandlers = [
               "LESSON_SETTLED",
               "정산에 포함된 출결입니다. 미확정 정산을 폐기한 뒤 정정해 주세요.",
             );
-          update(
-            row,
-            { ...payload<API.AttendanceRequest>(), attendanceConfirmedAt: previewNow },
-            "ATTENDANCE",
-            "출결 기록",
-            id,
-            row.member,
-          );
+          if (status === "CANCELED") {
+            cancelReservation(row, row.cancellationReview === "PENDING" ? row.cancelReason ?? "" : "");
+          } else {
+            update(
+              row,
+              {
+                status,
+                attendanceConfirmedAt: previewNow,
+                cancellationReview: row.cancellationReview === "PENDING" ? "KEPT" : row.cancellationReview,
+              },
+              "ATTENDANCE",
+              "출결 기록",
+              id,
+              row.member,
+            );
+          }
         }
         result = reservationWithCounts(row);
       } else if (path === "/pass-products" && method === "GET")

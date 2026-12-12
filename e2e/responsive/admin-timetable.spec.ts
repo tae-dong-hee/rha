@@ -277,3 +277,116 @@ test("취소 이력이 있어도 같은 수업에 이미 예약한 회원은 다
     0,
   );
 });
+
+async function openBooking(page: Page, initial: "NO_SHOW" | "RESERVED") {
+  await openTimetable(page);
+  if (initial === "NO_SHOW")
+    await page.clock.setFixedTime(new Date("2026-12-06T10:15:00+09:00"));
+  const booking = {
+    ...reservations[0],
+    status: String(initial),
+    pass: { id: 1, remainingCount: 3, totalCount: 10 },
+    cancellationReview: "",
+    cancellationCredit: 0,
+  };
+  await page.route("**/v1/lessons/811/reservations?**", (route) => {
+    const status = new URL(route.request().url()).searchParams.get("status");
+    const content = !status || status === booking.status ? [booking] : [];
+    return route.fulfill({
+      json: {
+        content,
+        pageInfo: {
+          page: 1,
+          size: 10,
+          totalElements: content.length,
+          totalPages: 1,
+        },
+      },
+    });
+  });
+  await page.route("**/v1/reservations?**", (route) => {
+    if (!new URL(route.request().url()).searchParams.has("memberId"))
+      return route.fallback();
+    return route.fulfill({
+      json: {
+        content: [],
+        pageInfo: { page: 1, size: 1, totalElements: 0, totalPages: 0 },
+      },
+    });
+  });
+  const requests: string[] = [];
+  await page.route("**/v1/reservations/" + booking.id + "/*", (route) => {
+    const request = route.request();
+    const data = request.postDataJSON();
+    const endpoint = new URL(request.url()).pathname.split("/").pop();
+    requests.push(
+      [
+        request.method(),
+        endpoint,
+        data.status ?? data.decision ?? data.reason,
+      ].join(" "),
+    );
+    const restoring = data.decision === "RESTORE";
+    booking.status = restoring ? "RESERVED" : "CANCELED";
+    booking.cancellationReview = restoring ? "RESTORED" : "CONFIRMED";
+    booking.cancellationCredit = 1;
+    booking.pass.remainingCount += restoring ? -1 : 1;
+    return route.fulfill({ json: booking });
+  });
+  await page.getByRole("button", { name: "예약 명단 보기" }).click();
+  const week = page.getByRole("region", { name: "관리자 주간 시간표" });
+  await week
+    .locator(".admin-schedule-row")
+    .filter({ hasText: booking.lesson.title })
+    .click();
+  await week.getByRole("button", { name: "수업 상세 보기" }).click();
+  const roster = page.locator(".admin-lesson-roster");
+  const row = roster.getByRole("row").filter({ hasText: booking.member.name });
+  return { roster, row, requests };
+}
+
+test("출결 정정에서 노쇼를 취소하면 반환 횟수를 안내하고 출결 집계를 갱신한다", async ({
+  page,
+}) => {
+  const { roster, row, requests } = await openBooking(page, "NO_SHOW");
+  await expect(roster.locator(".reservation-summary")).toContainText(
+    /노쇼\s*1명/,
+  );
+  await row.getByRole("button", { name: "출결 정정" }).click();
+  const dialog = page.getByRole("dialog", { name: "출결 정정" });
+  await expect(
+    dialog.getByRole("button", { name: "출결 저장" }),
+  ).toBeDisabled();
+  await dialog.getByRole("combobox").click();
+  await page.getByRole("option", { name: "예약 취소" }).click();
+  await expect(dialog).toContainText("3회 → 4회");
+  await expect(dialog).toContainText("복원할 수 없습니다");
+  await dialog.getByRole("button", { name: "예약 취소 확정" }).click();
+  await expect(row).toContainText("취소 확정");
+  await expect(
+    row.getByRole("button", { name: /출결 정정|예약 복원/ }),
+  ).toHaveCount(0);
+  await expect(roster.locator(".reservation-summary")).toContainText(
+    /노쇼\s*0명/,
+  );
+  expect(requests).toEqual(["PUT attendance CANCELED"]);
+});
+
+test("관리자 직접 취소 후 같은 예약을 복원하면 반환한 횟수만 다시 차감한다", async ({
+  page,
+}) => {
+  const { row, requests } = await openBooking(page, "RESERVED");
+  const dialog = page.getByRole("dialog");
+  await row.getByRole("button", { name: "예약 취소" }).click();
+  await expect(dialog).toContainText("3회 → 4회");
+  await dialog.getByLabel("취소 사유").fill("일정 변경");
+  await dialog.getByRole("button", { name: "예약 취소" }).click();
+  await row.getByRole("button", { name: "예약 복원" }).click();
+  await expect(dialog).toContainText("4회 → 3회");
+  await dialog.getByRole("button", { name: "예약 복원" }).click();
+  await expect(row).toContainText("예약 완료 (복원)");
+  expect(requests).toEqual([
+    "POST cancellations 일정 변경",
+    "POST cancellation-review RESTORE",
+  ]);
+});
