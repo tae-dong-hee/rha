@@ -364,6 +364,19 @@ for (const role of ["MEMBER", "INSTRUCTOR", "ADMIN"] as const) {
 for (const role of ["MEMBER", "INSTRUCTOR", "ADMIN"] as const) {
   test(role + " 월간 시간표에서 달 이동과 날짜별 수업 조회가 가능하다", async ({ page }) => {
     await fixture(page, role);
+    const pass = { id: 1, passProduct: { name: "그룹 10회" }, totalCount: 10, remainingCount: 5 };
+    const roster = [
+      { id: 10, lesson, pass, member: { id: 1, name: "윤회원" }, status: "RESERVED" },
+      { id: 11, lesson, pass, member: { id: 2, name: "김취소" }, status: "CANCELED" },
+    ];
+    const rosterPath = role === "INSTRUCTOR" ? "lessons/32/reservations" : "reservations";
+    await page.route("**/v1/" + rosterPath + "?**", route => {
+      if (role !== "INSTRUCTOR" && !new URL(route.request().url()).searchParams.has("lessonFrom"))
+        return route.fallback();
+      return route.fulfill({ json: {
+        content: roster, pageInfo: { page: 1, size: 100, totalElements: 2, totalPages: 1 },
+      } });
+    });
     await page.goto("/");
     const button = (name: string) => page.getByRole("button", { name, exact: true });
     await expect(page.getByRole("button", { name: /계정 메뉴/ })).toBeVisible();
@@ -383,6 +396,14 @@ for (const role of ["MEMBER", "INSTRUCTOR", "ADMIN"] as const) {
     await expect(swatch).toHaveCSS("background-color", color);
     const event = grid.locator(".studio-month-lesson");
     await expect(event).toBeVisible();
+    await expect(event.locator(".studio-month-teacher")).toHaveText(name + " 강사");
+    const members = event.locator(".studio-month-roster");
+    if (role === "MEMBER") {
+      await expect(members).toHaveCount(0);
+    } else {
+      await expect(members).toContainText("윤회원");
+      await expect(members).not.toContainText("김취소");
+    }
     const lessonTitle = event.getByText(title, { exact: true });
     await expect(lessonTitle).toBeVisible();
     await textFits(lessonTitle);
@@ -485,8 +506,12 @@ test("월간 시간표에 반시각과 정원 비율, 긴 수업명을 모두 �
   await checkLessons();
   await button("크게 보기").click();
   await expect(page.locator(".topbar")).toBeHidden();
-  await expect(page.locator(".studio-month-date:visible")).toHaveCount(1);
-  await expect(page.locator(".studio-month-weekday:visible")).toHaveText("일");
+  await expect(page.locator(".studio-month-date:visible")).toHaveCount(31);
+  await expect(page.locator(".studio-month-week")).toHaveText(["1주차", "2주차", "3주차", "4주차", "5주차"]);
+  await expect(page.locator(".studio-month-head > span")).toHaveText(["월", "화", "수", "목", "금", "토", "일"]);
+  expect(await page.locator(".studio-month-grid").evaluate(el =>
+    getComputedStyle(el).gridTemplateColumns.split(" ").length,
+  )).toBe(7);
   await checkLessons();
   await events.last().click();
   await expect(page.getByRole("dialog")).toHaveAccessibleName(classes[3][2]);
