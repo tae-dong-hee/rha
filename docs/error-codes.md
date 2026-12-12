@@ -83,6 +83,7 @@
 | `LESSON_SETTLED` | 강사 정산에 포함된 수업은 출결을 정정할 수 없음 | `confirmAttendance` |
 | `LESSON_TYPE_CODE_DUPLICATED` | 이미 있는 수업 유형 코드 | `createLessonType` |
 | `MEMBER_HAS_UPCOMING_RESERVATIONS` | 시작 전 예약이 있어 탈퇴하거나 비활성화할 수 없음 | `changeMemberStatus`, `withdrawMyAccount` |
+| `INSTRUCTOR_NOT_RESIGNED` | 퇴사 처리가 완료되지 않은 강사 계정은 삭제할 수 없음 | `deleteResignedInstructor` |
 | `MEMBER_RESIGNED` | 이미 퇴사한 강사 (퇴사일 등록/취소/처리 불가, 상태는 ACTIVE로만 되돌릴 수 있음) | `cancelResignation`, `changeMemberStatus`, `completeResignation`, `registerResignation` |
 | `MEMBER_WITHDRAWN` | 탈퇴한 회원은 ACTIVE로만 되돌릴 수 있음 (INACTIVE로 변경 불가) | `changeMemberStatus` |
 | `NO_AVAILABLE_PASS` | 예약에 사용할 수 있는 이용권이 없음 | `createReservation` |
