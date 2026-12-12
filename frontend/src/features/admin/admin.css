@@ -730,7 +730,7 @@
 @layer utilities {
   .admin-setting-section {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-panel);
     padding-block: var(--space-panel);
     border-top: 1px solid var(--border);
@@ -834,11 +834,6 @@
   }
   .admin-sales-summary-grid > :first-child {
     grid-column: span 2;
-  }
-}
-@media (max-width: 1100px) {
-  .admin-setting-section {
-    grid-template-columns: minmax(0, 1fr);
   }
 }
 @media (max-width: 900px) {
