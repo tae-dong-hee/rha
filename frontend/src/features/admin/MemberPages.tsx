@@ -92,10 +92,15 @@ export function MembersPage({
     size: PAGE_SIZE,
   });
   const label = instructor ? "강사" : "회원";
+  const openTimetable = (row: api.Member) => onNavigate("admin-instructor-timetable", row.id);
   return (
     <AdminPage
       title={`${label} 관리`}
-      description={`${label}의 계정 정보와 이용 현황을 한곳에서 확인합니다.`}
+      description={
+        instructor
+          ? "강사를 선택하면 담당 수업 시간표를 볼 수 있습니다."
+          : "회원의 계정 정보와 이용 현황을 한곳에서 확인합니다."
+      }
     >
       <Filters
         fields={[
@@ -123,9 +128,7 @@ export function MembersPage({
           rows={query.data?.content ?? []}
           pageInfo={query.data?.pageInfo}
           onPage={setPage}
-          onRowClick={
-            instructor ? (row) => onNavigate("admin-instructor-detail", row.id) : undefined
-          }
+          onRowClick={instructor ? openTimetable : undefined}
           columns={[
             {
               label: "이름",
@@ -150,7 +153,14 @@ export function MembersPage({
                     />
                   </Button>
                   <div>
-                    <strong>{r.name}</strong>
+                    <Button
+                      variant="link"
+                      className="h-auto px-0 whitespace-normal"
+                      aria-label={`${r.name} 강사 시간표 보기`}
+                      onClick={() => openTimetable(r)}
+                    >
+                      <strong>{r.name}</strong>
+                    </Button>
                     <div role="status" className="permission-saved">
                       {savedInstructorId === r.id && "권한 저장 완료"}
                     </div>
