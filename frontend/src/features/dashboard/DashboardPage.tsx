@@ -1,3 +1,5 @@
+import { Bell, CalendarDays, ClipboardCheck, UsersRound } from "lucide-react";
+import { HomeMetric, StudioHomeHeading } from "./StudioHome";
 import { StudioLessonRow } from "../timetable/StudioLessonRow";
 import { fallbackInstructorColor } from "../instructor/colors";
 import { currentTime } from "@/api/runtime";
@@ -373,12 +375,14 @@ export function DashboardPage({
 
   const metrics = [
     {
+      icon: CalendarDays,
       label: admin ? "오늘 전체 수업" : "오늘 담당 수업",
       value: `${snapshot.todayLessons.length}개`,
       target: lessonsScreen,
       id: admin ? undefined : snapshot.todayLessons[0]?.id,
     },
     {
+      icon: UsersRound,
       label: "오늘 예약",
       value: `${snapshot.reservations.length}명`,
       attendance: true,
@@ -389,6 +393,7 @@ export function DashboardPage({
       ? []
       : [
           {
+            icon: ClipboardCheck,
             label: "출결 처리 대기",
             value: `${snapshot.attendancePending}건`,
             target: "attendance" as Screen,
@@ -403,6 +408,7 @@ export function DashboardPage({
           },
         ]),
     {
+      icon: Bell,
       label: "읽지 않은 알림",
       value: `${empty ? 0 : (unreadQuery.data?.unreadCount ?? 0)}건`,
       target: "notifications" as const,
@@ -413,45 +419,23 @@ export function DashboardPage({
       className="dashboard-page"
       data-admin={admin}
     >
-      <div className="dashboard-heading">
-        <h1>{admin ? "오늘의 센터 운영" : "오늘의 담당 수업"}</h1>
-      </div>
-      <section
-        className="dashboard-metrics"
-        aria-label="오늘 현황 요약"
-      >
+      <StudioHomeHeading title={admin ? "오늘의 센터 운영" : "오늘의 담당 수업"} />
+      <section className="studio-home-summary" aria-label="오늘 현황 요약">
         {metrics.map((item) => (
-          <Card
+          <HomeMetric
             key={item.label}
-            className="dashboard-metric"
+            icon={item.icon}
+            label={item.label}
+            value={item.value}
+            onClick={() => onNavigate(item.target, item.id)}
           >
-            <CardContent>
-              <Button
-                variant="ghost"
-                className="dashboard-metric-link"
-                onClick={() => onNavigate(item.target, item.id)}
-              >
-                <span>{item.label}</span>
-                {item.attendance ? (
-                  <span className="dashboard-reservation-value">
-                    <strong>{item.value}</strong>
-                    <span className="dashboard-reservation-counts">
-                      <AttendanceCount
-                        status="ATTENDED"
-                        count={snapshot.attended}
-                      />
-                      <AttendanceCount
-                        status="NO_SHOW"
-                        count={snapshot.noShow}
-                      />
-                    </span>
-                  </span>
-                ) : (
-                  <strong>{item.value}</strong>
-                )}
-              </Button>
-            </CardContent>
-          </Card>
+            {item.attendance && (
+              <span className="dashboard-reservation-counts">
+                <AttendanceCount status="ATTENDED" count={snapshot.attended} />
+                <AttendanceCount status="NO_SHOW" count={snapshot.noShow} />
+              </span>
+            )}
+          </HomeMetric>
         ))}
       </section>
       <div className="dashboard-columns">
@@ -482,7 +466,11 @@ export function DashboardPage({
                 </Button>
               }
             >
-              {absenceList}
+              {snapshot.absences.length ? (
+                absenceList
+              ) : (
+                <p className="dashboard-muted">승인 대기 중인 부재 신청이 없습니다.</p>
+              )}
             </DashboardPanel>
           )}
           <DashboardPanel

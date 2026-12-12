@@ -103,13 +103,13 @@
     white-space: nowrap;
   }
   .member-navigation-button[data-active="true"] {
-    background: var(--secondary);
-    color: var(--secondary-foreground);
+    background: var(--sidebar-primary);
+    color: var(--sidebar-primary-foreground);
     font-weight: 600;
     box-shadow: none;
     border: 0;
   }
-  .member-navigation-button:hover {
+  .member-navigation-button:not([data-active="true"]):hover {
     background: var(--secondary);
   }
   .member-preview .topbar {
@@ -361,10 +361,6 @@
     min-height: 0;
     overflow: hidden;
     padding-block: var(--space-detail);
-  }
-  .member-preview .main-content.home-main .dashboard-page:not(.dashboard-subpage) {
-    height: 100%;
-    grid-template-rows: auto auto minmax(0, 1fr);
   }
 }
 

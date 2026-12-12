@@ -31,7 +31,25 @@ async function fixture(page: Page, role: Role) {
     };
     const list =
       path === "lessons" ? [lesson] : path === "notifications" ? [notice] : [];
+    const pass = {
+      id: 1,
+      passProduct: { id: 1, name: "오전 그룹 기구 필라테스 100회 정기 이용권" },
+      instructor: lesson.instructor,
+      totalCount: 100,
+      remainingCount: 65,
+      status: "ACTIVE",
+      startDate: "2026-12-01",
+      endDate: "2027-12-01",
+    };
     const data: Record<string, unknown> = {
+      "members/me/reservations": {
+        content: [{ id: 10, lesson, pass, status: "RESERVED" }],
+        pageInfo: { page: 1, size: 3, totalElements: 1, totalPages: 1 },
+      },
+      "members/me/passes": {
+        content: [pass],
+        pageInfo: { page: 1, size: 100, totalElements: 1, totalPages: 1 },
+      },
       "auth/refresh": { accessToken: "readability-fixture" },
       "members/me": { id: 40, name, role },
       "notifications/unread-count": { unreadCount: 99 },
@@ -97,10 +115,38 @@ for (const role of ["MEMBER", "INSTRUCTOR", "ADMIN"] as const) {
       await page.evaluate(() => document.fonts.ready);
       await textFits(account);
       const mobile = (page.viewportSize()?.width ?? 0) < 768;
-      if (mobile) await expectStacked(page.locator(".home-metric, .dashboard-metric"));
+      const metrics = page.locator(".studio-home-summary .home-metric");
+      await expect(metrics).toHaveCount(role === "ADMIN" ? 3 : 4);
+      if ((page.viewportSize()?.width ?? 0) < 1000) await expectStacked(metrics);
+      await expect.poll(() => metrics.evaluateAll((buttons) =>
+        buttons.every((button) => button.scrollWidth <= button.clientWidth + 1),
+      )).toBe(true);
+      await expect(page.locator(".studio-home-heading time")).toHaveAttribute("datetime", "2026-12-06");
+      const art = page.locator(".studio-home-heading img");
+      await expect(art).toBeInViewport({ ratio: 0.99 });
+      await expect(art).toHaveJSProperty("naturalWidth", 720);
+      const original = await art.getAttribute("src");
+      await page.reload();
+      await expect(art).toHaveJSProperty("naturalWidth", 720);
+      await expect(art).not.toHaveAttribute("src", original!);
+      await page.evaluate(() => document.fonts.ready);
+      if (role === "MEMBER") {
+        const reserved = page.locator(".home-reservation").first();
+        await textFits(reserved.locator("h3"));
+        await textFits(reserved.locator("time"));
+        const pass = page.locator(".home-panel-pass");
+        await expect(pass.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "65");
+        await expectStacked(pass.locator(".home-pass-heading, .pass-usage, .home-pass-footer"));
+        await textFits(pass.locator(".pass-usage-facts dd").first());
+        const action = pass.getByRole("button", { name: "담당 강사 수업 보기" });
+        await action.scrollIntoViewIfNeeded();
+        await expect(action).toBeInViewport({ ratio: 0.95 });
+        await action.click({ trial: true });
+      }
       const homeLesson = page.locator(".studio-home-lessons .studio-lesson").first();
       await textFits(homeLesson.locator(".studio-lesson-copy strong"));
       await textFits(homeLesson.locator(".studio-teacher-name"));
+      await expect(homeLesson.locator(".studio-teacher-name")).toBeInViewport();
       const withinPage = () =>
         expect
           .poll(() =>

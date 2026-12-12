@@ -137,48 +137,28 @@
   overflow: auto;
 }
 
+/* On small and landscape screens scroll the entire home, including the summary. */
 @media (max-width: 1099px) {
+  .content > :is(.home-page, .dashboard-page:not(.dashboard-subpage)) {
+    grid-template-rows: repeat(3, max-content);
+    overflow-y: auto;
+  }
+
   .home-columns,
   .dashboard-columns {
-    overflow: auto;
-    min-height: 0;
+    grid-auto-rows: max-content;
     align-content: start;
-    overscroll-behavior: contain;
-  }
-
-  .home-metric,
-  .dashboard-metric {
-    min-height: 0;
-    padding-block: var(--space-control);
-  }
-
-  .home-columns .home-panel,
-  .dashboard-columns .dashboard-panel {
-    min-height: 8rem;
-    max-height: max(14rem, 55dvh);
   }
 }
 
-@media (max-width: 767px) {
+@media (min-width: 1100px) and (max-height: 700px) {
   .content > :is(.home-page, .dashboard-page:not(.dashboard-subpage)) {
-    grid-template-rows: auto auto auto;
-    align-content: start;
+    grid-template-rows: auto auto minmax(var(--home-columns-min-height), 1fr);
     overflow-y: auto;
   }
-  .home-columns, .dashboard-columns {
-    overflow: visible;
-    grid-auto-rows: max-content;
-  }
-  :is(.home-panel, .dashboard-panel):has(.studio-home-lessons) { max-height: none; }
 }
 
 @media (max-height: 520px) {
-  /* In landscape and at high zoom, leave room to scroll past the summaries. */
-  .content > :is(.home-page, .dashboard-page:not(.dashboard-subpage)) {
-    grid-template-rows: auto auto auto;
-    overflow: auto;
-  }
-
   .content > .workspace-page {
     grid-template-rows: auto minmax(7rem, 1fr);
     overflow: auto;

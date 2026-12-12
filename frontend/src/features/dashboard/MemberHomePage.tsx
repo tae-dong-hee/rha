@@ -1,3 +1,5 @@
+import { CalendarCheck, ChartPie, ChevronRight, History, Ticket, type LucideIcon } from "lucide-react";
+import { HomeMetric, StudioHomeHeading } from "./StudioHome";
 import { useState, type ReactNode } from "react";
 import { cva } from "class-variance-authority";
 import type { Screen } from "@/app/routes";
@@ -86,23 +88,27 @@ export function MemberHomePage({
   );
   const now = Date.parse(currentTime());
   const publicLessons = empty ? [] : upcomingLessons(lessonsQuery.data?.content ?? [], now);
-  const metrics: { label: string; value: string; target: Screen }[] = [
+  const metrics: { icon: LucideIcon; label: string; value: string; target: Screen }[] = [
     {
+      icon: CalendarCheck,
       label: "예약 완료",
       value: reservedQuery.data ? String(reservedQuery.data.pageInfo.totalElements) : "—",
       target: "reservations",
     },
     {
+      icon: Ticket,
       label: "보유 이용권",
       value: passQuery.data ? String(passQuery.data.pageInfo.totalElements) : "—",
       target: "passes",
     },
     {
-      label: "이용권 현재 잔여",
+      icon: ChartPie,
+      label: "이용권 잔여 횟수",
       value: passQuery.data ? `${pass?.remainingCount ?? 0}회` : "—",
       target: "passes",
     },
     {
+      icon: History,
       label: "전체 예약 내역",
       value: allReservationsQuery.data
         ? String(allReservationsQuery.data.pageInfo.totalElements)
@@ -113,41 +119,20 @@ export function MemberHomePage({
 
   return (
     <div className="home-page">
-      <div className="home-heading">
-        <div>
-          <h1>내 수업과 신청 현황</h1>
-        </div>
-        <div className="home-heading-actions">
-          <Button
-            variant="outline"
-            onClick={() => onNavigate("classes")}
-          >
-            수업 목록 보기
-          </Button>
-        </div>
-      </div>
-      <section
-        className="home-metrics"
-        aria-label="내 현황 요약"
-      >
+      <StudioHomeHeading title="내 수업과 신청 현황">
+        <Button variant="link" size="sm" onClick={() => onNavigate("classes")}>
+          수업 목록 보기 <ChevronRight aria-hidden="true" />
+        </Button>
+      </StudioHomeHeading>
+      <section className="studio-home-summary" aria-label="내 현황 요약">
         {metrics.map((item) => (
-          <Card
-            size="sm"
-            className="home-metric"
+          <HomeMetric
             key={item.label}
-          >
-            <CardContent>
-              <Button
-                variant="ghost"
-                className="home-metric-link"
-                onClick={() => onNavigate(item.target)}
-                aria-label={`${item.label} 내역 확인`}
-              >
-                <span className="home-metric-label">{item.label}</span>
-                <strong>{item.value}</strong>
-              </Button>
-            </CardContent>
-          </Card>
+            icon={item.icon}
+            label={item.label}
+            value={item.value}
+            onClick={() => onNavigate(item.target)}
+          />
         ))}
       </section>
       <div className="home-columns">
@@ -211,12 +196,12 @@ export function MemberHomePage({
                     >
                       <div>
                         <h3>{lesson.title}</h3>
-                        {lesson && (
-                          <p>
-                            {seoulDate(lesson.startAt).replace(/-/g, ".")}{" "}
-                            {seoulTime(lesson.startAt)} · {lesson.instructor?.name ?? "-"}
-                          </p>
-                        )}
+                        <p className="home-reservation-info">
+                          <time dateTime={lesson.startAt}>
+                            {seoulDate(lesson.startAt).replace(/-/g, ".")} {seoulTime(lesson.startAt)}
+                          </time>
+                          <span>{lesson.instructor?.name ?? "-"}</span>
+                        </p>
                       </div>
                       <div className="home-reservation-action">
                         <StatusBadge
@@ -269,17 +254,17 @@ export function MemberHomePage({
               <>
                 <div className="home-pass-heading">
                   <h3>{pass.passProduct.name}</h3>
-                  <p className="home-pass-note">예약하면 이 이용권에서 1회씩 차감됩니다.</p>
+                  <StatusBadge
+                    domain="pass"
+                    status={pass.status}
+                  />
                 </div>
                 <PassUsage
                   pass={passUsage(pass)}
                   compact
                 />
                 <div className="home-pass-footer">
-                  <StatusBadge
-                    domain="pass"
-                    status={pass.status}
-                  />
+                  <p className="home-pass-note">예약 시 1회씩 차감됩니다.</p>
                   <Button
                     variant="outline"
                     size="sm"
