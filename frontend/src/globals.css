@@ -625,6 +625,7 @@
   --timetable-nav-radius: 999px;
   --timetable-event-padding: 0.25rem;
   --timetable-event-accent: 0.25rem;
+  --lesson-stripe-width: 6px;
 }
 
 :root {

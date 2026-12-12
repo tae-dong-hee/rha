@@ -270,12 +270,14 @@
     outline: 2px solid var(--ring);
     outline-offset: var(--space-tight);
   }
-  .lesson-view-legend .timetable-legend,
-  .lesson-view-legend .timetable-legend ul {
+  .lesson-view-legend .timetable-legend {
     flex-wrap: nowrap;
+    align-items: flex-start;
+    max-height: calc(3em + var(--space-control));
   }
   .lesson-view-legend .timetable-legend ul {
-    width: max-content;
+    min-width: 0;
+    row-gap: var(--space-control);
   }
   .lesson-views [data-slot="tabs-list"] {
     flex: 0 0 auto;
@@ -308,6 +310,12 @@
     }
     .lesson-view-legend {
       width: 100%;
+    }
+    .lesson-view-legend :is(.timetable-legend, .timetable-legend ul) {
+      column-gap: var(--space-control);
+    }
+    .lesson-view-legend .timetable-legend li {
+      gap: calc(2 * var(--space-tight));
     }
   }
 }

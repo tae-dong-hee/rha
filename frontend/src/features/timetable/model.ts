@@ -10,9 +10,32 @@ export const shiftDate = (date: string, days: number) =>
 export function weekStart(date: string) {
   return shiftDate(date, -((new Date(`${date}T00:00:00Z`).getUTCDay() + 6) % 7));
 }
+export const monthStart = (date: string) => date.slice(0, 7) + "-01";
+export function shiftMonth(date: string, months: number) {
+  const first = new Date(monthStart(date) + "T00:00:00Z");
+  first.setUTCMonth(first.getUTCMonth() + months);
+  return first.toISOString().slice(0, 10);
+}
+
+export function monthDates(date: string) {
+  const first = monthStart(date);
+  const last = shiftDate(shiftMonth(first, 1), -1);
+  const gridStart = weekStart(first);
+  const gridEnd = shiftDate(weekStart(last), 6);
+  const dates: string[] = [];
+  for (let day = gridStart; day <= gridEnd; day = shiftDate(day, 1)) dates.push(day);
+  return dates;
+}
+
+const seoulMidnight = (date: string) => new Date(`${date}T00:00:00+09:00`).toISOString();
 export const weekRange = (start: string) => ({
-  from: new Date(`${start}T00:00:00+09:00`).toISOString(),
-  to: new Date(`${shiftDate(start, 7)}T00:00:00+09:00`).toISOString(),
+  from: seoulMidnight(start),
+  to: seoulMidnight(shiftDate(start, 7)),
+});
+export const scheduleRange = (start: string, monthly: boolean) => ({
+  queryFrom: seoulMidnight(shiftDate(start, -1)),
+  from: seoulMidnight(start),
+  to: seoulMidnight(monthly ? shiftMonth(start, 1) : shiftDate(start, 7)),
 });
 export const timeInSeoul = (iso: string) =>
   new Date(Date.parse(iso) + 9 * 3600000).toISOString().slice(11, 16);
