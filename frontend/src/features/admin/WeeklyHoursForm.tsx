@@ -132,6 +132,8 @@ export function WeeklyHoursForm({
           >
             {dirty ? "저장하지 않은 변경사항이 있습니다" : "저장된 설정입니다"}
           </span>
+        ) : business ? (
+          <span className="menu-note">변경한 영업시간은 새로 개설하는 수업부터 적용됩니다.</span>
         ) : undefined
       }
       onSubmit={async () => {
@@ -165,8 +167,8 @@ export function WeeklyHoursForm({
           {business ? (
             <div className="weekly-hours-heading">
               <div>
-                <h3>요일별 영업시간</h3>
-                <p>요일을 선택해 시간을 설정하세요. 선택하지 않은 날은 정기 휴무입니다.</p>
+                <h2>영업시간과 정기 휴무</h2>
+                <p>서울 시각 기준입니다. 선택하지 않은 요일은 정기 휴무입니다.</p>
               </div>
               <span aria-live="polite">
                 {selected}일 영업 {days.length - selected}일 휴무
@@ -234,7 +236,7 @@ export function WeeklyHoursForm({
                       >
                         <Field>
                           <FieldLabel
-                            className={variant === "settings" || business ? "sr-only" : undefined}
+                            className={variant === "settings" ? "sr-only" : undefined}
                             htmlFor={`${uid}-${i}-${j}-start`}
                           >
                             시작
@@ -257,7 +259,7 @@ export function WeeklyHoursForm({
                         )}
                         <Field>
                           <FieldLabel
-                            className={variant === "settings" || business ? "sr-only" : undefined}
+                            className={variant === "settings" ? "sr-only" : undefined}
                             htmlFor={`${uid}-${i}-${j}-end`}
                           >
                             종료

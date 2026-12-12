@@ -34,11 +34,13 @@ export { DataTable } from "./AdminDataTable";
 export * from "./adminUtils";
 
 export function AdminPage({
+  className = "",
   title,
   description,
   action,
   children,
 }: {
+  className?: string;
   title: string;
   description: string;
   action?: ReactNode;
@@ -46,7 +48,7 @@ export function AdminPage({
 }) {
   return (
     <WorkspacePage
-      className="admin-page"
+      className={`admin-page ${className}`.trim()}
       title={title}
       description={description}
       action={action}

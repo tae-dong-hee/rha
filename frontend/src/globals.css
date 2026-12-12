@@ -595,6 +595,22 @@
   --admin-filter-width: 10rem;
   --admin-filter-search-width: 18rem;
 }
+/* Scale the studio controls together on QHD and UHD desktops. */
+@media (min-width: 120rem) {
+  .studio-page {
+    --studio-unit: clamp(1rem, 0.8vw, 1.625rem);
+    --font-size-body: calc(var(--studio-unit) * 0.9375);
+    --font-size-caption: calc(var(--studio-unit) * 0.8125);
+    --font-size-title: calc(var(--studio-unit) * 1.5);
+    --space-detail: calc(var(--studio-unit) * 0.75);
+    --space-control: calc(var(--studio-unit) * 0.5);
+    --menu-gap: var(--studio-unit);
+    --panel-padding: calc(var(--studio-unit) * 1.25);
+    --control-height: calc(var(--studio-unit) * 2.75);
+    --control-height-compact: calc(var(--studio-unit) * 2.5);
+    --admin-filter-search-width: calc(var(--studio-unit) * 18);
+  }
+}
 @media (max-width: 767px) {
   :root {
     --page-padding-inline: 1rem;
