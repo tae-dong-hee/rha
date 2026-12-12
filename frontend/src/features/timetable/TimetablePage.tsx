@@ -57,8 +57,8 @@ import "./timetable.css";
 
 const weekdays = ["월", "화", "수", "목", "금", "토", "일"];
 
-export type LessonView = "calendar" | "week" | "cards" | "list";
-type CalendarMode = "day" | "week" | "cards" | "roster";
+export type LessonView = "day" | "week" | "cards" | "list";
+type CalendarMode = Exclude<LessonView, "list"> | "roster";
 
 export function TimetablePage({
   compact,
@@ -66,7 +66,7 @@ export function TimetablePage({
   user,
   onNavigate,
   canReserve = false,
-  view: activeView = "calendar",
+  view: activeView = "day",
   initialDate,
   selectedLessonId,
   onSelectLesson,
@@ -111,19 +111,18 @@ export function TimetablePage({
     setDate(nextDate);
     setSelectedId(null);
   };
-  const [mode, setMode] = useState<CalendarMode>(() => {
-    if (activeView === "week") return "week";
-    return user.role === "ADMIN" && !compact ? "cards" : "day";
-  });
-  const calendarMode = view === "list" || editing ? "day" : activeView === "cards" ? "cards" : mode;
-  const showCards = calendarMode === "cards";
+  const [rosterOpen, setRosterOpen] = useState(false);
   const [cardsExpanded, setCardsExpanded] = useState(false);
-  const start = weekStart(date);
-  const changeMode = (next: CalendarMode) => {
-    setMode(next);
+  useLayoutEffect(() => {
+    setRosterOpen(false);
     setCardsExpanded(false);
-    setSelectedId(null);
-  };
+    setEditing(false);
+    setEditor(null);
+    setLocalSelectedId(null);
+  }, [activeView]);
+  const calendarMode = activeView === "list" || editing ? "day" : rosterOpen ? "roster" : activeView;
+  const showCards = calendarMode === "cards";
+  const start = weekStart(date);
   // 관리자와, 수업 개설·수정 권한을 받은 강사만 시간표를 편집한다.
   const lessonPermissions = useLessonPermissions(user);
   const canEdit = lessonPermissions.canManage && fixedInstructorId === undefined;
@@ -178,30 +177,20 @@ export function TimetablePage({
             {cardsExpanded ? "기본 보기" : "크게 보기"}
           </Button>
         )}
-        viewActions={(activeView === "calendar" || activeView === "week") && !editing && (
-          <div className="studio-view-actions" role="group" aria-label="시간표 표시 방식">
-            {activeView === "week" && (
-              <Button variant="ghost" size="sm" aria-pressed={calendarMode === "week"}
-                onClick={() => changeMode("week")}>
-                주간 격자
-              </Button>
-            )}
-            <Button variant="ghost" size="sm" aria-pressed={calendarMode === "day"}
-              onClick={() => changeMode("day")}>
-              요일별 보기
+        viewActions={user.role === "ADMIN" && view === "calendar" && !editing && (
+          <div className="studio-view-actions">
+            <Button
+              variant="ghost"
+              size="sm"
+              aria-pressed={rosterOpen}
+              onClick={() => {
+                setSelectedId(null);
+                setCardsExpanded(false);
+                setRosterOpen((open) => !open);
+              }}
+            >
+              {rosterOpen ? "시간표로 돌아가기" : "예약 명단 보기"}
             </Button>
-            {activeView === "calendar" && (
-              <Button variant="ghost" size="sm" aria-pressed={showCards}
-                onClick={() => changeMode("cards")}>
-                주간 시간표
-              </Button>
-            )}
-            {user.role === "ADMIN" && (
-              <Button variant="ghost" size="sm" aria-pressed={calendarMode === "roster"}
-                onClick={() => changeMode("roster")}>
-                예약 명단 보기
-              </Button>
-            )}
           </div>
         )}
         inlineActions={!compact}
