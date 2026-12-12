@@ -19,6 +19,9 @@
   background: var(--background);
 }
 .week-cards-calendar {
+  --week-axis-width: calc(var(--timetable-time-width) + var(--space-panel));
+  --week-row-height: calc(var(--space-panel) + var(--space-control));
+  --week-head-height: calc(var(--space-panel) + 4 * var(--space-tight));
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -28,40 +31,81 @@
   background: var(--background);
 }
 .week-cards-head,
-.week-cards-grid {
+.week-cards-body {
   display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-columns: var(--week-axis-width) minmax(0, 1fr);
 }
 .week-cards-head {
+  grid-template-columns: var(--week-axis-width) repeat(7, minmax(0, 1fr));
   position: sticky;
   top: 0;
-  z-index: 2;
+  z-index: 3;
   border-radius: var(--radius) var(--radius) 0 0;
-  line-height: var(--space-panel);
-  padding-block: calc(2 * var(--space-tight));
+  line-height: var(--week-head-height);
   background: var(--primary);
   color: var(--primary-foreground);
   text-align: center;
   font-weight: var(--font-weight-heading);
 }
-.week-cards-grid {
-  flex: 1;
-  gap: 1px;
-  background: var(--border);
-  grid-auto-rows: minmax(var(--control-height), auto);
+.week-cards-head b {
+  position: sticky;
+  left: 0;
+  background: inherit;
+  border-top-left-radius: inherit;
 }
-.week-cards-cell {
-  padding: 0 calc(3 * var(--space-tight)) calc(3 * var(--space-tight));
+.week-cards-body {
   background: var(--card);
+  align-content: start;
+}
+.week-cards-axis,
+.week-cards-grid,
+.week-cards-cell {
+  display: grid;
+  grid-row: 1 / -1;
+  grid-template-rows: subgrid;
+  min-width: 0;
+}
+.week-cards-grid {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+.week-cards-axis {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  background: var(--muted);
+  color: var(--muted-foreground);
+  text-align: center;
+  font-size: max(var(--font-size-caption), 0.9em);
+  font-weight: var(--font-weight-heading);
+}
+.week-cards-axis span {
+  padding-block: calc(2 * var(--space-tight));
+  line-height: var(--space-panel);
+}
+.week-cards-axis .week-cards-axis-date {
+  position: sticky;
+  top: var(--week-head-height);
+  display: grid;
+  place-items: center;
+  background: inherit;
+}
+.week-cards-axis [data-hour="true"] {
+  color: var(--foreground);
+  font-size: 1.08em;
 }
 .week-cards-cell {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-tight);
+  border-left: 1px solid var(--border);
+  background: var(--card);
 }
 .week-cards-cell[data-today="true"] {
   background: var(--accent);
   box-shadow: inset 0 0 0 2px var(--primary);
+}
+.week-cards-body [data-hour="true"] {
+  border-top: 1px solid var(--border);
+}
+.week-cards-body [data-hour="false"] {
+  border-top: 1px dashed var(--border);
 }
 .week-cards-cell button {
   display: flex;
@@ -83,12 +127,12 @@
 }
 .week-cards-date {
   position: sticky;
-  top: calc(var(--space-panel) + 4 * var(--space-tight));
+  top: var(--week-head-height);
   z-index: 1;
   background: inherit;
   opacity: 1;
   justify-content: space-between;
-  padding: calc(2 * var(--space-tight)) var(--space-control) calc(2 * var(--space-tight)) 0;
+  padding: calc(2 * var(--space-tight)) var(--space-control);
 }
 .week-cards-date b {
   display: inline-block;
@@ -114,7 +158,9 @@
 .week-cards-lessons {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
+  align-content: start;
   gap: calc(3 * var(--space-tight));
+  padding: calc(2 * var(--space-tight));
 }
 .week-cards-cell .week-cards-lesson {
   --lesson-stripe-inset: 0;
@@ -207,15 +253,10 @@
   .week-cards-summary {
     font-size: clamp(1rem, 0.95cqi, 1.4rem);
   }
-  .week-cards-head {
-    padding-block: var(--space-control);
-  }
-  .week-cards-cell {
-    padding-inline: var(--space-control);
-    padding-bottom: var(--space-control);
+  .week-cards-calendar {
+    --week-head-height: calc(var(--space-panel) + 2 * var(--space-control));
   }
   .week-cards-date {
-    top: calc(var(--space-panel) + 2 * var(--space-control));
     padding-block: var(--space-control);
   }
   .week-cards-date b {
@@ -228,6 +269,7 @@
   }
   .week-cards-lessons {
     gap: var(--space-control);
+    padding: calc(3 * var(--space-tight));
   }
   .week-cards-cell .week-cards-lesson {
     padding-block: var(--space-control);
@@ -248,7 +290,7 @@
     flex: 0 0 auto;
   }
   .week-cards-head,
-  .week-cards-grid {
-    min-width: calc(7 * var(--timetable-day-width));
+  .week-cards-body {
+    min-width: calc(7 * var(--timetable-day-width) + var(--week-axis-width));
   }
 }
