@@ -58,7 +58,8 @@ import "./timetable.css";
 
 const weekdays = ["월", "화", "수", "목", "금", "토", "일"];
 
-type CalendarMode = "day" | "month" | "roster";
+export type LessonView = "calendar" | "week" | "month" | "list";
+type CalendarMode = "day" | "week" | "month" | "roster";
 
 export function TimetablePage({
   compact,
@@ -66,11 +67,12 @@ export function TimetablePage({
   user,
   onNavigate,
   canReserve = false,
-  view = "calendar",
+  view: activeView = "calendar",
   initialDate,
   selectedLessonId,
   onSelectLesson,
   initialInstructorId,
+  fixedInstructorId,
   legendHost,
 }: {
   compact: boolean;
@@ -78,13 +80,15 @@ export function TimetablePage({
   user: DashboardUser;
   onNavigate: (screen: Screen, id?: number) => void;
   canReserve?: boolean;
-  view?: "calendar" | "list";
+  view?: LessonView;
   initialDate?: string;
   selectedLessonId?: number | null;
   onSelectLesson?: (id: number | null) => void;
   initialInstructorId?: number;
+  fixedInstructorId?: number;
   legendHost?: HTMLElement | null;
 }) {
+  const view = activeView === "list" ? "list" : "calendar";
   const today = dateInSeoul();
   const [preview, setPreview] = useState(() => user.role === "MEMBER" && view === "calendar" && isSchedulePreviewLink());
   const closePreview = useCallback(() => setPreview(false), []);
@@ -108,8 +112,8 @@ export function TimetablePage({
     setDate(nextDate);
     setSelectedId(null);
   };
-  const [mode, setMode] = useState<CalendarMode>("day");
-  const calendarMode = view !== "calendar" || editing ? "day" : mode;
+  const [mode, setMode] = useState<CalendarMode>(activeView === "week" ? "week" : "day");
+  const calendarMode = view === "list" || editing ? "day" : activeView === "month" ? "month" : mode;
   const monthly = calendarMode === "month";
   const start = monthly ? monthStart(date) : weekStart(date);
   const changeMode = (next: CalendarMode) => {
@@ -118,7 +122,7 @@ export function TimetablePage({
   };
   // 관리자와, 수업 개설·수정 권한을 받은 강사만 시간표를 편집한다.
   const lessonPermissions = useLessonPermissions(user);
-  const canEdit = lessonPermissions.canManage;
+  const canEdit = lessonPermissions.canManage && fixedInstructorId === undefined;
   const openCreate = (day = start < today ? shiftDate(today, 1) : start, hour = 9) => {
     if (!lessonPermissions.canCreate) return;
     setSelectedId(null);
@@ -166,16 +170,24 @@ export function TimetablePage({
         compact
         calendarHeading
         monthly={monthly}
-        viewActions={view === "calendar" && !editing && (
+        viewActions={(activeView === "calendar" || activeView === "week") && !editing && (
           <div className="studio-view-actions" role="group" aria-label="시간표 표시 방식">
+            {activeView === "week" && (
+              <Button variant="ghost" size="sm" aria-pressed={calendarMode === "week"}
+                onClick={() => changeMode("week")}>
+                주간 격자
+              </Button>
+            )}
             <Button variant="ghost" size="sm" aria-pressed={calendarMode === "day"}
               onClick={() => changeMode("day")}>
               요일별 보기
             </Button>
-            <Button variant="ghost" size="sm" aria-pressed={monthly}
-              onClick={() => changeMode("month")}>
-              월간 시간표
-            </Button>
+            {activeView === "calendar" && (
+              <Button variant="ghost" size="sm" aria-pressed={monthly}
+                onClick={() => changeMode("month")}>
+                월간 시간표
+              </Button>
+            )}
             {user.role === "ADMIN" && (
               <Button variant="ghost" size="sm" aria-pressed={calendarMode === "roster"}
                 onClick={() => changeMode("roster")}>
@@ -235,7 +247,7 @@ export function TimetablePage({
         setLessonType={setLessonType}
         instructor={lessonPermissions.ownOnly ? "all" : instructor}
         setInstructor={setInstructor}
-        ownOnly={lessonPermissions.ownOnly}
+        restrictedInstructorId={lessonPermissions.ownOnly ? user.id : fixedInstructorId}
         scope={lessonPermissions.ownOnly ? "own" : scope}
         setScope={setScope}
         status={status}
@@ -282,7 +294,7 @@ type ScheduleProps = {
   canReserve: boolean;
   room: string;
   setRoom: (value: string) => void;
-  ownOnly: boolean;
+  restrictedInstructorId?: number;
   scope: string;
   setScope: (value: string) => void;
   status: string;
@@ -303,7 +315,7 @@ function ScheduleQuery({
   // Include the preceding day for lessons continuing past midnight.
   const query = useAllLessons({
     to: range.to,
-    ...(filters.ownOnly ? { instructorId: user.id } : {}),
+    instructorId: filters.restrictedInstructorId,
     from: range.queryFrom,
     order: "ASC",
   });
@@ -312,8 +324,11 @@ function ScheduleQuery({
     (lesson) =>
       Date.parse(lesson.endAt) > Date.parse(range.from) &&
       Date.parse(lesson.startAt) < Date.parse(range.to) &&
-      (user.role !== "INSTRUCTOR" || lesson.instructor.id === user.id ||
-        (!filters.ownOnly && lesson.status === "PUBLISHED")),
+      (filters.restrictedInstructorId === undefined ||
+        lesson.instructor.id === filters.restrictedInstructorId) &&
+      (user.role !== "INSTRUCTOR" ||
+        lesson.instructor.id === user.id ||
+        lesson.status === "PUBLISHED"),
   );
   if (query.isError) {
     const status = query.error instanceof ApiError ? query.error.problem.status : undefined;
@@ -384,7 +399,7 @@ function Schedule({
   setLessonType,
   instructor,
   setInstructor,
-  ownOnly,
+  restrictedInstructorId,
   scope,
   setScope,
   status,
@@ -440,14 +455,15 @@ function Schedule({
   }
   const selected = visibleRows.find((lesson) => lesson.id === selectedId);
   const dates = Array.from({ length: 7 }, (_, i) => shiftDate(start, i));
-  const days = editing ? dates.map((date) => layoutDayItems(visibleRows, date)) : [];
+  const showGrid = editing || mode === "week";
+  const days = showGrid ? dates.map((date) => layoutDayItems(visibleRows, date)) : [];
   const events = days.flat();
   const fromHour = Math.min(9, ...events.map((event) => Math.floor(event.start / 60)));
   const toHour = Math.max(21, ...events.map((event) => Math.ceil(event.end / 60)));
   const hours = Array.from({ length: toHour - fromHour }, (_, i) => fromHour + i);
   useLayoutEffect(() => {
     const layout = layoutRef.current;
-    if (!editing || view !== "calendar" || !layout) return;
+    if (!showGrid || view !== "calendar" || !layout) return;
     const scroll = layout.querySelector<HTMLElement>(".timetable-scroll");
     const header = layout.querySelector<HTMLElement>(".timetable-header");
     const workspace = layout.closest<HTMLElement>(".lesson-workspace");
@@ -495,7 +511,7 @@ function Schedule({
   const filtersPanel = (
     <div className="timetable-toolbar timetable-filters">
       <div className="menu-actions">
-        {!ownOnly && (user.role === "INSTRUCTOR" || user.role === "MEMBER") && (
+        {restrictedInstructorId === undefined && (user.role === "INSTRUCTOR" || user.role === "MEMBER") && (
           <Field>
             <FieldLabel
               htmlFor="timetable-scope"
@@ -590,7 +606,7 @@ function Schedule({
             </SelectContent>
           </Select>
         </Field>
-        {!ownOnly && <Field>
+        {restrictedInstructorId === undefined && <Field>
           <FieldLabel
             htmlFor="timetable-instructor"
             className="sr-only"
@@ -774,6 +790,7 @@ function Schedule({
           ref={layoutRef}
           className="timetable-layout"
           data-monthly={monthly}
+          data-weekly={mode === "week"}
           data-editing={editing}
           data-view={view}
           data-role={user.role}
@@ -796,7 +813,7 @@ function Schedule({
               onChangeDate={onChangeDate}
               onSelect={onSelect}
             />
-          ) : !editing ? (
+          ) : !showGrid ? (
             <MemberDaySchedule
               key={start}
               start={start}
@@ -811,7 +828,7 @@ function Schedule({
             <div
               className="timetable-scroll"
               role="region"
-              aria-label="수업 시간표 편집"
+              aria-label={editing ? "수업 시간표 편집" : "주간 수업 시간표"}
               tabIndex={0}
             >
               <div className="timetable-grid">
@@ -823,7 +840,10 @@ function Schedule({
                     data-today={date === today}
                   >
                     <span>{weekdays[i]}</span>
-                    <strong>{date.slice(5).replace("-", ".")}</strong>
+                    <strong>
+                      <span className="timetable-date-month">{date.slice(5, 7)}.</span>
+                      {date.slice(8)}
+                    </strong>
                     {date === today && <span className="timetable-today">오늘</span>}
                   </div>
                 ))}
@@ -941,7 +961,7 @@ function Schedule({
               </div>
             </div>
           )}
-          {compact || monthly ? (
+          {compact || monthly || mode === "week" ? (
             selected && (
               <Dialog
                 dialog={{ title: selected.title, body: "선택한 수업 정보" }}

@@ -751,6 +751,14 @@
 .lesson-workspace[data-compact="true"] .lesson-views > [role="tabpanel"]:has(> .timetable-page) {
   overflow: hidden;
 }
+/* Keep the instructor's weekly list reachable below the toolbar on short screens. */
+.lesson-workspace[data-compact="true"]
+  .lesson-views > [role="tabpanel"]:has(.timetable-layout[data-role="ADMIN"][data-view="list"]) {
+  overflow-y: auto;
+}
+.lesson-workspace[data-compact="true"] .timetable-layout[data-role="ADMIN"][data-view="list"] {
+  min-height: calc(var(--table-header-height) + 4 * var(--table-row-height));
+}
 .lesson-workspace[data-compact="true"] .timetable-page {
   min-height: 0;
   flex: 1 1 0;
@@ -820,6 +828,38 @@
 .timetable-page[data-studio="true"] .timetable-layout:has(.timetable-scroll):not(:has(.timetable-preview)) {
   grid-template-columns: minmax(0, 1fr);
 }
+/* The instructor view keeps all seven days visible, including on phones. */
+.lesson-views .timetable-layout[data-weekly="true"] .timetable-scroll {
+  container: instructor-week / inline-size;
+  overflow: visible;
+}
+.timetable-layout[data-weekly="true"] .timetable-grid {
+  grid-template-columns: var(--timetable-time-width) repeat(7, minmax(0, 1fr));
+}
+.timetable-layout[data-weekly="true"] .timetable-event[data-status="PUBLISHED"] {
+  background: color-mix(in srgb, var(--instructor-ink) 8%, var(--card));
+}
+@container instructor-week (max-width: 40rem) {
+  .timetable-header {
+    flex-direction: column;
+    gap: 0;
+  }
+  .timetable-date-month,
+  .timetable-event > span:last-child,
+  .timetable-event-meta > span:last-child {
+    display: none;
+  }
+  .timetable-event {
+    padding-inline: 0;
+    border-inline: 0;
+    border-top: var(--timetable-event-accent) solid var(--instructor-ink, var(--primary));
+    font-size: min(3.5cqi, var(--font-size-caption));
+    text-align: center;
+  }
+  .timetable-event .timetable-event-meta {
+    justify-content: center;
+  }
+}
 .timetable-page[data-studio="true"] .timetable-header {
   background: var(--card);
   border-bottom: 2px solid var(--primary);
@@ -879,7 +919,8 @@
   .timetable-page[data-studio="true"] .timetable-compact-controls { justify-content: end; }
   .timetable-page[data-studio="true"] .timetable-period { margin-right: auto; font-variant-numeric: tabular-nums; }
 }
-.lesson-workspace[data-compact="true"] .lesson-views:has(.studio-agenda, .studio-month, .admin-week) {
+.lesson-workspace[data-compact="true"]
+  .lesson-views:has(.studio-agenda, .studio-month, .admin-week, [data-weekly="true"]) {
   > [role="tabpanel"] {
     overflow-y: auto;
   }

@@ -261,6 +261,21 @@
     gap: var(--space-detail);
     min-width: 0;
   }
+  .instructor-timetable-header {
+    flex: 1;
+    min-width: 0;
+    gap: var(--space-tight);
+  }
+  .instructor-timetable-header .timetable-legend-swatch {
+    flex: none;
+  }
+  .instructor-timetable-header strong {
+    display: flex;
+    align-items: center;
+    gap: var(--space-control);
+    margin-right: auto;
+    overflow-wrap: anywhere;
+  }
   .lesson-view-legend {
     min-width: 0;
     overflow-x: auto;
@@ -284,7 +299,8 @@
   .lesson-views [data-slot="tabs-list"] {
     flex: 0 0 auto;
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
     inline-size: min(100%, var(--lesson-view-tabs-width));
     block-size: var(--control-height);
     padding: calc(var(--space-tight) / 2);

@@ -81,7 +81,8 @@ import { AdminWorkspace, useAdminDashboard } from "@/features/admin/AdminWorkspa
 import { LessonsPage as AdminLessonsPage, ReservationsList } from "@/features/admin/LessonPages";
 import { QueryState } from "@/features/admin/AdminUI";
 import { isSchedulePreviewLink } from "@/features/timetable/SchedulePreview";
-import { TimetablePage } from "@/features/timetable/TimetablePage";
+import { TimetablePage, type LessonView } from "@/features/timetable/TimetablePage";
+import { fallbackInstructorColor } from "@/features/instructor/colors";
 import { InstructorProfiles } from "@/features/member/pages/InstructorProfiles";
 import "./legacy.css";
 import "./shell.css";
@@ -173,6 +174,9 @@ function App({
   const navigation = getNavigation(user.role, permissions);
   const screen = requestedScreen === "instructor-members" &&
     !canAccessScreen(requestedScreen, user.role, permissions) ? "home" : requestedScreen;
+
+  const fixedInstructorId =
+    user.role === "ADMIN" && screen === "admin-instructor-timetable" ? selectedId : undefined;
 
   const onApiAttendanceRecorded = (
     reservation: api.Reservation,
@@ -306,9 +310,13 @@ function App({
               role={user.role}
               onNavigate={go}
             />
-          ) : screen === "timetable" || screen === "classes" || screen === "admin-lessons" ? (
+          ) : screen === "timetable" ||
+            screen === "classes" ||
+            screen === "admin-lessons" ||
+            fixedInstructorId !== undefined ? (
             <LessonViews
-              key={`${screen}-${user.role === "INSTRUCTOR" ? selectedId : (timetableInstructorId ?? "")}`}
+              key={`${screen}-${user.role === "MEMBER" ? (timetableInstructorId ?? "") : selectedId}`}
+              fixedInstructorId={fixedInstructorId}
               screen={screen}
               user={user}
               initialLessonId={user.role === "INSTRUCTOR" ? selectedId : 0}
@@ -386,6 +394,40 @@ function App({
   );
 }
 
+function InstructorTimetableHeader({
+  id,
+  onNavigate,
+}: {
+  id: number;
+  onNavigate: (screen: Screen, id?: number) => void;
+}) {
+  const instructor = api.useGetMember(id);
+  return (
+    <div className="menu-actions instructor-timetable-header">
+      <strong>
+        <span
+          aria-hidden="true"
+          className="timetable-legend-swatch instructor-tone"
+          style={{
+            "--instructor-color": instructor.data?.instructorColor ?? fallbackInstructorColor(id),
+          } as CSSProperties}
+        />
+        {instructor.data ? `${instructor.data.name} 강사 시간표` : "강사 시간표"}
+      </strong>
+      <Button variant="outline" onClick={() => onNavigate("admin-instructor-detail", id)}>
+        강사 상세
+      </Button>
+      <Button
+        variant="ghost"
+        aria-label="강사 목록으로"
+        onClick={() => onNavigate("admin-instructors")}
+      >
+        목록으로
+      </Button>
+    </div>
+  );
+}
+
 function LessonViews({
   screen,
   user,
@@ -393,6 +435,7 @@ function LessonViews({
   canReserve,
   initialLessonId,
   initialInstructorId,
+  fixedInstructorId,
   canViewReservations,
   changes,
   onRecorded,
@@ -403,6 +446,7 @@ function LessonViews({
   canReserve: boolean;
   initialLessonId: number;
   initialInstructorId?: number;
+  fixedInstructorId?: number;
   canViewReservations: boolean;
   changes: AttendanceChange[];
   onRecorded: (
@@ -415,12 +459,13 @@ function LessonViews({
   const initialLesson = api.useGetLesson(initialLessonId, {
     query: { enabled: user.role === "INSTRUCTOR" && initialLessonId > 0 },
   });
-  const [view, setView] = useState<"calendar" | "list">(
-    screen === "classes" || (user.role === "INSTRUCTOR" && initialLessonId > 0)
-      ? "list"
-      : "calendar",
-  );
-  const compact = narrow && (user.role !== "ADMIN" || view === "calendar");
+  const [view, setView] = useState<LessonView>(() => {
+    if (fixedInstructorId !== undefined) return "week";
+    if (screen === "classes" || (user.role === "INSTRUCTOR" && initialLessonId > 0)) return "list";
+    return "calendar";
+  });
+  const adminList = user.role === "ADMIN" && view === "list" && fixedInstructorId === undefined;
+  const compact = narrow && !adminList;
   const [selectedLessonId, setSelectedLessonId] = useState<number | null>(
     initialLessonId > 0 ? initialLessonId : null,
   );
@@ -447,24 +492,38 @@ function LessonViews({
     >
       <Tabs
         value={view}
-        onValueChange={(value) => setView(value as "calendar" | "list")}
+        onValueChange={(value) => {
+          if (fixedInstructorId !== undefined) setSelectedLessonId(null);
+          setView(value as LessonView);
+        }}
         className="lesson-views"
       >
         <div className="lesson-view-header">
           <TabsList aria-label="수업 보기 방식">
-            <TabsTrigger value="calendar">시간표</TabsTrigger>
+            {fixedInstructorId !== undefined ? (
+              <>
+                <TabsTrigger value="week">주간</TabsTrigger>
+                <TabsTrigger value="month">월간</TabsTrigger>
+              </>
+            ) : (
+              <TabsTrigger value="calendar">시간표</TabsTrigger>
+            )}
             <TabsTrigger value="list">목록</TabsTrigger>
           </TabsList>
-          <div
-            ref={setLegendHost}
-            className="lesson-view-legend"
-            role="region"
-            aria-label="강사별 시간표 색상"
-            tabIndex={0}
-          />
+          {fixedInstructorId !== undefined ? (
+            <InstructorTimetableHeader id={fixedInstructorId} onNavigate={onNavigate} />
+          ) : (
+            <div
+              ref={setLegendHost}
+              className="lesson-view-legend"
+              role="region"
+              aria-label="강사별 시간표 색상"
+              tabIndex={0}
+            />
+          )}
         </div>
         <TabsContent value={view}>
-          {user.role === "ADMIN" && view === "list" ? (
+          {adminList ? (
             <AdminLessonsPage
               embedded
               onNavigate={onNavigate}
@@ -480,6 +539,7 @@ function LessonViews({
               legendHost={legendHost}
               initialDate={initialLesson.data ? seoulDate(initialLesson.data.startAt) : undefined}
               initialInstructorId={initialInstructorId}
+              fixedInstructorId={fixedInstructorId}
               selectedLessonId={
                 user.role === "INSTRUCTOR" || user.role === "ADMIN" ? selectedLessonId : undefined
               }
@@ -493,7 +553,7 @@ function LessonViews({
         </TabsContent>
       </Tabs>
       {!compact && roster}
-      {user.role === "ADMIN" && view === "calendar" && selectedLessonId !== null && (
+      {user.role === "ADMIN" && view !== "list" && selectedLessonId !== null && (
         <section
           className="instructor-roster"
           aria-label="선택한 수업의 예약자와 출결"
