@@ -373,7 +373,7 @@
 .member-preview .main-content:not(.home-main) .content:has(> .lesson-workspace) {
   padding-block: var(--page-list-padding-block);
 }
-.member-preview .member-sidebar-shell:has(.timetable-page[data-month-expanded="true"]) {
+.member-preview .member-sidebar-shell:has(.timetable-page[data-cards-expanded="true"]) {
   > [data-slot="sidebar"],
   > .main-content > :is(.topbar, .app-footer) {
     display: none;

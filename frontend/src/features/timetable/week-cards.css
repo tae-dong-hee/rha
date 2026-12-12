@@ -1,24 +1,24 @@
-.lesson-views .timetable-layout[data-monthly="true"] {
+.lesson-views .timetable-layout[data-cards="true"] {
   height: auto;
   grid-template-columns: minmax(0, 1fr);
   flex: 1 0 auto;
 }
 
-.timetable-page[data-month-expanded="true"] {
+.timetable-page[data-cards-expanded="true"] {
   row-gap: var(--space-tight);
 }
-.timetable-page[data-month-expanded="true"] .timetable-main-toolbar {
+.timetable-page[data-cards-expanded="true"] .timetable-main-toolbar {
   padding-block: calc(2 * var(--space-tight));
 }
 
-.studio-month {
+.week-cards {
   display: flex;
   flex-direction: column;
   container-type: inline-size;
   font-variant-numeric: tabular-nums;
   background: var(--background);
 }
-.studio-month-calendar {
+.week-cards-calendar {
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -27,12 +27,12 @@
   border-radius: var(--radius) var(--radius) 0 0;
   background: var(--background);
 }
-.studio-month-head,
-.studio-month-grid {
+.week-cards-head,
+.week-cards-grid {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
 }
-.studio-month-head {
+.week-cards-head {
   position: sticky;
   top: 0;
   z-index: 2;
@@ -44,33 +44,26 @@
   text-align: center;
   font-weight: var(--font-weight-heading);
 }
-.studio-month-grid {
+.week-cards-grid {
   flex: 1;
   gap: 1px;
   background: var(--border);
   grid-auto-rows: minmax(var(--control-height), auto);
 }
-.studio-month-outside,
-.studio-month-cell {
+.week-cards-cell {
   padding: 0 calc(3 * var(--space-tight)) calc(3 * var(--space-tight));
   background: var(--card);
 }
-.studio-month-outside {
-  background: var(--muted);
-  color: var(--muted-foreground);
-  padding-inline: var(--space-detail);
-  line-height: var(--space-panel);
-}
-.studio-month-cell {
+.week-cards-cell {
   display: flex;
   flex-direction: column;
   gap: var(--space-tight);
 }
-.studio-month-cell[data-today="true"] {
+.week-cards-cell[data-today="true"] {
   background: var(--accent);
   box-shadow: inset 0 0 0 2px var(--primary);
 }
-.studio-month-cell button {
+.week-cards-cell button {
   display: flex;
   align-items: center;
   gap: calc(2 * var(--space-tight));
@@ -78,17 +71,17 @@
   font-size: var(--font-size-caption);
   min-height: var(--space-panel);
 }
-.studio-month-cell button:enabled {
+.week-cards-cell button:enabled {
   cursor: pointer;
 }
-.studio-month-cell button:enabled:hover {
+.week-cards-cell button:enabled:hover {
   background: var(--secondary);
   text-decoration: underline;
 }
-.studio-month-cell button:focus-visible {
+.week-cards-cell button:focus-visible {
   outline: 2px solid var(--ring);
 }
-.studio-month-date {
+.week-cards-date {
   position: sticky;
   top: calc(var(--space-panel) + 4 * var(--space-tight));
   z-index: 1;
@@ -97,39 +90,33 @@
   justify-content: space-between;
   padding: calc(2 * var(--space-tight)) var(--space-control) calc(2 * var(--space-tight)) 0;
 }
-.studio-month-date b {
+.week-cards-date b {
   display: inline-block;
   min-width: var(--space-panel);
   line-height: var(--space-panel);
   font-size: var(--font-size-body);
   border-radius: 50%;
 }
-.studio-month-cell:nth-child(7n) .studio-month-date b {
+.week-cards-cell:nth-child(7n) .week-cards-date b {
   color: var(--destructive);
 }
-.studio-month-cell:nth-child(7n + 6) .studio-month-date b {
+.week-cards-cell:nth-child(7n + 6) .week-cards-date b {
   color: var(--info);
 }
-.studio-month-cell .studio-month-date[aria-current="date"] b {
+.week-cards-cell .week-cards-date[aria-current="date"] b {
   color: var(--primary-foreground);
   background: var(--primary);
 }
-.studio-month-week {
-  margin-right: auto;
-  color: var(--muted-foreground);
-  font-size: max(var(--font-size-caption), 0.78cqi);
-  font-weight: var(--font-weight-heading);
-}
-.studio-month-count {
+.week-cards-count {
   color: var(--primary);
   font-weight: var(--font-weight-heading);
 }
-.studio-month-lessons {
+.week-cards-lessons {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: calc(3 * var(--space-tight));
 }
-.studio-month-cell .studio-month-lesson {
+.week-cards-cell .week-cards-lesson {
   --lesson-stripe-inset: 0;
   position: relative;
   display: grid;
@@ -146,44 +133,44 @@
   overflow-wrap: anywhere;
   scroll-margin-top: calc(var(--control-height) * 2);
 }
-.studio-month-cell .studio-month-lesson:hover {
+.week-cards-cell .week-cards-lesson:hover {
   background: color-mix(in srgb, var(--instructor-ink) 17%, var(--card));
   text-decoration: none;
 }
-.studio-month-slot {
+.week-cards-slot {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-tight) calc(3 * var(--space-tight));
 }
-.studio-month-slot b {
+.week-cards-slot b {
   font-size: 1.07em;
   letter-spacing: -0.02em;
   font-weight: 700;
 }
-.studio-month-teacher {
+.week-cards-teacher {
   margin-left: auto;
   font-size: max(var(--font-size-caption), 0.87em);
   color: color-mix(in srgb, var(--instructor-ink) 62%, var(--foreground));
   font-weight: 650;
 }
-.studio-month-title {
+.week-cards-title {
   font-weight: var(--font-weight-heading);
   letter-spacing: -0.01em;
 }
-.studio-month-roster {
+.week-cards-roster {
   display: flex;
   gap: calc(2 * var(--space-tight));
   align-items: baseline;
   font-size: max(0.9em, var(--font-size-caption));
   color: color-mix(in srgb, var(--foreground) 65%, var(--muted-foreground));
 }
-.studio-month-roster svg {
+.week-cards-roster svg {
   flex: none;
   align-self: flex-start;
   margin-top: var(--space-tight);
 }
-.studio-month-summary {
+.week-cards-summary {
   display: flex;
   gap: var(--space-detail);
   align-items: center;
@@ -191,12 +178,12 @@
   padding-bottom: var(--space-control);
   font-size: var(--font-size-body);
 }
-.studio-month-summary span {
+.week-cards-summary span {
   display: flex;
   align-items: center;
   gap: calc(2 * var(--space-tight));
 }
-.studio-month [data-ratio] {
+.week-cards [data-ratio] {
   --ratio-color: var(--primary);
   white-space: nowrap;
   font-size: max(var(--font-size-caption), 0.85em);
@@ -208,60 +195,60 @@
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ratio-color) 24%, transparent);
   line-height: 1.45;
 }
-.studio-month [data-ratio="2"] {
+.week-cards [data-ratio="2"] {
   --ratio-color: var(--info);
 }
-.studio-month [data-ratio="4"] {
+.week-cards [data-ratio="4"] {
   --ratio-color: var(--warning);
 }
 
 @container (width >= 95rem) {
-  .studio-month-calendar,
-  .studio-month-summary {
+  .week-cards-calendar,
+  .week-cards-summary {
     font-size: clamp(1rem, 0.95cqi, 1.4rem);
   }
-  .studio-month-head {
+  .week-cards-head {
     padding-block: var(--space-control);
   }
-  .studio-month-cell {
+  .week-cards-cell {
     padding-inline: var(--space-control);
     padding-bottom: var(--space-control);
   }
-  .studio-month-date {
+  .week-cards-date {
     top: calc(var(--space-panel) + 2 * var(--space-control));
     padding-block: var(--space-control);
   }
-  .studio-month-date b {
+  .week-cards-date b {
     font-size: clamp(1.125rem, 1.1cqi, 1.5rem);
     min-width: 1.5em;
     line-height: 1.5;
   }
-  .studio-month-count {
+  .week-cards-count {
     font-size: clamp(0.9375rem, 0.8cqi, 1.25rem);
   }
-  .studio-month-lessons {
+  .week-cards-lessons {
     gap: var(--space-control);
   }
-  .studio-month-cell .studio-month-lesson {
+  .week-cards-cell .week-cards-lesson {
     padding-block: var(--space-control);
     padding-inline: calc(var(--lesson-stripe-width) + var(--space-detail)) var(--space-detail);
   }
-  .studio-month-slot {
+  .week-cards-slot {
     column-gap: var(--space-control);
   }
-  .studio-month-roster svg {
+  .week-cards-roster svg {
     width: 1em;
     height: 1em;
   }
 }
 @container (width < 60rem) {
-  .studio-month-calendar {
+  .week-cards-calendar {
     max-height: 70dvh;
     overflow: auto;
     flex: 0 0 auto;
   }
-  .studio-month-head,
-  .studio-month-grid {
+  .week-cards-head,
+  .week-cards-grid {
     min-width: calc(7 * var(--timetable-day-width));
   }
 }

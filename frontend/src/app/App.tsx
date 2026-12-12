@@ -519,7 +519,7 @@ function LessonViews({
             {fixedInstructorId !== undefined ? (
               <>
                 <TabsTrigger value="week">주간</TabsTrigger>
-                <TabsTrigger value="month">월간</TabsTrigger>
+                <TabsTrigger value="cards">주간 카드</TabsTrigger>
               </>
             ) : (
               <TabsTrigger value="calendar">시간표</TabsTrigger>
