@@ -2512,6 +2512,83 @@ paths:
         '500':
           $ref: '#/components/responses/InternalServerError'
 
+  /cardio-schedules:
+    get:
+      tags: [Reservation]
+      operationId: getCardioSchedule
+      summary: 센터 유산소존 사용 현황 조회
+      description: |
+        관리자 또는 강사가 조회한다. 조회 구간에 걸친 배정만 반환하며, 구간은 최대 10일이다.
+        수업 시작부터 30분 동안 사용한다. 담당 수업 외에는 강사에게 예약과 수업 ID를 제공하지 않는다.
+      parameters:
+        - name: from
+          in: query
+          required: true
+          schema: { type: string, format: date-time }
+        - name: to
+          in: query
+          required: true
+          schema: { type: string, format: date-time }
+      responses:
+        '200':
+          description: 센터 내 모든 수업의 기구 사용 현황
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [assignments]
+                properties:
+                  assignments:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/CardioAssignment'
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '403':
+          $ref: '#/components/responses/ForbiddenError'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /reservations/{reservationId}/cardio-assignments:
+    parameters:
+      - $ref: '#/components/parameters/ReservationIdPath'
+    put:
+      tags: [Reservation]
+      operationId: updateCardioAssignment
+      summary: 예약 회원의 유산소 기구 지정 또는 해제
+      description: |
+        관리자와 담당 강사만 가능하다. 수업 시작 후 30분간 클라이밋, 러닝머신, 자전거 각 1대를 사용한다.
+        NONE은 배정을 해제한다. 다른 수업 포함 같은 기구 중복 배정은 CARDIO_EQUIPMENT_BUSY (409),
+        취소 또는 노쇼는 INVALID_RESERVATION_STATUS (409)이다. 이용권과 예약 상태는 변경하지 않는다.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [equipment]
+              properties:
+                equipment:
+                  type: string
+                  enum: [CLIMB, TREADMILL, BIKE, NONE]
+      responses:
+        '204':
+          description: 변경 완료
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '403':
+          $ref: '#/components/responses/ForbiddenError'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+        '409':
+          $ref: '#/components/responses/ConflictError'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
   /lessons/{lessonId}/reservations:
     parameters:
       - $ref: '#/components/parameters/LessonIdPath'
@@ -5160,6 +5237,28 @@ components:
             $ref: '#/components/schemas/ActivityLogCategory'
 
     # ===== 예약 / 출결 =====
+    CardioAssignment:
+      type: object
+      required: [equipment, startAt, endAt]
+      properties:
+        equipment:
+          type: string
+          enum: [CLIMB, TREADMILL, BIKE]
+        startAt:
+          type: string
+          format: date-time
+        endAt:
+          type: string
+          format: date-time
+        lessonId:
+          type: integer
+          format: int64
+          nullable: true
+        reservationId:
+          type: integer
+          format: int64
+          nullable: true
+
     ReservationStatus:
       type: string
       description: |
