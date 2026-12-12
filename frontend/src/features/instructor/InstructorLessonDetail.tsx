@@ -29,12 +29,27 @@ export function InstructorLessonDetail({
   onBack: () => void;
 }) {
   const lesson = api.useGetLesson(lessonId);
-  const { canUpdate } = useLessonPermissions(user);
+  const { canUpdate, canCancel, ownOnly } = useLessonPermissions(user);
+  const selected = lesson.data;
+  const own = selected?.instructor.id === user.id;
+  const editable = selected && own && isLessonEditable(selected);
+  const update = !!editable && canUpdate(selected);
+  const cancel = !!editable && canCancel(selected);
+  if (selected && !own && (ownOnly || selected.status !== "PUBLISHED")) {
+    return (
+      <Button
+        variant="ghost"
+        onClick={onBack}
+      >
+        내 수업으로 돌아가기
+      </Button>
+    );
+  }
   return (
     <WorkspacePage
       className="instructor-page"
       title={lesson.data?.title ?? "수업 상세"}
-      description="수업 정보와 예약자의 출결을 확인합니다."
+      description={own ? "수업 정보와 예약자의 출결을 확인합니다." : "공개된 수업 정보입니다."}
       action={
         <Button
           variant="ghost"
@@ -50,21 +65,27 @@ export function InstructorLessonDetail({
             <LessonInfoCard
               lesson={lesson.data}
               action={
-                canUpdate(lesson.data) &&
-                isLessonEditable(lesson.data) && (
+                (update || cancel) && (
                   <div className="menu-actions">
-                    <LessonStatusActions lesson={lesson.data} />
+                    <LessonStatusActions
+                      key={String(update) + String(cancel)}
+                      lesson={lesson.data}
+                      canUpdate={update}
+                      canCancel={cancel}
+                    />
                   </div>
                 )
               }
             />
-            <InstructorLessonRoster
-              lessonId={lessonId}
-              user={user}
-              canViewReservations={canViewReservations}
-              changes={changes}
-              onRecorded={onRecorded}
-            />
+            {own && (
+              <InstructorLessonRoster
+                lessonId={lessonId}
+                user={user}
+                canViewReservations={canViewReservations}
+                changes={changes}
+                onRecorded={onRecorded}
+              />
+            )}
           </>
         )}
       </QueryState>

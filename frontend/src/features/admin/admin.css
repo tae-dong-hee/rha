@@ -1050,13 +1050,13 @@
   .instructor-permission-group {
     display: grid;
     gap: var(--space-control);
-    padding: var(--space-detail);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
+    padding-block: var(--space-control);
+    border-top: 1px solid var(--border);
   }
   .instructor-permission-group legend {
-    padding-inline: var(--space-control);
-    color: var(--muted-foreground);
+    padding-right: var(--space-detail);
+    color: var(--primary);
+    font-weight: 600;
   }
   .instructor-permission-group [data-slot="field"] {
     padding-block: var(--space-control);
@@ -1320,9 +1320,18 @@
 .instructor-permission-group [data-slot="field"] {
   align-items: baseline;
 }
-.instructor-permissions .menu-note {
-  background: transparent;
-  padding: 0;
+.permission-saved {
   font-size: var(--font-size-caption);
-  line-height: 1.6;
+  color: var(--primary);
+  font-weight: 600;
+}
+.menu-dialog-actions .permission-save-error {
+  order: -1;
+  flex-basis: 100%;
+  max-height: 15dvh;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  color: var(--destructive);
+  font-size: var(--font-size-caption);
+  text-wrap: pretty;
 }

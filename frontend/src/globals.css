@@ -480,6 +480,7 @@
   }
   .menu-dialog-actions {
     display: flex;
+    flex-wrap: wrap;
     justify-content: flex-end;
     gap: var(--space-control);
   }
@@ -559,10 +560,16 @@
     margin: 0;
     overflow-wrap: anywhere;
   }
+  .menu-note,
+  .menu-dialog-body,
+  .menu-dialog-title,
+  .page-title p,
+  .auth-notice,
+  .confirm-dialog-notice {
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+  }
   .menu-note {
-    padding: var(--space-detail);
-    border-radius: var(--radius-md);
-    background: var(--muted);
     color: var(--muted-foreground);
     font-size: var(--font-size-caption);
     line-height: 1.7;

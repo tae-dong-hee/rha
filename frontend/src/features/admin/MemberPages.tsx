@@ -78,6 +78,7 @@ export function MembersPage({
     [page, setPage] = useState(1),
     [action, setAction] = useState<Action | null>(null),
     [rateInstructorId, setRateInstructorId] = useState<number | null>(null);
+  const [savedInstructorId, setSavedInstructorId] = useState<number | null>(null);
   const [permissionInstructor, setPermissionInstructor] = useState<api.Member | null>(null);
   const [colorInstructor, setColorInstructor] = useState<api.Member | null>(null),
     [previewColor, setPreviewColor] = useState("#526B61");
@@ -165,7 +166,12 @@ export function MembersPage({
                       aria-hidden="true"
                     />
                   </Button>
-                  <strong>{r.name}</strong>
+                  <div>
+                    <strong>{r.name}</strong>
+                    <div role="status" className="permission-saved">
+                      {savedInstructorId === r.id && "권한 저장 완료"}
+                    </div>
+                  </div>
                 </div>
               ) : <strong>{r.name}</strong>,
             },
@@ -192,7 +198,10 @@ export function MembersPage({
                     <Button
                       variant="outline"
                       aria-label={r.name + " 권한 설정"}
-                      onClick={() => setPermissionInstructor(r)}
+                      onClick={() => {
+                        setSavedInstructorId(null);
+                        setPermissionInstructor(r);
+                      }}
                     >
                       권한 설정
                     </Button>
@@ -244,6 +253,10 @@ export function MembersPage({
         <InstructorPermissionsDialog
           key={permissionInstructor.id}
           member={permissionInstructor}
+          onSaved={() => {
+            setSavedInstructorId(permissionInstructor.id);
+            setPermissionInstructor(null);
+          }}
           onClose={() => setPermissionInstructor(null)}
         />
       )}

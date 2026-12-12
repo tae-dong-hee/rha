@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { toast } from "sonner";
 import * as api from "@/api/generated/api";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -8,7 +7,7 @@ import { Dialog } from "@/components/ui/Dialog";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { QueryState, errorMessage } from "./AdminUI";
 
-function lessonAction(code: string) {
+function createOrUpdate(code: string) {
   return code.startsWith("LESSON_CREATE:") || code.startsWith("LESSON_UPDATE:");
 }
 
@@ -43,12 +42,21 @@ export function InstructorPermissionFields({
   const { locked, unavailable } = permissionState(member, catalog, initial, selected);
   const disabled = locked || saving;
   const groups = [
-    { name: "조회 범위", items: catalog.filter((p) => !lessonAction(p.code)) },
-    { name: "수업 개설", items: catalog.filter((p) => p.code.startsWith("LESSON_CREATE:")) },
+    { name: "조회 범위", items: catalog.filter((p) => !p.code.includes(":")) },
+    {
+      name: "수업 개설",
+      help: "본인 수업만 개설할 수 있습니다. 공개하려면 수정 권한도 필요합니다.",
+      items: catalog.filter((p) => p.code.startsWith("LESSON_CREATE:")),
+    },
     {
       name: "수업 수정",
       items: catalog.filter((p) => p.code.startsWith("LESSON_UPDATE:")),
-      help: "수업 수정에는 공개 상태 변경과 수업 전체 취소가 포함됩니다.",
+      help: "본인 수업의 내용과 공개 상태를 변경할 수 있습니다.",
+    },
+    {
+      name: "수업 전체 취소",
+      items: catalog.filter((p) => p.code.startsWith("LESSON_CANCEL:")),
+      help: "본인 수업을 취소하면 해당 수업의 모든 예약도 취소됩니다.",
     },
   ];
   return (
@@ -56,8 +64,9 @@ export function InstructorPermissionFields({
       className="instructor-permissions"
       aria-label="권한 관리"
     >
+      <p className="menu-note">본인 수업과 예약자 조회, 출결 처리는 기본 권한입니다.</p>
       <div className="menu-actions">
-        {catalog.some((item) => lessonAction(item.code)) && (
+        {catalog.some((item) => createOrUpdate(item.code)) && (
           <Button
             type="button"
             variant="outline"
@@ -66,11 +75,11 @@ export function InstructorPermissionFields({
               onChange(
                 catalog
                   .map((p) => p.code)
-                  .filter((code) => lessonAction(code) || selected.includes(code)),
+                  .filter((code) => createOrUpdate(code) || selected.includes(code)),
               )
             }
           >
-            수업 권한 모두 선택
+            개설과 수정 모두 선택
           </Button>
         )}
         <Button
@@ -105,7 +114,7 @@ export function InstructorPermissionFields({
               const help =
                 code === "MEMBER_READ"
                   ? "다른 강사의 회원 정보와 예약 내역도 볼 수 있습니다."
-                  : !lessonAction(code)
+                  : !code.includes(":")
                     ? description
                     : undefined;
               return (
@@ -151,9 +160,11 @@ export function InstructorPermissionFields({
 export function InstructorPermissionsDialog({
   member,
   onClose,
+  onSaved,
 }: {
   member: api.Member;
   onClose: () => void;
+  onSaved: () => void;
 }) {
   const client = useQueryClient();
   const catalog = api.useGetPermissions();
@@ -185,10 +196,8 @@ export function InstructorPermissionsDialog({
           client.setQueryData(api.getGetMemberPermissionsQueryKey(member.id), result);
           void client.invalidateQueries({ queryKey: api.getGetMemberQueryKey(member.id) });
           void client.invalidateQueries({ queryKey: api.getGetMembersQueryKey() });
-          toast.success(member.name + " 강사의 권한을 저장했습니다.");
-          onClose();
+          onSaved();
         },
-        onError: (error) => toast.error(errorMessage(error)),
       },
     );
   }
@@ -203,12 +212,15 @@ export function InstructorPermissionsDialog({
       }}
       closeLabel="취소"
       footerAction={
-        <Button
-          disabled={!canSave}
-          onClick={save}
-        >
-          {update.isPending ? "저장 중" : "권한 저장"}
-        </Button>
+        <>
+          {update.isError && <p role="alert" className="permission-save-error">{errorMessage(update.error)}</p>}
+          <Button
+            disabled={!canSave}
+            onClick={save}
+          >
+            {update.isPending ? "저장 중" : "권한 저장"}
+          </Button>
+        </>
       }
     >
       <QueryState query={catalog}>

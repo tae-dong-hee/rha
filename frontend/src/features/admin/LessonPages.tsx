@@ -256,14 +256,18 @@ export const isLessonEditable = (lesson: api.Lesson) =>
   Date.parse(lesson.startAt) > Date.parse(currentTime()) && lesson.status !== "CANCELED";
 
 /** 수업 공개 상태 설정과 취소 버튼. 관리자 수업 상세와 권한 있는 강사의 수업 상세에서 함께 쓴다. */
-export function LessonStatusActions({ lesson: l }: { lesson: api.Lesson }) {
+export function LessonStatusActions({ lesson: l, canUpdate, canCancel }: {
+  lesson: api.Lesson;
+  canUpdate: boolean;
+  canCancel: boolean;
+}) {
   const status = api.useChangeLessonStatus(),
     cancel = api.useCancelLesson();
   const [action, setAction] = useState<Action | null>(null);
   const id = l.id;
   return (
     <>
-      <Button
+      {canUpdate && <Button
         variant="outline"
         onClick={() =>
           setAction({
@@ -311,8 +315,8 @@ export function LessonStatusActions({ lesson: l }: { lesson: api.Lesson }) {
         }
       >
         공개 설정
-      </Button>
-      <Button
+      </Button>}
+      {canCancel && <Button
         variant="warning"
         onClick={() =>
           setAction({
@@ -331,7 +335,7 @@ export function LessonStatusActions({ lesson: l }: { lesson: api.Lesson }) {
         }
       >
         수업 전체 취소
-      </Button>
+      </Button>}
       {action && (
         <ActionDialog
           action={action}
@@ -373,7 +377,7 @@ export function LessonDetail({ id, onNavigate }: { id: number; onNavigate: Navig
                     >
                       수업 수정
                     </Button>
-                    <LessonStatusActions lesson={l} />
+                    <LessonStatusActions lesson={l} canUpdate canCancel />
                   </div>
                 )
               }
@@ -395,6 +399,8 @@ export function LessonEditor({
   onSaved,
   onBack,
   allowedTypeCodes,
+  updateTypeCodes,
+  ownInstructor,
 }: {
   id?: number;
   onNavigate: Navigate;
@@ -403,13 +409,22 @@ export function LessonEditor({
   onBack?: () => void;
   /** 개설할 수 있는 수업 유형 코드. 생략하면(관리자) 모든 활성 유형이다. */
   allowedTypeCodes?: string[];
+  updateTypeCodes?: string[];
+  ownInstructor?: { id: number; name: string };
 }) {
   const lesson = api.useGetLesson(id ?? 0, { query: { enabled: !!id } });
   const types = useAllLessonTypes({ active: true, size: 100 });
   const typeChoices = (types.data?.content ?? []).filter(
     (type) => !allowedTypeCodes || allowedTypeCodes.includes(type.code),
   );
-  const instructors = useAllInstructors({ size: 100 });
+  const instructors = useAllInstructors({ size: 100 }, !ownInstructor);
+  const choices = ownInstructor ? [ownInstructor] : instructors.data?.content;
+  const [selectedType, setSelectedType] = useState<string>();
+  const initialType = typeChoices.find((type) => String(type.id) === String(initialValues.lessonTypeId))
+    ?? (typeChoices.length === 1 ? typeChoices[0] : undefined);
+  const canPublish = (typeId: string) => !updateTypeCodes ||
+    typeChoices.some((type) => String(type.id) === typeId && updateTypeCodes.includes(type.code));
+  const showPublication = canPublish(selectedType ?? String(initialType?.id));
   const rooms = useAllRooms({ size: 100 });
   const create = api.useCreateLesson();
   const update = api.useUpdateLesson();
@@ -436,7 +451,8 @@ export function LessonEditor({
       label: "담당 강사",
       type: "search",
       required: true,
-      options: options(instructors.data?.content),
+      options: options(choices),
+      disabled: !!ownInstructor,
     },
     {
       name: "roomId",
@@ -450,7 +466,7 @@ export function LessonEditor({
       canSeeInstructorSchedule: !allowedTypeCodes,
       disabled: !!l?.reservedCount,
     }),
-    ...(!id
+    ...(!id && showPublication
       ? [
           {
             name: "publication",
@@ -493,22 +509,20 @@ export function LessonEditor({
                 endAt: toLocalInput(l.endAt),
               }
             : {
-                publication: "PUBLISHED",
-                lessonTypeId: typeChoices.length === 1 ? String(typeChoices[0].id) : "",
+                publication: showPublication ? "PUBLISHED" : "PRIVATE",
                 title:
                   typeChoices.find((type) => String(type.id) === String(initialValues.lessonTypeId))
                     ?.name ?? (typeChoices.length === 1 ? typeChoices[0].name : ""),
-                instructorId:
-                  instructors.data?.content.length === 1
-                    ? String(instructors.data.content[0].id)
-                    : "",
+                instructorId: choices?.length === 1 ? String(choices[0].id) : "",
                 roomId: rooms.data?.content.length === 1 ? String(rooms.data.content[0].id) : "",
                 ...initialValues,
+                lessonTypeId: initialType ? String(initialType.id) : "",
               }
         }
         onFieldChange={
           !id
             ? (name, values): Values => {
+                if (name === "lessonTypeId") setSelectedType(String(values.lessonTypeId));
                 if (
                   name === "lessonTypeId" &&
                   (!values.title || typeChoices.some((type) => type.name === values.title))
@@ -532,7 +546,7 @@ export function LessonEditor({
           if (!l?.reservedCount) assertLessonTime(v);
           const data = {
             title: textValue(v, "title").trim(),
-            instructorId: numValue(v, "instructorId"),
+            instructorId: ownInstructor?.id ?? numValue(v, "instructorId"),
             roomId: numValue(v, "roomId"),
             ...(!l?.reservedCount
               ? { startAt: toUTC(textValue(v, "startAt")), endAt: toUTC(textValue(v, "endAt")) }
@@ -540,7 +554,7 @@ export function LessonEditor({
           };
           if (data.startAt && data.endAt && data.endAt <= data.startAt)
             throw new Error("종료 시각은 시작 이후여야 합니다.");
-          const publication = textValue(v, "publication");
+          const publication = canPublish(String(v.lessonTypeId)) ? textValue(v, "publication") : "PRIVATE";
           if (!id && publication === "SCHEDULED" && !textValue(v, "publishAt"))
             throw new Error("공개 예약 시각을 입력해 주세요.");
           const publishAt =
@@ -587,6 +601,9 @@ export function LessonEditor({
           else onNavigate("admin-lesson-detail", result.id);
         }}
       >
+        {!id && !showPublication && (
+          <p className="menu-note">수정 권한이 없는 유형은 비공개로 개설됩니다. 공개는 관리자에게 요청해 주세요.</p>
+        )}
         {!!l?.reservedCount && (
           <p className="menu-note">예약이 있는 수업은 시간을 변경할 수 없습니다.</p>
         )}
@@ -614,6 +631,8 @@ export function LessonEditor({
     >
       {id ? (
         <QueryState query={lesson}>{l && form}</QueryState>
+      ) : ownInstructor ? (
+        <QueryState query={types}><QueryState query={rooms}>{form}</QueryState></QueryState>
       ) : (
         <QueryState query={types}>
           <QueryState query={instructors}>
