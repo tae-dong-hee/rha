@@ -89,7 +89,8 @@ test("강사 상세의 운영 설정과 저장 버튼이 겹치지 않고 한 �
   page,
 }) => {
   const deleted = await openInstructors(page, "강사 목록");
-  await page.getByText("김강사", { exact: true }).click();
+  await button(page, "김강사 강사 시간표 보기").click();
+  await button(page, "강사 상세").click();
   const save = button(page, "변경사항 저장");
   await expect(save).toBeDisabled();
   await expect(button(page, "강사 삭제")).toHaveCount(0);
@@ -115,7 +116,8 @@ test("강사 상세의 운영 설정과 저장 버튼이 겹치지 않고 한 �
   await expect(page.getByRole("alertdialog")).toContainText("운영 설정 저장");
   await button(page, "취소").click();
   await button(page, "목록으로").click();
-  await page.getByText("박강사", { exact: true }).click();
+  await button(page, "박강사 강사 시간표 보기").click();
+  await button(page, "강사 상세").click();
   await button(page, "강사 삭제").click();
   await page
     .getByRole("alertdialog")
