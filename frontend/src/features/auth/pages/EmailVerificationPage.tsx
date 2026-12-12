@@ -12,11 +12,11 @@ export function EmailVerificationPage({
   onLogin,
   onVerified,
 }: {
-  onLogin: () => void;
+  onLogin?: () => void;
   onVerified: (value: VerifiedEmail) => void;
 }) {
   const request = api.useRequestEmailVerification(),
-    confirm = api.useConfirmEmailVerification();
+    confirm = api.useConfirmEmailVerification({ mutation: { gcTime: 0 } });
   const [sentEmail, setSentEmail] = useState("");
   const [demoCode, setDemoCode] = useState("");
   const [error, setError] = useState("");
@@ -36,19 +36,13 @@ export function EmailVerificationPage({
     resetField("code");
     if (sentEmail) toast.success("인증 코드를 다시 요청했습니다.");
   };
-  return (
-    <AuthLayout
-      title="이메일 인증"
-      description={sentEmail ? "인증 메일을 확인해 주세요." : "가입할 이메일을 입력해 주세요."}
-      preview={
-        demoCode && (
-          <p className="auth-demo-code">
-            인증 코드: <strong>{demoCode}</strong>, 유효 시간 5분
-          </p>
-        )
-      }
-    >
-      <p className="auth-step">회원가입 1 / 2</p>
+  const preview = demoCode && (
+    <p className="auth-demo-code">
+      인증 코드 <strong>{demoCode}</strong>, 유효 시간 5분
+    </p>
+  );
+  const form = (
+    <>
       <form
         noValidate
         onSubmit={handleSubmit(async ({ email, code }) => {
@@ -77,7 +71,7 @@ export function EmailVerificationPage({
             type="email"
             autoComplete="email"
             placeholder="가입할 이메일 주소"
-            readOnly={Boolean(sentEmail)}
+            readOnly={Boolean(sentEmail) || isSubmitting}
             error={errors.email?.message}
             {...register("email", emailRule)}
           />
@@ -99,7 +93,12 @@ export function EmailVerificationPage({
           )}
         </FieldGroup>
         {error && (
-          <p role="alert" className="auth-notice text-destructive">{error}</p>
+          <p
+            role="alert"
+            className="auth-notice text-destructive"
+          >
+            {error}
+          </p>
         )}
         <Button
           type="submit"
@@ -142,6 +141,23 @@ export function EmailVerificationPage({
           </Button>
         </div>
       )}
+    </>
+  );
+  if (!onLogin)
+    return (
+      <>
+        {form}
+        {preview}
+      </>
+    );
+  return (
+    <AuthLayout
+      title="이메일 인증"
+      description={sentEmail ? "인증 메일을 확인해 주세요." : "가입할 이메일을 입력해 주세요."}
+      preview={preview}
+    >
+      <p className="auth-step">회원가입 1 / 2</p>
+      {form}
       <p className="auth-signup">
         <a
           href="#login"

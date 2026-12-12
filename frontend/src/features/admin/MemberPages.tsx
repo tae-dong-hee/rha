@@ -1,5 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { InstructorPermissionsDialog, InstructorPermissionFields, permissionState } from "./InstructorPermissions";
+import { InstructorGrant } from "./InstructorRegistration";
 import { WeeklyHoursForm, weekDays } from "./WeeklyHoursForm";
 import { useAllLessonTypes } from "./queries";
 import { todayInSeoul } from "@/api/runtime";
@@ -76,7 +77,6 @@ export function MembersPage({
 }) {
   const [filters, setFilters] = useState<Values>({}),
     [page, setPage] = useState(1),
-    [action, setAction] = useState<Action | null>(null),
     [rateInstructorId, setRateInstructorId] = useState<number | null>(null);
   const [savedInstructorId, setSavedInstructorId] = useState<number | null>(null);
   const [permissionInstructor, setPermissionInstructor] = useState<api.Member | null>(null);
@@ -91,28 +91,7 @@ export function MembersPage({
     page,
     size: PAGE_SIZE,
   });
-  const create = api.useCreateMember();
   const label = instructor ? "강사" : "회원";
-  const registerInstructor = () =>
-    setAction({
-      title: "강사 등록",
-      description: "비밀번호 설정 링크를 받을 이메일과 기본 정보를 입력해 주세요.",
-      submitLabel: "강사 등록",
-      fields: [{ name: "email", label: "이메일", type: "email", required: true }, ...personFields],
-      onSubmit: async (v) => {
-        const created = await create.mutateAsync({
-          data: {
-            email: textValue(v, "email"),
-            name: textValue(v, "name").trim(),
-            phoneNumber: textValue(v, "phoneNumber"),
-            birthDate: textValue(v, "birthDate"),
-            address: textValue(v, "address"),
-            role: "INSTRUCTOR",
-          },
-        });
-        onNavigate("admin-instructor-detail", created.id);
-      },
-    });
   return (
     <AdminPage
       title={`${label} 관리`}
@@ -128,7 +107,11 @@ export function MembersPage({
             options: instructor ? instructorStates : memberStates,
           },
         ]}
-        action={instructor ? <Button onClick={registerInstructor}>강사 등록</Button> : undefined}
+        action={
+          instructor ? (
+            <Button onClick={() => onNavigate("admin-instructor-register")}>강사 등록</Button>
+          ) : undefined
+        }
         onApply={(v) => {
           setFilters(v);
           setPage(1);
@@ -237,12 +220,6 @@ export function MembersPage({
           ]}
         />
       </QueryState>
-      {action && (
-        <ActionDialog
-          action={action}
-          onClose={() => setAction(null)}
-        />
-      )}
       {rateInstructorId !== null && (
         <InstructorPayRatesDialog
           instructorId={rateInstructorId}
@@ -383,6 +360,8 @@ export function MemberDetail({
     update = api.useUpdateMember(),
     change = api.useChangeMemberStatus();
   const [action, setAction] = useState<Action | null>(null);
+  const requestReset = api.useRequestPasswordReset();
+  const [grantMemberId, setGrantMemberId] = useState<number | null>(null);
   const [showPayRateDialog, setShowPayRateDialog] = useState(false);
   const p = query.data;
   return (
@@ -403,6 +382,7 @@ export function MemberDetail({
           <>
             <MenuPanel
               title="계정 정보"
+              className="admin-account-panel"
               action={
                 <div className="menu-actions">
                   <Button
@@ -434,6 +414,26 @@ export function MemberDetail({
                   >
                     정보 수정
                   </Button>
+                  {!instructor && p.role === "MEMBER" && p.status === "ACTIVE" && (
+                    <Button variant="outline" onClick={() => setGrantMemberId(p.id)}>
+                      권한 부여
+                    </Button>
+                  )}
+                  {instructor && p.role === "INSTRUCTOR" && p.status === "ACTIVE" && (
+                    <Button
+                      variant="outline"
+                      onClick={() =>
+                        setAction({
+                          title: "비밀번호 설정 메일 발송",
+                          description: `${p.email}로 설정 링크를 보냅니다. 이전 링크는 만료되며, 강사가 직접 새 비밀번호를 설정할 때까지 기존 비밀번호는 유지됩니다.`,
+                          submitLabel: "메일 발송",
+                          onSubmit: () => requestReset.mutateAsync({ data: { email: p.email } }),
+                        })
+                      }
+                    >
+                      비밀번호 설정 메일 보내기
+                    </Button>
+                  )}
                   <Button
                     variant={p.status === "ACTIVE" ? "warning" : "outline"}
                     onClick={() =>
@@ -486,6 +486,9 @@ export function MemberDetail({
                 </div>
               )}
             </MenuPanel>
+            {grantMemberId === p.id && p.role === "MEMBER" && p.status === "ACTIVE" && (
+              <InstructorGrant member={p} onNavigate={onNavigate} onClose={() => setGrantMemberId(null)} />
+            )}
             {instructor ? (
               <Tabs defaultValue="settings" className="menu-tabs">
                 <TabsList>

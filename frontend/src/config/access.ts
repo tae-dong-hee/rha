@@ -97,6 +97,7 @@ export const detailScreens = {
   "absence-requests": { parent: "absences", label: "부재 신청" },
   "admin-member-detail": { parent: "admin-members", label: "회원 상세" },
   "admin-instructor-profiles": { parent: "admin-instructors", label: "강사 소개" },
+  "admin-instructor-register": { parent: "admin-instructors", label: "강사 등록" },
   "admin-instructor-detail": { parent: "admin-instructors", label: "강사 상세" },
   "admin-absences": { parent: "admin-instructors", label: "부재 관리" },
   "admin-absence-detail": { parent: "admin-instructors", label: "부재 상세" },
@@ -132,7 +133,7 @@ const instructorSubmenus = [
   {
     screen: "admin-instructors",
     label: "강사 목록",
-    activeScreens: ["admin-instructors", "admin-instructor-detail"],
+    activeScreens: ["admin-instructors", "admin-instructor-register", "admin-instructor-detail"],
   },
   {
     screen: "admin-instructor-profiles",

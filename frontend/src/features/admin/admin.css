@@ -2,6 +2,14 @@
   .admin-page {
     min-width: 0;
   }
+  .admin-account-panel > .menu-panel-heading {
+    flex-wrap: wrap;
+  }
+  .instructor-registration {
+    align-self: center;
+    width: 100%;
+    max-width: var(--auth-width);
+  }
   .admin-settlement-history {
     min-width: 0;
   }

@@ -1,4 +1,6 @@
-// 화면 검토용 메모리 데이터. API, 실제 메일, 브라우저 저장소를 사용하지 않는다.
+import type { SignUpRequest } from "@/api/generated/api";
+
+// 화면 검토용 메모리 데이터. 실제 메일과 브라우저 저장소는 사용하지 않는다.
 export const demoAccount = { email: "demo@rha.example", password: "RhaDemo123!", name: "홍길동" };
 export const demoAccounts = [
   { ...demoAccount, id: 1, role: "MEMBER" as const },
@@ -22,15 +24,6 @@ export type PreviewMember = {
   name: string;
   role: "MEMBER" | "INSTRUCTOR" | "ADMIN";
   id: number;
-};
-export type Registration = {
-  email: string;
-  password: string;
-  name: string;
-  phoneNumber: string;
-  birthDate: string;
-  address?: string;
-  emailVerificationToken: string;
 };
 export type VerifiedEmail = { email: string; token: string };
 
@@ -75,7 +68,7 @@ export class AuthPreview {
     return { email, token };
   }
 
-  signUp(input: Registration) {
+  signUp(input: SignUpRequest, id: number) {
     const verification = this.verified.get(input.emailVerificationToken);
     if (
       !verification ||
@@ -91,9 +84,15 @@ export class AuthPreview {
       name: input.name,
       password: input.password,
       role: "MEMBER",
-      id: ++this.sequence + 100,
+      id,
     });
     this.verified.delete(input.emailVerificationToken);
+  }
+
+  changeRole(id: number, role: PreviewMember["role"]) {
+    for (const [email, account] of this.accounts) {
+      if (account.id === id) this.accounts.set(email, { ...account, role });
+    }
   }
 
   login(email: string, password: string): PreviewMember {
