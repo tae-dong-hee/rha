@@ -3,12 +3,6 @@
   grid-template-columns: minmax(0, 1fr);
   flex: 1 0 auto;
 }
-.lesson-workspace[data-compact="true"] .lesson-views > [role="tabpanel"]:has(.studio-month) {
-  overflow-y: auto;
-}
-.lesson-workspace[data-compact="true"] .timetable-page:has(.studio-month) {
-  flex: 1 0 auto;
-}
 
 .studio-month {
   display: flex;
