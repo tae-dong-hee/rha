@@ -20,7 +20,9 @@ export function useAppTheme() {
   useLayoutEffect(() => {
     const root = document.documentElement;
     root.classList.toggle("dark", theme === "dark");
-    const header = getComputedStyle(root).getPropertyValue("--header-background").trim();
+    const styles = getComputedStyle(root);
+    document.querySelector('meta[name="color-scheme"]')?.setAttribute("content", styles.colorScheme);
+    const header = styles.getPropertyValue("--header-background").trim();
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", header);
     try {
       localStorage.setItem(storageKey, theme);
