@@ -122,6 +122,14 @@ for (const role of ["MEMBER", "INSTRUCTOR", "ADMIN"] as const) {
         buttons.every((button) => button.scrollWidth <= button.clientWidth + 1),
       )).toBe(true);
       await expect(page.locator(".studio-home-heading time")).toHaveAttribute("datetime", "2026-12-06");
+      const art = page.locator(".studio-home-heading img");
+      await expect(art).toBeInViewport({ ratio: 0.99 });
+      await expect(art).toHaveJSProperty("naturalWidth", 720);
+      const original = await art.getAttribute("src");
+      await page.reload();
+      await expect(art).toHaveJSProperty("naturalWidth", 720);
+      await expect(art).not.toHaveAttribute("src", original!);
+      await page.evaluate(() => document.fonts.ready);
       if (role === "MEMBER") {
         const reserved = page.locator(".home-reservation").first();
         await textFits(reserved.locator("h3"));
