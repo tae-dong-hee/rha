@@ -833,10 +833,23 @@
 .studio-days button[aria-current="date"] span { text-decoration: underline; text-underline-offset: .2em; }
 .studio-days span, .studio-lesson-copy small, .studio-time small { font-size: var(--font-size-caption); }
 .studio-days b { font-size: 1.35rem; }
-.studio-lesson { border-bottom: 1px solid var(--border); }
 .studio-lesson-copy span, .studio-time small, .studio-lesson-copy small { color: var(--muted-foreground); }
-.studio-lesson { display: grid; width: 100%; grid-template-columns: 3.5rem minmax(0, 1fr) 1rem; align-items: center; text-align: left; padding: .5rem .75rem; gap: .55rem; cursor: pointer; }
-.studio-lesson { background: var(--card); }
+/* Paint the surface once on the card or agenda. Mobile browsers can tint
+   native button backgrounds independently of the surrounding panel. */
+.studio-lesson {
+  appearance: none;
+  background: transparent;
+  color: inherit;
+  display: grid;
+  width: 100%;
+  grid-template-columns: 3.5rem minmax(0, 1fr) 1rem;
+  align-items: center;
+  text-align: left;
+  padding: .5rem .75rem;
+  gap: .55rem;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+}
 .studio-lesson:hover .studio-lesson-copy strong { text-decoration: underline; text-underline-offset: .15em; }
 .studio-time, .studio-lesson-copy { display: grid; gap: .05rem; }
 .studio-time { align-self: start; }
@@ -905,7 +918,7 @@
 }
 
 .studio-row-action { display: inline-flex; align-items: center; gap: .25rem; color: var(--primary); }
-.studio-home-lessons { flex: 1; min-width: 0; min-height: 0; overflow-y: auto; background: var(--card); }
+.studio-home-lessons { flex: 1; min-width: 0; min-height: 0; overflow-y: auto; }
 .studio-home-lessons .studio-lesson {
   grid-template-columns: 4rem minmax(0, 1fr) auto;
   padding: .5rem .8rem;
@@ -992,7 +1005,7 @@
   .studio-row-action > span { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
 }
 
-@media (max-width: 999px) {
+@media (max-width: 999px), (hover: none) and (pointer: coarse) {
   .studio-home-lessons {
     padding: var(--space-control);
   }
@@ -1005,9 +1018,6 @@
     margin-top: var(--space-control);
   }
   .studio-lesson {
-    appearance: none;
-    background: transparent;
-    color: var(--card-foreground);
     border: 1px solid var(--border);
     border-radius: var(--radius);
     padding-block: var(--space-detail);
