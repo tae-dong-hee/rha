@@ -5,6 +5,7 @@ import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import * as api from "@/api/generated/api";
+import { Badge } from "@/components/ui/badge";
 import { Dialog } from "@/components/ui/Dialog";
 import { dateTime, errorMessage } from "@/features/admin/AdminUI";
 import type { Screen } from "@/app/routes";
@@ -76,6 +77,26 @@ export const notificationCategories: Record<string, string> = {
   RESERVATION_CANCELED_BY_MEMBER: "회원 예약 취소",
 };
 
+export function adminBooking(role: UserRole, notice: api.Notification) {
+  if (role !== "ADMIN" || notice.type !== "RESERVATION_CREATED_BY_MEMBER") return null;
+
+  // 기존 알림에는 예약 시점의 횟수가 없으므로 본문에 있던 이름만 제목으로 옮긴다.
+  if (notice.title === "회원이 수업을 예약했습니다") {
+    const match = notice.message.match(/^(.+?) 회원이 (.+) 수업을 예약했습니다\.$/);
+    return match
+      ? { title: match[1] + " " + notice.title, balance: null, schedule: match[2] }
+      : null;
+  }
+
+  const split = notice.message.indexOf("\n");
+  if (split < 0) return null;
+  return {
+    title: notice.title,
+    balance: notice.message.slice(0, split),
+    schedule: notice.message.slice(split + 1),
+  };
+}
+
 // 알림은 실시간 전송이 없어 클라이언트가 주기적으로 조회한다 (getMyUnreadNotificationCount).
 export const NOTIFICATION_POLL_MS = 30_000;
 
@@ -111,10 +132,11 @@ export function useNotificationDetail(role: UserRole, onNavigate: Navigate) {
     : selected && notificationDestination(role, selected);
   const lesson = reservationLink ? reservation.data?.lesson : undefined;
   const category = selected && (notificationCategories[selected.type] ?? "안내");
+  const booking = selected && adminBooking(role, selected);
   const dialog = selected && (
     <Dialog
       dialog={{
-        title: selected.title,
+        title: booking?.title ?? selected.title,
         body: selected.message,
         action: destination
           ? reservationLink
@@ -132,7 +154,8 @@ export function useNotificationDetail(role: UserRole, onNavigate: Navigate) {
           <span>{category}</span>
           <time dateTime={selected.createdAt}>받은 시간 {dateTime(selected.createdAt)}</time>
         </div>
-        <p>{selected.message}</p>
+        {booking?.balance && <Badge variant="secondary">{booking.balance}</Badge>}
+        {(!booking || !lesson) && <p>{booking?.schedule ?? selected.message}</p>}
         {lesson && reservation.data && (
           <div className="notification-lesson">
             <div className="notification-lesson-title">
@@ -143,10 +166,12 @@ export function useNotificationDetail(role: UserRole, onNavigate: Navigate) {
               <strong>{lesson.title}</strong>
             </div>
             <dl>
-              <div>
-                <dt>예약 회원</dt>
-                <dd>{reservation.data.member.name}</dd>
-              </div>
+              {!booking && (
+                <div>
+                  <dt>예약 회원</dt>
+                  <dd>{reservation.data.member.name}</dd>
+                </div>
+              )}
               <div>
                 <dt>수업 시간</dt>
                 <dd>

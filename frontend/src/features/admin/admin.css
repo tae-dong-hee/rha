@@ -301,6 +301,11 @@
     text-align: left;
     cursor: pointer;
   }
+  .admin-notification-open > [data-slot="badge"] {
+    display: flex;
+    margin-top: var(--space-control);
+    font-variant-numeric: tabular-nums;
+  }
   .admin-notification-open:hover strong {
     text-decoration: underline;
     text-underline-offset: 4px;
