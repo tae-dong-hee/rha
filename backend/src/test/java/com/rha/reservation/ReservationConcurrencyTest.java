@@ -27,6 +27,24 @@ class ReservationConcurrencyTest extends ConcurrencyTestSupport {
     PassService passService;
 
     @Test
+    void 동시에_노쇼를_취소해도_한_번만_반환한다() throws Exception {
+        long instructor = insertInstructor("t@example.com");
+        long lesson = insertLesson(insertLessonType(), instructor, insertRoom("A룸"), at(-1, 10), "PUBLISHED");
+        long member = insertActiveMember("m@example.com");
+        long pass = insertPass(insertProduct(10), member, instructor, 10, 5);
+        long reservation = insertReservation(lesson, member, pass, "NO_SHOW");
+        long admin = insertAdmin();
+        List<Callable<?>> tasks = new ArrayList<>();
+        for (int i = 0; i < 8; i++) {
+            tasks.add(() -> reservationService.confirmAttendance(admin, reservation, new AttendanceRequest("CANCELED")));
+        }
+        List<Outcome> outcomes = runConcurrently(tasks);
+        assertThat(successCount(outcomes)).isEqualTo(1);
+        assertThat(failureCodes(outcomes)).containsOnly(ErrorCode.INVALID_RESERVATION_STATUS);
+        assertThat(remaining(pass)).isEqualTo(6);
+    }
+
+    @Test
     void 같은_예약을_동시에_취소해도_한_번만_취소되고_횟수는_한_번만_복구된다() throws Exception {
         long instructor = insertInstructor("t@example.com");
         long lesson = insertLesson(insertLessonType(), instructor, insertRoom("A룸"), at(3, 10), "PUBLISHED");

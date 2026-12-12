@@ -50,6 +50,9 @@ class SettledAttendanceTest extends SettlementTestSupport {
         attendance(token, reservationId, "{\"status\":\"NO_SHOW\"}")
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("LESSON_SETTLED"));
+        attendance(token, reservationId, "{\"status\":\"CANCELED\"}")
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("LESSON_SETTLED"));
         attendance(login("i@example.com"), reservationId, "{\"status\":\"NO_SHOW\"}")
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("LESSON_SETTLED"));

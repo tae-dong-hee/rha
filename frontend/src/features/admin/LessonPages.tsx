@@ -1,3 +1,4 @@
+import { ReservationActionDialog, type ReservationAction } from "./ReservationActionDialog";
 import { AdminReservationDialog } from "./AdminReservationDialog";
 import { WeekLessonList } from "@/features/timetable/WeekLessonList";
 import { ReservationPassCount } from "@/components/ui/ReservationPassCount";
@@ -719,7 +720,7 @@ export function ReservationsList({
 }) {
   const [filters, setFilters] = useState<Values>({});
   const [page, setPage] = useState(1);
-  const [action, setAction] = useState<Action | null>(null);
+  const [action, setAction] = useState<ReservationAction | null>(null);
   const [reservationId, setReservationId] = useState<number | null>(null);
   const [memberReservation, setMemberReservation] = useState<api.Reservation | null>(null);
   const params = {
@@ -739,26 +740,6 @@ export function ReservationsList({
   const roster = api.useGetLessonReservations(lessonId ?? 0, params, {
     query: { enabled: !!lessonId },
   });
-  const review = api.useReviewReservationCancellation();
-  function reviewAction(
-    r: api.Reservation,
-    decision: api.ReviewReservationCancellationBodyDecision,
-  ) {
-    const labels = { KEEP: "예약 유지", CONFIRM: "취소 확정", RESTORE: "예약 복원" };
-    const details = {
-      KEEP: "취소 신청을 닫고 예약을 유지합니다. 회원은 이 예약의 취소를 다시 신청할 수 없습니다.",
-      CONFIRM: "자리를 비우고 원래 이용권에 1회를 반환합니다.",
-      RESTORE: "원래 예약을 복원하고 취소 확정 때 반환한 횟수를 다시 차감합니다.",
-    };
-    setAction({
-      title: labels[decision],
-      description: `${r.member.name} / ${r.lesson.title} / ${dateTime(r.lesson.startAt)}. ${details[decision]}`,
-      submitLabel: labels[decision],
-      onSubmit: () => review.mutateAsync({ reservationId: r.id, data: { decision } }),
-    });
-  }
-  const cancel = api.useCancelReservation();
-  const attendance = api.useConfirmAttendance();
   const query = lessonId ? roster : all;
   return (
     <div className={lessonId ? "menu-stack admin-lesson-roster" : "menu-stack"}>
@@ -847,13 +828,13 @@ export function ReservationsList({
                       <>
                         <Button
                           variant="outline"
-                          onClick={() => reviewAction(r, "KEEP")}
+                          onClick={() => setAction({ reservation: r, kind: "KEEP" })}
                         >
                           예약 유지
                         </Button>
                         <Button
                           variant="warning"
-                          onClick={() => reviewAction(r, "CONFIRM")}
+                          onClick={() => setAction({ reservation: r, kind: "CONFIRM" })}
                         >
                           취소 확정
                         </Button>
@@ -865,7 +846,7 @@ export function ReservationsList({
                     Date.parse(r.lesson.startAt) > Date.parse(currentTime()) && (
                       <RestoreReservationAction
                         reservation={r}
-                        onRestore={() => reviewAction(r, "RESTORE")}
+                        onRestore={() => setAction({ reservation: r, kind: "RESTORE" })}
                       />
                     )}
                   {r.status === "RESERVED" &&
@@ -873,57 +854,16 @@ export function ReservationsList({
                     Date.parse(r.lesson.startAt) > Date.parse(currentTime()) && (
                       <Button
                         variant="warning"
-                        onClick={() =>
-                          setAction({
-                            title: "예약 취소",
-                            description: `${r.member.name}님의 예약을 취소하고 이용권 1회를 복구합니다.`,
-                            submitLabel: "예약 취소",
-                            submitVariant: "warning",
-                            danger: true,
-                            fields: [{ name: "reason", label: "취소 사유", type: "textarea" }],
-                            onSubmit: (v) =>
-                              cancel.mutateAsync({
-                                reservationId: r.id,
-                                data: { reason: textValue(v, "reason") },
-                              }),
-                          })
-                        }
+                        onClick={() => setAction({ reservation: r, kind: "CANCEL" })}
                       >
-                        취소
+                        예약 취소
                       </Button>
                     )}
                   {r.status !== "CANCELED" &&
                     Date.parse(r.lesson.startAt) <= Date.parse(currentTime()) && (
                       <Button
                         variant="outline"
-                        onClick={() =>
-                          setAction({
-                            title: r.status === "RESERVED" ? "출결 기록" : "출결 정정",
-                            description:
-                              "예약 시 이미 차감된 이용권 횟수는 출결 기록으로 추가 차감되지 않습니다.",
-                            submitLabel: "출결 저장",
-                            fields: [
-                              {
-                                name: "status",
-                                label: "출결",
-                                type: "select",
-                                required: true,
-                                options: [
-                                  { value: "ATTENDED", label: "출석" },
-                                  { value: "NO_SHOW", label: "노쇼" },
-                                ],
-                              },
-                            ],
-                            initial: { status: r.status === "NO_SHOW" ? "NO_SHOW" : "ATTENDED" },
-                            onSubmit: (v) =>
-                              attendance.mutateAsync({
-                                reservationId: r.id,
-                                data: {
-                                  status: textValue(v, "status") as api.AttendanceRequestStatus,
-                                },
-                              }),
-                          })
-                        }
+                        onClick={() => setAction({ reservation: r, kind: "ATTENDANCE" })}
                       >
                         {r.status === "RESERVED" ? "출결 기록" : "출결 정정"}
                       </Button>
@@ -935,7 +875,7 @@ export function ReservationsList({
         />
       </QueryState>
       {action && (
-        <ActionDialog
+        <ReservationActionDialog
           action={action}
           onClose={() => setAction(null)}
         />
