@@ -146,7 +146,7 @@ public class ReservationService {
         activityLogRecorder.record(ActivityAction.RESERVATION_CREATED, callerId, callerId, "RESERVATION",
                 reservation.getId(), "수업 '" + lesson.getTitle() + "'(" + ActivityTime.format(lesson.getStartAt())
                         + ") 예약 (이용권 #" + pass.getId() + ")");
-        notificationPublisher.reservationCreatedByMember(reservation, lesson, caller.getName());
+        notificationPublisher.reservationCreatedByMember(reservation, lesson, caller.getName(), pass);
         notificationPublisher.memberReservation(reservation, lesson, MemberReservationNotice.BOOKED, pass.getRemainingCount());
         return toResponses(List.of(reservation)).get(0);
     }
