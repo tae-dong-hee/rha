@@ -301,3 +301,37 @@ test("강사 예약자 목록은 회원 정보와 이용권을 가로 스크롤 
   if ((page.viewportSize()?.width ?? 0) < 768) await expectStacked(roster.locator("tbody tr").first().locator("td"));
   await roster.getByRole("button", { name: "정보 보기" }).click({ trial: true });
 });
+
+for (const role of ["MEMBER", "INSTRUCTOR", "ADMIN"] as const) {
+  test(role + " 화면 모드 전환과 수업 카드 구분을 유지한다", async ({ page }) => {
+    await page.emulateMedia({ colorScheme: "dark" });
+    await fixture(page, role);
+    await page.goto("/");
+    const light = page.getByRole("button", { name: "화이트 모드" });
+    const dark = page.getByRole("button", { name: "다크 모드" });
+    const lessonRow = page.locator(".studio-home-lessons .studio-lesson").first();
+    await expect(light).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator("html")).toHaveCSS("color-scheme", /light/);
+    await expect(dark).toBeInViewport({ ratio: 0.98 });
+    await dark.click();
+    await expect(page.locator("html")).toHaveCSS("color-scheme", "dark");
+    await page.reload();
+    await expect(dark).toHaveAttribute("aria-pressed", "true");
+    await textFits(lessonRow.locator("strong"));
+    if ((page.viewportSize()?.width ?? 0) < 1000) {
+      await expect(lessonRow).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+      await expect(lessonRow).toHaveCSS("border-top-width", "1px");
+      const cards = page.locator(".studio-home-summary .home-metric");
+      const gap = await cards.evaluateAll(([first, second]) =>
+        second.getBoundingClientRect().top - first.getBoundingClientRect().bottom,
+      );
+      expect(gap).toBeGreaterThanOrEqual(7);
+    }
+    await light.click();
+    await expect(light).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator("html")).toHaveCSS("color-scheme", /light/);
+    await lessonRow.click();
+    await expect(page.locator(".studio-home-heading")).toHaveCount(0);
+    await expect(page.locator("main").getByText(title, { exact: true }).first()).toBeVisible();
+  });
+}
