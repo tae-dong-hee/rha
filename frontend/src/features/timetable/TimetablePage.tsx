@@ -123,6 +123,8 @@ export function TimetablePage({
         id={editor.id}
         initialValues={editor.initialValues}
         allowedTypeCodes={lessonPermissions.createCodes}
+        updateTypeCodes={lessonPermissions.updateCodes}
+        ownInstructor={user.role === "INSTRUCTOR" ? user : undefined}
         onNavigate={onNavigate}
         onBack={() => setEditor(null)}
         onSaved={(lesson) => {
@@ -193,9 +195,10 @@ export function TimetablePage({
         setRoom={setRoom}
         lessonType={lessonType}
         setLessonType={setLessonType}
-        instructor={instructor}
+        instructor={lessonPermissions.ownOnly ? "all" : instructor}
         setInstructor={setInstructor}
-        scope={scope}
+        ownOnly={lessonPermissions.ownOnly}
+        scope={lessonPermissions.ownOnly ? "own" : scope}
         setScope={setScope}
         status={status}
         setStatus={setStatus}
@@ -238,6 +241,7 @@ type ScheduleProps = {
   canReserve: boolean;
   room: string;
   setRoom: (value: string) => void;
+  ownOnly: boolean;
   scope: string;
   setScope: (value: string) => void;
   status: string;
@@ -257,12 +261,15 @@ function WeekSchedule({
   // Include the preceding day for lessons continuing past midnight.
   const query = useAllLessons({
     ...weekRange(start),
+    ...(filters.ownOnly ? { instructorId: user.id } : {}),
     from: weekRange(shiftDate(start, -1)).from,
     order: "ASC",
   });
   const loading = query.isPending;
   const lessons = (query.data?.content ?? []).filter(
-    (lesson) => Date.parse(lesson.endAt) > Date.parse(weekRange(start).from),
+    (lesson) => Date.parse(lesson.endAt) > Date.parse(weekRange(start).from) &&
+      (user.role !== "INSTRUCTOR" || lesson.instructor.id === user.id ||
+        (!filters.ownOnly && lesson.status === "PUBLISHED")),
   );
   if (query.isError) {
     const status = query.error instanceof ApiError ? query.error.problem.status : undefined;
@@ -330,6 +337,7 @@ function Schedule({
   setLessonType,
   instructor,
   setInstructor,
+  ownOnly,
   scope,
   setScope,
   status,
@@ -442,7 +450,7 @@ function Schedule({
   const filtersPanel = (
     <div className="timetable-toolbar timetable-filters">
       <div className="menu-actions">
-        {(user.role === "INSTRUCTOR" || user.role === "MEMBER") && (
+        {!ownOnly && (user.role === "INSTRUCTOR" || user.role === "MEMBER") && (
           <Field>
             <FieldLabel
               htmlFor="timetable-scope"
@@ -537,7 +545,7 @@ function Schedule({
             </SelectContent>
           </Select>
         </Field>
-        <Field>
+        {!ownOnly && <Field>
           <FieldLabel
             htmlFor="timetable-instructor"
             className="sr-only"
@@ -570,7 +578,7 @@ function Schedule({
               ))}
             </SelectContent>
           </Select>
-        </Field>
+        </Field>}
         <Field>
           <FieldLabel
             htmlFor="timetable-room"

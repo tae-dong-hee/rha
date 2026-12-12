@@ -111,6 +111,15 @@ with tempfile.TemporaryDirectory(prefix=PREFIX) as temp:
         for name in (frontend, edge_name):
             run("docker", "exec", name, "nginx", "-t", stderr=subprocess.STDOUT)
         print("PASS both Nginx configurations parse")
+        for path in ("/", "/password-reset"):
+            status, headers, _ = request(https_port, path, tls=True, context=context)
+            assert status == 200
+            assert headers["X-Content-Type-Options"] == "nosniff"
+            assert headers["X-Frame-Options"] == "DENY"
+            assert headers["Referrer-Policy"] == "no-referrer"
+            policies = {rule.strip() for rule in headers["Content-Security-Policy"].split(";")}
+            assert {"script-src 'self'", "frame-ancestors 'none'", "object-src 'none'"} <= policies
+        print("PASS login and password reset enforce browser security headers")
         status, headers, _ = request(http_port, "/login?next=%2Fdashboard")
         assert status == 308 and headers["Location"] == "https://127.0.0.1/login?next=%2Fdashboard"
         print("PASS HTTP redirects with path/query preserved")

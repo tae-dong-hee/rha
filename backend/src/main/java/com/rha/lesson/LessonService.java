@@ -44,7 +44,6 @@ import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import org.springframework.data.domain.Page;
@@ -70,6 +69,7 @@ public class LessonService {
     static final ZoneId CENTER_ZONE = ZoneId.of("Asia/Seoul");
 
     private static final String CREATE_PREFIX = "LESSON_CREATE:";
+    private static final String CANCEL_PREFIX = "LESSON_CANCEL:";
     private static final String UPDATE_PREFIX = "LESSON_UPDATE:";
     /** 새 수업은 아직 id가 없어 충돌 검사에서 제외할 수업이 없다. */
     private static final Long NO_LESSON = -1L;
@@ -173,7 +173,8 @@ public class LessonService {
     public LessonResponse createLesson(Long callerId, LessonCreateRequest request) {
         LessonType type = request.lessonTypeId() == null ? null
                 : lessonTypeRepository.findById(request.lessonTypeId()).orElse(null);
-        authorize(callerId, CREATE_PREFIX, type == null ? null : type.getCode());
+        Member caller = authorize(callerId, CREATE_PREFIX, type == null ? null : type.getCode());
+        requireOwnAssignment(caller, request.instructorId());
         requestValidator.validate(request);
 
         Instant start = parseInstant(request.startAt());
@@ -209,7 +210,8 @@ public class LessonService {
     @Transactional
     public LessonResponse updateLesson(Long callerId, Long lessonId, LessonUpdateRequest request) {
         Lesson lesson = lessonRepository.findById(lessonId).orElse(null);
-        authorize(callerId, UPDATE_PREFIX, lesson == null ? null : typeCodeOf(lesson));
+        Member caller = authorizeLesson(callerId, UPDATE_PREFIX, lesson);
+        requireOwnAssignment(caller, request.instructorId());
         requestValidator.validate(request);
         if (!request.hasAnyField()) {
             throw new ApiException(ErrorCode.INVALID_INPUT);
@@ -230,6 +232,7 @@ public class LessonService {
         memberRepository.findByIdForUpdate(request.instructorId() != null ? request.instructorId()
                 : lesson.getInstructorId());
         rowLock.lock(lesson);
+        requireOwnAssignment(caller, lesson.getInstructorId());
 
         Instant now = Instant.now();
         requireModifiable(lesson, now);
@@ -291,7 +294,7 @@ public class LessonService {
     @Transactional
     public LessonResponse changeLessonStatus(Long callerId, Long lessonId, LessonStatusChangeRequest request) {
         Lesson lesson = lessonRepository.findByIdForUpdate(lessonId).orElse(null);
-        authorize(callerId, UPDATE_PREFIX, lesson == null ? null : typeCodeOf(lesson));
+        authorizeLesson(callerId, UPDATE_PREFIX, lesson);
 
         LessonStatus target = requestedStatus(request.status());
         boolean scheduled = target == LessonStatus.SCHEDULED;
@@ -329,7 +332,7 @@ public class LessonService {
     @Transactional
     public LessonResponse cancelLesson(Long callerId, Long lessonId, LessonCancelRequest request) {
         Lesson lesson = lessonRepository.findByIdForUpdate(lessonId).orElse(null);
-        authorize(callerId, UPDATE_PREFIX, lesson == null ? null : typeCodeOf(lesson));
+        authorizeLesson(callerId, CANCEL_PREFIX, lesson);
         LessonCancelRequest body = request != null ? request : new LessonCancelRequest(null);
         requestValidator.validate(body);
 
@@ -451,6 +454,20 @@ public class LessonService {
         return caller;
     }
 
+    private Member authorizeLesson(Long callerId, String prefix, Lesson lesson) {
+        Member caller = authorize(callerId, prefix, lesson == null ? null : typeCodeOf(lesson));
+        if (lesson != null) {
+            requireOwnAssignment(caller, lesson.getInstructorId());
+        }
+        return caller;
+    }
+
+    private static void requireOwnAssignment(Member caller, Long instructorId) {
+        if (caller.isRole(MemberRole.INSTRUCTOR) && instructorId != null && !instructorId.equals(caller.getId())) {
+            throw new ApiException(ErrorCode.PERMISSION_DENIED);
+        }
+    }
+
     private Member findCaller(Long callerId) {
         return memberRepository.findById(callerId)
                 .orElseThrow(() -> new ApiException(ErrorCode.UNAUTHENTICATED));
@@ -467,21 +484,17 @@ public class LessonService {
 
     // ===== 노출 범위 =====
 
-    /** 관리자는 모든 수업, 강사는 공개 + 담당 + 권한 있는 유형의 수업, 회원은 이용권으로 예약 가능한 강사의 공개 수업만 본다. */
+    /** 관리자는 모든 수업, 강사는 담당 수업과 별도 허용된 공개 수업, 회원은 이용권으로 예약 가능한 강사의 공개 수업만 본다. */
     private Specification<Lesson> visibleTo(Member caller) {
         if (caller.isActive() && caller.isRole(MemberRole.ADMIN)) {
             return (root, query, cb) -> cb.conjunction();
         }
         if (caller.isActive() && caller.isRole(MemberRole.INSTRUCTOR)) {
-            Set<Long> typeIds = permittedTypeIds(caller.getId());
+            boolean includePublic = permissionRepository.existsByMemberIdAndPermissionCode(
+                    caller.getId(), MemberPermission.READ_PUBLIC_LESSONS);
             return (root, query, cb) -> {
-                List<Predicate> any = new ArrayList<>();
-                any.add(cb.equal(root.get("status"), LessonStatus.PUBLISHED));
-                any.add(cb.equal(root.get("instructorId"), caller.getId()));
-                if (!typeIds.isEmpty()) {
-                    any.add(root.get("lessonTypeId").in(typeIds));
-                }
-                return cb.or(any.toArray(new Predicate[0]));
+                Predicate own = cb.equal(root.get("instructorId"), caller.getId());
+                return includePublic ? cb.or(own, cb.equal(root.get("status"), LessonStatus.PUBLISHED)) : own;
             };
         }
         if (caller.isRole(MemberRole.MEMBER)) {
@@ -519,20 +532,7 @@ public class LessonService {
                 return cb.and(cb.equal(root.get("status"), LessonStatus.PUBLISHED), cb.exists(eligible));
             };
         }
-        return (root, query, cb) -> cb.equal(root.get("status"), LessonStatus.PUBLISHED);
-    }
-
-    /** 개설 또는 수정 권한이 있는 수업 유형의 id. */
-    private Set<Long> permittedTypeIds(Long memberId) {
-        Set<String> typeCodes = permissionCodesOf(memberId).stream()
-                .filter(code -> code.startsWith(CREATE_PREFIX) || code.startsWith(UPDATE_PREFIX))
-                .map(code -> code.substring(code.indexOf(':') + 1))
-                .collect(Collectors.toSet());
-        if (typeCodes.isEmpty()) {
-            return Set.of();
-        }
-        return lessonTypeRepository.findByCodeIn(typeCodes).stream().map(LessonType::getId)
-                .collect(Collectors.toSet());
+        return (root, query, cb) -> cb.disjunction();
     }
 
     // ===== 검증 =====

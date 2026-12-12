@@ -1,6 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Field, FieldLabel } from "@/components/ui/field";
+import { InstructorPermissionsDialog, InstructorPermissionFields, permissionState } from "./InstructorPermissions";
 import { WeeklyHoursForm, weekDays } from "./WeeklyHoursForm";
 import { useAllLessonTypes } from "./queries";
 import { todayInSeoul } from "@/api/runtime";
@@ -79,6 +78,8 @@ export function MembersPage({
     [page, setPage] = useState(1),
     [action, setAction] = useState<Action | null>(null),
     [rateInstructorId, setRateInstructorId] = useState<number | null>(null);
+  const [savedInstructorId, setSavedInstructorId] = useState<number | null>(null);
+  const [permissionInstructor, setPermissionInstructor] = useState<api.Member | null>(null);
   const [colorInstructor, setColorInstructor] = useState<api.Member | null>(null),
     [previewColor, setPreviewColor] = useState("#526B61");
   const queryClient = useQueryClient();
@@ -135,6 +136,7 @@ export function MembersPage({
       />
       <QueryState query={query}>
         <DataTable
+          tableClassName={instructor ? "roster-table instructor-directory" : undefined}
           rows={query.data?.content ?? []}
           pageInfo={query.data?.pageInfo}
           onPage={setPage}
@@ -142,35 +144,37 @@ export function MembersPage({
             instructor ? (row) => onNavigate("admin-instructor-detail", row.id) : undefined
           }
           columns={[
-            ...(instructor
-              ? [
-                  {
-                    label: "색상 지정",
-                    render: (r: api.Member) => (
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="admin-color-trigger"
-                        aria-label={`${r.name} 시간표 색상 지정`}
-                        onClick={(event) => {
-                          event.stopPropagation();
-                          setColorInstructor(r);
-                          setPreviewColor(r.instructorColor ?? fallbackInstructorColor(r.id));
-                        }}
-                      >
-                        <span
-                          className="admin-instructor-swatch"
-                          style={
-                            { "--instructor-color": r.instructorColor ?? fallbackInstructorColor(r.id) } as CSSProperties
-                          }
-                          aria-hidden="true"
-                        />
-                      </Button>
-                    ),
-                  },
-                ]
-              : []),
-            { label: "이름", render: (r) => <strong>{r.name}</strong> },
+            {
+              label: "이름",
+              render: (r) => instructor ? (
+                <div className="instructor-identity">
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="admin-color-trigger"
+                    aria-label={`${r.name} 시간표 색상 지정`}
+                    onClick={() => {
+                      setColorInstructor(r);
+                      setPreviewColor(r.instructorColor ?? fallbackInstructorColor(r.id));
+                    }}
+                  >
+                    <span
+                      className="admin-instructor-swatch"
+                      style={
+                        { "--instructor-color": r.instructorColor ?? fallbackInstructorColor(r.id) } as CSSProperties
+                      }
+                      aria-hidden="true"
+                    />
+                  </Button>
+                  <div>
+                    <strong>{r.name}</strong>
+                    <div role="status" className="permission-saved">
+                      {savedInstructorId === r.id && "권한 저장 완료"}
+                    </div>
+                  </div>
+                </div>
+              ) : <strong>{r.name}</strong>,
+            },
             { label: "이메일", render: (r) => r.email },
             { label: "휴대전화", render: (r) => r.phoneNumber },
             {
@@ -184,13 +188,23 @@ export function MembersPage({
             },
             { label: "등록일", render: (r) => dateTime(r.createdAt) },
             ...(instructor
-              ? [{ label: "퇴사일", render: (r: api.Member) => r.resignationDate ?? "" }]
+              ? [{ label: "퇴사일", render: (r: api.Member) => r.resignationDate ?? "—" }]
               : []),
             {
               label: instructor ? "관리" : "상세",
               render: (r) =>
                 instructor ? (
                   <div className="menu-actions">
+                    <Button
+                      variant="outline"
+                      aria-label={r.name + " 권한 설정"}
+                      onClick={() => {
+                        setSavedInstructorId(null);
+                        setPermissionInstructor(r);
+                      }}
+                    >
+                      권한 설정
+                    </Button>
                     <Button
                       variant="outline"
                       onClick={(event) => {
@@ -233,6 +247,17 @@ export function MembersPage({
         <InstructorPayRatesDialog
           instructorId={rateInstructorId}
           onClose={() => setRateInstructorId(null)}
+        />
+      )}
+      {permissionInstructor && (
+        <InstructorPermissionsDialog
+          key={permissionInstructor.id}
+          member={permissionInstructor}
+          onSaved={() => {
+            setSavedInstructorId(permissionInstructor.id);
+            setPermissionInstructor(null);
+          }}
+          onClose={() => setPermissionInstructor(null)}
         />
       )}
       {colorInstructor && (
@@ -558,64 +583,30 @@ function InstructorSettingsForm({ member, catalog, initialPermissions, initialSl
   const [action, setAction] = useState<Action | null>(null);
   const savePermissions = api.useUpdateMemberPermissions();
   const saveAvailability = api.useUpdateInstructorAvailability();
-  const unavailable = initialPermissions.filter((code) => !catalog.some((item) => item.code === code));
-  const permissionsLocked = member.status === "RESIGNED" || unavailable.length > 0;
-  const permissionGroups = [
-    { name: "회원 관리", items: catalog.filter((p) => p.code.startsWith("MEMBER_")) },
-    { name: "수업 개설", items: catalog.filter((p) => p.code.startsWith("LESSON_CREATE:")) },
-    { name: "수업 수정", items: catalog.filter((p) => p.code.startsWith("LESSON_UPDATE:")) },
-    { name: "기타 업무", items: catalog.filter((p) => !p.code.startsWith("MEMBER_") && !p.code.startsWith("LESSON_CREATE:") && !p.code.startsWith("LESSON_UPDATE:")) },
-  ].filter((group) => group.items.length);
-  const permissionsDirty = permissions.length !== initialPermissions.length || permissions.some((code) => !initialPermissions.includes(code));
+  const { locked, dirty } = permissionState(member, catalog, initialPermissions, permissions);
 
   return (
     <>
       <MenuPanel title="운영 설정" className="instructor-settings-panel">
         <WeeklyHoursForm
           variant="settings"
-          externalDirty={permissionsDirty}
+          externalDirty={!locked && dirty}
           multiple
           initial={weekDays.map((dayOfWeek) => {
             const slots = initialSlots.filter((slot) => slot.dayOfWeek === dayOfWeek);
             return { dayOfWeek, enabled: slots.length > 0, slots: slots.length ? slots : [{ startTime: "09:00", endTime: "21:00" }] };
           })}
           before={
-            <section className="instructor-permissions" aria-label="권한 관리">
+            <div>
               <h3>권한 관리</h3>
-              <p className="menu-note">이 강사에게 허용할 업무를 선택하세요.</p>
-              <div className="menu-actions">
-                <Button type="button" variant="outline" disabled={permissionsLocked} onClick={() => setPermissions(catalog.map((item) => item.code))}>전체 선택</Button>
-                <Button type="button" variant="outline" disabled={permissionsLocked} onClick={() => setPermissions([])}>전체 해제</Button>
-                <span aria-live="polite">{permissions.length}개 선택</span>
-              </div>
-              {permissionGroups.map((group) => (
-                <fieldset className="instructor-permission-group" key={group.name}>
-                  <legend>{group.name}</legend>
-                  {group.items.map((permission) => (
-                    <Field key={permission.code} orientation="horizontal">
-                      <Checkbox
-                        id={`instructor-${member.id}-${permission.code}`}
-                        checked={permissions.includes(permission.code)}
-                        disabled={permissionsLocked}
-                        onCheckedChange={(checked) => setPermissions((previous) => checked === true
-                          ? [...previous, permission.code]
-                          : previous.filter((code) => code !== permission.code))}
-                      />
-                      <FieldLabel title={permission.description} htmlFor={`instructor-${member.id}-${permission.code}`}>{permission.name}</FieldLabel>
-                    </Field>
-                  ))}
-                </fieldset>
-              ))}
-              {member.status === "RESIGNED" && <p className="menu-note">퇴사한 강사는 활성화 후 권한을 설정할 수 있습니다.</p>}
-              {unavailable.length > 0 && <p className="menu-note">비활성 유형의 기존 권한이 있어 권한 변경을 제한합니다. 해당 유형을 활성화한 뒤 변경해 주세요.</p>}
-            </section>
+              <InstructorPermissionFields member={member} catalog={catalog} initial={initialPermissions}
+                selected={permissions} onChange={setPermissions} />
+            </div>
           }
           submitLabel="변경사항 저장"
           onSubmit={async (days) => {
             const slots = days.filter((day) => day.enabled).flatMap((day) => day.slots.map((slot) => ({ ...slot, dayOfWeek: day.dayOfWeek })));
-            const permissionsChanged = !permissionsLocked && (
-              permissions.length !== initialPermissions.length || permissions.some((code) => !initialPermissions.includes(code))
-            );
+            const permissionsChanged = !locked && dirty;
             let permissionsSaved = false;
             setAction({
               title: "운영 설정 저장",

@@ -78,7 +78,11 @@ class UpdateLessonTest extends LessonTestSupport {
         long callerId = idOf("t@example.com");
         grant(callerId, "LESSON_UPDATE:GROUP_3", callerId);
 
-        updateLesson(token, lessonId, "{\"title\":\"강사가 수정\"}")
+        grant(callerId, "LESSON_READ_PUBLIC", callerId);
+        updateLesson(token, lessonId, "{\"title\":\"다른 수업\"}").andExpect(status().isForbidden());
+        long own = insertLesson("내 수업", typeId, callerId, roomId, at(2, 10), at(2, 11), "PUBLISHED");
+        updateLesson(token, own, "{\"instructorId\":" + instructorId + "}").andExpect(status().isForbidden());
+        updateLesson(token, own, "{\"title\":\"강사가 수정\"}")
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.title").value("강사가 수정"));
     }

@@ -25,6 +25,13 @@ journalctl -u rha-postgres-backup@full -u rha-postgres-backup@diff
 
 시점 복원은 빈 시험 볼륨에 같은 이미지를 사용한다. `postgres` 사용자 소유의 빈 PGDATA에 `pgbackrest --stanza=rha --type=time --target='UTC 시각과 오프셋' --target-action=pause restore`를 실행한다. 복원된 인스턴스는 외부 포트를 열지 않고 `archive_mode=off`로 시작한다. 목표 시각에서 재생이 정지했는지 확인하고, 운영 데이터와 시험 레코드를 대조한다. 목표 시점에 미완료 DDL이 잠금을 보유하면 검증용 인스턴스에서만 복구를 종료해 잠금을 해제한 뒤 조회한다.
 
+### 최신 백업 복원 시험
+
+1. 운영 볼륨과 분리된 빈 디스크 볼륨을 준비한다. 백업 압축 크기 외에 WAL 재생과 새 타임라인 생성 공간도 필요하다. 2026년 12월 시험에서는 512 MiB 메모리 디스크가 부족했고 별도 디스크에서 복원 직후 약 546 MiB를 사용했다. 매번 실제 여유 용량을 확인한다.
+2. 운영과 동일한 DB 이미지에서 시험 볼륨만 연결하고 `pgbackrest --stanza=rha restore`를 실행한다. 포트를 열지 않고 `listen_addresses=''`, `archive_mode=off`와 로컬 소켓만 사용한다.
+3. 서버가 연결을 받아도 WAL 재생 중일 수 있다. 최신 상태까지 복원할 때는 `SELECT pg_is_in_recovery(), pg_last_xact_replay_timestamp();`의 첫 값이 false가 되고 서버가 정상 실행 중인지 확인한다. 특정 시점에서 일시 정지하는 복원과 구분한다.
+4. 운영과 시험 DB의 members, lessons, reservations 건수를 대조하고 시험 DB에서 `pg_dump --no-owner > /dev/null`의 종료 코드가 0인지 확인한다. 운영 중 변경이 있다면 기준 시각을 맞춰 재검증한다. 시험 서버를 종료하고 시험 볼륨만 제거한다.
+
 ## 장애 및 복구 메일
 
 운영 EC2의 `rha-backup-monitor@prod.timer`가 30초마다 로컬 PostgreSQL을 점검한다. 백업 서비스는 종료 직후 같은 감시기에 성공 또는 실패를 기록한다.

@@ -21,10 +21,7 @@
   .confirm-dialog-details {
     display: grid;
     margin: 0;
-    padding: var(--space-control) var(--space-panel);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-panel-compact);
-    background: var(--card);
+    overflow-wrap: anywhere;
   }
   .confirm-dialog-details > div {
     display: grid;
@@ -46,9 +43,8 @@
   }
   .confirm-dialog-notice {
     margin: 0;
-    padding: var(--space-detail) var(--space-panel);
-    border-left: 3px solid var(--primary);
-    background: var(--accent);
+    padding-top: var(--space-detail);
+    border-top: 1px solid var(--border);
     color: var(--foreground);
     font-size: var(--font-size-caption);
     line-height: 1.6;

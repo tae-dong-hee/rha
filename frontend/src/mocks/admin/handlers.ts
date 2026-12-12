@@ -15,16 +15,19 @@ function canReadLesson(
   lesson: API.Lesson,
   user: { id: number; role: string; permissions?: string[] },
 ) {
-  if (user.role === "ADMIN" || lesson.status === "PUBLISHED") return true;
-  return (
-    user.role === "INSTRUCTOR" &&
-    (lesson.instructor.id === user.id ||
-      (user.permissions ?? []).some(
-        (permission) =>
-          permission === `LESSON_CREATE:${lesson.lessonType.code}` ||
-          permission === `LESSON_UPDATE:${lesson.lessonType.code}`,
-      ))
-  );
+  if (user.role === "ADMIN") return true;
+  if (user.role === "MEMBER") return lesson.status === "PUBLISHED";
+  return user.role === "INSTRUCTOR" && (lesson.instructor.id === user.id ||
+    (lesson.status === "PUBLISHED" && !!user.permissions?.includes("LESSON_READ_PUBLIC")));
+}
+
+function requireLessonPermission(code: string, instructorId: number) {
+  const user = authPreview.session;
+  if (user?.role === "ADMIN") return;
+  if (user?.role !== "INSTRUCTOR" || instructorId !== user.id ||
+      !db.members.find((member) => member.id === user.id)?.permissions?.includes(code)) {
+    fail("PERMISSION_DENIED", "담당 수업의 권한을 확인해 주세요.", 403);
+  }
 }
 
 class MockProblem extends Error {
@@ -219,12 +222,14 @@ function refreshPass(p: API.Pass) {
           : "ACTIVE";
 }
 const permissions = () => [
+  { code: "LESSON_READ_PUBLIC", name: "다른 강사 공개 수업 조회", description: "공개된 일정만 볼 수 있습니다. 예약자 명단은 보이지 않습니다." },
   { code: "MEMBER_READ", name: "회원 조회", description: "회원 기본 정보 조회" },
   ...db.lessonTypes
     .filter((t) => t.active)
     .flatMap((t) => [
       { code: `LESSON_CREATE:${t.code}`, name: `${t.name} 개설`, description: "수업 개설" },
-      { code: `LESSON_UPDATE:${t.code}`, name: `${t.name} 수정`, description: "수정, 공개, 취소" },
+      { code: `LESSON_UPDATE:${t.code}`, name: `${t.name} 수정`, description: "수정, 공개" },
+      { code: `LESSON_CANCEL:${t.code}`, name: `${t.name} 수업 취소`, description: "수업 전체 취소" },
     ]),
 ];
 
@@ -673,6 +678,7 @@ export const adminHandlers = [
       } else if (path === "/lessons" && method === "POST") {
         const input = payload<API.LessonCreateRequest>(),
           type = find(db.lessonTypes, input.lessonTypeId);
+        requireLessonPermission("LESSON_CREATE:" + type.code, input.instructorId);
         if (!type.active) fail("LESSON_TYPE_INACTIVE", "활성 수업 유형을 선택해 주세요.");
         const row: API.Lesson = {
           id: nextId(),
@@ -693,6 +699,12 @@ export const adminHandlers = [
         result = row;
       } else if (parts[0] === "lessons" && id) {
         const row = find(db.lessons, id);
+        if (method !== "GET") {
+          const prefix = parts[2] === "cancellations" ? "LESSON_CANCEL:" : "LESSON_UPDATE:";
+          requireLessonPermission(prefix + row.lessonType.code, row.instructor.id);
+          if (method === "PATCH" && body.instructorId != null)
+            requireLessonPermission(prefix + row.lessonType.code, Number(body.instructorId));
+        }
         if (method === "GET") {
           const session = authPreview.session;
           if (!session) fail("UNAUTHORIZED", "로그인이 필요합니다.", 401);

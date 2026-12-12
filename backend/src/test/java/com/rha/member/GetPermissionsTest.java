@@ -20,10 +20,11 @@ class GetPermissionsTest extends MemberAdminTestSupport {
 
         mockMvc.perform(get("/permissions").header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.permissions.length()").value(1))
-                .andExpect(jsonPath("$.permissions[0].code").value("MEMBER_READ"))
-                .andExpect(jsonPath("$.permissions[0].name").value("회원 조회"))
-                .andExpect(jsonPath("$.permissions[0].description").isString());
+                .andExpect(jsonPath("$.permissions.length()").value(2))
+                .andExpect(jsonPath("$.permissions[0].code").value("LESSON_READ_PUBLIC"))
+                .andExpect(jsonPath("$.permissions[1].code").value("MEMBER_READ"))
+                .andExpect(jsonPath("$.permissions[1].name").value("회원 조회"))
+                .andExpect(jsonPath("$.permissions[1].description").isString());
     }
 
     @Test

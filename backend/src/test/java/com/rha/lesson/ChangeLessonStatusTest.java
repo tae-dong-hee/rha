@@ -244,8 +244,8 @@ class ChangeLessonStatusTest extends LessonTestSupport {
         String token = instructorToken();
         long callerId = idOf("t@example.com");
         grant(callerId, "LESSON_UPDATE:GROUP_3", callerId);
-        long lessonId = lesson("CREATED");
-
+        changeStatus(token, lesson("CREATED"), "{\"status\":\"PUBLISHED\"}").andExpect(status().isForbidden());
+        long lessonId = insertLesson("내 수업", typeId, callerId, roomId, at(3, 10), at(3, 11), "CREATED");
         changeStatus(token, lessonId, "{\"status\":\"PUBLISHED\"}")
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("PUBLISHED"));

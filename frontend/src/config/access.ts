@@ -1,6 +1,7 @@
 export type UserRole = "MEMBER" | "INSTRUCTOR" | "ADMIN";
 
 export type Permission =
+  | "member.read"
   | "lesson.read"
   | "reservation.create"
   | "reservation.cancel"
@@ -64,6 +65,7 @@ export const menuItems = [
   },
   { screen: "passes", label: "내 이용권", roles: ["MEMBER"], permission: "pass.read" },
   { screen: "profile", label: "내 계정", roles: ["MEMBER"], permission: "profile.read" },
+  { screen: "instructor-members", label: "회원 조회", roles: ["INSTRUCTOR"], permission: "member.read" },
   { screen: "admin-members", label: "회원 관리", roles: ["ADMIN"], permission: "profile.read" },
   { screen: "admin-instructors", label: "강사 관리", roles: ["ADMIN"], permission: "profile.read" },
   { screen: "admin-passes", label: "회원 이용권", roles: ["ADMIN"], permission: "pass.read" },
