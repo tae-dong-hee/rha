@@ -301,3 +301,87 @@ test("강사 예약자 목록은 회원 정보와 이용권을 가로 스크롤 
   if ((page.viewportSize()?.width ?? 0) < 768) await expectStacked(roster.locator("tbody tr").first().locator("td"));
   await roster.getByRole("button", { name: "정보 보기" }).click({ trial: true });
 });
+
+for (const role of ["MEMBER", "INSTRUCTOR", "ADMIN"] as const) {
+  test(role + " 월간 시간표에서 달 이동과 날짜별 수업 조회가 가능하다", async ({ page }) => {
+    await fixture(page, role);
+    await page.goto("/");
+    const button = (name: string) => page.getByRole("button", { name, exact: true });
+    await expect(page.getByRole("button", { name: /계정 메뉴/ })).toBeVisible();
+    await openMenuItem(page, role === "ADMIN" ? /^수업 조회/ : /^수업$/);
+    const month = button("월간 시간표");
+    await expect(button("주간 격자 보기")).toHaveCount(0);
+    const legend = page.getByRole("region", { name: "강사별 시간표 색상" });
+    await expect(legend.getByText(name)).toBeVisible();
+    const swatch = legend.locator(".timetable-legend-swatch");
+    const color = await swatch.evaluate(el => getComputedStyle(el).backgroundColor);
+    await expect(page.locator(".studio-agenda .studio-lesson-copy")).toHaveCSS("border-left-color", color);
+    await month.click();
+    await expect(month).toHaveAttribute("aria-pressed", "true");
+    const grid = page.getByRole("region", { name: "월간 수업 시간표" });
+    await expect(grid.locator(".studio-month-date")).toHaveCount(31);
+    await expect(legend.getByText(name)).toBeVisible();
+    await expect(swatch).toHaveCSS("background-color", color);
+    const event = grid.locator(".studio-month-lesson");
+    if (await event.isVisible()) {
+      const stripe = await event.evaluate(el => {
+        const style = getComputedStyle(el, "::before");
+        return [style.backgroundColor, style.width, style.borderRadius];
+      });
+      expect(stripe).toEqual([color, "6px", "0px"]);
+    } else {
+      const marker = grid.locator(".studio-month-colors i");
+      await expect(marker).toBeVisible();
+      await expect(marker).toHaveCSS("background-color", color);
+    }
+    expect(await grid.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+    await button("다음 달").click();
+    await expect(page.getByRole("heading", { name: /2027년 1월/ })).toBeVisible();
+    await expect(grid.locator(".studio-month-date:enabled")).toHaveCount(0);
+    await expect(legend).toBeHidden();
+    await button("이전 달").click();
+    const day = button("2026-12-06 일요일 수업 1개");
+    await expect(day).toHaveAttribute("aria-current", "date");
+    await day.click();
+    const dialog = page.getByRole("dialog");
+    await expect(dialog).toHaveAccessibleName("12월 6일 수업 1개");
+    await dialog.getByRole("button", { name: new RegExp(title) }).click();
+    await expect(dialog).toHaveAccessibleName(title);
+    await dialog.getByRole("button", { name: "닫기", exact: true }).click();
+    await button("요일별 보기").click();
+    await expect(button("2026-12-06 일요일")).toHaveAttribute("aria-pressed", "true");
+  });
+}
+
+test("월간 시간표는 다음 페이지의 수업과 전날 시작한 수업까지 표시하고 취소 수업은 제외한다", async ({ page }) => {
+  await fixture(page, "ADMIN");
+  await page.goto("/");
+  await expect(page.locator(".studio-home-heading")).toBeVisible();
+  await openMenuItem(page, /^수업 조회/);
+  await expect(page.locator(".studio-agenda")).toBeVisible();
+  const overnight = {
+    ...lesson, id: 1000,
+    startAt: "2026-11-30T14:30:00Z", endAt: "2026-11-30T15:30:00Z",
+  };
+  const last = {
+    ...lesson, id: 1001, title: "월말 수업",
+    startAt: "2026-12-31T14:00:00Z", endAt: "2026-12-31T14:50:00Z",
+  };
+  await page.route("**/v1/lessons?**", async (route) => {
+    const params = new URL(route.request().url()).searchParams;
+    if (params.get("from") !== "2026-11-29T15:00:00.000Z" ||
+        params.get("to") !== "2026-12-31T15:00:00.000Z") return route.fallback();
+    const current = Number(params.get("page") ?? 1);
+    const content = current === 1
+      ? [overnight, ...Array.from({ length: 99 }, (_, i) => ({ ...lesson, id: i + 1 }))]
+      : [last, { ...last, id: 1002, status: "CANCELED" }];
+    await route.fulfill({ json: {
+      content, pageInfo: { page: current, size: 100, totalElements: 102, totalPages: 2 },
+    } });
+  });
+  await page.getByRole("button", { name: "월간 시간표" }).click();
+  await expect(page.getByRole("button", { name: /12-01 화요일 수업 1개/ })).toBeEnabled();
+  await expect(page.getByRole("button", { name: /12-06 일요일 수업 99개/ })).toBeEnabled();
+  await page.getByRole("button", { name: /12-31 목요일 수업 1개/ }).click();
+  await expect(page.getByRole("dialog")).toContainText("월말 수업");
+});
