@@ -36,6 +36,7 @@ import * as api from "@/api/generated/api";
 import type { CSSProperties } from "react";
 import { AppFooter } from "../components/layout/AppFooter";
 import { useNotificationBell } from "../components/layout/NotificationBell";
+import { useDesktopNotifications } from "../components/layout/useDesktopNotifications";
 import { LiveNotifications } from "../components/layout/LiveNotifications";
 import { AppHeader } from "../components/layout/AppHeader";
 import { BrandLogo } from "../components/layout/BrandLogo";
@@ -152,7 +153,10 @@ function App({
   const [instructorChanges, setInstructorChanges] = useState<AttendanceChange[]>([]);
   const admin = useAdminDashboard(user.role === "ADMIN");
   const viewData = user.role === "ADMIN" && homeView !== "empty" ? admin.data : data;
-  const { bell, ring } = useNotificationBell(user.id);
+  const { bell, ring, soundEnabled } = useNotificationBell(user.id);
+  const touchDevice = useMediaQuery("(hover: none) and (pointer: coarse)");
+  const narrowScreen = useMediaQuery("(max-width: 767px)");
+  const desktop = useDesktopNotifications(user.id, user.role === "ADMIN" && !touchDevice);
   const unread = api.useGetMyUnreadNotificationCount({
     query: { refetchInterval: NOTIFICATION_POLL_MS },
   });
@@ -267,6 +271,7 @@ function App({
       <main className={`main-content${screen === "home" ? " home-main" : ""}`}>
         <AppHeader
           bell={bell}
+          notificationSetting={desktop.menuItem}
           location={
             <>
               <MobileMenuButton />
@@ -283,6 +288,9 @@ function App({
         />
         <LiveNotifications
           role={user.role}
+          mobile={touchDevice || narrowScreen}
+          desktopUserId={desktop.enabled ? user.id : undefined}
+          soundEnabled={soundEnabled}
           onArrival={ring}
           onNavigate={go}
         />

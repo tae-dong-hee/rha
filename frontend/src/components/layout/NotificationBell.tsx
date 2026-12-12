@@ -73,5 +73,5 @@ export function useNotificationBell(userId: number) {
       {enabled ? <BellRing aria-hidden="true" /> : <BellOff aria-hidden="true" />}
     </Button>
   );
-  return { bell, ring };
+  return { bell, ring, soundEnabled: enabled };
 }

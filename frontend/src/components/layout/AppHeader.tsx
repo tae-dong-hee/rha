@@ -12,6 +12,7 @@ import {
 type AppHeaderProps = {
   location: ReactNode;
   bell: ReactNode;
+  notificationSetting: ReactNode;
   name: string;
   unreadCount: number;
   onNotificationClick: () => void;
@@ -21,6 +22,7 @@ type AppHeaderProps = {
 function AppHeader({
   location,
   bell,
+  notificationSetting,
   name,
   unreadCount,
   onNotificationClick,
@@ -57,6 +59,7 @@ function AppHeader({
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
+          {notificationSetting}
           <DropdownMenuItem onSelect={() => onLogout(accountTrigger.current ?? undefined)}>
             로그아웃
           </DropdownMenuItem>

@@ -4,7 +4,6 @@ import { BellRing, CalendarCheck, CalendarMinus, CalendarOff, ChevronRight } fro
 import * as api from "@/api/generated/api";
 import type { Screen } from "@/app/routes";
 import type { UserRole } from "@/config/access";
-import { useMediaQuery } from "@/hooks/use-mobile";
 import { seoulTime } from "@/features/dashboard/model";
 import {
   notificationCategories,
@@ -16,12 +15,22 @@ import "./live-notifications.css";
 
 type Props = {
   role: UserRole;
+  mobile: boolean;
+  desktopUserId?: number;
+  soundEnabled: boolean;
   onArrival: () => void;
   onNavigate: (screen: Screen, id?: number) => void;
 };
 
-export function LiveNotifications({ role, onArrival, onNavigate }: Props) {
-  const mobile = useMediaQuery("(max-width: 767px), (hover: none) and (pointer: coarse)");
+export function LiveNotifications({
+  role,
+  mobile,
+  desktopUserId,
+  soundEnabled,
+  onArrival,
+  onNavigate,
+}: Props) {
+  const desktop = role === "ADMIN" && desktopUserId !== undefined;
   const showPopup = mobile || role === "ADMIN";
   const detail = useNotificationDetail(role, onNavigate);
   const client = useQueryClient();
@@ -29,8 +38,55 @@ export function LiveNotifications({ role, onArrival, onNavigate }: Props) {
   const previous = useRef<Set<number>>(undefined);
   const { data } = api.useGetMyNotifications(
     { page: 1, size: 20 },
-    { query: { refetchInterval: 10_000, refetchOnWindowFocus: true } },
+    {
+      query: {
+        refetchInterval: 10_000,
+        refetchIntervalInBackground: desktop,
+        refetchOnWindowFocus: true,
+      },
+    },
   );
+
+  const displayed = useRef(new Map<number, Notification>());
+  useEffect(() => {
+    const notices = displayed.current;
+    return () => {
+      for (const notice of notices.values()) notice.close();
+      notices.clear();
+    };
+  }, [desktop, desktopUserId]);
+
+  // 잠금 화면에는 회원 이름, 이용권 잔여 횟수와 신청 사유를 보내지 않는다.
+  function sendToDesktop(item: api.Notification) {
+    if (!desktop || window.Notification?.permission !== "granted") return false;
+    try {
+      const notice = new Notification(
+        "르하 | " + (notificationCategories[item.type] ?? "새 알림"),
+        {
+          body: seoulTime(item.createdAt) + "에 도착한 알림을 르하에서 확인하세요.",
+          icon: "/favicon.png",
+          tag: `rha-${desktopUserId}-${item.id}`,
+          silent: !soundEnabled,
+          lang: "ko",
+        },
+      );
+      const notices = displayed.current;
+      notices.set(item.id, notice);
+      notice.onclick = () => {
+        if (!notices.delete(item.id)) return;
+        notice.close();
+        window.focus();
+        void detail.open(item);
+      };
+      notice.onclose = () => notices.delete(item.id);
+      notice.onerror = () => {
+        if (notices.delete(item.id)) setStack((current) => [item, ...current]);
+      };
+      return true;
+    } catch {
+      return false;
+    }
+  }
 
   const receive = useEffectEvent((items: api.Notification[]) => {
     const known = previous.current;
@@ -38,13 +94,19 @@ export function LiveNotifications({ role, onArrival, onNavigate }: Props) {
     // 첫 조회는 기준으로만 사용한다. 읽은 항목도 기억해야 다시 뜨지 않는다.
     if (!known) return;
     const unread = items.filter((item) => !item.read && !item.readAt);
-    const hasNew = unread.some((item) => !known.has(item.id));
-    setStack((current) => {
-      if (!showPopup) return [];
-      const pending = new Set(current.map((item) => item.id));
-      return unread.filter((item) => !known.has(item.id) || pending.has(item.id));
-    });
-    if (hasNew) onArrival();
+    const pending = new Set(unread.map((item) => item.id));
+    for (const [id, notice] of displayed.current) {
+      if (!pending.has(id)) {
+        displayed.current.delete(id);
+        notice.close();
+      }
+    }
+    const fresh = unread.filter((item) => !known.has(item.id));
+    const inPage = fresh.filter((item) => !sendToDesktop(item));
+    setStack((current) =>
+      showPopup ? [...inPage, ...current.filter((item) => pending.has(item.id))] : [],
+    );
+    if (inPage.length) onArrival();
     const options = { cancelRefetch: false };
     void client.invalidateQueries(
       { queryKey: api.getGetMyUnreadNotificationCountQueryKey() },
