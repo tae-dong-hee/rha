@@ -124,7 +124,7 @@
   }
 }
 
-@container home-pass (max-width: 23rem) {
+@container home-pass (max-width: 21rem) {
   .pass-usage[data-compact="true"] {
     grid-template-columns: minmax(0, 1fr);
     justify-items: center;

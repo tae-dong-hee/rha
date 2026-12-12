@@ -255,7 +255,11 @@
   --home-footer-height: 1.75rem;
   --home-content-padding: var(--page-padding-block);
   --home-public-slot-height: 4rem;
-  --home-reservation-slot-height: 4.5rem;
+  --home-columns-min-height: 26rem;
+  --home-pass-chart-size: 5.5rem;
+  --home-pass-visual-width: 7rem;
+  --home-pass-label-width: 3.5rem;
+  --radius-circle: 50%;
   --home-pass-height: 17rem;
   --home-inline-action-height: var(--control-height-compact);
   --space-tight: 0.125rem;
@@ -271,7 +275,6 @@
   --dashboard-notification-icon-width: 1.75rem;
   --dashboard-page-width: 75rem;
   --dashboard-control-height: var(--control-height);
-  --dashboard-metric-value-size: var(--font-size-metric);
   --dashboard-lessons-table-width: 34rem;
   --dashboard-lesson-row-height: 4rem;
   --dashboard-roster-table-width: 42rem;
@@ -348,27 +351,22 @@
     min-width: 0;
     align-content: start;
   }
-  .home-heading,
   .dashboard-heading {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: var(--menu-gap);
   }
-  .home-heading h1,
   .dashboard-heading h1 {
     font-size: var(--font-size-title);
     font-weight: 500;
     line-height: 1.4;
   }
-  .home-metrics,
-  .dashboard-metrics {
+  .home-metrics {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: var(--menu-gap);
   }
-  .home-metric[data-slot="card"],
-  .dashboard-metric[data-slot="card"],
   .home-panel[data-slot="card"],
   .dashboard-panel[data-slot="card"] {
     --card-spacing: var(--panel-padding);
@@ -376,11 +374,6 @@
     border-radius: var(--radius-panel);
     box-shadow: var(--shadow-panel);
     min-width: 0;
-  }
-  .home-metric,
-  .dashboard-metric {
-    min-height: var(--home-metric-card-height);
-    padding-block: var(--panel-padding);
   }
   .home-columns,
   .dashboard-columns {
@@ -394,15 +387,12 @@
     .dashboard-columns {
       grid-template-columns: minmax(0, 1fr);
     }
-    .home-metrics,
-    .dashboard-metrics {
+    .home-metrics {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
   @media (max-width: 767px) {
-    .home-metrics, .dashboard-metrics { grid-template-columns: minmax(0, 1fr); }
-    .home-metric, .dashboard-metric { min-height: auto; padding-block: var(--space-detail); }
-    .home-heading,
+    .home-metrics { grid-template-columns: minmax(0, 1fr); }
     .dashboard-heading {
       flex-direction: column;
       align-items: start;
@@ -629,8 +619,12 @@
 
 :root {
   --home-public-table-min-width: 40rem;
-  --home-panel-heading-height: calc(var(--control-height) + var(--space-control) * 2);
-  --home-metric-card-height: 7.5rem;
+  --home-panel-heading-height: calc(var(--control-height) + var(--space-tight) * 2);
+  --home-art-width: 12rem;
+  --home-art-compact: 9rem;
+  --home-title-compact: 1.125rem;
+  --home-metric-icon-size: 2.5rem;
+  --home-metric-icon-small: 1.875rem;
   --home-table-row-height: 3rem;
   --home-table-header-height: 2.5rem;
   --home-public-table-scroll-height: calc(
