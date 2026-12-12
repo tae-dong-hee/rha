@@ -395,7 +395,9 @@
     }
   }
   @media (max-width: 767px) {
-    .home-metrics { grid-template-columns: minmax(0, 1fr); }
+    .home-metrics {
+      grid-template-columns: minmax(0, 1fr);
+    }
     .dashboard-heading {
       flex-direction: column;
       align-items: start;
@@ -643,8 +645,15 @@
   --timetable-event-accent: 0.25rem;
   --equipment-panel: #103753;
   --equipment-text: #f2fbff;
-  --equipment-idle: #9eb0bc;
+  --equipment-idle: #bdcbd5;
+  --equipment-shade: #092840;
+  --equipment-label: #88f5ff;
   --equipment-on: #36e6ff;
+  --equipment-free: #06664d;
+  --equipment-free-bg: #def5eb;
+  --equipment-limited: #965000;
+  --equipment-limited-bg: #fff2d4;
+  --equipment-full: #c93343;
   --lesson-stripe-width: 6px;
 }
 
@@ -688,6 +697,11 @@
 }
 
 :root.dark {
+  --equipment-free: var(--success);
+  --equipment-free-bg: var(--success-soft);
+  --equipment-limited: var(--warning);
+  --equipment-limited-bg: var(--warning-soft);
+  --equipment-full: var(--destructive);
   --header-background: #173e32;
   --header-foreground: #e2f5eb;
   --header-border: #477562;

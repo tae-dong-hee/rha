@@ -1,6 +1,15 @@
 .cardio-meter {
-  --zone-ink: var(--success);
-  --zone-paper: var(--success-soft);
+  --zone-ink: var(--equipment-free);
+  --zone-paper: var(--equipment-free-bg);
+  display: block;
+  border-radius: var(--radius-md);
+  font-weight: 650;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  font-size: var(--font-size-body);
+  white-space: nowrap;
+}
+.cardio-status {
   color: var(--zone-ink);
   background: var(--zone-paper);
   display: flex;
@@ -9,49 +18,59 @@
   justify-content: flex-start;
   gap: var(--space-control);
   padding: calc(3 * var(--space-tight)) var(--space-control);
-  border-radius: var(--radius-md);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 24%, transparent);
-  font-weight: 650;
-  line-height: 1.2;
-  letter-spacing: -0.02em;
-  font-size: var(--font-size-body);
-  white-space: nowrap;
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+  font-weight: 730;
+}
+.cardio-status b {
+  font-weight: 820;
+  font-size: 1.1em;
 }
 .cardio-meter[data-count="2"] {
-  --zone-ink: var(--warning);
-  --zone-paper: var(--warning-soft);
+  --zone-ink: var(--equipment-limited);
+  --zone-paper: var(--equipment-limited-bg);
 }
 .cardio-meter[data-count="3"] {
   --zone-ink: var(--background);
-  --zone-paper: var(--destructive);
+  --zone-paper: var(--equipment-full);
 }
 .cardio-meter strong {
   margin-left: auto;
   font-size: 0.96em;
 }
 .cardio-meter[data-count="3"] strong {
-  color: var(--destructive);
+  color: var(--equipment-full);
   background: var(--background);
   border-radius: var(--radius-sm);
   padding-inline: calc(2 * var(--space-tight));
 }
 .cardio-machines {
-  display: inline-flex;
-  align-items: center;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  background: linear-gradient(var(--equipment-panel), var(--equipment-shade));
+  color: var(--equipment-label);
+  border-radius: 0 0 var(--radius-md) var(--radius-md);
+  padding-block: calc(3 * var(--space-tight)) var(--space-control);
+  font-size: var(--font-size-caption);
+}
+.cardio-machine {
+  display: grid;
+  justify-items: center;
   gap: var(--space-tight);
+}
+.cardio-machine + .cardio-machine {
+  border-left: 1px solid color-mix(in srgb, var(--equipment-text) 16%, transparent);
+}
+.cardio-machine img {
+  width: 40px;
+  height: 40px;
+  filter: drop-shadow(0 0 3px color-mix(in srgb, var(--equipment-on) 30%, transparent));
+}
+.cardio-machine[data-active="false"] {
   color: var(--equipment-idle);
-  background: var(--equipment-panel);
-  border-radius: var(--radius-sm);
-  padding: var(--space-tight) calc(2 * var(--space-tight));
 }
-.cardio-machines svg {
-  width: clamp(0.81rem, 1.1em, 1rem);
-  height: auto;
-  flex: none;
-}
-.cardio-machines svg[data-active="true"] {
-  color: var(--equipment-on);
-  filter: drop-shadow(0 0 2px color-mix(in srgb, currentColor 40%, transparent));
+.cardio-machine[data-active="false"] img {
+  filter: grayscale(1);
+  opacity: 0.64;
 }
 .week-zone-open {
   cursor: pointer;

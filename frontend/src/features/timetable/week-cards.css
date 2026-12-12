@@ -464,29 +464,51 @@
     margin: 0;
     align-self: center;
   }
+  .week-cards-body:not([data-compact-zone]) :is(.cardio-status, .cardio-machines) {
+    padding-block: var(--space-tight);
+  }
+}
+.week-equipment-key {
+  display: none;
+}
+@container (width >= 64rem) {
+  .week-cards-summary .week-equipment-key {
+    display: inline;
+  }
+}
+[data-compact-zone] {
   .cardio-meter {
-    padding: 0 calc(2 * var(--space-tight));
+    display: flex;
+    background: var(--zone-paper);
     font-size: inherit;
     line-height: 1.12;
-    gap: calc(2 * var(--space-tight));
     border-radius: var(--radius-sm);
   }
+  .cardio-status {
+    flex: 1;
+    gap: var(--space-tight);
+    padding: 0 calc(2 * var(--space-tight));
+    border-radius: inherit;
+    font-size: clamp(11px, 0.76cqi, 1rem);
+  }
   .cardio-machines {
+    order: -1;
     padding: 0 var(--space-tight);
+    border-radius: inherit;
+  }
+  .cardio-machine img {
+    width: clamp(16px, min(1.2cqi, 1.6 * var(--week-font)), 24px);
+    height: auto;
+    align-self: center;
+  }
+  .cardio-machine span {
+    display: none;
   }
 }
 @container (width < 100rem) {
-  .week-cards-cell .cardio-meter {
-    font-size: min(0.8rem, 0.82cqi);
+  .week-cards-cell .cardio-status {
     gap: var(--space-tight);
     padding-inline: calc(2 * var(--space-tight));
-  }
-  .week-cards-cell .cardio-machines {
-    gap: 1px;
-    padding-inline: var(--space-tight);
-  }
-  .week-cards-cell .cardio-machines svg {
-    width: 0.82rem;
   }
   .week-cards-cell .week-cards-lesson {
     padding-inline: calc(var(--lesson-stripe-width) + var(--space-control)) var(--space-control);
@@ -517,8 +539,11 @@
   .week-cards-body {
     min-width: calc(7 * 15rem + var(--week-axis-width));
   }
-  .week-cards-cell .cardio-meter {
+  [data-compact-zone] .cardio-status {
     font-size: var(--font-size-caption);
+  }
+  [data-compact-zone] .cardio-machine img {
+    width: 21px;
   }
   .week-cards-calendar {
     --week-axis-width: 3.5rem;
