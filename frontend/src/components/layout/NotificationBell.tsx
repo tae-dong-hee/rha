@@ -1,10 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { BellOff, BellRing } from "lucide-react";
-import { useGetMyNotifications } from "@/api/generated/api";
 import { Button } from "@/components/ui/button";
-import { NOTIFICATION_POLL_MS } from "@/features/member/pages/NotificationDetail";
 
-export function NotificationBell({ userId }: { userId: number }) {
+export function useNotificationBell(userId: number) {
   const key = "rha:notification-sound:" + userId;
   const [enabled, setEnabled] = useState(() => {
     try {
@@ -14,16 +12,6 @@ export function NotificationBell({ userId }: { userId: number }) {
     }
   });
   const context = useRef<AudioContext | null>(null);
-  const last = useRef<number | null>(null);
-  const recent = useGetMyNotifications(
-    { page: 1, size: 1 },
-    {
-      query: {
-        enabled,
-        refetchInterval: enabled ? NOTIFICATION_POLL_MS : false,
-      },
-    },
-  );
   function unlock() {
     if (!window.AudioContext) return;
     context.current ??= new AudioContext();
@@ -41,18 +29,8 @@ export function NotificationBell({ userId }: { userId: number }) {
       if (ctx && ctx.state !== "closed") void ctx.close().catch(() => {});
     };
   }, [enabled]);
-  useEffect(() => {
-    if (!enabled || !recent.data || recent.isFetching) return;
-    const id = recent.data.content[0]?.id ?? 0,
-      previous = last.current;
-    last.current = Math.max(previous ?? 0, id);
-    if (
-      previous === null ||
-      id <= previous ||
-      document.visibilityState !== "visible" ||
-      recent.data.content[0]?.readAt
-    )
-      return;
+  function ring() {
+    if (!enabled || document.visibilityState !== "visible") return;
     navigator.vibrate?.(180);
     const ctx = context.current;
     if (!ctx || ctx.state !== "running") return;
@@ -72,9 +50,9 @@ export function NotificationBell({ userId }: { userId: number }) {
       tone.disconnect();
       volume.disconnect();
     };
-  }, [enabled, recent.data, recent.isFetching]);
+  }
   const label = enabled ? "알림 소리와 진동 끄기" : "알림 소리와 진동 켜기";
-  return (
+  const bell = (
     <Button
       size="icon"
       variant="ghost"
@@ -84,7 +62,6 @@ export function NotificationBell({ userId }: { userId: number }) {
       className="notification-bell"
       onClick={() => {
         if (!enabled) unlock();
-        last.current = null;
         setEnabled(!enabled);
         try {
           localStorage.setItem(key, enabled ? "off" : "on");
@@ -96,4 +73,5 @@ export function NotificationBell({ userId }: { userId: number }) {
       {enabled ? <BellRing aria-hidden="true" /> : <BellOff aria-hidden="true" />}
     </Button>
   );
+  return { bell, ring, soundEnabled: enabled };
 }
