@@ -5,6 +5,7 @@ import {
   useAllMyReservations,
 } from "@/features/admin/queries";
 import { SchedulePreview, isSchedulePreviewLink } from "./SchedulePreview";
+import { BookingDetails } from "./CardioZone";
 import { WeekCards } from "./WeekCards";
 import { MemberDaySchedule } from "./MemberDaySchedule";
 import { AdminWeekSchedule } from "./AdminWeekSchedule";
@@ -21,7 +22,7 @@ import {
 import { createPortal } from "react-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { useCreateReservation, type Lesson } from "@/api/generated/api";
+import { useCreateReservation, useGetCardioSchedule, type Lesson } from "@/api/generated/api";
 import type { Screen } from "@/config/access";
 import type { DashboardUser } from "@/features/dashboard/model";
 import { MenuEmpty, MenuPanel } from "@/components/layout/MenuPanel";
@@ -112,6 +113,7 @@ export function TimetablePage({
     setSelectedId(null);
   };
   const [rosterOpen, setRosterOpen] = useState(false);
+  const [fit, setFit] = useState(() => window.innerWidth >= 1500);
   const [cardsExpanded, setCardsExpanded] = useState(false);
   useLayoutEffect(() => {
     setRosterOpen(false);
@@ -258,6 +260,9 @@ export function TimetablePage({
         status={status}
         setStatus={setStatus}
         editing={editing && canEdit}
+        fit={fit}
+        onFit={setFit}
+        canReadMembers={lessonPermissions.canReadMembers}
         canCreate={lessonPermissions.canCreate}
         canUpdate={lessonPermissions.canUpdate}
         onCreate={openCreate}
@@ -286,6 +291,9 @@ type ScheduleProps = {
   instructor: string;
   setInstructor: (value: string) => void;
   editing: boolean;
+  fit: boolean;
+  onFit: (value: boolean) => void;
+  canReadMembers: boolean;
   canCreate: boolean;
   canUpdate: (lesson: Lesson) => boolean;
   onCreate: (day: string, hour: number) => void;
@@ -410,6 +418,9 @@ function Schedule({
   status,
   setStatus,
   editing,
+  fit,
+  onFit,
+  canReadMembers,
   canCreate,
   canUpdate,
   onCreate,
@@ -429,6 +440,14 @@ function Schedule({
   const [groupDialog, setGroupDialog] = useState<{ date: string; lessons: Lesson[] } | null>(null);
   const layoutRef = useRef<HTMLDivElement>(null);
   const range = scheduleRange(start);
+  const cardio = useGetCardioSchedule(
+    { from: range.queryFrom, to: range.to },
+    { query: { enabled: showCards && user.role !== "MEMBER", refetchInterval: 30_000, retry: false } },
+  );
+  const zone = {
+    assignments: user.role === "MEMBER" ? undefined : cardio.data?.assignments,
+    isError: cardio.isError,
+  };
   const myReservations = useAllMyReservations(
     { lessonFrom: range.queryFrom, lessonTo: range.to, status: "RESERVED" },
     user.role === "MEMBER",
@@ -706,11 +725,16 @@ function Schedule({
     ) : undefined;
   const selectionCard = (
     <LessonSelectionCard
+      weekly={showCards}
       lesson={selected}
       emptyMessage={editing && canCreate ? "빈 시간칸을 선택해 수업을 등록하세요." : undefined}
     >
       {selected && (
         <>
+          {showCards && (user.role === "ADMIN" ||
+            (user.role === "INSTRUCTOR" && selected.instructor.id === user.id)) && (
+            <BookingDetails lesson={selected} zone={zone} canRead={canReadMembers} />
+          )}
           {user.role === "MEMBER" &&
             selected.status === "PUBLISHED" &&
             Date.parse(selected.startAt) > Date.now() &&
@@ -811,6 +835,10 @@ function Schedule({
             />
           ) : showCards ? (
             <WeekCards
+              fit={fit}
+              onFit={onFit}
+              canReadMembers={canReadMembers}
+              zone={zone}
               user={user}
               start={start}
               today={today}

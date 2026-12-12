@@ -893,6 +893,25 @@ export interface ActivityLogActionCatalogResponse {
   categories: ActivityLogCategory[];
 }
 
+export type CardioAssignmentEquipment = typeof CardioAssignmentEquipment[keyof typeof CardioAssignmentEquipment];
+
+
+export const CardioAssignmentEquipment = {
+  CLIMB: 'CLIMB',
+  TREADMILL: 'TREADMILL',
+  BIKE: 'BIKE',
+} as const;
+
+export interface CardioAssignment {
+  equipment: CardioAssignmentEquipment;
+  startAt: string;
+  endAt: string;
+  /** @nullable */
+  lessonId?: number | null;
+  /** @nullable */
+  reservationId?: number | null;
+}
+
 /**
  * 예약 상태.
  * - RESERVED: 예약됨 (확정, 이용권 횟수 차감됨)
@@ -2070,6 +2089,29 @@ export const ReviewReservationCancellationBodyDecision = {
 
 export type ReviewReservationCancellationBody = {
   decision: ReviewReservationCancellationBodyDecision;
+};
+
+export type GetCardioScheduleParams = {
+  from: string;
+  to: string;
+};
+
+export type GetCardioSchedule200 = {
+  assignments: CardioAssignment[];
+};
+
+export type UpdateCardioAssignmentBodyEquipment = typeof UpdateCardioAssignmentBodyEquipment[keyof typeof UpdateCardioAssignmentBodyEquipment];
+
+
+export const UpdateCardioAssignmentBodyEquipment = {
+  CLIMB: 'CLIMB',
+  TREADMILL: 'TREADMILL',
+  BIKE: 'BIKE',
+  NONE: 'NONE',
+} as const;
+
+export type UpdateCardioAssignmentBody = {
+  equipment: UpdateCardioAssignmentBodyEquipment;
 };
 
 export type GetLessonReservationsParams = {
@@ -9697,6 +9739,213 @@ export const useConfirmAttendance = <TError = BadRequestErrorResponse | Unauthor
         TContext
       > => {
       return useMutation(getConfirmAttendanceMutationOptions(options), queryClient);
+    }
+
+export const getGetCardioScheduleUrl = (params: GetCardioScheduleParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/cardio-schedules?${stringifiedParams}` : `/cardio-schedules`
+}
+
+/**
+ * 관리자 또는 강사가 조회한다. 조회 구간에 걸친 배정만 반환하며, 구간은 최대 10일이다.
+ * 수업 시작부터 30분 동안 사용한다. 담당 수업 외에는 강사에게 예약과 수업 ID를 제공하지 않는다.
+ * @summary 센터 유산소존 사용 현황 조회
+ */
+export const getCardioSchedule = async (params: GetCardioScheduleParams, options?: Parameters<typeof apiRequest>[1]): Promise<GetCardioSchedule200> => {
+
+  return apiRequest<GetCardioSchedule200>(getGetCardioScheduleUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetCardioScheduleQueryKey = (params?: GetCardioScheduleParams,) => {
+    return [
+    `/cardio-schedules`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetCardioScheduleQueryOptions = <TData = Awaited<ReturnType<typeof getCardioSchedule>>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | InternalServerErrorResponse>(params: GetCardioScheduleParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCardioSchedule>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetCardioScheduleQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getCardioSchedule>>> = ({ signal }) => getCardioSchedule(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCardioSchedule>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetCardioScheduleQueryResult = NonNullable<Awaited<ReturnType<typeof getCardioSchedule>>>
+export type GetCardioScheduleQueryError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | InternalServerErrorResponse
+
+
+/**
+ * 관리자 또는 강사가 조회한다. 조회 구간에 걸친 배정만 반환하며, 구간은 최대 10일이다.
+ * 수업 시작부터 30분 동안 사용한다. 담당 수업 외에는 강사에게 예약과 수업 ID를 제공하지 않는다.
+ * @summary 센터 유산소존 사용 현황 조회
+ */
+export function useGetCardioSchedule<TData = Awaited<ReturnType<typeof getCardioSchedule>>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | InternalServerErrorResponse>(
+ params: GetCardioScheduleParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCardioSchedule>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getCardioSchedule>>,
+          TError,
+          Awaited<ReturnType<typeof getCardioSchedule>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 관리자 또는 강사가 조회한다. 조회 구간에 걸친 배정만 반환하며, 구간은 최대 10일이다.
+ * 수업 시작부터 30분 동안 사용한다. 담당 수업 외에는 강사에게 예약과 수업 ID를 제공하지 않는다.
+ * @summary 센터 유산소존 사용 현황 조회
+ */
+export function useGetCardioSchedule<TData = Awaited<ReturnType<typeof getCardioSchedule>>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | InternalServerErrorResponse>(
+ params: GetCardioScheduleParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCardioSchedule>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getCardioSchedule>>,
+          TError,
+          Awaited<ReturnType<typeof getCardioSchedule>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 관리자 또는 강사가 조회한다. 조회 구간에 걸친 배정만 반환하며, 구간은 최대 10일이다.
+ * 수업 시작부터 30분 동안 사용한다. 담당 수업 외에는 강사에게 예약과 수업 ID를 제공하지 않는다.
+ * @summary 센터 유산소존 사용 현황 조회
+ */
+export function useGetCardioSchedule<TData = Awaited<ReturnType<typeof getCardioSchedule>>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | InternalServerErrorResponse>(
+ params: GetCardioScheduleParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCardioSchedule>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 관리자 또는 강사가 조회한다. 조회 구간에 걸친 배정만 반환하며, 구간은 최대 10일이다.
+ * 수업 시작부터 30분 동안 사용한다. 담당 수업 외에는 강사에게 예약과 수업 ID를 제공하지 않는다.
+ * @summary 센터 유산소존 사용 현황 조회
+ */
+export function useGetCardioSchedule<TData = Awaited<ReturnType<typeof getCardioSchedule>>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | InternalServerErrorResponse>(
+ params: GetCardioScheduleParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCardioSchedule>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetCardioScheduleQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getUpdateCardioAssignmentUrl = (reservationId: number,) => {
+
+
+
+
+  return `/reservations/${reservationId}/cardio-assignments`
+}
+
+/**
+ * 관리자와 담당 강사만 가능하다. 수업 시작 후 30분간 클라이밋, 러닝머신, 자전거 각 1대를 사용한다.
+ * NONE은 배정을 해제한다. 다른 수업 포함 같은 기구 중복 배정은 CARDIO_EQUIPMENT_BUSY (409),
+ * 취소 또는 노쇼는 INVALID_RESERVATION_STATUS (409)이다. 이용권과 예약 상태는 변경하지 않는다.
+ * @summary 예약 회원의 유산소 기구 지정 또는 해제
+ */
+export const updateCardioAssignment = async (reservationId: number,
+    updateCardioAssignmentBody: UpdateCardioAssignmentBody, options?: Parameters<typeof apiRequest>[1]): Promise<void> => {
+
+  return apiRequest<void>(getUpdateCardioAssignmentUrl(reservationId),
+  {
+    ...options,
+    method: 'PUT',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(updateCardioAssignmentBody)
+  }
+);}
+
+
+
+
+
+export const getUpdateCardioAssignmentMutationKey = () => ['updateCardioAssignment'] as const;
+
+export const getUpdateCardioAssignmentMutationOptions = <TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse | ConflictErrorResponse | InternalServerErrorResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateCardioAssignment>>, TError,UpdateCardioAssignmentMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateCardioAssignment>>, TError,UpdateCardioAssignmentMutationVariables, TContext> => {
+
+const mutationKey = getUpdateCardioAssignmentMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateCardioAssignment>>, UpdateCardioAssignmentMutationVariables> = (props) => {
+          const {reservationId,data} = props ?? {};
+
+          return  updateCardioAssignment(reservationId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateCardioAssignmentMutationResult = NonNullable<Awaited<ReturnType<typeof updateCardioAssignment>>>
+    export type UpdateCardioAssignmentMutationBody = UpdateCardioAssignmentBody
+    export type UpdateCardioAssignmentMutationError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse | ConflictErrorResponse | InternalServerErrorResponse
+    export type UpdateCardioAssignmentMutationVariables = {reservationId: number;data: UpdateCardioAssignmentBody}
+
+    /**
+ * 관리자와 담당 강사만 가능하다. 수업 시작 후 30분간 클라이밋, 러닝머신, 자전거 각 1대를 사용한다.
+ * NONE은 배정을 해제한다. 다른 수업 포함 같은 기구 중복 배정은 CARDIO_EQUIPMENT_BUSY (409),
+ * 취소 또는 노쇼는 INVALID_RESERVATION_STATUS (409)이다. 이용권과 예약 상태는 변경하지 않는다.
+ * @summary 예약 회원의 유산소 기구 지정 또는 해제
+ */
+export const useUpdateCardioAssignment = <TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse | ConflictErrorResponse | InternalServerErrorResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateCardioAssignment>>, TError,UpdateCardioAssignmentMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof updateCardioAssignment>>,
+        TError,
+        UpdateCardioAssignmentMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateCardioAssignmentMutationOptions(options), queryClient);
     }
 
 export const getGetLessonReservationsUrl = (lessonId: number,

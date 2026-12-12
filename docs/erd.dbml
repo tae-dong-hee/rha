@@ -312,6 +312,7 @@ Table reservations {
   member_id bigint [not null, ref: > members.id]
   pass_id bigint [not null, ref: > passes.id, note: '차감에 사용한 이용권 (복구 대상)']
   status reservation_status [not null, default: 'RESERVED']
+  cardio_equipment varchar(16) [note: '수업 시작 후 30분. CLIMB, TREADMILL, BIKE 중 하나 또는 미사용']
   attendance_confirmed_at timestamp [note: '출결을 마지막으로 기록(정정 포함)한 시각']
   canceled_by reservation_canceled_by
   canceled_at timestamp

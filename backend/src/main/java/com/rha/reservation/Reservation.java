@@ -40,6 +40,19 @@ public class Reservation {
     @Column(nullable = false)
     private ReservationStatus status;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "cardio_equipment", length = 16)
+    private CardioEquipment cardioEquipment;
+
+    void assignEquipment(CardioEquipment equipment) {
+        cardioEquipment = equipment;
+        updatedAt = Instant.now();
+    }
+
+    CardioEquipment equipment() { return cardioEquipment; }
+
+    Lesson scheduledLesson() { return lesson; }
+
     private Instant attendanceConfirmedAt;
 
     @Enumerated(EnumType.STRING)
@@ -77,6 +90,7 @@ public class Reservation {
 
     public void cancel(CanceledBy by, String reason, Instant now) {
         if (cancellationReview == CancellationReview.PENDING) cancellationReview = null;
+        cardioEquipment = null;
         this.status = ReservationStatus.CANCELED;
         this.canceledBy = by;
         this.cancelReason = reason;
@@ -119,6 +133,7 @@ public class Reservation {
 
     /** 출석 또는 노쇼를 기록한다. 이미 기록된 출결도 같은 방식으로 정정한다. */
     public void confirmAttendance(ReservationStatus status, Instant now) {
+        if (status == ReservationStatus.NO_SHOW) cardioEquipment = null;
         this.status = status;
         if (cancellationReview == CancellationReview.PENDING) cancellationReview = CancellationReview.KEPT;
         this.attendanceConfirmedAt = now;

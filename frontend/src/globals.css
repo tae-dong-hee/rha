@@ -641,6 +641,10 @@
   --timetable-nav-radius: 999px;
   --timetable-event-padding: 0.25rem;
   --timetable-event-accent: 0.25rem;
+  --equipment-panel: #103753;
+  --equipment-text: #f2fbff;
+  --equipment-idle: #9eb0bc;
+  --equipment-on: #36e6ff;
   --lesson-stripe-width: 6px;
 }
 

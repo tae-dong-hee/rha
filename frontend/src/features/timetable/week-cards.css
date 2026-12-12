@@ -19,15 +19,17 @@
   background: var(--background);
 }
 .week-cards-calendar {
-  --week-axis-width: calc(var(--timetable-time-width) + var(--space-panel));
+  --week-axis-width: 4.25rem;
   --week-row-height: calc(var(--space-panel) + var(--space-control));
   --week-head-height: calc(var(--space-panel) + 4 * var(--space-tight));
   display: flex;
-  flex: 1;
   flex-direction: column;
   min-width: 0;
   border: 1px solid var(--border);
-  border-radius: var(--radius) var(--radius) 0 0;
+  border-radius: var(--radius-panel);
+  max-height: var(--week-height, 70dvh);
+  overflow: auto;
+  flex: 0 0 auto;
   background: var(--background);
 }
 .week-cards-head,
@@ -107,7 +109,7 @@
 .week-cards-body [data-hour="false"] {
   border-top: 1px dashed var(--border);
 }
-.week-cards-cell button {
+.week-cards-cell .week-cards-date {
   display: flex;
   align-items: center;
   gap: calc(2 * var(--space-tight));
@@ -115,14 +117,14 @@
   font-size: var(--font-size-caption);
   min-height: var(--space-panel);
 }
-.week-cards-cell button:enabled {
+.week-cards-cell .week-cards-date:enabled {
   cursor: pointer;
 }
-.week-cards-cell button:enabled:hover {
+.week-cards-cell .week-cards-date:enabled:hover {
   background: var(--secondary);
   text-decoration: underline;
 }
-.week-cards-cell button:focus-visible {
+.week-cards-cell .week-cards-date:focus-visible {
   outline: 2px solid var(--ring);
 }
 .week-cards-date {
@@ -163,16 +165,21 @@
   padding: calc(2 * var(--space-tight));
 }
 .week-cards-cell .week-cards-lesson {
-  --lesson-stripe-inset: 0;
+  --lesson-stripe-inset: var(--space-control);
+  --tone: var(--instructor-ink);
+  border: 1px solid color-mix(in srgb, var(--tone) 20%, var(--card));
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-tight);
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: calc(2 * var(--space-tight));
   padding: calc(3 * var(--space-tight)) var(--space-control) calc(3 * var(--space-tight))
     calc(var(--lesson-stripe-width) + var(--space-control));
-  border-start-start-radius: 0;
-  border-end-start-radius: 0;
-  background: color-mix(in srgb, var(--instructor-ink) 9%, var(--card));
+  border-radius: var(--radius);
+  background: linear-gradient(
+    110deg,
+    color-mix(in srgb, var(--tone) 9%, var(--card)),
+    color-mix(in srgb, var(--tone) 4%, var(--card))
+  );
   text-align: start;
   font-size: clamp(var(--font-size-body), 0.95cqi, 1.4rem);
   line-height: 1.35;
@@ -184,6 +191,7 @@
   text-decoration: none;
 }
 .week-cards-slot {
+  grid-column: 1/-1;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -200,11 +208,20 @@
   color: color-mix(in srgb, var(--instructor-ink) 62%, var(--foreground));
   font-weight: 650;
 }
+.week-cards-title:not(:has(+ .zone-person)) {
+  grid-column: 1/-1;
+}
 .week-cards-title {
+  align-self: center;
+  min-width: 0;
   font-weight: var(--font-weight-heading);
   letter-spacing: -0.01em;
 }
 .week-cards-roster {
+  grid-column: 1/-1;
+  border-top: 1px solid color-mix(in srgb, var(--tone) 17%, var(--card));
+  padding-top: calc(2 * var(--space-tight));
+  min-width: 0;
   display: flex;
   gap: calc(2 * var(--space-tight));
   align-items: baseline;
@@ -283,14 +300,249 @@
     height: 1em;
   }
 }
-@container (width < 60rem) {
+.week-open-lesson {
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
+  border-radius: inherit;
+  background: transparent;
+}
+.week-cards-lesson .group-contact-trigger {
+  z-index: 1;
+}
+.week-cards-lesson:focus-within {
+  outline: 2px solid var(--ring);
+}
+.week-cards-teacher:before {
+  content: "";
+  display: inline-block;
+  width: 0.5em;
+  height: 0.5em;
+  background: var(--tone);
+  border-radius: 50%;
+  margin-right: calc(2 * var(--space-tight));
+  vertical-align: middle;
+}
+.week-cards .zone-person {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-tight);
+  font-size: var(--font-size-caption);
+  color: color-mix(in srgb, var(--tone) 75%, var(--foreground));
+  font-weight: 600;
+}
+.week-cards-lessons:empty {
+  padding: 0;
+}
+.week-size {
+  display: flex;
+  gap: var(--space-tight);
+  border: 1px solid var(--border);
+  background: var(--muted);
+  border-radius: var(--radius);
+  padding: var(--space-tight);
+  margin-left: auto;
+}
+.week-size button,
+.week-day-switch button {
+  cursor: pointer;
+  padding: calc(3 * var(--space-tight)) var(--space-control);
+  font-size: var(--font-size-caption);
+  font-weight: 650;
+  border-radius: var(--radius-md);
+}
+.week-size button[aria-pressed="true"] {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+.week-zone-legend {
+  margin-left: auto;
+  font-size: var(--font-size-caption);
+}
+.week-zone-legend small {
+  color: var(--muted-foreground);
+  font-size: inherit;
+}
+.week-zone-legend + .week-size {
+  margin-left: 0;
+}
+.week-day-switch {
+  display: none;
+}
+.week-cards-head span {
+  border-left: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+}
+.week-cards[data-fit="true"] {
+  --week-row-height: 0;
   .week-cards-calendar {
-    max-height: 70dvh;
-    overflow: auto;
-    flex: 0 0 auto;
+    --week-head-height: var(--space-panel);
+  }
+  .week-cards-body {
+    font-size: var(--week-font, var(--font-size-caption));
+    align-content: stretch;
+  }
+  .week-cards-date {
+    padding: 0 var(--space-control);
+    min-height: var(--space-panel);
+  }
+  .week-cards-date b {
+    font-size: var(--font-size-body);
+    line-height: var(--space-panel);
+  }
+  .week-cards-axis {
+    font-size: 0.95em;
+  }
+  .week-cards-axis span {
+    padding: 0;
+    display: grid;
+    align-items: center;
+    line-height: 1.12;
+  }
+  .week-cards-axis span[data-empty="true"] {
+    font-size: max(0.67rem, 0.83em);
+    line-height: 1.05;
+  }
+  .week-cards-lessons {
+    padding: 0 var(--space-tight);
+    gap: 0;
+    align-content: stretch;
+  }
+  .week-cards-lesson {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    align-content: center;
+    gap: 0 0.32em;
+    line-height: 1.09;
+    font-size: inherit;
+    border: 0;
+    box-shadow: inset 0 -1px var(--card);
+    border-radius: var(--radius-sm);
+    --lesson-stripe-inset: 0;
+    padding: 0 var(--space-tight) 0 calc(var(--lesson-stripe-width) + var(--space-tight));
+  }
+  .week-cards-slot {
+    display: contents;
+  }
+  .week-cards-slot b {
+    font-size: 0.92em;
+    white-space: nowrap;
+  }
+  .week-cards-teacher span,
+  .week-cards-teacher:before,
+  .zone-person {
+    display: none;
+  }
+  .week-cards-title {
+    max-width: 100%;
+    order: 1;
+  }
+  .week-cards-slot small {
+    order: 2;
+    font-size: 0.92em;
+    line-height: 1.05;
+    box-shadow: none;
+  }
+  .week-cards-teacher {
+    order: 3;
+    font-size: 0.96em;
+    margin-left: auto;
+  }
+  .week-cards-roster {
+    order: 4;
+    align-items: center;
+    font-size: 0.96em;
+    letter-spacing: -0.025em;
+    line-height: 1.08;
+    padding: 0;
+    border: 0;
+    gap: var(--space-tight);
+  }
+  .week-cards-roster svg {
+    width: 0.95em;
+    height: 0.95em;
+    margin: 0;
+    align-self: center;
+  }
+  .cardio-meter {
+    padding: 0 calc(2 * var(--space-tight));
+    font-size: inherit;
+    line-height: 1.12;
+    gap: calc(2 * var(--space-tight));
+    border-radius: var(--radius-sm);
+  }
+  .cardio-machines {
+    padding: 0 var(--space-tight);
+  }
+}
+@container (width < 100rem) {
+  .week-cards-cell .cardio-meter {
+    font-size: min(0.8rem, 0.82cqi);
+    gap: var(--space-tight);
+    padding-inline: calc(2 * var(--space-tight));
+  }
+  .week-cards-cell .cardio-machines {
+    gap: 1px;
+    padding-inline: var(--space-tight);
+  }
+  .week-cards-cell .cardio-machines svg {
+    width: 0.82rem;
+  }
+  .week-cards-cell .week-cards-lesson {
+    padding-inline: calc(var(--lesson-stripe-width) + var(--space-control)) var(--space-control);
+  }
+  .week-cards-cell .zone-person {
+    grid-column: 1/-1;
+  }
+  .week-cards-cell .week-cards-title {
+    grid-column: 1/-1;
+  }
+  .week-cards-slot {
+    column-gap: calc(2 * var(--space-tight));
+  }
+}
+@container (width < 78rem) {
+  .week-day-switch {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: var(--space-tight);
+    margin-bottom: var(--space-control);
+  }
+  .week-day-switch button {
+    padding-inline: var(--space-tight);
+    background: var(--accent);
+    color: var(--accent-foreground);
   }
   .week-cards-head,
   .week-cards-body {
-    min-width: calc(7 * var(--timetable-day-width) + var(--week-axis-width));
+    min-width: calc(7 * 15rem + var(--week-axis-width));
+  }
+  .week-cards-cell .cardio-meter {
+    font-size: var(--font-size-caption);
+  }
+  .week-cards-calendar {
+    --week-axis-width: 3.5rem;
+  }
+  .week-cards-cell .zone-person {
+    grid-column: auto;
+  }
+  .week-cards-cell .week-cards-title:has(+ .zone-person) {
+    grid-column: auto;
+  }
+}
+@container (width < 40rem) {
+  .week-cards-summary {
+    gap: var(--space-control);
+    font-size: var(--font-size-caption);
+  }
+  .week-zone-legend {
+    margin-left: 0;
+  }
+  .week-zone-legend small {
+    display: none;
+  }
+  .week-cards-head,
+  .week-cards-body {
+    min-width: calc(700cqi - 6 * var(--week-axis-width));
   }
 }
