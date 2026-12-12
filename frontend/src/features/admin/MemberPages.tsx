@@ -368,6 +368,7 @@ export function MemberDetail({
   const p = query.data;
   return (
     <AdminPage
+      className={instructor ? "instructor-detail" : undefined}
       title={p ? `${p.name} ${instructor ? "강사" : "회원"} 상세` : "정보 불러오는 중"}
       description="기본 정보와 관련 업무를 확인합니다."
       action={
@@ -508,7 +509,7 @@ export function MemberDetail({
                   <TabsTrigger value="absences">부재 내역</TabsTrigger>
                   <TabsTrigger value="settlements">정산 내역</TabsTrigger>
                 </TabsList>
-                <TabsContent value="settings">
+                <TabsContent value="settings" className="instructor-settings-tab">
                   <InstructorSettings member={p} />
                 </TabsContent>
                 <TabsContent value="absences">
