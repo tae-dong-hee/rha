@@ -2,7 +2,7 @@
   .live-notices {
     position: fixed;
     z-index: 40;
-    top: calc(var(--app-header-height) + var(--space-detail));
+    bottom: calc(var(--control-height-compact) + var(--space-panel));
     right: var(--space-panel);
     width: var(--notification-popup-width);
     max-height: calc(100dvh - var(--app-header-height) - var(--space-panel));
@@ -13,6 +13,7 @@
   }
   .live-notices[data-mobile="true"] {
     inset-inline: var(--space-detail);
+    bottom: auto;
     top: calc(env(safe-area-inset-top, 0px) + var(--space-detail));
     width: auto;
     max-width: var(--menu-dialog-width);
