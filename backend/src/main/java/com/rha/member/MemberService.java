@@ -70,6 +70,7 @@ public class MemberService {
     /** 토큰은 유효하지만 회원이 존재하지 않으면 인증 정보가 유효하지 않은 것으로 본다. */
     private Member findAuthenticatedMember(Long memberId) {
         return memberRepository.findById(memberId)
+                .filter(member -> !member.isDeleted())
                 .orElseThrow(() -> new ApiException(ErrorCode.UNAUTHENTICATED));
     }
 }

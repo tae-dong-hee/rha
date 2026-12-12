@@ -21,7 +21,6 @@ public class Member {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false)
     private String email;
 
     private String passwordHash;
@@ -59,6 +58,8 @@ public class Member {
     private Instant withdrawnAt;
 
     private Instant resignedAt;
+
+    private Instant deletedAt;
 
     @Column(nullable = false)
     private Instant createdAt;
@@ -175,6 +176,18 @@ public class Member {
         this.status = MemberStatus.RESIGNED;
         this.resignedAt = now;
         this.updatedAt = now;
+    }
+
+    // 수업, 이용권, 정산의 참조를 유지하면서 로그인 정보만 폐기한다.
+    void deleteResignedAccount(Instant now) {
+        this.email = null;
+        this.passwordHash = null;
+        this.deletedAt = now;
+        this.updatedAt = now;
+    }
+
+    public boolean isDeleted() {
+        return deletedAt != null;
     }
 
     public Long getId() {

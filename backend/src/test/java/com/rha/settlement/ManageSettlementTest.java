@@ -139,6 +139,25 @@ class ManageSettlementTest extends SettlementTestSupport {
                 .andExpect(status().isBadRequest());
     }
 
+    @Test
+    void 퇴사_강사_삭제_후에도_정산_수업과_이용권에_기존_강사가_남는다() throws Exception {
+        long lesson = insertLesson(typeId, instructorId, roomId, at(-5, 10), "PUBLISHED");
+        long settlement = insertSettlement(instructorId, days(-10), days(-1), "PAID", 1000, BASE);
+        insertItem(settlement, lesson);
+        jdbc.update("UPDATE members SET status='RESIGNED', resigned_at=now() WHERE id=?", instructorId);
+
+        mockMvc.perform(delete("/members/{id}", instructorId).header("Authorization", "Bearer " + token))
+                .andExpect(status().isNoContent());
+
+        detail(token, settlement)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.instructor.id").value(instructorId))
+                .andExpect(jsonPath("$.instructor.name").value("박강사"))
+                .andExpect(jsonPath("$.items[0].lesson.id").value(lesson));
+        assertThat(jdbc.queryForObject("SELECT instructor_id FROM passes WHERE id=?", Long.class, passId))
+                .isEqualTo(instructorId);
+    }
+
     // ===== 상태 전이 =====
 
     @Test

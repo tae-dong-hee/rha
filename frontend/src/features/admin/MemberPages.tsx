@@ -1,5 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { InstructorPermissionsDialog, InstructorPermissionFields, permissionState } from "./InstructorPermissions";
+import { useDeleteInstructorAction } from "./useDeleteInstructorAction";
 import { InstructorGrant } from "./InstructorRegistration";
 import { WeeklyHoursForm, weekDays } from "./WeeklyHoursForm";
 import { useAllLessonTypes } from "./queries";
@@ -92,10 +93,15 @@ export function MembersPage({
     size: PAGE_SIZE,
   });
   const label = instructor ? "강사" : "회원";
+  const openTimetable = (row: api.Member) => onNavigate("admin-instructor-timetable", row.id);
   return (
     <AdminPage
       title={`${label} 관리`}
-      description={`${label}의 계정 정보와 이용 현황을 한곳에서 확인합니다.`}
+      description={
+        instructor
+          ? "강사를 선택하면 담당 수업 시간표를 볼 수 있습니다."
+          : "회원의 계정 정보와 이용 현황을 한곳에서 확인합니다."
+      }
     >
       <Filters
         fields={[
@@ -123,9 +129,7 @@ export function MembersPage({
           rows={query.data?.content ?? []}
           pageInfo={query.data?.pageInfo}
           onPage={setPage}
-          onRowClick={
-            instructor ? (row) => onNavigate("admin-instructor-detail", row.id) : undefined
-          }
+          onRowClick={instructor ? openTimetable : undefined}
           columns={[
             {
               label: "이름",
@@ -150,7 +154,14 @@ export function MembersPage({
                     />
                   </Button>
                   <div>
-                    <strong>{r.name}</strong>
+                    <Button
+                      variant="link"
+                      className="h-auto px-0 whitespace-normal"
+                      aria-label={`${r.name} 강사 시간표 보기`}
+                      onClick={() => openTimetable(r)}
+                    >
+                      <strong>{r.name}</strong>
+                    </Button>
                     <div role="status" className="permission-saved">
                       {savedInstructorId === r.id && "권한 저장 완료"}
                     </div>
@@ -361,11 +372,13 @@ export function MemberDetail({
     change = api.useChangeMemberStatus();
   const [action, setAction] = useState<Action | null>(null);
   const requestReset = api.useRequestPasswordReset();
+  const deleteInstructor = useDeleteInstructorAction();
   const [grantMemberId, setGrantMemberId] = useState<number | null>(null);
   const [showPayRateDialog, setShowPayRateDialog] = useState(false);
   const p = query.data;
   return (
     <AdminPage
+      className={instructor ? "instructor-detail" : undefined}
       title={p ? `${p.name} ${instructor ? "강사" : "회원"} 상세` : "정보 불러오는 중"}
       description="기본 정보와 관련 업무를 확인합니다."
       action={
@@ -456,6 +469,16 @@ export function MemberDetail({
                   >
                     상태 변경
                   </Button>
+                  {instructor && p.role === "INSTRUCTOR" && p.status === "RESIGNED" && (
+                    <Button
+                      variant="destructive"
+                      onClick={() =>
+                        setAction(deleteInstructor(p, () => onNavigate("admin-instructors")))
+                      }
+                    >
+                      강사 삭제
+                    </Button>
+                  )}
                 </div>
               }
             >
@@ -496,7 +519,7 @@ export function MemberDetail({
                   <TabsTrigger value="absences">부재 내역</TabsTrigger>
                   <TabsTrigger value="settlements">정산 내역</TabsTrigger>
                 </TabsList>
-                <TabsContent value="settings">
+                <TabsContent value="settings" className="instructor-settings-tab">
                   <InstructorSettings member={p} />
                 </TabsContent>
                 <TabsContent value="absences">

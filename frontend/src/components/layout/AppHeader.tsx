@@ -1,4 +1,3 @@
-import { NotificationBell } from "./NotificationBell";
 import { useRef } from "react";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
@@ -12,7 +11,8 @@ import {
 
 type AppHeaderProps = {
   location: ReactNode;
-  userId: number;
+  bell: ReactNode;
+  notificationSetting: ReactNode;
   name: string;
   unreadCount: number;
   onNotificationClick: () => void;
@@ -21,7 +21,8 @@ type AppHeaderProps = {
 
 function AppHeader({
   location,
-  userId,
+  bell,
+  notificationSetting,
   name,
   unreadCount,
   onNotificationClick,
@@ -46,7 +47,7 @@ function AppHeader({
           </span>
         )}
       </Button>
-      <NotificationBell userId={userId} />
+      {bell}
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button
@@ -58,6 +59,7 @@ function AppHeader({
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
+          {notificationSetting}
           <DropdownMenuItem onSelect={() => onLogout(accountTrigger.current ?? undefined)}>
             로그아웃
           </DropdownMenuItem>

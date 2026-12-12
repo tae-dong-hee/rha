@@ -273,6 +273,8 @@
   --dashboard-notification-date-width: 6rem;
   --dashboard-notification-badge-width: 4.25rem;
   --dashboard-notification-icon-width: 1.75rem;
+  --notification-popup-width: 24.25rem;
+  --notification-title-size: 1.125rem;
   --dashboard-page-width: 75rem;
   --dashboard-control-height: var(--control-height);
   --dashboard-lessons-table-width: 34rem;

@@ -90,6 +90,7 @@ public class InstructorService {
         adminGuard.requireAdmin(callerId);
         requestValidator.validate(request);
         Member instructor = memberRepository.findByIdForUpdate(memberId)
+                .filter(account -> !account.isDeleted())
                 .filter(member -> member.isRole(MemberRole.INSTRUCTOR))
                 .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND));
         String color = request.color().toUpperCase(Locale.ROOT);
@@ -193,6 +194,7 @@ public class InstructorService {
         LocalDate date = parseDate(request.resignationDate());
 
         Member member = memberRepository.findById(memberId)
+                .filter(account -> !account.isDeleted())
                 .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND));
         if (member.isRole(MemberRole.INSTRUCTOR) && member.getStatus() == MemberStatus.RESIGNED) {
             throw new ApiException(ErrorCode.MEMBER_RESIGNED);
@@ -272,6 +274,7 @@ public class InstructorService {
 
     private Member findInstructor(Long memberId) {
         return memberRepository.findById(memberId)
+                .filter(account -> !account.isDeleted())
                 .filter(member -> member.isRole(MemberRole.INSTRUCTOR))
                 .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND));
     }
