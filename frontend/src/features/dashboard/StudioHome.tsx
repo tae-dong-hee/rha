@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { ChevronRight, type LucideIcon } from "lucide-react";
 import { currentTime } from "@/api/runtime";
 import { Button } from "@/components/ui/button";
@@ -12,8 +12,31 @@ const dateFormat = new Intl.DateTimeFormat("ko-KR", {
   weekday: "long",
 });
 
+const artwork = ["reformer", "barrel", "mat", "ring"];
+const lastArtKey = "studio-home-art";
+
+function chooseArtwork() {
+  let previous: string | null = null;
+  try {
+    previous = sessionStorage.getItem(lastArtKey);
+  } catch {
+    // Storage can be blocked in private browsing.
+  }
+  const choices = artwork.filter((name) => name !== previous);
+  return choices[Math.floor(Math.random() * choices.length)];
+}
+
 export function StudioHomeHeading({ title, children }: { title: string; children?: ReactNode }) {
   const now = currentTime();
+  const [art] = useState(chooseArtwork);
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(lastArtKey, art);
+    } catch {
+      // The illustration still works without remembering the last visit.
+    }
+  }, [art]);
+
   return (
     <header className="studio-home-heading">
       <div>
@@ -21,6 +44,7 @@ export function StudioHomeHeading({ title, children }: { title: string; children
         <h1>{title}</h1>
         {children}
       </div>
+      <img src={`/studio/home-1/${art}.png`} width={720} height={240} alt="" />
     </header>
   );
 }
