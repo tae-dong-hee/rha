@@ -119,6 +119,11 @@ async function expectStacked(fields: Locator) {
     expect(boxes[i].top).toBeGreaterThanOrEqual(boxes[i - 1].bottom - 1);
 }
 
+async function expectClearLessonRow(row: Locator) {
+  await expect(row).toHaveCSS("appearance", "none");
+  await expect(row).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+}
+
 for (const role of ["MEMBER", "INSTRUCTOR", "ADMIN"] as const) {
   test(
     role + " 홈, 시간표, 목록과 알림의 긴 글자와 버튼을 읽을 수 있다",
@@ -184,6 +189,7 @@ for (const role of ["MEMBER", "INSTRUCTOR", "ADMIN"] as const) {
       await expect(weekdays).toHaveCount(7);
       for (const day of await weekdays.all()) await expect(day).toHaveText(/^[월화수목금토일]\s*\d{1,2}$/);
       if (mobile) await expectStacked(agenda.locator(".studio-lesson-location").first().locator(":scope > span"));
+      await expectClearLessonRow(agenda.locator(".studio-lesson").first());
       await textFits(agenda.locator(".studio-lesson-copy strong").first());
       await textFits(agenda.locator(".studio-teacher-name").first());
       await withinPage();
@@ -313,12 +319,17 @@ for (const role of ["MEMBER", "INSTRUCTOR", "ADMIN"] as const) {
     await expect(light).toHaveAttribute("aria-pressed", "true");
     await expect(page.locator("html")).toHaveCSS("color-scheme", /light/);
     await expect(dark).toBeInViewport({ ratio: 0.98 });
+    await expectClearLessonRow(lessonRow);
+    const list = page.locator(".studio-home-lessons").first();
+    await expect(list).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
     const stripe = lessonRow.locator(".studio-lesson-copy");
     await expect(stripe).toHaveCSS("border-left-color", "rgb(11, 44, 88)");
     await dark.click();
     await expect(page.locator("html")).toHaveCSS("color-scheme", "dark");
     await page.reload();
     await expect(dark).toHaveAttribute("aria-pressed", "true");
+    await expectClearLessonRow(lessonRow);
+    await expect(list).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
     await textFits(lessonRow.locator("strong"));
     const marker = await stripe.evaluate((el) => {
       const ctx = document.createElement("canvas").getContext("2d")!;
@@ -330,9 +341,10 @@ for (const role of ["MEMBER", "INSTRUCTOR", "ADMIN"] as const) {
     expect(blue).toBeGreaterThan(green);
     expect(green).toBeGreaterThan(red);
     expect(green).toBeGreaterThan(120);
-    if ((page.viewportSize()?.width ?? 0) < 1000) {
-      await expect(lessonRow).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+    if (await page.evaluate(() => matchMedia("(max-width: 999px), (hover: none) and (pointer: coarse)").matches)) {
       await expect(lessonRow).toHaveCSS("border-top-width", "1px");
+    }
+    if ((page.viewportSize()?.width ?? 0) < 1000) {
       const cards = page.locator(".studio-home-summary .home-metric");
       const gap = await cards.evaluateAll(([first, second]) =>
         second.getBoundingClientRect().top - first.getBoundingClientRect().bottom,
