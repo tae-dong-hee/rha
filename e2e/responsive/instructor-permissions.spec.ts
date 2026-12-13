@@ -169,7 +169,7 @@ test("담당 강사의 수업 조회, 공개 설정, 전체 취소 권한이 독
   await page.goto("/");
   const own = page.locator(".studio-home-lessons .studio-lesson").first();
   await own.click();
-  const rows = page.locator(".studio-list-table tbody tr");
+  const rows = page.locator(".studio-list-table tbody tr[data-selectable]");
   await expect(rows).toHaveCount(1);
   await expect(rows.first()).toContainText("담당 리포머");
   await expect(page.getByRole("button", { name: "시간표 편집" })).toHaveCount(0);

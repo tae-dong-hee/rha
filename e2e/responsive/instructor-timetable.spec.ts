@@ -115,10 +115,7 @@ test("강사 목록에서 선택한 강사의 수업만 시간표와 목록에 �
   await button("다음 주").click();
   await expect(button("2026-12-16 수요일 수업 0개")).toBeDisabled();
   await button("이번주").click();
-  await button("조회 설정").click();
-  await expect(dialog.getByText("전체 룸")).toBeVisible();
-  await expect(dialog.locator("#timetable-instructor")).toHaveCount(0);
-  await page.keyboard.press("Escape");
+  await expect(button("조회 설정")).toHaveCount(0);
   await tab("일간").click();
   await expect(focusedDay.getByText("리포머 기초", { exact: true })).toBeVisible();
   await expect(focusedDay.getByText("체어 그룹", { exact: true })).toHaveCount(0);
@@ -129,7 +126,7 @@ test("강사 목록에서 선택한 강사의 수업만 시간표와 목록에 �
   await expect(page.getByText("리포머 기초")).toBeVisible();
   await expect(page.getByText("체어 그룹")).toHaveCount(0);
   await page
-    .locator(".studio-list-table tbody tr")
+    .locator(".studio-list-table tbody tr[data-selectable]")
     .first()
     .click({ timeout: 5000 });
   await expect(button("수업 상세 보기")).toBeVisible();

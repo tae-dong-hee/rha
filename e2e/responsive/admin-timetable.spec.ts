@@ -198,33 +198,22 @@ test("동시 수업의 강사와 예약 회원이 잘리지 않고 상세 명단
   expect(colors.size).toBe(classes.length);
 });
 
-test("시간표와 목록 조회 설정에서 모든 필터를 열 수 있다", async ({ page }) => {
+test("주간과 일간은 선택된 탭을 다시 누를 때만 확대하고 기본 크기로 돌아온다", async ({ page }) => {
   await openTimetable(page);
-  for (const tab of ["시간표", "목록"]) {
-    await page.getByRole("tab", { name: tab, exact: true }).click();
-    await page.getByRole("button", { name: "조회 설정", exact: true }).click();
-    const dialog = page.getByRole("dialog", { name: "시간표 조회 설정" });
-    const controls = dialog.getByRole("combobox");
-    await expect(controls).toHaveCount(4);
-    for (const control of await controls.all()) {
-      await control.scrollIntoViewIfNeeded();
-      expect(
-        await control.evaluate((el) => {
-          const r = el.getBoundingClientRect();
-          const clip = el
-            .closest(".menu-dialog-content")!
-            .getBoundingClientRect();
-          return (
-            r.left >= Math.max(0, clip.left) &&
-            r.right <= Math.min(innerWidth, clip.right) + 1
-          );
-        }),
-      ).toBe(true);
-      await control.click();
-      await page.getByRole("option").first().click();
-    }
-    await dialog.getByRole("button", { name: "닫기", exact: true }).click();
-    await expect(dialog).toHaveCount(0);
+  for (const name of ["시간표", "목록", "주간", "일간"]) {
+    const tab = page.getByRole("tab", { name, exact: true });
+    await tab.click();
+    await expect(page.getByRole("button", { name: "조회 설정" })).toHaveCount(0);
+    await expect(page.locator(".topbar")).toBeVisible();
+    if (name !== "주간" && name !== "일간") continue;
+    await tab.click();
+    await expect(page.locator(".topbar")).toBeHidden();
+    await tab.click();
+    await expect(page.locator(".topbar")).toBeVisible();
+    await tab.press("Enter");
+    await expect(page.locator(".topbar")).toBeHidden();
+    await tab.press("Escape");
+    await expect(page.locator(".topbar")).toBeVisible();
   }
 });
 
