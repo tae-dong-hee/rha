@@ -24,7 +24,6 @@ const equipment = {
   BIKE: ["사이클", bikeIcon],
 } as const;
 const machines = Object.keys(equipment) as CardioAssignmentEquipment[];
-export const equipmentNames = machines.map((key) => equipment[key][0]).join(" / ");
 const duration = 30 * 60_000;
 export type ZoneState = { assignments?: CardioAssignment[]; isError: boolean };
 
@@ -43,7 +42,7 @@ export function CardioMeter({ assignments }: { assignments: CardioAssignment[] }
       data-count={active.size}
     >
       <span className="cardio-status">
-        유산소존 <b>{active.size}/3</b>
+        <span>유산소존</span> <b>{active.size}/3</b>
         <strong>{active.size === 3 ? "마감" : 3 - active.size + "대 남음"}</strong>
       </span>
       <span className="cardio-machines">
@@ -59,8 +58,8 @@ export function CardioMeter({ assignments }: { assignments: CardioAssignment[] }
             >
               <img
                 src={icon}
-                width={40}
-                height={40}
+                width={18}
+                height={18}
                 alt={label}
               />
               <span aria-hidden="true">{name}</span>

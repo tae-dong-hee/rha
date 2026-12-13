@@ -61,8 +61,8 @@
   border-left: 1px solid color-mix(in srgb, var(--equipment-text) 16%, transparent);
 }
 .cardio-machine img {
-  width: 40px;
-  height: 40px;
+  width: 18px;
+  height: 18px;
   filter: drop-shadow(0 0 3px color-mix(in srgb, var(--equipment-on) 30%, transparent));
 }
 .cardio-machine[data-active="false"] {

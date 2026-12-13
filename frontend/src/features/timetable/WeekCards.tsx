@@ -7,13 +7,7 @@ import { Dialog } from "@/components/ui/Dialog";
 import { DayLessons } from "./MemberDaySchedule";
 import { dateInSeoul, layoutDay, shiftDate, scheduleRange, timeInSeoul } from "./model";
 import { GroupContacts } from "./GroupContacts";
-import {
-  assignmentsFor,
-  BookingDetails,
-  CardioMeter,
-  equipmentNames,
-  type ZoneState,
-} from "./CardioZone";
+import { assignmentsFor, BookingDetails, CardioMeter, type ZoneState } from "./CardioZone";
 import { useWeekFit } from "./useWeekFit";
 import "./week-cards.css";
 
@@ -166,7 +160,6 @@ export function WeekCards({
         {user.role !== "MEMBER" && (
           <span className="week-zone-legend">
             {zone.isError ? "유산소존 조회 실패" : "유산소존 3대"}
-            {!zone.isError && fit && <small className="week-equipment-key">{equipmentNames}</small>}
             <small>형광색은 사용 중</small>
           </span>
         )}
