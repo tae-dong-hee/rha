@@ -7,7 +7,13 @@ import { Dialog } from "@/components/ui/Dialog";
 import { DayLessons } from "./MemberDaySchedule";
 import { dateInSeoul, layoutDay, shiftDate, scheduleRange, timeInSeoul } from "./model";
 import { GroupContacts } from "./GroupContacts";
-import { assignmentsFor, BookingDetails, CardioMeter, type ZoneState } from "./CardioZone";
+import {
+  assignmentsFor,
+  BookingDetails,
+  cardioAvailability,
+  CardioMeter,
+  type ZoneState,
+} from "./CardioZone";
 import { useWeekFit } from "./useWeekFit";
 import "./week-cards.css";
 
@@ -286,9 +292,18 @@ export function WeekCards({
                             type="button"
                             className="week-zone-open"
                             onClick={() => setZoneTime(startAt)}
-                            aria-label={label + " " + timeInSeoul(startAt) + " 유산소존 사용 현황"}
+                            aria-label={
+                              label +
+                              " " +
+                              timeInSeoul(startAt) +
+                              " 유산소존 사용 현황, " +
+                              cardioAvailability(used)
+                            }
                           >
-                            <CardioMeter assignments={used} />
+                            <CardioMeter
+                              assignments={used}
+                              summary
+                            />
                           </button>
                         )}
                         {group.map((lesson) => {

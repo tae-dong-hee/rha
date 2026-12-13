@@ -481,14 +481,11 @@
     gap: calc(2 * var(--space-tight));
     padding-inline: var(--space-control);
     border-radius: inherit;
-    font-size: clamp(11px, 6.6cqi, 14px);
+    font-size: clamp(12px, 7.2cqi, 16px);
     font-variant-numeric: tabular-nums;
   }
-  .cardio-status span,
-  .cardio-machine span {
-    display: none;
-  }
-  .cardio-status b {
+  .cardio-status strong {
+    font-size: inherit;
     font-weight: 750;
   }
   .cardio-meter:not([data-count="3"]) .cardio-status strong::before {
