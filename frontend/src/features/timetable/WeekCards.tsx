@@ -4,7 +4,6 @@ import type { DashboardUser } from "@/features/dashboard/model";
 import { useAllLessonReservations, useAllReservations } from "@/features/admin/queries";
 import { Activity, UserRound, UsersRound } from "lucide-react";
 import { Dialog } from "@/components/ui/Dialog";
-import { DayLessons } from "./MemberDaySchedule";
 import { dateInSeoul, layoutDay, shiftDate, scheduleRange, timeInSeoul } from "./model";
 import { GroupContacts } from "./GroupContacts";
 import {
@@ -24,8 +23,7 @@ type Props = {
   user: DashboardUser;
   zone: ZoneState;
   canReadMembers: boolean;
-  fit: boolean;
-  onFit: (value: boolean) => void;
+  dailyDate?: string;
   start: string;
   today: string;
   lessons: Lesson[];
@@ -84,8 +82,7 @@ export function WeekCards({
   user,
   zone,
   canReadMembers,
-  fit,
-  onFit,
+  dailyDate,
   start,
   today,
   lessons,
@@ -93,7 +90,7 @@ export function WeekCards({
   onChangeDate,
   onSelect,
 }: Props) {
-  const calendar = useWeekFit(fit);
+  const calendar = useWeekFit();
   const [zoneTime, setZoneTime] = useState<string | null>(null);
   const canManage = (lesson: Lesson) =>
     user.role === "ADMIN" || (user.role === "INSTRUCTOR" && lesson.instructor.id === user.id);
@@ -114,13 +111,14 @@ export function WeekCards({
     }
   }
   const [openDay, setOpenDay] = useState<string | null>(null);
+  const focus = dailyDate ?? openDay;
   const dates = weekdays.map((_, day) => shiftDate(start, day));
   const testSchedule =
     lessons.length > 0 &&
     lessons.every(
       (item) => item.title.startsWith(testPrefix) && item.title.length > testPrefix.length,
     );
-  const days = dates.map((date) => {
+  const allDays = dates.map((date) => {
     const events = layoutDay(lessons, date);
     const slots = new Map<number, Lesson[]>();
     for (const { start, lesson } of events) {
@@ -132,29 +130,35 @@ export function WeekCards({
     return { date, events, slots };
   });
   // Keep the same time rows across all seven days, including empty half hours.
+  const days = allDays.filter(({ date }) => !focus || date === focus);
+  const total = days.reduce((n, day) => n + day.events.length, 0);
   const starts = new Set(days.flatMap(({ slots }) => [...slots.keys()]));
-  const first = starts.size ? Math.floor(Math.min(...starts) / 30) * 30 : 8 * 60;
-  const last = starts.size ? Math.max(...starts) : 20 * 60 + 30;
+  const first = Math.floor(Math.min(480, ...starts) / 30) * 30;
+  const last = Math.max(1320, ...starts);
   const ticks = new Set(starts);
   for (let minute = first; minute <= last; minute += 30) ticks.add(minute);
   const times = [...ticks].sort((a, b) => a - b);
-  const active = days.find(({ date }) => date === openDay)?.events.map((row) => row.lesson) ?? [];
   const showDay = (date: string) => {
     onChangeDate(date);
-    setOpenDay(date);
+    if (!dailyDate) setOpenDay(date);
   };
   return (
     <section
       className="week-cards"
-      aria-label="주간 수업 카드"
-      data-fit={fit}
+      aria-label={focus ? "일간 수업 카드" : "주간 수업 카드"}
+      data-daily={!!focus}
     >
       <div className="week-cards-summary">
         <strong>
-          {testSchedule ? "테스트 수업" : "전체 수업"} {lessons.length}개
+          {focus && !total
+            ? "이날 예정된 수업이 없습니다."
+            : (testSchedule ? "테스트 수업 " : "전체 수업 ") + total + "개"}
         </strong>
         {[1, 2, 4].map((size) => {
-          const count = lessons.filter((item) => item.capacity === size).length;
+          const count = days.reduce(
+            (n, d) => n + d.events.filter(({ lesson }) => lesson.capacity === size).length,
+            0,
+          );
           if (!count) return null;
           return (
             <span key={size}>
@@ -169,77 +173,52 @@ export function WeekCards({
             <small>파란색은 사용 중</small>
           </span>
         )}
-        <div
-          className="week-size"
-          role="group"
-          aria-label="주간표 크기"
-        >
+        {openDay && !dailyDate && (
           <button
             type="button"
-            aria-pressed={!fit}
-            onClick={() => onFit(false)}
+            className="back-to-week"
+            onClick={() => setOpenDay(null)}
           >
-            큰 카드 보기
+            주간으로 돌아가기
           </button>
-          <button
-            type="button"
-            aria-pressed={fit}
-            onClick={() => onFit(true)}
-          >
-            한눈에 보기
-          </button>
-        </div>
-      </div>
-      <div className="week-day-switch">
-        {days.map(({ date }, index) => (
-          <button
-            type="button"
-            key={date}
-            onClick={() => {
-              const root = calendar.current;
-              const cell = root?.querySelectorAll<HTMLElement>(".week-cards-cell")[index];
-              const first = root?.querySelector<HTMLElement>(".week-cards-cell");
-              if (root && cell && first) root.scrollLeft = cell.offsetLeft - first.offsetLeft;
-            }}
-          >
-            {weekdays[index]} {Number(date.slice(8))}
-          </button>
-        ))}
+        )}
       </div>
       <div
         className="week-cards-calendar"
         ref={calendar}
       >
-        <div
-          className="week-cards-head"
-          aria-hidden="true"
-        >
+        <div className="week-cards-head">
           <b>시간</b>
-          {weekdays.map((day) => (
-            <span key={day}>{day}</span>
+          {allDays.map(({ date, events }, i) => (
+            <button
+              key={date}
+              type="button"
+              className="week-cards-date"
+              disabled={!focus && !events.length}
+              onClick={() => showDay(date)}
+              aria-current={date === today ? "date" : undefined}
+              aria-pressed={date === focus}
+              aria-label={date + " " + weekdays[i] + "요일 수업 " + events.length + "개"}
+            >
+              <b>
+                {Number(date.slice(8))} {weekdays[i]}
+              </b>
+              <span>{events.length}개</span>
+            </button>
           ))}
         </div>
         <div
           className="week-cards-body"
           style={{
-            gridTemplateRows:
-              "auto " +
-              times
-                .map((minute) =>
-                  fit
-                    ? days.some((day) => day.slots.has(minute))
-                      ? "auto"
-                      : "max-content"
-                    : "minmax(var(--week-row-height), auto)",
-                )
-                .join(" "),
+            gridTemplateRows: times
+              .map((minute) => (starts.has(minute) ? "auto" : "max-content"))
+              .join(" "),
           }}
         >
           <div
             className="week-cards-axis"
             aria-hidden="true"
           >
-            <span className="week-cards-axis-date">날짜</span>
             {times.map((minute) => (
               <span
                 key={minute}
@@ -252,28 +231,15 @@ export function WeekCards({
             ))}
           </div>
           <div className="week-cards-grid">
-            {days.map(({ date, events, slots }, index) => {
-              const number = Number(date.slice(8));
-              const label = date + " " + weekdays[index] + "요일";
+            {days.map(({ date, slots }) => {
+              const label = date + " " + weekdays[dates.indexOf(date)] + "요일";
               return (
                 <div
                   key={date}
                   className="week-cards-cell"
+                  data-date={date}
                   data-today={date === today}
                 >
-                  <button
-                    type="button"
-                    className="week-cards-date"
-                    aria-current={date === today ? "date" : undefined}
-                    aria-label={label + " 수업 " + events.length + "개"}
-                    disabled={!events.length}
-                    onClick={() => showDay(date)}
-                  >
-                    <b>{number}</b>
-                    {events.length > 0 && (
-                      <span className="week-cards-count">{events.length}개</span>
-                    )}
-                  </button>
                   {times.map((minute) => {
                     const group = slots.get(minute) ?? [];
                     const startAt = group[0]?.startAt;
@@ -285,6 +251,15 @@ export function WeekCards({
                       <div
                         key={minute}
                         className="week-cards-lessons"
+                        data-parallel={group.length > 1}
+                        style={
+                          focus && group.length
+                            ? {
+                                gridTemplateColumns:
+                                  "repeat(" + Math.min(3, group.length) + ",minmax(0,1fr))",
+                              }
+                            : undefined
+                        }
                         data-hour={minute % 60 === 0}
                       >
                         {startAt && used.length > 0 && (
@@ -342,7 +317,6 @@ export function WeekCards({
                                 <span className="sr-only">{description}</span>
                               </button>
                               <span className="week-cards-slot">
-                                <b>{time}</b>
                                 <small data-ratio={lesson.capacity}>{ratio}</small>
                                 <span className="week-cards-teacher">
                                   {lesson.instructor.name}
@@ -354,13 +328,13 @@ export function WeekCards({
                                   ? lesson.title.slice(testPrefix.length)
                                   : lesson.title}
                               </span>
-                              {count > 0 && (
+                              {count > 0 && group.length > 1 && (
                                 <span className="zone-person">
                                   <Activity
                                     size={14}
                                     aria-hidden
                                   />
-                                  유산소 {count}명
+                                  {count}명
                                 </span>
                               )}
                               {user.role === "ADMIN" && (
@@ -425,30 +399,6 @@ export function WeekCards({
                 </section>
               ))}
           </div>
-        </Dialog>
-      )}
-      {openDay && (
-        <Dialog
-          dialog={{
-            title:
-              Number(openDay.slice(5, 7)) +
-              "월 " +
-              Number(openDay.slice(8)) +
-              "일 수업 " +
-              active.length +
-              "개",
-            body: "수업을 선택하면 상세 정보를 확인할 수 있습니다.",
-          }}
-          onClose={() => setOpenDay(null)}
-        >
-          <DayLessons
-            lessons={active}
-            colors={colors}
-            onSelect={(id) => {
-              setOpenDay(null);
-              onSelect(id);
-            }}
-          />
         </Dialog>
       )}
     </section>
