@@ -1,7 +1,5 @@
 import {
   useAllLessons,
-  useAllLessonTypes,
-  useAllRooms,
   useAllMyReservations,
 } from "@/features/admin/queries";
 import { SchedulePreview, isSchedulePreviewLink } from "./SchedulePreview";
@@ -30,14 +28,6 @@ import { Dialog } from "@/components/ui/Dialog";
 import type { DialogState } from "@/app/routes";
 import { Button } from "@/components/ui/button";
 import { WeekLessonList } from "./WeekLessonList";
-import { Field, FieldLabel } from "@/components/ui/field";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { getStatusLabel } from "@/components/ui/StatusBadge";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -72,6 +62,8 @@ export type LessonView = "day" | "week" | "cards" | "list";
 type CalendarMode = Exclude<LessonView, "list"> | "roster";
 
 export function TimetablePage({
+  expanded,
+  onCollapse,
   compact,
   compactRoster,
   user,
@@ -85,6 +77,8 @@ export function TimetablePage({
   fixedInstructorId,
   legendHost,
 }: {
+  expanded: boolean;
+  onCollapse: () => void;
   compact: boolean;
   compactRoster: ReactNode;
   user: DashboardUser;
@@ -103,13 +97,9 @@ export function TimetablePage({
   const [preview, setPreview] = useState(() => user.role === "MEMBER" && view === "calendar" && isSchedulePreviewLink());
   const closePreview = useCallback(() => setPreview(false), []);
   const [date, setDate] = useState(initialDate ?? today);
-  const [room, setRoom] = useState("all");
-  const [lessonType, setLessonType] = useState("all");
   const [instructor, setInstructor] = useState(
     initialInstructorId ? String(initialInstructorId) : "all",
   );
-  const [scope, setScope] = useState("all");
-  const [status, setStatus] = useState("all");
   const [editing, setEditing] = useState(false);
   const [editor, setEditor] = useState<{ id?: number; initialValues?: Values } | null>(null);
   const [localSelectedId, setLocalSelectedId] = useState<number | null>(null);
@@ -123,17 +113,13 @@ export function TimetablePage({
     setSelectedId(null);
   };
   const [rosterOpen, setRosterOpen] = useState(false);
-  const [cardsExpanded, setCardsExpanded] = useState(user.role === "ADMIN");
   useLayoutEffect(() => {
     setRosterOpen(false);
-    setCardsExpanded(user.role === "ADMIN");
     setEditing(false);
     setEditor(null);
     setLocalSelectedId(null);
   }, [activeView, user.role]);
   const calendarMode = activeView === "list" || editing ? "day" : rosterOpen ? "roster" : activeView;
-  const showCards = calendarMode === "cards" ||
-    (calendarMode === "day" && user.role === "ADMIN" && !editing && view === "calendar");
   const start = weekStart(date);
   // 관리자와, 수업 개설·수정 권한을 받은 강사만 시간표를 편집한다.
   const lessonPermissions = useLessonPermissions(user);
@@ -146,8 +132,6 @@ export function TimetablePage({
       initialValues: {
         startAt: `${day}T${String(hour).padStart(2, "0")}:00`,
         endAt: `${endDay}T${String((hour + 1) % 24).padStart(2, "0")}:00`,
-        ...(room !== "all" ? { roomId: room } : {}),
-        ...(lessonType !== "all" ? { lessonTypeId: lessonType } : {}),
       },
     });
   };
@@ -165,30 +149,19 @@ export function TimetablePage({
         onBack={() => setEditor(null)}
         onSaved={(lesson) => {
           setDate(dateInSeoul(lesson.startAt));
-          setRoom("all");
-          setLessonType("all");
           setInstructor("all");
-          setScope("all");
-          setStatus("all");
           setSelectedId(lesson.id);
           setEditor(null);
         }}
       />
     );
-  const renderToolbar = (filters?: ReactNode) => (
+  const renderToolbar = () => (
     <div
       className="timetable-toolbar timetable-main-toolbar"
       data-editing={editing}
       data-view={view}
     >
       <WeekToolbarControls
-        compact
-        calendarHeading
-        navigationPrefix={showCards && (
-          <Button variant="outline" onClick={() => setCardsExpanded((expanded) => !expanded)}>
-            {cardsExpanded ? "기본 보기" : "크게 보기"}
-          </Button>
-        )}
         viewActions={user.role === "ADMIN" && view === "calendar" && !editing && (
           <div className="studio-view-actions">
             <Button
@@ -197,7 +170,7 @@ export function TimetablePage({
               aria-pressed={rosterOpen}
               onClick={() => {
                 setSelectedId(null);
-                setCardsExpanded(false);
+                onCollapse();
                 setRosterOpen((open) => !open);
               }}
             >
@@ -205,13 +178,9 @@ export function TimetablePage({
             </Button>
           </div>
         )}
-        inlineActions={!compact}
-        monthId="timetable-month"
-        date={date}
         start={start}
         today={today}
         onChangeDate={changeDate}
-        filters={filters}
         navigationSuffix={
           canEdit && (
             <div className="menu-actions timetable-edit-actions">
@@ -228,7 +197,7 @@ export function TimetablePage({
                   <Button onClick={() => setEditing(false)}>편집 완료</Button>
                 </>
               ) : (
-                <Button onClick={() => setEditing(true)}>시간표 편집</Button>
+                <Button onClick={() => { onCollapse(); setEditing(true); }}>시간표 편집</Button>
               )}
             </div>
           )
@@ -240,11 +209,7 @@ export function TimetablePage({
     <section
       className="menu-page timetable-page"
       data-studio={view === "calendar"}
-      data-cards-expanded={showCards && cardsExpanded}
-      onKeyDown={(event) => {
-        if (event.key === "Escape" && event.currentTarget.contains(event.target as Node))
-          setCardsExpanded(false);
-      }}
+      data-cards-expanded={expanded && (activeView === "cards" || activeView === "day")}
     >
       <ScheduleQuery
         key={`${user.role}-${user.id}-${start}`}
@@ -258,17 +223,8 @@ export function TimetablePage({
         user={user}
         onNavigate={onNavigate}
         canReserve={canReserve}
-        room={room}
-        setRoom={setRoom}
-        lessonType={lessonType}
-        setLessonType={setLessonType}
         instructor={lessonPermissions.ownOnly ? "all" : instructor}
-        setInstructor={setInstructor}
         restrictedInstructorId={lessonPermissions.ownOnly ? user.id : fixedInstructorId}
-        scope={lessonPermissions.ownOnly ? "own" : scope}
-        setScope={setScope}
-        status={status}
-        setStatus={setStatus}
         editing={editing && canEdit}
         canReadMembers={lessonPermissions.canReadMembers}
         canCreate={lessonPermissions.canCreate}
@@ -294,10 +250,7 @@ type ScheduleProps = {
   compact: boolean;
   compactRoster: ReactNode;
   view: "calendar" | "list";
-  lessonType: string;
-  setLessonType: (value: string) => void;
   instructor: string;
-  setInstructor: (value: string) => void;
   editing: boolean;
   canReadMembers: boolean;
   canCreate: boolean;
@@ -311,15 +264,9 @@ type ScheduleProps = {
   user: DashboardUser;
   onNavigate: (screen: Screen, id?: number) => void;
   canReserve: boolean;
-  room: string;
-  setRoom: (value: string) => void;
   restrictedInstructorId?: number;
-  scope: string;
-  setScope: (value: string) => void;
-  status: string;
-  setStatus: (value: string) => void;
   legendHost?: HTMLElement | null;
-  renderToolbar: (filters?: ReactNode) => ReactNode;
+  renderToolbar: () => ReactNode;
 };
 
 function ScheduleQuery({
@@ -412,17 +359,7 @@ function Schedule({
   user,
   onNavigate,
   canReserve,
-  room,
-  setRoom,
-  lessonType,
-  setLessonType,
   instructor,
-  setInstructor,
-  restrictedInstructorId,
-  scope,
-  setScope,
-  status,
-  setStatus,
   editing,
   canReadMembers,
   canCreate,
@@ -439,8 +376,6 @@ function Schedule({
   const showCards = mode === "cards" ||
     (mode === "day" && user.role === "ADMIN" && !editing && view === "calendar");
   const reserve = useCreateReservation();
-  const catalogTypes = useAllLessonTypes();
-  const catalogRooms = useAllRooms();
   const [reservationDialog, setReservationDialog] = useState<DialogState>(null);
   const [groupDialog, setGroupDialog] = useState<{ date: string; lessons: Lesson[] } | null>(null);
   const layoutRef = useRef<HTMLDivElement>(null);
@@ -451,29 +386,14 @@ function Schedule({
     { lessonFrom: range.queryFrom, lessonTo: range.to, status: "RESERVED" },
     user.role === "MEMBER",
   );
-  const myLessonIds = new Set(
-    myReservations.data?.content.map((reservation) => reservation.lesson.id),
-  );
-  const rows = lessons.filter(
-    (lesson) =>
-      (view !== "calendar" || lesson.status !== "CANCELED") &&
-      (lessonType === "all" || String(lesson.lessonType.id) === lessonType) &&
-      (room === "all" || String(lesson.room.id) === room) &&
-      (instructor === "all" || String(lesson.instructor.id) === instructor) &&
-      (scope === "all" ||
-        (user.role === "MEMBER" ? myLessonIds.has(lesson.id) : lesson.instructor.id === user.id)) &&
-      (status === "all" || lesson.status === status),
-  );
+  const rows = instructor === "all" ? lessons : lessons.filter((lesson) => String(lesson.instructor.id) === instructor);
   const visibleRows =
     view === "list" && !editing ? rows : rows.filter((lesson) => lesson.status !== "CANCELED");
   const instructors = [
     ...new Map(visibleRows.map((lesson) => [lesson.instructor.id, lesson.instructor])).values(),
   ].sort((a, b) => a.name.localeCompare(b.name, "ko"));
-  const instructorOptions = [
-    ...new Map(lessons.map((lesson) => [lesson.instructor.id, lesson.instructor])).values(),
-  ].sort((a, b) => a.name.localeCompare(b.name, "ko"));
   const instructorColors: Record<number, string> = {};
-  for (const { id, color } of instructorOptions) {
+  for (const { id, color } of instructors) {
     instructorColors[id] = color ?? fallbackInstructorColor(id);
   }
   const selected = visibleRows.find((lesson) => lesson.id === selectedId);
@@ -520,188 +440,6 @@ function Schedule({
     if (viewHeader) observer.observe(viewHeader);
     return () => observer.disconnect();
   });
-  const lessonTypes = [
-    ...new Map(
-      [...(catalogTypes.data?.content ?? []), ...lessons.map((lesson) => lesson.lessonType)].map(
-        (item) => [item.id, item],
-      ),
-    ).values(),
-  ];
-  const rooms = [
-    ...new Map(
-      [...(catalogRooms.data?.content ?? []), ...lessons.map((lesson) => lesson.room)].map(
-        (item) => [item.id, item],
-      ),
-    ).values(),
-  ];
-  const filtersPanel = (
-    <div className="timetable-toolbar timetable-filters">
-      <div className="menu-actions">
-        {restrictedInstructorId === undefined && (user.role === "INSTRUCTOR" || user.role === "MEMBER") && (
-          <Field>
-            <FieldLabel
-              htmlFor="timetable-scope"
-              className="sr-only"
-            >
-              수업 범위
-            </FieldLabel>
-            <Select
-              value={scope}
-              onValueChange={setScope}
-            >
-              <SelectTrigger id="timetable-scope">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent
-                position="popper"
-                align="start"
-              >
-                <SelectItem value="all">조회 가능한 전체 수업</SelectItem>
-                <SelectItem value="own">
-                  {user.role === "INSTRUCTOR" ? "내 담당 수업" : "내 예약 수업"}
-                </SelectItem>
-              </SelectContent>
-            </Select>
-          </Field>
-        )}
-        {user.role === "ADMIN" && (
-          <Field>
-            <FieldLabel
-              htmlFor="timetable-status"
-              className="sr-only"
-            >
-              수업 상태
-            </FieldLabel>
-            <Select
-              value={status}
-              onValueChange={setStatus}
-            >
-              <SelectTrigger id="timetable-status">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent
-                position="popper"
-                align="start"
-              >
-                <SelectItem value="all">전체 수업 상태</SelectItem>
-                {(["CREATED", "PUBLISHED", "UNPUBLISHED", "SCHEDULED", "CANCELED"] as const)
-                  .filter((value) => view !== "calendar" || value !== "CANCELED")
-                  .map((value) => (
-                    <SelectItem
-                      key={value}
-                      value={value}
-                    >
-                      {getStatusLabel({ domain: "lesson", status: value })}
-                    </SelectItem>
-                  ))}
-              </SelectContent>
-            </Select>
-          </Field>
-        )}
-        <Field>
-          <FieldLabel
-            htmlFor="timetable-type"
-            className="sr-only"
-          >
-            수업 유형
-          </FieldLabel>
-          <Select
-            value={lessonType}
-            onValueChange={setLessonType}
-          >
-            <SelectTrigger id="timetable-type">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent
-              position="popper"
-              align="start"
-            >
-              <SelectItem value="all">전체 수업 유형</SelectItem>
-              {lessonType !== "all" &&
-                !lessonTypes.some((item) => String(item.id) === lessonType) && (
-                  <SelectItem value={lessonType}>선택한 유형 (수업 없음)</SelectItem>
-                )}
-              {lessonTypes.map((item) => (
-                <SelectItem
-                  key={item.id}
-                  value={String(item.id)}
-                >
-                  {item.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </Field>
-        {restrictedInstructorId === undefined && <Field>
-          <FieldLabel
-            htmlFor="timetable-instructor"
-            className="sr-only"
-          >
-            담당 강사
-          </FieldLabel>
-          <Select
-            value={instructor}
-            onValueChange={setInstructor}
-          >
-            <SelectTrigger id="timetable-instructor">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent
-              position="popper"
-              align="start"
-            >
-              <SelectItem value="all">전체 강사</SelectItem>
-              {instructor !== "all" &&
-                !instructorOptions.some((item) => String(item.id) === instructor) && (
-                  <SelectItem value={instructor}>선택한 강사 (수업 없음)</SelectItem>
-                )}
-              {instructorOptions.map((item) => (
-                <SelectItem
-                  key={item.id}
-                  value={String(item.id)}
-                >
-                  {user.role === "MEMBER" ? `담당 강사 수업 (${item.name})` : item.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </Field>}
-        <Field>
-          <FieldLabel
-            htmlFor="timetable-room"
-            className="sr-only"
-          >
-            룸
-          </FieldLabel>
-          <Select
-            value={room}
-            onValueChange={setRoom}
-          >
-            <SelectTrigger id="timetable-room">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent
-              position="popper"
-              align="start"
-            >
-              <SelectItem value="all">전체 룸</SelectItem>
-              {room !== "all" && !rooms.some((item) => String(item.id) === room) && (
-                <SelectItem value={room}>선택한 룸 (수업 없음)</SelectItem>
-              )}
-              {rooms.map((item) => (
-                <SelectItem
-                  key={item.id}
-                  value={String(item.id)}
-                >
-                  {item.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </Field>
-      </div>
-    </div>
-  );
   const legend =
     view === "calendar" && instructors.length > 0 ? (
       <div className="timetable-legend">
@@ -814,7 +552,7 @@ function Schedule({
   return (
     <>
       {legendHost && legend && createPortal(legend, legendHost)}
-      {renderToolbar(filtersPanel)}
+      {renderToolbar()}
       {!visibleRows.length && !editing && view === "list" ? (
         <MenuPanel>
           <MenuEmpty
@@ -845,7 +583,7 @@ function Schedule({
         >
           {view === "list" && !editing ? (
             <WeekLessonList
-              key={`${start}:${room}:${lessonType}:${instructor}:${scope}:${status}`}
+              key={`${start}:${instructor}`}
               lessons={rows}
               zone={showZone ? zone : undefined}
               selectedId={selectedId}

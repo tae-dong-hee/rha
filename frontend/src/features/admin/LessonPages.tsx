@@ -15,14 +15,6 @@ import { Button } from "@/components/ui/button";
 import { StatusBadge, ReservationStatusBadge } from "@/components/ui/StatusBadge";
 import { MenuPanel } from "@/components/layout/MenuPanel";
 import { Dialog } from "@/components/ui/Dialog";
-import { Field, FieldLabel } from "@/components/ui/field";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { LessonSelectionCard } from "@/features/timetable/LessonSelectionCard";
 import { LessonInfoCard } from "@/features/timetable/LessonInfoCard";
 import { WeekToolbarControls } from "@/features/timetable/WeekToolbarControls";
@@ -50,63 +42,8 @@ import {
   type Values,
   type Action,
   type FormField,
-  type Option,
 } from "./AdminUI";
 import type { Navigate } from "./MemberPages";
-const lessonStates = [
-  { ...ALL, label: "전체 수업 상태" },
-  { value: "CREATED", label: "개설" },
-  { value: "PUBLISHED", label: "공개" },
-  { value: "UNPUBLISHED", label: "비공개" },
-  { value: "SCHEDULED", label: "공개 예정" },
-  { value: "CANCELED", label: "취소" },
-];
-
-function LessonFilterSelect({
-  id,
-  label,
-  value,
-  items,
-  onChange,
-}: {
-  id: string;
-  label: string;
-  value: string;
-  items: Option[];
-  onChange: (value: string) => void;
-}) {
-  return (
-    <Field>
-      <FieldLabel
-        htmlFor={id}
-        className="sr-only"
-      >
-        {label}
-      </FieldLabel>
-      <Select
-        value={value}
-        onValueChange={onChange}
-      >
-        <SelectTrigger id={id}>
-          <SelectValue placeholder={items[0]?.label} />
-        </SelectTrigger>
-        <SelectContent
-          position="popper"
-          align="start"
-        >
-          {items.map((item) => (
-            <SelectItem
-              key={item.value}
-              value={item.value}
-            >
-              {item.label}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
-    </Field>
-  );
-}
 export function LessonsPage({
   onNavigate,
   embedded = false,
@@ -116,33 +53,15 @@ export function LessonsPage({
 }) {
   const today = dateInSeoul();
   const [date, setDate] = useState(today);
-  const [filters, setFilters] = useState<Values>({});
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const start = weekStart(date);
   const range = weekRange(start);
   const zone = useCardioZone(start, true);
-  const instructors = useAllInstructors();
-  const types = useAllLessonTypes();
-  const rooms = useAllRooms();
-  const query = useAllLessons({
-    ...range,
-    instructorId: filterValue(filters, "instructorId") ? Number(filters.instructorId) : undefined,
-    lessonTypeId: filterValue(filters, "lessonTypeId") ? Number(filters.lessonTypeId) : undefined,
-    roomId: filterValue(filters, "roomId") ? Number(filters.roomId) : undefined,
-    status: filterValue(filters, "status") as api.LessonStatus | undefined,
-    order: "ASC",
-  });
+  const query = useAllLessons({ ...range, order: "ASC" });
   const lessons = query.data?.content ?? [];
   const selected = lessons.find((lesson) => lesson.id === selectedId);
   const changeDate = (nextDate: string) => {
     setDate(nextDate);
-    setSelectedId(null);
-  };
-  const updateSidebarFilter = (
-    name: "status" | "lessonTypeId" | "roomId" | "instructorId",
-    value: string,
-  ) => {
-    setFilters((previous) => ({ ...previous, [name]: value }));
     setSelectedId(null);
   };
   const content = (
@@ -152,48 +71,9 @@ export function LessonsPage({
         data-view="list"
       >
         <WeekToolbarControls
-          compact
-          calendarHeading
-          inlineActions
-          monthId="admin-lessons-month"
-          date={date}
           start={start}
           today={today}
           onChangeDate={changeDate}
-          filters={
-            <div className="timetable-toolbar timetable-filters">
-              <div className="menu-actions">
-                <LessonFilterSelect
-                  id="admin-lesson-status"
-                  label="수업 상태"
-                  value={String(filters.status ?? "ALL")}
-                  items={lessonStates}
-                  onChange={(value) => updateSidebarFilter("status", value)}
-                />
-                <LessonFilterSelect
-                  id="admin-lesson-type"
-                  label="수업 유형"
-                  value={String(filters.lessonTypeId ?? "ALL")}
-                  items={[{ ...ALL, label: "전체 수업 유형" }, ...options(types.data?.content)]}
-                  onChange={(value) => updateSidebarFilter("lessonTypeId", value)}
-                />
-                <LessonFilterSelect
-                  id="admin-lesson-instructor"
-                  label="강사"
-                  value={String(filters.instructorId ?? "ALL")}
-                  items={[{ ...ALL, label: "전체 강사" }, ...options(instructors.data?.content)]}
-                  onChange={(value) => updateSidebarFilter("instructorId", value)}
-                />
-                <LessonFilterSelect
-                  id="admin-lesson-room"
-                  label="룸"
-                  value={String(filters.roomId ?? "ALL")}
-                  items={[{ ...ALL, label: "전체 룸" }, ...options(rooms.data?.content)]}
-                  onChange={(value) => updateSidebarFilter("roomId", value)}
-                />
-              </div>
-            </div>
-          }
           navigationSuffix={
             <Button onClick={() => onNavigate("admin-lesson-create")}>수업 개설</Button>
           }
