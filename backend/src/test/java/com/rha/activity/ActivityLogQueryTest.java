@@ -25,6 +25,7 @@ class ActivityLogQueryTest extends ActivityLogTestSupport {
     void prepare() throws Exception {
         token = adminToken();
         adminId = jdbc.queryForObject("SELECT id FROM members WHERE email = 'admin@example.com'", Long.class);
+        jdbc.update("UPDATE members SET system_activity_access = true WHERE id = ?", adminId);
         instructorId = insertMember("i@example.com", "김강사", "INSTRUCTOR", "ACTIVE", T0);
         memberId = insertMember("a@example.com", "이회원", "MEMBER", "ACTIVE", T0);
         clearLogs();
@@ -123,6 +124,57 @@ class ActivityLogQueryTest extends ActivityLogTestSupport {
         query(token)
                 .andExpect(jsonPath("$.content[0].action").value("FUTURE_THING"))
                 .andExpect(jsonPath("$.content[0].actionName").value("FUTURE_THING"));
+    }
+
+    @Test
+    void 운영_범위는_행위자에_관계없이_인증_다섯_행위를_목록과_건수에서_제외한다() throws Exception {
+        long other = insertMember("other@example.com", "ADMIN");
+        String operations = login("other@example.com");
+        clearLogs();
+        List<String> restricted = List.of("LOGIN", "LOGIN_FAILED", "LOGOUT", "PASSWORD_CHANGED", "PASSWORD_RESET");
+        for (String action : restricted) {
+            insertLog(T0, "AUTH", action, adminId, "ADMIN", adminId, "MEMBER", adminId, "인증", "[]");
+            insertLog(T0, "AUTH", action, other, "ADMIN", other, "MEMBER", other, "인증", "[]");
+        }
+        insertLog(T0, "AUTH", "LOGIN_FAILED");
+        insertLog(T0, "AUTH", "SIGN_UP");
+        insertLog(T0, "AUTH", "ACCOUNT_WITHDRAWN");
+        insertLog(T0, "PERMISSION", "PERMISSIONS_UPDATED", adminId, "ADMIN", other, "MEMBER", other, "권한", "[]");
+        insertLog(T0, "PAYMENT", "PAYMENT_RECORDED", adminId, "ADMIN", memberId, "PASS_PAYMENT", 1L, "결제", "[]");
+
+        query(operations, "size", "3", "page", "2")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.scope").value("OPERATIONS"))
+                .andExpect(jsonPath("$.content", hasSize(1)))
+                .andExpect(jsonPath("$.pageInfo.totalElements").value(4))
+                .andExpect(jsonPath("$.pageInfo.totalPages").value(2));
+        query(operations, "category", "AUTH").andExpect(jsonPath("$.content", hasSize(2)));
+        query(operations, "actorId", String.valueOf(adminId))
+                .andExpect(jsonPath("$.content", hasSize(2)))
+                .andExpect(jsonPath("$.content[*].action", hasItem("PAYMENT_RECORDED")))
+                .andExpect(jsonPath("$.content[*].action", hasItem("PERMISSIONS_UPDATED")));
+        for (String action : restricted) {
+            query(operations, "action", action, "scope", "SYSTEM")
+                    .andExpect(jsonPath("$.pageInfo.totalElements").value(0));
+        }
+        query(operations, "targetType", "MEMBER", "targetId", String.valueOf(adminId))
+                .andExpect(jsonPath("$.content", hasSize(0)));
+        String body = catalog(operations).andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        List<String> auth = JsonPath.read(body, "$.categories[?(@.code=='AUTH')].actions[*].code");
+        assertThat(auth).containsExactly("SIGN_UP", "ACCOUNT_WITHDRAWN");
+        query(token).andExpect(jsonPath("$.scope").value("SYSTEM"))
+                .andExpect(jsonPath("$.pageInfo.totalElements").value(15));
+        assertThat(logCount()).isEqualTo(15);
+    }
+
+    @Test
+    void 기존_로그인에서도_현재_이력_권한으로_목록과_필터를_판정한다() throws Exception {
+        insertLog(T0, "AUTH", "LOGIN");
+        query(token).andExpect(jsonPath("$.content", hasSize(1)));
+        jdbc.update("UPDATE members SET system_activity_access = false WHERE id = ?", adminId);
+        query(token).andExpect(jsonPath("$.content", hasSize(0)))
+                .andExpect(jsonPath("$.scope").value("OPERATIONS"));
+        catalog(token).andExpect(jsonPath("$.categories[0].actions", hasSize(2)));
     }
 
     // ===== 정렬과 페이징 =====

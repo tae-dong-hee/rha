@@ -40,6 +40,13 @@ public class Member {
     @Column(nullable = false)
     private MemberRole role;
 
+    @Column(nullable = false)
+    private boolean systemActivityAccess;
+
+    public boolean hasSystemActivityAccess() {
+        return role == MemberRole.ADMIN && systemActivityAccess;
+    }
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private MemberStatus status;
@@ -139,6 +146,9 @@ public class Member {
     /** 강사가 아닌 역할이 되면 등록된 퇴사일은 의미가 없으므로 지운다. */
     public void changeRole(MemberRole role, Instant now) {
         this.role = role;
+        if (role != MemberRole.ADMIN) {
+            this.systemActivityAccess = false;
+        }
         if (role != MemberRole.INSTRUCTOR) {
             this.resignationDate = null;
         }
