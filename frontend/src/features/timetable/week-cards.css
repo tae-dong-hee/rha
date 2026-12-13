@@ -507,7 +507,7 @@
   .cardio-machines {
     order: -1;
     padding: calc(2 * var(--space-tight));
-    border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+    background: transparent;
     align-items: center;
   }
   .cardio-machine {
@@ -517,6 +517,25 @@
   .cardio-machine img {
     width: clamp(15px, 9cqi, 18px);
     height: auto;
+    filter: none;
+  }
+  .cardio-machine[data-active="false"] img {
+    filter: grayscale(1) brightness(0.5);
+    opacity: 0.55;
+  }
+  .cardio-meter:not([data-count="3"]) .cardio-machine[data-active="true"] img {
+    filter: saturate(4) hue-rotate(23deg) brightness(0.65);
+  }
+}
+.dark .week-zone-open {
+  .cardio-meter[data-count="3"] .cardio-machine img {
+    filter: saturate(4) hue-rotate(23deg) brightness(0.46);
+  }
+  .cardio-machine[data-active="false"] img {
+    filter: grayscale(1);
+  }
+  .cardio-meter:not([data-count="3"]) .cardio-machine[data-active="true"] img {
+    filter: none;
   }
 }
 @container (width < 12rem) {
