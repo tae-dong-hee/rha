@@ -557,3 +557,52 @@ test("주간 시간표에 반시각과 정원 비율, 긴 수업명을 모두 �
   await expect(page.locator(".topbar")).toBeVisible();
   await expect(page.locator(".week-cards-date:visible")).toHaveCount(7);
 });
+
+test("일간 수업의 폭을 유지하고 비율별 명단에서 선택한 수업의 연락처만 조회한다", async ({ page }) => {
+  await fixture(page, "ADMIN");
+  const lessons = [
+    { ...lesson, id: 1, capacity: 4, title: "Core", reservedCount: 2 },
+    { ...lesson, id: 2, capacity: 1, title: "Chair", reservedCount: 0,
+      instructor: { ...lesson.instructor, id: 41, name: "이지안" } },
+    { ...lesson, id: 3, capacity: 2, title: "Mat", reservedCount: 0,
+      instructor: { ...lesson.instructor, id: 42, name: "박하린" } },
+    { ...lesson, id: 4, capacity: 4, title: "Barrel", reservedCount: 1,
+      startAt: "2026-12-06T03:30:00Z", endAt: "2026-12-06T04:20:00Z" },
+  ];
+  const reservations = ["김봄", "이별", "박솔", "최취소"].map((name, i) => ({
+    id: i + 1, member: { id: i + 1, name }, lesson: lessons[i === 2 ? 3 : 0],
+    status: i === 3 ? "CANCELED" : "RESERVED",
+  }));
+  for (const [path, content] of [["lessons", lessons], ["reservations", reservations]] as const) {
+    await page.route("**/v1/" + path + "?**", route => route.fulfill({ json: {
+      content, pageInfo: { page: 1, size: 100, totalElements: content.length, totalPages: 1 },
+    }}));
+  }
+  const lookups: string[] = [];
+  await page.route(/\/v1\/members\/\d+$/, route => {
+    const id = route.request().url().split("/").pop()!;
+    lookups.push(id);
+    return route.fulfill({ json: { id: Number(id), phoneNumber: "0100000000" + id } });
+  });
+  await page.goto("/");
+  await expect(page.locator(".studio-home-heading")).toBeVisible();
+  await openMenuItem(page, /^수업 조회/);
+  await page.getByRole("tab", { name: "일간", exact: true }).click();
+  const daily = page.getByRole("region", { name: "일간 수업 카드" });
+  const cards = daily.locator(".week-cards-lesson");
+  await expect(cards).toHaveCount(4);
+  const widths = await cards.evaluateAll(nodes => nodes.map(n => n.getBoundingClientRect().width));
+  expect(Math.max(...widths) - Math.min(...widths)).toBeLessThanOrEqual(1);
+  await daily.getByRole("button", { name: "1:4 수업 2개 보기" }).click();
+  const dialog = page.getByRole("dialog", { name: "1:4 수업 2개" });
+  await expect(dialog.locator(".ratio-lesson b")).toHaveText(["Core", "Barrel"]);
+  await expect(dialog).toContainText(name);
+  await expect(dialog).not.toContainText("최취소");
+  const group = dialog.getByRole("button", { name: /김봄, 이별/ });
+  await expect(group).toBeVisible();
+  expect(lookups).toHaveLength(0);
+  await group.click();
+  const contacts = page.getByRole("dialog", { name: "예약 회원 연락처" });
+  await expect(contacts.locator("a")).toHaveText(["010-0000-0001", "010-0000-0002"]);
+  expect(lookups.sort()).toEqual(["1", "2"]);
+});
