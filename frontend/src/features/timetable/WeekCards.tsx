@@ -160,7 +160,7 @@ export function WeekCards({
         {user.role !== "MEMBER" && (
           <span className="week-zone-legend">
             {zone.isError ? "유산소존 조회 실패" : "유산소존 3대"}
-            <small>형광색은 사용 중</small>
+            <small>파란색은 사용 중</small>
           </span>
         )}
         <div
