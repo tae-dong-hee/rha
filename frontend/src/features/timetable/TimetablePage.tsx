@@ -113,7 +113,7 @@ export function TimetablePage({
     setSelectedId(null);
   };
   const [rosterOpen, setRosterOpen] = useState(false);
-  const [fit, setFit] = useState(() => window.innerWidth >= 1200);
+  const [fit, setFit] = useState(false);
   const [cardsExpanded, setCardsExpanded] = useState(false);
   useLayoutEffect(() => {
     setRosterOpen(false);

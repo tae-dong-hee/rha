@@ -9,6 +9,12 @@ export function useWeekFit(fit: boolean) {
     if (!root || !body || !workspace) return;
     const panel = root.closest<HTMLElement>('[role="tabpanel"]');
     const head = root.firstElementChild;
+    // On a narrow panel, open a populated column even if Monday has no lessons.
+    const first = body.querySelector<HTMLElement>(".week-cards-cell");
+    const target = body.querySelector<HTMLElement>(".week-cards-cell:has(.week-cards-lesson)");
+    if (first && target && root.scrollWidth > root.clientWidth && root.scrollLeft === 0) {
+      root.scrollLeft = target.offsetLeft - first.offsetLeft;
+    }
     let frame = 0;
     const resize = () => {
       // Measure the workspace, never the calendar whose size we are changing.
@@ -19,12 +25,27 @@ export function useWeekFit(fit: boolean) {
         (panel?.scrollTop ?? 0);
       const height = Math.max(200, Math.floor(workspace.clientHeight - top) - 2);
       root.style.setProperty("--week-height", height + "px");
-      if (!fit) return;
       const available = height - (head?.clientHeight ?? 0) - 4;
       body.style.removeProperty("height");
       body.style.removeProperty("--week-scale");
       body.removeAttribute("data-compact-zone");
       body.removeAttribute("data-tight");
+      if (!fit) {
+        body.removeAttribute("data-snug");
+        if (body.getBoundingClientRect().height > available) {
+          body.setAttribute("data-snug", "");
+          // Wider columns at a smaller scale can also remove a line of wrapping.
+          if (root.clientWidth >= 960 && body.getBoundingClientRect().height > available) {
+            for (const scale of [0.98, 0.95, 0.9, 0.85, 0.8, 0.75]) {
+              body.style.setProperty("--week-scale", String(scale));
+              if (body.getBoundingClientRect().height <= available) break;
+              // Keep long schedules at full size if they need to scroll anyway.
+              body.style.removeProperty("--week-scale");
+            }
+          }
+        }
+        return;
+      }
       let low = 11;
       let high = Math.max(low, Math.min(22, root.clientWidth / 108));
       const measure = (size: number) => {
@@ -79,6 +100,7 @@ export function useWeekFit(fit: boolean) {
       window.removeEventListener("resize", schedule);
       document.fonts.removeEventListener("loadingdone", schedule);
       body.style.removeProperty("height");
+      body.removeAttribute("data-snug");
       body.style.removeProperty("--week-font");
       body.style.removeProperty("--week-scale");
       body.removeAttribute("data-compact-zone");
