@@ -429,11 +429,13 @@ for (const role of ["MEMBER", "INSTRUCTOR", "ADMIN"] as const) {
     await textFits(lessonTitle);
     const stripe = await event.evaluate(el => {
       const style = getComputedStyle(el, "::before");
-      return [style.backgroundColor, style.width, style.borderRadius];
+      return [style.backgroundColor, style.width, style.borderRadius,
+        style.getPropertyValue("--lesson-stripe-width").trim()];
     });
     // The weekly grid uses fractional CSS zoom. Engines round its computed stripe width.
     expect(stripe[0]).toBe(color);
-    expect(Math.abs(parseFloat(stripe[1]) - 6)).toBeLessThan(0.1);
+    expect(stripe[3]).toBe("6px");
+    expect(Math.round(parseFloat(stripe[1]))).toBe(6);
     expect(stripe[2]).toBe("0px");
     expect(await grid.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
     await button("다음 주").click();
