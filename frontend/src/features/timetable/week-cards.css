@@ -400,6 +400,20 @@
   .week-cards:not([data-daily="true"]) .week-cards-calendar {
     --week-axis-width: 2.4rem;
   }
+  .week-cards[data-daily="true"] .week-cards-calendar {
+    height: auto;
+    max-height: none;
+    overflow: visible;
+  }
+  .week-cards[data-daily="true"] .week-cards-body {
+    height: auto !important;
+    zoom: 1;
+    font-size: var(--font-size-body);
+  }
+  .week-cards[data-daily="true"] .week-cards-lesson {
+    padding-block: var(--space-control);
+    scroll-margin-block: var(--control-height) var(--space-control);
+  }
   .week-cards[data-daily="true"] .week-cards-lessons {
     grid-template-columns: minmax(0, 1fr) !important;
   }
