@@ -11,6 +11,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.time.Instant;
 import java.util.List;
+import org.hibernate.annotations.Formula;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
@@ -49,6 +50,20 @@ public class ActivityLog {
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(nullable = false, columnDefinition = "jsonb")
     private List<ActivityChange> changes;
+
+    // MemberAdminService records a role change alongside any profile edits in MEMBER_UPDATED.
+    // Classify role-only events before counting and paging, without rewriting stored records.
+    @Formula("""
+            case when action = 'PERMISSIONS_UPDATED' then true
+                 when action = 'MEMBER_UPDATED' and jsonb_array_length(changes) = 1
+                 then jsonb_extract_path_text(changes, '0', 'field') = 'role'
+                 else false end
+            """)
+    private boolean permissionOnly;
+
+    boolean isPermissionOnly() {
+        return permissionOnly;
+    }
 
     protected ActivityLog() {
     }

@@ -150,9 +150,8 @@ class ActivityLogQueryTest extends ActivityLogTestSupport {
                 .andExpect(jsonPath("$.pageInfo.totalPages").value(2));
         query(operations, "category", "AUTH").andExpect(jsonPath("$.content", hasSize(2)));
         query(operations, "actorId", String.valueOf(adminId))
-                .andExpect(jsonPath("$.content", hasSize(2)))
-                .andExpect(jsonPath("$.content[*].action", hasItem("PAYMENT_RECORDED")))
-                .andExpect(jsonPath("$.content[*].action", hasItem("PERMISSIONS_UPDATED")));
+                .andExpect(jsonPath("$.content", hasSize(1)))
+                .andExpect(jsonPath("$.content[*].action", hasItem("PAYMENT_RECORDED")));
         for (String action : restricted) {
             query(operations, "action", action, "scope", "SYSTEM")
                     .andExpect(jsonPath("$.pageInfo.totalElements").value(0));
@@ -165,6 +164,67 @@ class ActivityLogQueryTest extends ActivityLogTestSupport {
         query(token).andExpect(jsonPath("$.scope").value("SYSTEM"))
                 .andExpect(jsonPath("$.pageInfo.totalElements").value(15));
         assertThat(logCount()).isEqualTo(15);
+    }
+
+    @Test
+    void 권한_상세는_시스템만_보고_본인에게는_변경_사실과_시각만_보인다() throws Exception {
+        long viewer = insertMember("viewer@example.com", "ADMIN");
+        String operations = login("viewer@example.com");
+        clearLogs();
+        String role = "[{\"field\":\"role\",\"before\":\"MEMBER\",\"after\":\"ADMIN\"}]";
+        String detail = "[{\"field\":\"활동 이력 조회 범위\",\"before\":\"전체\",\"after\":\"운영\"}]";
+        for (long subject : List.of(viewer, instructorId)) {
+            insertLog(T0, "MEMBER", "MEMBER_UPDATED", adminId, "ADMIN", subject, "MEMBER", subject, "승격 상세", role);
+            insertLog(T0.plusSeconds(1), "PERMISSION", "PERMISSIONS_UPDATED", null, null, subject, "MEMBER",
+                    subject, "범위 상세", detail);
+        }
+        insertLog(T0, "PERMISSION", "PERMISSIONS_UPDATED", adminId, "ADMIN", null, null, null, "미지정", "[]");
+        query(operations, "action", "PERMISSIONS_UPDATED", "category", "PERMISSION", "size", "1", "page", "2")
+                .andExpect(jsonPath("$.pageInfo.totalElements").value(2))
+                .andExpect(jsonPath("$.pageInfo.totalPages").value(2))
+                .andExpect(jsonPath("$.content[0].occurredAt").value("2026-10-05T00:00:00Z"))
+                .andExpect(jsonPath("$.content[0].summary").value("본인 계정의 권한이 변경되었습니다."))
+                .andExpect(jsonPath("$.content[0].actionName").value("본인 권한 변경"))
+                .andExpect(jsonPath("$.content[0].actor").value(nullValue()))
+                .andExpect(jsonPath("$.content[0].targetId").value(nullValue()))
+                .andExpect(jsonPath("$.content[0].targetType").value(nullValue()))
+                .andExpect(jsonPath("$.content[0].changes", hasSize(0)));
+        query(operations).andExpect(jsonPath("$.content", hasSize(2)))
+                .andExpect(jsonPath("$.content[0].changes", hasSize(0)))
+                .andExpect(jsonPath("$.content[0].summary").value("본인 계정의 권한이 변경되었습니다."));
+        query(operations, "actorRole", "ADMIN").andExpect(jsonPath("$.content", hasSize(0)));
+        query(operations, "targetType", "MEMBER").andExpect(jsonPath("$.content", hasSize(0)));
+        query(operations, "action", "MEMBER_UPDATED").andExpect(jsonPath("$.content", hasSize(0)));
+        query(operations, "subjectMemberId", String.valueOf(instructorId))
+                .andExpect(jsonPath("$.pageInfo.totalElements").value(0));
+        catalog(operations).andExpect(jsonPath("$.categories[2].actions[0].name").value("본인 권한 변경"));
+        query(token, "subjectMemberId", String.valueOf(viewer))
+                .andExpect(jsonPath("$.content[0].summary").value("범위 상세"))
+                .andExpect(jsonPath("$.content[0].changes[0].before").value("전체"))
+                .andExpect(jsonPath("$.content[1].actor.id").value(adminId))
+                .andExpect(jsonPath("$.content[1].changes[0].after").value("ADMIN"));
+        assertThat(logCount()).isEqualTo(5);
+    }
+
+    @Test
+    void 역할과_프로필을_같이_바꾸면_일반_수정_내역은_유지한다() throws Exception {
+        long viewer = insertMember("viewer@example.com", "ADMIN");
+        String operations = login("viewer@example.com");
+        clearLogs();
+        for (long subject : List.of(viewer, memberId)) {
+            insertLog(T0, "MEMBER", "MEMBER_UPDATED", adminId, "ADMIN", subject, "MEMBER", subject,
+                    "원본", """
+                    [{"field":"name","before":"A","after":"B"},{"field":"role","before":"MEMBER","after":"ADMIN"}]
+                    """);
+        }
+        query(operations, "action", "MEMBER_UPDATED")
+                .andExpect(jsonPath("$.content", hasSize(2)))
+                .andExpect(jsonPath("$.content[0].summary").value("회원 정보 수정"))
+                .andExpect(jsonPath("$.content[1].summary").value("본인 계정의 회원 정보와 권한이 변경되었습니다."))
+                .andExpect(jsonPath("$.content[0].changes", hasSize(1)))
+                .andExpect(jsonPath("$.content[0].changes[0].field").value("name"))
+                .andExpect(jsonPath("$.content[1].changes", hasSize(1)));
+        query(token).andExpect(jsonPath("$.content[0].changes", hasSize(2)));
     }
 
     @Test

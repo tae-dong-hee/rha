@@ -8,6 +8,7 @@ import com.rha.member.AdminGuard;
 import com.rha.member.Member;
 import com.rha.member.MemberRepository;
 import com.rha.member.MemberRole;
+import jakarta.persistence.criteria.Expression;
 import jakarta.persistence.criteria.Predicate;
 import java.time.Instant;
 import java.time.format.DateTimeParseException;
@@ -84,14 +85,25 @@ public class ActivityLogService {
 
         Specification<ActivityLog> spec = (root, query, cb) -> {
             List<Predicate> predicates = new ArrayList<>();
+            Expression<String> category = root.get("category");
+            Expression<String> action = root.get("action");
             if (!systemAccess) {
-                predicates.add(cb.not(root.get("action").in(SYSTEM_ACTIONS)));
+                predicates.add(cb.not(action.in(SYSTEM_ACTIONS)));
+                Predicate notice = cb.isTrue(root.get("permissionOnly"));
+                // A notice has no actor or target link. Searching those fields must not identify it.
+                if (actorId != null || actorRole != null || !isBlank(filter.targetType())) {
+                    predicates.add(cb.not(notice));
+                } else {
+                    predicates.add(cb.or(cb.not(notice), cb.equal(root.get("subjectMemberId"), callerId)));
+                }
+                category = cb.<String>selectCase().when(notice, ActivityCategory.PERMISSION.name()).otherwise(category);
+                action = cb.<String>selectCase().when(notice, ActivityAction.PERMISSIONS_UPDATED.name()).otherwise(action);
             }
             if (!isBlank(filter.category())) {
-                predicates.add(cb.equal(root.get("category"), filter.category().strip()));
+                predicates.add(cb.equal(category, filter.category().strip()));
             }
             if (!isBlank(filter.action())) {
-                predicates.add(cb.equal(root.get("action"), filter.action().strip()));
+                predicates.add(cb.equal(action, filter.action().strip()));
             }
             if (actorId != null) {
                 predicates.add(cb.equal(root.get("actorId"), actorId));
@@ -121,7 +133,8 @@ public class ActivityLogService {
                 : Sort.by(Sort.Order.desc("occurredAt"), Sort.Order.desc("id"));
         Page<ActivityLog> result = activityLogRepository.findAll(spec,
                 PageRequest.of(parsedPage - 1, parsedSize, sort));
-        return new ActivityLogPageResponse(toResponses(result.getContent()), PageInfo.of(result),
+        return new ActivityLogPageResponse(toResponses(result.getContent(), systemAccess, callerId),
+                PageInfo.of(result),
                 systemAccess ? ActivityLogPageResponse.Scope.SYSTEM : ActivityLogPageResponse.Scope.OPERATIONS);
     }
 
@@ -135,13 +148,14 @@ public class ActivityLogService {
                                 .filter(action -> action.category() == category)
                                 .filter(action -> systemAccess || !SYSTEM_ACTIONS.contains(action.name()))
                                 .map(action -> new ActivityLogActionCatalogResponse.Action(action.name(),
-                                        action.displayName()))
+                                        !systemAccess && action == ActivityAction.PERMISSIONS_UPDATED
+                                                ? "본인 권한 변경" : action.displayName()))
                                 .toList()))
                 .toList();
         return new ActivityLogActionCatalogResponse(categories);
     }
 
-    private List<ActivityLogResponse> toResponses(List<ActivityLog> logs) {
+    private List<ActivityLogResponse> toResponses(List<ActivityLog> logs, boolean systemAccess, Long callerId) {
         Set<Long> memberIds = new HashSet<>();
         for (ActivityLog log : logs) {
             if (log.getActorId() != null) {
@@ -154,15 +168,29 @@ public class ActivityLogService {
         Map<Long, Member> members = memberRepository.findAllById(memberIds).stream()
                 .collect(Collectors.toMap(Member::getId, Function.identity()));
         return logs.stream().map(log -> {
+            if (!systemAccess && log.isPermissionOnly()) {
+                return new ActivityLogResponse(log.getId(), log.getOccurredAt(), ActivityCategory.PERMISSION.name(),
+                        ActivityAction.PERMISSIONS_UPDATED.name(), "본인 권한 변경", null, null, null, null,
+                        "본인 계정의 권한이 변경되었습니다.", List.of());
+            }
             Member actor = log.getActorId() == null ? null : members.get(log.getActorId());
             Member subject = log.getSubjectMemberId() == null ? null : members.get(log.getSubjectMemberId());
             ActivityAction action = actionOf(log.getAction());
+            List<ActivityChange> changes = log.getChanges();
+            String summary = log.getSummary();
+            if (!systemAccess && action == ActivityAction.MEMBER_UPDATED) {
+                changes = changes.stream().filter(c -> !"role".equals(c.field())).toList();
+                if (changes.size() != log.getChanges().size()) {
+                    summary = callerId.equals(log.getSubjectMemberId())
+                            ? "본인 계정의 회원 정보와 권한이 변경되었습니다." : "회원 정보 수정";
+                }
+            }
             return new ActivityLogResponse(log.getId(), log.getOccurredAt(), log.getCategory(), log.getAction(),
                     action == null ? log.getAction() : action.displayName(),
                     actor == null ? null
                             : new ActivityLogResponse.Actor(actor.getId(), actor.getName(), log.getActorRole()),
                     subject == null ? null : new ActivityLogResponse.MemberSummary(subject.getId(), subject.getName()),
-                    log.getTargetType(), log.getTargetId(), log.getSummary(), log.getChanges());
+                    log.getTargetType(), log.getTargetId(), summary, changes);
         }).toList();
     }
 
