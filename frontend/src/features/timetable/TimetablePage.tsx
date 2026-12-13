@@ -5,7 +5,7 @@ import {
   useAllMyReservations,
 } from "@/features/admin/queries";
 import { SchedulePreview, isSchedulePreviewLink } from "./SchedulePreview";
-import { BookingDetails } from "./CardioZone";
+import { BookingDetails, CardioSlot, useCardioZone } from "./CardioZone";
 import { WeekCards } from "./WeekCards";
 import { MemberDaySchedule } from "./MemberDaySchedule";
 import { AdminWeekSchedule } from "./AdminWeekSchedule";
@@ -22,7 +22,7 @@ import {
 import { createPortal } from "react-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { useCreateReservation, useGetCardioSchedule, type Lesson } from "@/api/generated/api";
+import { useCreateReservation, type Lesson } from "@/api/generated/api";
 import type { Screen } from "@/config/access";
 import type { DashboardUser } from "@/features/dashboard/model";
 import { MenuEmpty, MenuPanel } from "@/components/layout/MenuPanel";
@@ -435,14 +435,8 @@ function Schedule({
   const [groupDialog, setGroupDialog] = useState<{ date: string; lessons: Lesson[] } | null>(null);
   const layoutRef = useRef<HTMLDivElement>(null);
   const range = scheduleRange(start);
-  const cardio = useGetCardioSchedule(
-    { from: range.queryFrom, to: range.to },
-    { query: { enabled: showCards && user.role !== "MEMBER", refetchInterval: 30_000, retry: false } },
-  );
-  const zone = {
-    assignments: user.role === "MEMBER" ? undefined : cardio.data?.assignments,
-    isError: cardio.isError,
-  };
+  const showZone = user.role !== "MEMBER" && (showCards || mode === "week" || view === "list");
+  const zone = useCardioZone(start, showZone);
   const myReservations = useAllMyReservations(
     { lessonFrom: range.queryFrom, lessonTo: range.to, status: "RESERVED" },
     user.role === "MEMBER",
@@ -475,6 +469,7 @@ function Schedule({
   const selected = visibleRows.find((lesson) => lesson.id === selectedId);
   const dates = Array.from({ length: 7 }, (_, i) => shiftDate(start, i));
   const showGrid = editing || mode === "week";
+  const testGrid = showGrid && visibleRows.every((row) => row.title.startsWith("[Test] ") && row.title.length > 7);
   const days = showGrid ? dates.map((date) => layoutDayItems(visibleRows, date)) : [];
   const events = days.flat();
   const fromHour = Math.min(9, ...events.map((event) => Math.floor(event.start / 60)));
@@ -716,6 +711,19 @@ function Schedule({
             </li>
           ))}
         </ul>
+        {showZone && showGrid && (
+          <div className="zone-key">
+            <strong>유산소존 남은 기구</strong>
+            {zone.isError ? "조회 실패" : (
+              <>
+                <span>시작 후 30분</span>
+                {["3대", "2대", "1대", "마감"].map((text, count) => (
+                  <span key={text} data-count={count} className="zone-mini">{text}</span>
+                ))}
+              </>
+            )}
+          </div>
+        )}
       </div>
     ) : undefined;
   const selectionCard = (
@@ -726,6 +734,9 @@ function Schedule({
     >
       {selected && (
         <>
+          {showZone && !showCards && selected.status !== "CANCELED" && (
+            <CardioSlot zone={zone} startAt={selected.startAt} />
+          )}
           {showCards && (user.role === "ADMIN" ||
             (user.role === "INSTRUCTOR" && selected.instructor.id === user.id)) && (
             <BookingDetails lesson={selected} zone={zone} canRead={canReadMembers} />
@@ -824,6 +835,7 @@ function Schedule({
             <WeekLessonList
               key={`${start}:${room}:${lessonType}:${instructor}:${scope}:${status}`}
               lessons={rows}
+              zone={showZone ? zone : undefined}
               selectedId={selectedId}
               onSelect={onSelect}
               showStatus={user.role !== "MEMBER"}
@@ -932,9 +944,12 @@ function Schedule({
                               setGroupDialog({ date: dates[i], lessons: item.lessons })
                             }
                           >
-                            <span className="timetable-event-time">
-                              {String(Math.floor(eventStart / 60)).padStart(2, "0")}:
-                              {String(eventStart % 60).padStart(2, "0")}
+                            <span className="timetable-event-meta">
+                              <span className="timetable-event-time">
+                                {String(Math.floor(eventStart / 60)).padStart(2, "0")}:
+                                {String(eventStart % 60).padStart(2, "0")}
+                              </span>
+                              {showZone && <CardioSlot zone={zone} startAt={item.lessons[0].startAt} compact />}
                             </span>
                             <strong>수업 {item.lessons.length}개 보기</strong>
                           </button>
@@ -967,12 +982,13 @@ function Schedule({
                             <span className="timetable-event-time">
                               {timeInSeoul(lesson.startAt)}
                             </span>
-                            <span>
+                            {showZone && <CardioSlot zone={zone} startAt={lesson.startAt} compact />}
+                            <span className="event-bookings">
                               {lesson.reservedCount}/{lesson.capacity}
                             </span>
                           </span>
                           <strong>
-                            {lesson.title}
+                            {testGrid ? lesson.title.slice(7) : lesson.title}
                             {lesson.status !== "PUBLISHED" && (
                               <span className="timetable-event-status">
                                 {" "}
@@ -1055,6 +1071,7 @@ function Schedule({
                   {lesson.instructor.name} {lesson.room.name} 예약 {lesson.reservedCount}/
                   {lesson.capacity}
                 </span>
+                {showZone && <CardioSlot zone={zone} startAt={lesson.startAt} />}
               </Button>
             ))}
           </div>

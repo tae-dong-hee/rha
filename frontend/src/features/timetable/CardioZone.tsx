@@ -4,6 +4,7 @@ import { ApiError } from "@/api/client";
 import {
   getGetCardioScheduleQueryKey,
   useUpdateCardioAssignment,
+  useGetCardioSchedule,
   type CardioAssignment,
   type CardioAssignmentEquipment,
   type Lesson,
@@ -15,7 +16,7 @@ import climbIcon from "@/assets/cardio/climb.svg";
 import treadmillIcon from "@/assets/cardio/treadmill.svg";
 import bikeIcon from "@/assets/cardio/bike.svg";
 import { GroupContacts } from "./GroupContacts";
-import { timeInSeoul } from "./model";
+import { scheduleRange, timeInSeoul } from "./model";
 import "./cardio-zone.css";
 
 const equipment = {
@@ -26,6 +27,18 @@ const equipment = {
 const machines = Object.keys(equipment) as CardioAssignmentEquipment[];
 const duration = 30 * 60_000;
 export type ZoneState = { assignments?: CardioAssignment[]; isError: boolean };
+
+export function useCardioZone(start: string, enabled: boolean): ZoneState {
+  const range = scheduleRange(start);
+  const query = useGetCardioSchedule(
+    { from: range.queryFrom, to: range.to },
+    { query: { enabled, refetchInterval: 30_000, retry: false } },
+  );
+  return {
+    assignments: enabled ? query.data?.assignments : undefined,
+    isError: enabled && query.isError,
+  };
+}
 
 export function assignmentsFor(assignments: CardioAssignment[], startAt: string) {
   const from = Date.parse(startAt);
@@ -85,6 +98,64 @@ export function CardioMeter({
             </span>
           );
         })}
+      </span>
+    </span>
+  );
+}
+
+export function CardioSlot({
+  zone,
+  startAt,
+  compact = false,
+}: {
+  zone: ZoneState;
+  startAt: string;
+  compact?: boolean;
+}) {
+  if (zone.isError || !zone.assignments)
+    return compact ? null : (
+      <span className="zone-time">{zone.isError ? "유산소존 조회 실패" : "조회 중"}</span>
+    );
+  const used = assignmentsFor(zone.assignments, startAt);
+  const count = new Set(used.map((item) => item.equipment)).size;
+  const available = cardioAvailability(used);
+  const period =
+    timeInSeoul(startAt) +
+    "–" +
+    timeInSeoul(new Date(Date.parse(startAt) + duration).toISOString());
+  const label = "유산소존 " + period + " " + available;
+  if (compact)
+    return (
+      <span
+        className="zone-mini"
+        data-count={count}
+        title={label}
+        role="img"
+        aria-label={label}
+      >
+        <span>
+          {count === machines.length ? (
+            "마감"
+          ) : (
+            <>
+              {machines.length - count}대<span className="zone-suffix"> 남음</span>
+            </>
+          )}
+        </span>
+      </span>
+    );
+  return (
+    <span
+      className="zone-slot"
+      title={label}
+    >
+      <CardioMeter
+        assignments={used}
+        summary
+      />
+      <span className="zone-time">
+        <span>유산소존 </span>
+        {period}
       </span>
     </span>
   );
