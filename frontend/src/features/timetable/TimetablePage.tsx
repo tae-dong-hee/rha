@@ -113,17 +113,17 @@ export function TimetablePage({
     setSelectedId(null);
   };
   const [rosterOpen, setRosterOpen] = useState(false);
-  const [fit, setFit] = useState(false);
-  const [cardsExpanded, setCardsExpanded] = useState(false);
+  const [cardsExpanded, setCardsExpanded] = useState(user.role === "ADMIN");
   useLayoutEffect(() => {
     setRosterOpen(false);
-    setCardsExpanded(false);
+    setCardsExpanded(user.role === "ADMIN");
     setEditing(false);
     setEditor(null);
     setLocalSelectedId(null);
-  }, [activeView]);
+  }, [activeView, user.role]);
   const calendarMode = activeView === "list" || editing ? "day" : rosterOpen ? "roster" : activeView;
-  const showCards = calendarMode === "cards";
+  const showCards = calendarMode === "cards" ||
+    (calendarMode === "day" && user.role === "ADMIN" && !editing && view === "calendar");
   const start = weekStart(date);
   // 관리자와, 수업 개설·수정 권한을 받은 강사만 시간표를 편집한다.
   const lessonPermissions = useLessonPermissions(user);
@@ -260,8 +260,6 @@ export function TimetablePage({
         status={status}
         setStatus={setStatus}
         editing={editing && canEdit}
-        fit={fit}
-        onFit={setFit}
         canReadMembers={lessonPermissions.canReadMembers}
         canCreate={lessonPermissions.canCreate}
         canUpdate={lessonPermissions.canUpdate}
@@ -291,8 +289,6 @@ type ScheduleProps = {
   instructor: string;
   setInstructor: (value: string) => void;
   editing: boolean;
-  fit: boolean;
-  onFit: (value: boolean) => void;
   canReadMembers: boolean;
   canCreate: boolean;
   canUpdate: (lesson: Lesson) => boolean;
@@ -418,8 +414,6 @@ function Schedule({
   status,
   setStatus,
   editing,
-  fit,
-  onFit,
   canReadMembers,
   canCreate,
   canUpdate,
@@ -432,7 +426,8 @@ function Schedule({
   view,
 }: ScheduleProps & { lessons: Lesson[] }) {
   const client = useQueryClient();
-  const showCards = mode === "cards";
+  const showCards = mode === "cards" ||
+    (mode === "day" && user.role === "ADMIN" && !editing && view === "calendar");
   const reserve = useCreateReservation();
   const catalogTypes = useAllLessonTypes();
   const catalogRooms = useAllRooms();
@@ -835,8 +830,7 @@ function Schedule({
             />
           ) : showCards ? (
             <WeekCards
-              fit={fit}
-              onFit={onFit}
+              dailyDate={mode === "day" ? date : undefined}
               canReadMembers={canReadMembers}
               zone={zone}
               user={user}

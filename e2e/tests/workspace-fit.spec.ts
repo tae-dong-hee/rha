@@ -108,14 +108,14 @@ for (const role of ["MEMBER", "INSTRUCTOR", "ADMIN"]) {
   test(`${role} 작은 화면에서 마지막 수업 전체가 요일과 하단 바 사이에 보인다`, async ({ page }) => {
     await openPopulatedTimetable(page, role);
     await page.getByRole("tab", { name: "일간", exact: true }).click();
-    const last = page.locator(".studio-agenda .studio-lesson").last();
+    const last = page.locator(role === "ADMIN" ? ".week-cards-lesson" : ".studio-agenda .studio-lesson").last();
     await expect(last).toBeVisible();
     await page.evaluate(() => document.fonts.ready);
     for (const [width, height] of [[320, 568], [390, 844], [568, 320]]) {
       await page.setViewportSize({ width, height });
       await last.evaluate(row => row.scrollIntoView({ block: "end" }));
       await expect(last).toBeInViewport({ ratio: 0.99 });
-      const days = page.locator(".studio-days");
+      const days = page.locator(role === "ADMIN" ? ".week-cards-head" : ".studio-days");
       const header = (await days.boundingBox())!;
       expect((await last.boundingBox())!.y).toBeGreaterThanOrEqual(header.y + header.height - 1);
     }
