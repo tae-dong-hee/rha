@@ -1,26 +1,26 @@
 import { Search } from "lucide-react";
+import { useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { Badge } from "@/components/ui/badge";
+import { Dialog } from "@/components/ui/Dialog";
 import { Input } from "@/components/ui/input";
+import { HistoricalPassEditor } from "./HistoricalPassEditor";
 import { PassBalance } from "@/components/ui/PassBalance";
 import { PassBalanceImport } from "./PassBalanceImport";
 import { useEffect, useState } from "react";
 import {
   useGetMemberDirectory,
-  useSaveHistoricalPassBalance,
+  getGetMemberDirectoryQueryKey,
+  getGetMemberDirectoryQueryOptions,
+  useMoveDirectoryMember,
+  type DirectoryMove,
   type DirectoryMember,
   type DirectoryGroup,
   type HistoricalMember,
 } from "@/api/generated/api";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import {
-  ActionDialog,
-  AdminPage,
-  DataTable,
-  Filters,
-  QueryState,
-  numValue,
-  textValue,
-} from "./AdminUI";
+import { errorMessage, AdminPage, DataTable, Filters, QueryState } from "./AdminUI";
 import { displayPhone, HistoricalSales } from "./HistoricalLedger";
 import type { Navigate } from "./MemberPages";
 
@@ -44,14 +44,67 @@ export function MemberDirectory({
 }) {
   const { group, keyword, page, saleMember } = view;
   const [editing, setEditing] = useState<DirectoryMember | null>(null);
-  const save = useSaveHistoricalPassBalance();
-  const query = useGetMemberDirectory(
-    { group, keyword, page, size: 25 },
-    {
-      query: { enabled: !saleMember, refetchInterval: 60_000 },
-    },
+  const client = useQueryClient();
+  const [dragging, setDragging] = useState<DirectoryMember | null>(null);
+  const [moving, setMoving] = useState<{ row: DirectoryMember; change: DirectoryMove } | null>(
+    null,
   );
+  const move = useMoveDirectoryMember();
+  const destination = group === "CURRENT" ? "ENDED" : "CURRENT";
+  const params = { group, keyword, page, size: 25 };
+  const query = useGetMemberDirectory(params, {
+    query: { enabled: !saleMember, refetchInterval: 60_000 },
+  });
   const totalPages = query.data?.pageInfo.totalPages;
+  const refresh = () => client.invalidateQueries({ queryKey: getGetMemberDirectoryQueryKey() });
+  function requestMove(row: DirectoryMember) {
+    if (group === "UNKNOWN") return;
+    setDragging(null);
+    move.reset();
+    setMoving({ row, change: { from: group, to: destination } });
+  }
+  function confirmMove() {
+    if (!moving || move.isPending) return;
+    const { row, change } = moving;
+    move.mutate(
+      { id: row.id, data: change },
+      {
+        onSuccess: async () => {
+          await refresh();
+          setMoving(null);
+          toast.success(row.name + "님을 " + labels[change.to] + "으로 옮겼습니다.");
+        },
+        onError: () => void refresh(),
+      },
+    );
+  }
+  async function afterSave(next: boolean) {
+    const index = Math.max(0, query.data?.content.findIndex((r) => r.id === editing?.id) ?? 0);
+    await refresh();
+    if (!next) return setEditing(null);
+    const updated = client.getQueryData<typeof query.data>(getGetMemberDirectoryQueryKey(params));
+    const rows = updated?.content ?? [];
+    const editable = (row: DirectoryMember) => row.historicalId !== null && row.id !== editing?.id;
+    const candidate = [...rows.slice(index), ...rows.slice(0, index)].find(editable);
+    if (candidate) return setEditing(candidate);
+    // Some pages contain only sign-ups with no historical sales to review.
+    try {
+      for (let p = page + 1; p <= (updated?.pageInfo.totalPages ?? 0); p++) {
+        const other = await client.fetchQuery({
+          ...getGetMemberDirectoryQueryOptions({ ...params, page: p }),
+          staleTime: 0,
+        });
+        const member = other.content.find(editable);
+        if (member) {
+          onChange({ ...view, page: p }, true);
+          return setEditing(member);
+        }
+      }
+    } catch {
+      toast.error("저장했지만 다음 회원을 불러오지 못했습니다.");
+    }
+    setEditing(null);
+  }
   useEffect(() => {
     if (!saleMember && totalPages !== undefined && page > Math.max(1, totalPages)) {
       onChange({ ...view, page: Math.max(1, totalPages) }, true);
@@ -76,6 +129,19 @@ export function MemberDirectory({
                 <TabsTrigger
                   key={key}
                   value={key}
+                  data-drop-target={dragging && key === destination ? "true" : undefined}
+                  onDragOver={(event) => {
+                    if (dragging && key === destination) {
+                      event.preventDefault();
+                      event.dataTransfer.dropEffect = "move";
+                    }
+                  }}
+                  onDrop={(event) => {
+                    if (dragging && key === destination) {
+                      event.preventDefault();
+                      requestMove(dragging);
+                    }
+                  }}
                 >
                   {labels[key]}
                   {query.data && <span className="directory-count">{query.data.counts[key]}</span>}
@@ -112,20 +178,43 @@ export function MemberDirectory({
             value={group}
             className="member-directory-results min-w-0"
           >
-            {group === "UNKNOWN" && (
-              <p className="text-sm text-muted-foreground">
-                이용권 기록이 없어 잔여 횟수와 만료일을 확인할 수 없는 회원입니다.
-              </p>
-            )}
+            <p className="text-sm text-muted-foreground">
+              {group === "UNKNOWN"
+                ? "기존 이용권을 입력하면 남은 횟수와 만료일에 따라 자동 분류됩니다."
+                : "회원을 ‘" +
+                  labels[destination] +
+                  "’ 탭으로 끌거나 이동 버튼을 누르면 목록 분류만 바뀝니다."}
+            </p>
             {group === "UNKNOWN" && <PassBalanceImport />}
             <QueryState query={query}>
               <DataTable
                 tableClassName="roster-table"
+                onRowDragStart={
+                  group === "UNKNOWN"
+                    ? undefined
+                    : (row, event) => {
+                        event.dataTransfer.effectAllowed = "move";
+                        event.dataTransfer.setData(
+                          "application/x-rha-directory-id",
+                          String(row.id),
+                        );
+                        setDragging(row);
+                      }
+                }
+                onRowDragEnd={() => setDragging(null)}
                 rows={query.data?.content ?? []}
                 pageInfo={query.data?.pageInfo}
                 onPage={(value) => onChange({ ...view, page: value })}
                 columns={[
-                  { label: "이름", render: (row) => <strong>{row.name}</strong> },
+                  {
+                    label: "이름",
+                    render: (row) => (
+                      <div className="flex flex-wrap items-center justify-center gap-2">
+                        <strong>{row.name}</strong>
+                        {row.manuallyGrouped && <Badge variant="outline">직접 분류</Badge>}
+                      </div>
+                    ),
+                  },
                   { label: "연락처", render: (row) => displayPhone(row.phone) },
                   {
                     label: "잔여 횟수",
@@ -140,7 +229,7 @@ export function MemberDirectory({
                     ? [
                         {
                           label: "만료일",
-                          render: (row: { endDate: string | null }) => row.endDate,
+                          render: (row: { endDate: string | null }) => row.endDate ?? "—",
                         },
                       ]
                     : []),
@@ -162,7 +251,9 @@ export function MemberDirectory({
                             variant="outline"
                             onClick={() => setEditing(row)}
                           >
-                            {row.historicalEndDate ? "이용권 수정" : "이용권 입력"}
+                            {row.entriesConfirmed || row.historicalEndDate
+                              ? "이용권 수정"
+                              : "이용권 입력"}
                           </Button>
                         )}
                         {row.historicalId !== null && (
@@ -183,6 +274,14 @@ export function MemberDirectory({
                             판매내역 보기
                           </Button>
                         )}
+                        {group !== "UNKNOWN" && (
+                          <Button
+                            variant="ghost"
+                            onClick={() => requestMove(row)}
+                          >
+                            {labels[destination]}으로 이동
+                          </Button>
+                        )}
                       </div>
                     ),
                   },
@@ -193,38 +292,54 @@ export function MemberDirectory({
         </Tabs>
       )}
       {editing && editing.historicalId !== null && (
-        <ActionDialog
+        <HistoricalPassEditor
+          key={editing.historicalId}
+          member={editing}
           onClose={() => setEditing(null)}
-          action={{
-            title: editing.name + " 기존 이용권",
-            description:
-              "만료일까지 1회 이상 남으면 현재 회원으로 표시됩니다. 가입 후 발급한 이용권도 함께 반영됩니다.",
-            submitLabel: "저장",
-            fields: [
-              { name: "endDate", label: "만료일", type: "date", required: true },
-              {
-                name: "remainingCount",
-                label: "남은 횟수",
-                type: "number",
-                required: true,
-                min: 0,
-                max: 2147483647,
-              },
-            ],
-            initial: {
-              endDate: editing.historicalEndDate ?? "",
-              remainingCount: String(editing.historicalRemainingCount ?? ""),
-            },
-            onSubmit: (values) =>
-              save.mutateAsync({
-                id: editing.historicalId!,
-                data: {
-                  endDate: textValue(values, "endDate"),
-                  remainingCount: numValue(values, "remainingCount"),
-                },
-              }),
-          }}
+          offerNext={
+            group === "UNKNOWN" &&
+            Boolean(
+              query.data?.content.some((r) => r.historicalId !== null && r.id !== editing.id) ||
+              page < (totalPages ?? 0),
+            )
+          }
+          onSaved={afterSave}
         />
+      )}
+      {moving && (
+        <Dialog
+          dialog={{
+            title: labels[moving.change.to] + "으로 이동할까요?",
+            body: "회원 목록의 분류만 변경됩니다.",
+            details: [
+              { label: "회원", value: moving.row.name + " / " + displayPhone(moving.row.phone) },
+              { label: "남은 횟수", value: (moving.row.remainingCount ?? 0) + "회" },
+            ],
+            notice:
+              "이용권과 예약은 그대로 유지됩니다. 이용권을 저장하거나 새로 발급하면 자동으로 다시 분류됩니다.",
+          }}
+          onClose={() => {
+            if (!move.isPending) setMoving(null);
+          }}
+          closeLabel="취소"
+          footerAction={
+            <Button
+              onClick={confirmMove}
+              disabled={move.isPending || move.isError}
+            >
+              {move.isPending ? "이동 중" : "이동"}
+            </Button>
+          }
+        >
+          {move.isError && (
+            <p
+              role="alert"
+              className="text-sm text-destructive"
+            >
+              {errorMessage(move.error)}
+            </p>
+          )}
+        </Dialog>
       )}
     </AdminPage>
   );

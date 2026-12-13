@@ -567,6 +567,8 @@ Table historical_members {
   phone text [not null]
   pass_end_date date
   pass_remaining_count integer
+  entries_confirmed boolean [not null, default: false, note: '결제별 입력을 완료하면 기존 합계는 보존만 한다.']
+  balance_revision bigint [not null, default: 0]
   indexes { (name, phone) [unique] }
 }
 
@@ -584,6 +586,22 @@ Table historical_sales {
   payment_amount bigint
   refund_amount bigint [note: '원본 부호 보존. 미기재는 NULL']
   indexes { (source_month, source_row) [unique] }
+}
+
+Table historical_pass_entries {
+  member_id bigint [not null, ref: > historical_members.id]
+  sale_id bigint [ref: > historical_sales.id, note: '판매 원본이 없는 경우에만 NULL']
+  ended boolean [not null]
+  remaining_count integer [note: '이용 종료 시 NULL']
+  end_date date [note: '이용 종료 시 NULL']
+  indexes { (member_id, sale_id) [unique, note: 'NULL 포함 한 건'] }
+}
+
+Table directory_classifications {
+  directory_id bigint [pk, note: '가입 회원 번호 또는 기존 회원 번호의 음수']
+  member_id bigint [ref: > members.id]
+  historical_id bigint [ref: > historical_members.id]
+  target_group text [not null, note: 'CURRENT 또는 ENDED. 이용권과 예약에 영향 없음']
 }
 
 // member_directory 뷰는 회원 계정과 기존 판매 회원을 이름, 연락처로 연결한다.
