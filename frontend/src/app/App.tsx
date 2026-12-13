@@ -478,7 +478,7 @@ function LessonViews({
   const [view, setView] = useState<LessonView>(() => {
     if (fixedInstructorId !== undefined) return "week";
     if (screen === "classes" || (user.role === "INSTRUCTOR" && initialLessonId > 0)) return "list";
-    return user.role === "ADMIN" && !narrow ? "cards" : "day";
+    return user.role === "ADMIN" ? "cards" : "day";
   });
   const adminList = user.role === "ADMIN" && view === "list" && fixedInstructorId === undefined;
   const compact = narrow && !adminList;

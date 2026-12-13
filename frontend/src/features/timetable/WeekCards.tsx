@@ -133,8 +133,8 @@ export function WeekCards({
   });
   // Keep the same time rows across all seven days, including empty half hours.
   const starts = new Set(days.flatMap(({ slots }) => [...slots.keys()]));
-  const first = Math.floor(Math.min(8 * 60, ...starts) / 30) * 30;
-  const last = Math.max(20 * 60 + 30, ...starts);
+  const first = starts.size ? Math.floor(Math.min(...starts) / 30) * 30 : 8 * 60;
+  const last = starts.size ? Math.max(...starts) : 20 * 60 + 30;
   const ticks = new Set(starts);
   for (let minute = first; minute <= last; minute += 30) ticks.add(minute);
   const times = [...ticks].sort((a, b) => a - b);
@@ -177,17 +177,17 @@ export function WeekCards({
         >
           <button
             type="button"
-            aria-pressed={fit}
-            onClick={() => onFit(true)}
-          >
-            한눈에 보기
-          </button>
-          <button
-            type="button"
             aria-pressed={!fit}
             onClick={() => onFit(false)}
           >
             큰 카드 보기
+          </button>
+          <button
+            type="button"
+            aria-pressed={fit}
+            onClick={() => onFit(true)}
+          >
+            한눈에 보기
           </button>
         </div>
       </div>
