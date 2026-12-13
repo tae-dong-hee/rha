@@ -635,3 +635,35 @@ test("시간표와 목록에서 정오 두 대 사용 후 12시 반에 세 대�
     "유산소존 12:00–12:30", "유산소존 12:30–13:00",
   ]);
 });
+
+test("동시 수업 세 개는 유산소 마감을 공유하고 각 화면에서 같은 기구를 표시한다", async ({ page }) => {
+  await fixture(page, "ADMIN");
+  const content = ["Core", "Chair", "Mat"].map((title, i) => ({
+    ...lesson, id: i + 1, title, capacity: [4, 1, 2][i], reservedCount: 1,
+    instructor: { ...lesson.instructor, id: 40 + i, name: ["이수현", "김서윤", "박지안"][i] },
+  }));
+  await page.route("**/v1/lessons?**", route => route.fulfill({ json: {
+    content, pageInfo: { page: 1, size: 100, totalElements: 3, totalPages: 1 },
+  }}));
+  await page.route("**/v1/cardio-schedules?**", route => route.fulfill({ json: {
+    assignments: ["BIKE", "CLIMB", "TREADMILL"].map((equipment, i) => ({
+      equipment, lessonId: content[i].id, reservationId: 100 + i,
+      startAt: lesson.startAt, endAt: "2026-12-06T01:30:00Z",
+    })),
+  }}));
+  await page.goto("/");
+  await expect(page.locator(".studio-home-heading")).toBeVisible();
+  await openMenuItem(page, /^수업 조회/);
+  for (const tab of ["주간", "일간", "시간표"]) {
+    await page.getByRole("tab", { name: tab, exact: true }).click();
+    const rows = page.locator(tab === "시간표" ? ".triple-row" : ".week-cards-lesson");
+    await expect(rows).toHaveCount(3);
+    for (const [i, item] of content.entries()) {
+      const row = rows.filter({ hasText: item.instructor.name });
+      await expect(row.locator(".lesson-equipment img")).toHaveAttribute("alt", ["사이클", "클라이밋", "러닝머신"][i]);
+    }
+  }
+  await expect(page.locator(".triple-head .zone-mini")).toHaveText(["마감"]);
+  await page.locator(".triple-row").filter({ hasText: "김서윤" }).click();
+  await expect(page.getByRole("dialog")).toContainText("Chair");
+});
