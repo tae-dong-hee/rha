@@ -12,6 +12,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { fallbackInstructorColor } from "@/features/instructor/colors";
+import { CardioSlot, type ZoneState } from "./CardioZone";
 import { dateInSeoul, timeInSeoul } from "./model";
 
 const weekdays = ["월", "화", "수", "목", "금", "토", "일"];
@@ -21,6 +22,7 @@ export function WeekLessonList({
   selectedId,
   onSelect,
   showStatus,
+  zone,
   paginate = true,
 }: {
   lessons: Lesson[];
@@ -28,6 +30,7 @@ export function WeekLessonList({
   onSelect: (id: number) => void;
   /** 수업 공개 상태. 회원에게는 공개된 수업만 보이므로 표시하지 않는다. */
   showStatus: boolean;
+  zone?: ZoneState;
   paginate?: boolean;
 }) {
   const sorted = [...lessons].sort((a, b) => a.startAt.localeCompare(b.startAt));
@@ -40,7 +43,7 @@ export function WeekLessonList({
       >
         <TableHeader>
           <TableRow>
-            {["일시", "수업", "담당 강사 / 룸", "예약 / 정원", ...(showStatus ? ["상태"] : [])].map(
+            {["일시", "수업", "담당 강사 / 룸", "예약 / 정원", ...(zone ? ["유산소존"] : []), ...(showStatus ? ["상태"] : [])].map(
               (label) => (
                 <TableHead key={label}>{label}</TableHead>
               ),
@@ -103,6 +106,11 @@ export function WeekLessonList({
                   <span className="studio-list-bookings">예약 </span>
                   <b>{lesson.reservedCount}</b> / {lesson.capacity}명
                 </TableCell>
+                {zone && (
+                  <TableCell>
+                    {lesson.status === "CANCELED" ? "—" : <CardioSlot zone={zone} startAt={lesson.startAt} />}
+                  </TableCell>
+                )}
                 {showStatus && (
                   <TableCell>
                     <StatusBadge

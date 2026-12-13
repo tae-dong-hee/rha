@@ -391,7 +391,7 @@ for (const role of ["MEMBER", "INSTRUCTOR", "ADMIN"] as const) {
     await expect(page.getByRole("button", { name: /계정 메뉴/ })).toBeVisible();
     await openMenuItem(page, role === "ADMIN" ? /^수업 조회/ : /^수업$/);
     const tabs = page.getByRole("tablist", { name: "수업 보기 방식" });
-    await expect(tabs.getByRole("tab")).toHaveText(["시간표", "주간", "일간", "목록"]);
+    await expect(tabs.getByRole("tab")).toHaveText(["주간", "일간", "시간표", "목록"]);
     const cards = tabs.getByRole("tab", { name: "주간", exact: true });
     if (role === "ADMIN" && (page.viewportSize()?.width ?? 0) >= 1200)
       await expect(cards).toHaveAttribute("aria-selected", "true");
@@ -556,4 +556,114 @@ test("주간 시간표에 반시각과 정원 비율, 긴 수업명을 모두 �
   await button("기본 보기").click();
   await expect(page.locator(".topbar")).toBeVisible();
   await expect(page.locator(".week-cards-date:visible")).toHaveCount(7);
+});
+
+test("일간 수업의 폭을 유지하고 비율별 명단에서 선택한 수업의 연락처만 조회한다", async ({ page }) => {
+  await fixture(page, "ADMIN");
+  const lessons = [
+    { ...lesson, id: 1, capacity: 4, title: "Core", reservedCount: 2 },
+    { ...lesson, id: 2, capacity: 1, title: "Chair", reservedCount: 0,
+      instructor: { ...lesson.instructor, id: 41, name: "이지안" } },
+    { ...lesson, id: 3, capacity: 2, title: "Mat", reservedCount: 0,
+      instructor: { ...lesson.instructor, id: 42, name: "박하린" } },
+    { ...lesson, id: 4, capacity: 4, title: "Barrel", reservedCount: 1,
+      startAt: "2026-12-06T03:30:00Z", endAt: "2026-12-06T04:20:00Z" },
+  ];
+  const reservations = ["김봄", "이별", "박솔", "최취소"].map((name, i) => ({
+    id: i + 1, member: { id: i + 1, name }, lesson: lessons[i === 2 ? 3 : 0],
+    status: i === 3 ? "CANCELED" : "RESERVED",
+  }));
+  for (const [path, content] of [["lessons", lessons], ["reservations", reservations]] as const) {
+    await page.route("**/v1/" + path + "?**", route => route.fulfill({ json: {
+      content, pageInfo: { page: 1, size: 100, totalElements: content.length, totalPages: 1 },
+    }}));
+  }
+  const lookups: string[] = [];
+  await page.route(/\/v1\/members\/\d+$/, route => {
+    const id = route.request().url().split("/").pop()!;
+    lookups.push(id);
+    return route.fulfill({ json: { id: Number(id), phoneNumber: "0100000000" + id } });
+  });
+  await page.goto("/");
+  await expect(page.locator(".studio-home-heading")).toBeVisible();
+  await openMenuItem(page, /^수업 조회/);
+  await page.getByRole("tab", { name: "일간", exact: true }).click();
+  const daily = page.getByRole("region", { name: "일간 수업 카드" });
+  const cards = daily.locator(".week-cards-lesson");
+  await expect(cards).toHaveCount(4);
+  const widths = await cards.evaluateAll(nodes => nodes.map(n => n.getBoundingClientRect().width));
+  expect(Math.max(...widths) - Math.min(...widths)).toBeLessThanOrEqual(1);
+  await daily.getByRole("button", { name: "1:4 수업 2개 보기" }).click();
+  const dialog = page.getByRole("dialog", { name: "1:4 수업 2개" });
+  await expect(dialog.locator(".ratio-lesson b")).toHaveText(["Core", "Barrel"]);
+  await expect(dialog).toContainText(name);
+  await expect(dialog).not.toContainText("최취소");
+  const group = dialog.getByRole("button", { name: /김봄, 이별/ });
+  await expect(group).toBeVisible();
+  expect(lookups).toHaveLength(0);
+  await group.click();
+  const contacts = page.getByRole("dialog", { name: "예약 회원 연락처" });
+  await expect(contacts.locator("a")).toHaveText(["010-0000-0001", "010-0000-0002"]);
+  expect(lookups.sort()).toEqual(["1", "2"]);
+});
+
+test("시간표와 목록에서 정오 두 대 사용 후 12시 반에 세 대가 비는 것을 표시한다", async ({ page }) => {
+  await fixture(page, "ADMIN");
+  const content = ["12:00", "12:30"].map((time, i) => {
+    const startAt = "2026-12-06T" + time + ":00+09:00";
+    return { ...lesson, id: i + 1, title: i ? "Chair" : "Mat", startAt,
+      endAt: new Date(Date.parse(startAt) + 50 * 60000).toISOString(),
+      instructor: { ...lesson.instructor, id: 40 + i } };
+  });
+  await page.route("**/v1/lessons?**", route => route.fulfill({ json: {
+    content, pageInfo: { page: 1, size: 100, totalElements: 2, totalPages: 1 },
+  }}));
+  await page.route("**/v1/cardio-schedules?**", route => route.fulfill({ json: {
+    assignments: ["BIKE", "CLIMB"].map((equipment, i) => ({
+      equipment, lessonId: 1, reservationId: 100 + i,
+      startAt: content[0].startAt, endAt: content[1].startAt,
+    })),
+  }}));
+  await page.goto("/");
+  await expect(page.locator(".studio-home-heading")).toBeVisible();
+  await openMenuItem(page, /^수업 조회/);
+  await page.getByRole("tab", { name: "시간표", exact: true }).click();
+  await expect(page.locator(".timetable-event .zone-mini")).toHaveText(["1대 남음", "3대 남음"]);
+  await page.getByRole("tab", { name: "목록", exact: true }).click();
+  await expect(page.locator(".studio-list-table .cardio-status")).toHaveText(["1대 남음", "3대 남음"]);
+  await expect(page.locator(".studio-list-table .zone-time")).toHaveText([
+    "유산소존 12:00–12:30", "유산소존 12:30–13:00",
+  ]);
+});
+
+test("동시 수업 세 개는 유산소 마감을 공유하고 각 화면에서 같은 기구를 표시한다", async ({ page }) => {
+  await fixture(page, "ADMIN");
+  const content = ["Core", "Chair", "Mat"].map((title, i) => ({
+    ...lesson, id: i + 1, title, capacity: [4, 1, 2][i], reservedCount: 1,
+    instructor: { ...lesson.instructor, id: 40 + i, name: ["이수현", "김서윤", "박지안"][i] },
+  }));
+  await page.route("**/v1/lessons?**", route => route.fulfill({ json: {
+    content, pageInfo: { page: 1, size: 100, totalElements: 3, totalPages: 1 },
+  }}));
+  await page.route("**/v1/cardio-schedules?**", route => route.fulfill({ json: {
+    assignments: ["BIKE", "CLIMB", "TREADMILL"].map((equipment, i) => ({
+      equipment, lessonId: content[i].id, reservationId: 100 + i,
+      startAt: lesson.startAt, endAt: "2026-12-06T01:30:00Z",
+    })),
+  }}));
+  await page.goto("/");
+  await expect(page.locator(".studio-home-heading")).toBeVisible();
+  await openMenuItem(page, /^수업 조회/);
+  for (const tab of ["주간", "일간", "시간표"]) {
+    await page.getByRole("tab", { name: tab, exact: true }).click();
+    const rows = page.locator(tab === "시간표" ? ".triple-row" : ".week-cards-lesson");
+    await expect(rows).toHaveCount(3);
+    for (const [i, item] of content.entries()) {
+      const row = rows.filter({ hasText: item.instructor.name });
+      await expect(row.locator(".lesson-equipment img")).toHaveAttribute("alt", ["사이클", "클라이밋", "러닝머신"][i]);
+    }
+  }
+  await expect(page.locator(".triple-head .zone-mini")).toHaveText(["마감"]);
+  await page.locator(".triple-row").filter({ hasText: "김서윤" }).click();
+  await expect(page.getByRole("dialog")).toContainText("Chair");
 });

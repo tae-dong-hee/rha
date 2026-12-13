@@ -523,9 +523,9 @@ function LessonViews({
       >
         <div className="lesson-view-header">
           <TabsList aria-label="수업 보기 방식">
-            <TabsTrigger value="week">시간표</TabsTrigger>
             <TabsTrigger value="cards">주간</TabsTrigger>
             <TabsTrigger value="day">일간</TabsTrigger>
+            <TabsTrigger value="week">시간표</TabsTrigger>
             <TabsTrigger value="list">목록</TabsTrigger>
           </TabsList>
           {fixedInstructorId !== undefined ? (

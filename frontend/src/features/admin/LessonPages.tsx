@@ -1,5 +1,6 @@
 import { ReservationActionDialog, type ReservationAction } from "./ReservationActionDialog";
 import { AdminReservationDialog } from "./AdminReservationDialog";
+import { useCardioZone } from "@/features/timetable/CardioZone";
 import { WeekLessonList } from "@/features/timetable/WeekLessonList";
 import { ReservationPassCount } from "@/components/ui/ReservationPassCount";
 import { LessonReservationSummary } from "@/components/ui/ReservationSummary";
@@ -119,6 +120,7 @@ export function LessonsPage({
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const start = weekStart(date);
   const range = weekRange(start);
+  const zone = useCardioZone(start, true);
   const instructors = useAllInstructors();
   const types = useAllLessonTypes();
   const rooms = useAllRooms();
@@ -205,6 +207,7 @@ export function LessonsPage({
           <QueryState query={query}>
             <WeekLessonList
               lessons={lessons}
+              zone={zone}
               selectedId={selectedId}
               onSelect={setSelectedId}
               showStatus

@@ -433,7 +433,7 @@
     justify-content: space-between;
     gap: var(--space-tight);
   }
-  .timetable-event-meta > span:last-child {
+  .timetable-event-meta > .event-bookings {
     color: var(--muted-foreground);
   }
   .timetable-event-status {
@@ -464,7 +464,7 @@
   }
   .timetable-layout[data-view="calendar"][data-compact="true"]
     .timetable-event-meta
-    > span:last-child,
+    > .event-bookings,
   .timetable-layout[data-view="calendar"][data-compact="true"] .timetable-event > span:last-child,
   .timetable-event[data-short="true"] .timetable-event-meta,
   .timetable-event-group[data-short="true"] .timetable-event-time {
@@ -846,7 +846,7 @@
   }
   .timetable-date-month,
   .timetable-event > span:last-child,
-  .timetable-event-meta > span:last-child {
+  .timetable-event-meta > .event-bookings {
     display: none;
   }
   .timetable-event {

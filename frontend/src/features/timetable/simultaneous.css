@@ -1,0 +1,184 @@
+/* Three rows and a shared header must fit even in a 45 minute slot. */
+.lesson-workspace {
+  --triple-hour-min: 148px;
+}
+@media (max-width: 850px) {
+  .lesson-workspace {
+    --triple-hour-min: 182px;
+  }
+}
+.triple {
+  position: absolute;
+  width: 100%;
+  height: var(--timetable-event-height);
+  padding: 2px;
+  display: grid;
+  grid-template-rows: 20px repeat(3, minmax(0, 1fr));
+  gap: 2px;
+  container-type: inline-size;
+  background: var(--card);
+  font-size: 12px;
+}
+.triple-head,
+.triple-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding-inline: 5px;
+  min-width: 0;
+}
+.triple-head {
+  justify-content: space-between;
+  font-variant-numeric: tabular-nums;
+  background: var(--muted);
+  border-radius: 4px;
+}
+.triple-head .zone-mini {
+  font-size: 12px;
+  line-height: 16px;
+}
+.triple-row {
+  border-left: 4px solid var(--instructor-ink);
+  background: color-mix(in srgb, var(--instructor-ink) 10%, var(--card));
+  border-radius: 0 5px 5px 0;
+  text-align: left;
+  cursor: pointer;
+  line-height: 1.12;
+}
+.triple-row:hover {
+  background: color-mix(in srgb, var(--instructor-ink) 20%, var(--card));
+}
+.triple-row b,
+.triple-name {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  line-height: 1.08;
+}
+.triple-row b {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: color-mix(in srgb, var(--instructor-ink) 66%, var(--foreground));
+}
+.triple-row small {
+  font-size: 11px;
+  font-weight: 700;
+  background: var(--card);
+  padding: 1px 3px;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+.triple-name {
+  font-size: 12px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.triple-row[aria-pressed="true"] {
+  outline: 2px solid var(--instructor-ink);
+  outline-offset: -2px;
+}
+.triple-row[data-status="CANCELED"] {
+  text-decoration: line-through;
+  opacity: 0.65;
+}
+.triple-row:has(img + img) .triple-name {
+  display: none;
+}
+
+.triple-row .lesson-equipment {
+  display: flex;
+  align-items: center;
+  margin-left: auto;
+  flex: none;
+  gap: 1px;
+}
+.triple-row .lesson-equipment img {
+  width: 17px;
+  height: auto;
+}
+@container (width < 188px) {
+  .triple-name {
+    display: none;
+  }
+  .triple-row {
+    font-size: 13px;
+  }
+}
+@container (width < 104px) {
+  .triple-row,
+  .triple-head {
+    font-size: 11px;
+    gap: 2px;
+    padding-inline: 2px;
+  }
+  .triple-row small {
+    padding-inline: 1px;
+    font-size: 10px;
+  }
+  .triple-row .lesson-equipment img {
+    width: 15px;
+  }
+  .triple-head .zone-mini {
+    font-size: 10px;
+    padding: 1px;
+  }
+}
+@container (width < 73px) {
+  .triple-row small,
+  .triple-head .zone-mini {
+    display: none;
+  }
+  .triple-row {
+    border-left-width: 2px;
+  }
+}
+@container (width < 56px) {
+  .triple-row b {
+    text-align: center;
+    font-size: min(10px, 31cqi);
+  }
+  .triple-row {
+    padding-inline: 0;
+    justify-content: center;
+    gap: 0;
+    flex-direction: column;
+    font-size: 9px;
+  }
+  .triple-row .lesson-equipment {
+    margin-left: 0;
+  }
+  .triple-row .lesson-equipment img {
+    width: min(13px, 28cqi);
+  }
+  .triple-head {
+    font-size: min(10px, 33cqi);
+    padding-inline: 0;
+    justify-content: center;
+  }
+}
+
+.triple-head .zone-mini::before {
+  content: "유산소";
+  font-weight: 600;
+}
+@container (width < 125px) {
+  .triple-head .zone-mini::before {
+    content: none;
+  }
+}
+@container (width < 73px) {
+  .triple-head:has([data-count="3"]) {
+    background: var(--equipment-full);
+    color: var(--background);
+  }
+  .triple-head:has([data-count="2"]) {
+    background: var(--equipment-limited-bg);
+    color: var(--equipment-limited);
+  }
+  .triple-head:has([data-count="1"]) {
+    background: var(--equipment-free-bg);
+    color: var(--equipment-free);
+  }
+}

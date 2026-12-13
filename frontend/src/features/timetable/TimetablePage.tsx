@@ -5,7 +5,7 @@ import {
   useAllMyReservations,
 } from "@/features/admin/queries";
 import { SchedulePreview, isSchedulePreviewLink } from "./SchedulePreview";
-import { BookingDetails } from "./CardioZone";
+import { BookingDetails, LessonEquipment, CardioSlot, useCardioZone } from "./CardioZone";
 import { WeekCards } from "./WeekCards";
 import { MemberDaySchedule } from "./MemberDaySchedule";
 import { AdminWeekSchedule } from "./AdminWeekSchedule";
@@ -22,7 +22,7 @@ import {
 import { createPortal } from "react-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { useCreateReservation, useGetCardioSchedule, type Lesson } from "@/api/generated/api";
+import { useCreateReservation, type Lesson } from "@/api/generated/api";
 import type { Screen } from "@/config/access";
 import type { DashboardUser } from "@/features/dashboard/model";
 import { MenuEmpty, MenuPanel } from "@/components/layout/MenuPanel";
@@ -55,6 +55,16 @@ import {
   weekStart,
 } from "./model";
 import "./timetable.css";
+import "./simultaneous.css";
+
+function isTriple(lessons: Lesson[]) {
+  if (lessons.length !== 3) return false;
+  const { startAt, endAt } = lessons[0];
+  return (
+    Date.parse(endAt) - Date.parse(startAt) >= 45 * 60_000 &&
+    lessons.every((lesson) => lesson.startAt === startAt && lesson.endAt === endAt)
+  );
+}
 
 const weekdays = ["월", "화", "수", "목", "금", "토", "일"];
 
@@ -435,14 +445,8 @@ function Schedule({
   const [groupDialog, setGroupDialog] = useState<{ date: string; lessons: Lesson[] } | null>(null);
   const layoutRef = useRef<HTMLDivElement>(null);
   const range = scheduleRange(start);
-  const cardio = useGetCardioSchedule(
-    { from: range.queryFrom, to: range.to },
-    { query: { enabled: showCards && user.role !== "MEMBER", refetchInterval: 30_000, retry: false } },
-  );
-  const zone = {
-    assignments: user.role === "MEMBER" ? undefined : cardio.data?.assignments,
-    isError: cardio.isError,
-  };
+  const showZone = user.role !== "MEMBER" && (showCards || mode === "week" || view === "list");
+  const zone = useCardioZone(start, showZone);
   const myReservations = useAllMyReservations(
     { lessonFrom: range.queryFrom, lessonTo: range.to, status: "RESERVED" },
     user.role === "MEMBER",
@@ -475,8 +479,10 @@ function Schedule({
   const selected = visibleRows.find((lesson) => lesson.id === selectedId);
   const dates = Array.from({ length: 7 }, (_, i) => shiftDate(start, i));
   const showGrid = editing || mode === "week";
+  const testGrid = showGrid && visibleRows.every((row) => row.title.startsWith("[Test] ") && row.title.length > 7);
   const days = showGrid ? dates.map((date) => layoutDayItems(visibleRows, date)) : [];
   const events = days.flat();
+  const hasTriple = events.some((item) => item.kind === "group" && isTriple(item.lessons));
   const fromHour = Math.min(9, ...events.map((event) => Math.floor(event.start / 60)));
   const toHour = Math.max(21, ...events.map((event) => Math.ceil(event.end / 60)));
   const hours = Array.from({ length: toHour - fromHour }, (_, i) => fromHour + i);
@@ -499,7 +505,8 @@ function Schedule({
         tab.scrollTop;
       const borders = scroll.offsetHeight - scroll.clientHeight;
       const available = workspace.clientHeight - top - header.offsetHeight - borders;
-      const hourHeight = Math.max(token("--timetable-fit-hour-min"), available / hours.length);
+      const minimum = token(hasTriple ? "--triple-hour-min" : "--timetable-fit-hour-min");
+      const hourHeight = Math.max(minimum, available / hours.length);
       const value = `${hourHeight}px`;
       if (layout.style.getPropertyValue("--timetable-hour-height") !== value)
         layout.style.setProperty("--timetable-hour-height", value);
@@ -716,6 +723,19 @@ function Schedule({
             </li>
           ))}
         </ul>
+        {showZone && showGrid && (
+          <div className="zone-key">
+            <strong>유산소존 남은 기구</strong>
+            {zone.isError ? "조회 실패" : (
+              <>
+                <span>시작 후 30분</span>
+                {["3대", "2대", "1대", "마감"].map((text, count) => (
+                  <span key={text} data-count={count} className="zone-mini">{text}</span>
+                ))}
+              </>
+            )}
+          </div>
+        )}
       </div>
     ) : undefined;
   const selectionCard = (
@@ -726,6 +746,9 @@ function Schedule({
     >
       {selected && (
         <>
+          {showZone && !showCards && selected.status !== "CANCELED" && (
+            <CardioSlot zone={zone} startAt={selected.startAt} />
+          )}
           {showCards && (user.role === "ADMIN" ||
             (user.role === "INSTRUCTOR" && selected.instructor.id === user.id)) && (
             <BookingDetails lesson={selected} zone={zone} canRead={canReadMembers} />
@@ -824,6 +847,7 @@ function Schedule({
             <WeekLessonList
               key={`${start}:${room}:${lessonType}:${instructor}:${scope}:${status}`}
               lessons={rows}
+              zone={showZone ? zone : undefined}
               selectedId={selectedId}
               onSelect={onSelect}
               showStatus={user.role !== "MEMBER"}
@@ -919,6 +943,43 @@ function Schedule({
                         top: `${((eventStart - fromHour * 60) / (hours.length * 60)) * 100}%`,
                         "--timetable-event-height": `${((end - eventStart) / (hours.length * 60)) * 100}%`,
                       } as CSSProperties;
+                      if (item.kind === "group" && isTriple(item.lessons)) {
+                        const { startAt } = item.lessons[0];
+                        const time = timeInSeoul(startAt);
+                        return (
+                          <div className="triple" style={position} key={`triple-${eventStart}`}>
+                            <div className="triple-head">
+                              <b>{time}</b>
+                              {showZone && <CardioSlot zone={zone} startAt={startAt} compact />}
+                            </div>
+                            {item.lessons.map((lesson) => {
+                              const { id, instructor, capacity, status } = lesson;
+                              const title = testGrid ? lesson.title.slice(7) : lesson.title;
+                              const label = `${time} ${instructor.name} 강사 / 1:${capacity} / ${title} / ${lesson.room.name}`;
+                              return (
+                                <button
+                                  key={id}
+                                  type="button"
+                                  className="triple-row instructor-tone"
+                                  style={{ "--instructor-color": instructorColors[instructor.id] } as CSSProperties}
+                                  onClick={() => onSelect(id)}
+                                  aria-pressed={selectedId === id}
+                                  aria-label={`${dates[i]} ${label} 예약 ${lesson.reservedCount}/${capacity} ${getStatusLabel({ domain: "lesson", status })}`}
+                                  data-status={status}
+                                  title={label}
+                                >
+                                  <b>{instructor.name}</b>
+                                  <small>1:{capacity}</small>
+                                  <span className="triple-name">{title}</span>
+                                  {showZone && !zone.isError && status !== "CANCELED" && (
+                                    <LessonEquipment assignments={zone.assignments ?? []} lessonId={id} />
+                                  )}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        );
+                      }
                       if (item.kind === "group")
                         return (
                           <button
@@ -932,9 +993,12 @@ function Schedule({
                               setGroupDialog({ date: dates[i], lessons: item.lessons })
                             }
                           >
-                            <span className="timetable-event-time">
-                              {String(Math.floor(eventStart / 60)).padStart(2, "0")}:
-                              {String(eventStart % 60).padStart(2, "0")}
+                            <span className="timetable-event-meta">
+                              <span className="timetable-event-time">
+                                {String(Math.floor(eventStart / 60)).padStart(2, "0")}:
+                                {String(eventStart % 60).padStart(2, "0")}
+                              </span>
+                              {showZone && <CardioSlot zone={zone} startAt={item.lessons[0].startAt} compact />}
                             </span>
                             <strong>수업 {item.lessons.length}개 보기</strong>
                           </button>
@@ -967,12 +1031,13 @@ function Schedule({
                             <span className="timetable-event-time">
                               {timeInSeoul(lesson.startAt)}
                             </span>
-                            <span>
+                            {showZone && <CardioSlot zone={zone} startAt={lesson.startAt} compact />}
+                            <span className="event-bookings">
                               {lesson.reservedCount}/{lesson.capacity}
                             </span>
                           </span>
                           <strong>
-                            {lesson.title}
+                            {testGrid ? lesson.title.slice(7) : lesson.title}
                             {lesson.status !== "PUBLISHED" && (
                               <span className="timetable-event-status">
                                 {" "}
@@ -1055,6 +1120,7 @@ function Schedule({
                   {lesson.instructor.name} {lesson.room.name} 예약 {lesson.reservedCount}/
                   {lesson.capacity}
                 </span>
+                {showZone && <CardioSlot zone={zone} startAt={lesson.startAt} />}
               </Button>
             ))}
           </div>

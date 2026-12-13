@@ -63,14 +63,20 @@
 .cardio-machine img {
   width: 18px;
   height: 18px;
-  filter: drop-shadow(0 0 3px color-mix(in srgb, var(--equipment-on) 30%, transparent));
+}
+/* Keep the same blue on every light surface. Use cyan on dark panels. */
+.cardio-meter[data-summary="false"] .cardio-machine[data-active="true"] img,
+.cardio-meter[data-count="3"] .cardio-machine img,
+.dark .lesson-equipment img,
+.dark .cardio-machine[data-active="true"] img {
+  filter: brightness(2) saturate(0.85);
 }
 .cardio-machine[data-active="false"] {
   color: var(--equipment-idle);
 }
 .cardio-machine[data-active="false"] img {
   filter: grayscale(1);
-  opacity: 0.64;
+  opacity: 0.55;
 }
 .week-zone-open {
   cursor: pointer;
@@ -198,4 +204,141 @@
 .week-detail-summary div:last-child {
   font-size: var(--font-size-caption);
   color: var(--muted-foreground);
+}
+
+.zone-slot {
+  display: inline-grid;
+  justify-items: center;
+  gap: var(--space-tight);
+  vertical-align: middle;
+  font-variant-numeric: tabular-nums;
+}
+.zone-slot .cardio-meter {
+  display: inline-flex;
+  align-items: center;
+  background: var(--zone-paper);
+  font-size: var(--font-size-caption);
+  padding: calc(2 * var(--space-tight)) var(--space-control);
+  gap: var(--space-control);
+}
+.zone-slot .cardio-status,
+.zone-slot .cardio-machines {
+  padding: 0;
+  background: transparent;
+  color: var(--zone-ink);
+}
+.zone-slot .cardio-machines {
+  order: -1;
+  gap: var(--space-tight);
+}
+.zone-slot .cardio-machine {
+  border: none;
+}
+.zone-slot .cardio-machine img {
+  width: 16px;
+  height: 16px;
+}
+.zone-slot .cardio-meter[data-count="0"] {
+  background: var(--muted);
+  --zone-ink: var(--muted-foreground);
+}
+.zone-slot .zone-time {
+  white-space: nowrap;
+}
+.zone-slot .cardio-status strong {
+  font-size: inherit;
+}
+.timetable-event:has(.zone-mini) {
+  container-type: inline-size;
+}
+.zone-mini {
+  border-radius: var(--radius-sm);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding-inline: 0.28rem;
+  color: var(--equipment-free);
+  background: var(--equipment-free-bg);
+  font-size: 0.88em;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.zone-mini[data-count="0"] {
+  background: var(--muted);
+  color: var(--muted-foreground);
+}
+.zone-mini[data-count="2"] {
+  color: var(--equipment-limited);
+  background: var(--equipment-limited-bg);
+}
+.zone-mini[data-count="3"] {
+  color: var(--background);
+  background: var(--equipment-full);
+}
+@container (width < 9rem) {
+  .timetable-event-meta:has(.zone-mini) .event-bookings {
+    display: none;
+  }
+}
+.zone-key {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: calc(2 * var(--space-tight));
+}
+.zone-key .zone-mini {
+  font-size: inherit;
+}
+@media (min-width: 768px) {
+  .studio-list-table .zone-time > span {
+    display: none;
+  }
+}
+@container (width < 6.5rem) {
+  .timetable-event .zone-suffix {
+    display: none;
+  }
+  .timetable-event .zone-mini {
+    padding-inline: 0.14rem;
+  }
+}
+@container (width < 4rem) {
+  .timetable-event .timetable-event-meta:has(.zone-mini) {
+    justify-content: center;
+    position: relative;
+    font-size: min(13px, 34cqi);
+    line-height: 1.25;
+  }
+  .timetable-event .timetable-event-meta:has(.zone-mini) .timetable-event-time {
+    z-index: 1;
+    font-weight: 700;
+  }
+  .timetable-event .timetable-event-meta:has(.zone-mini[data-count="3"]) .timetable-event-time {
+    color: var(--background);
+  }
+  .timetable-event .zone-mini {
+    position: absolute;
+    inset: 0;
+  }
+  .timetable-event .zone-mini > span {
+    display: none;
+  }
+}
+@media (max-width: 767px) {
+  .studio-list-table .zone-slot {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-control);
+  }
+}
+.timetable-layout[data-compact="true"]
+  .timetable-event:not([data-short="true"]):has(.zone-mini)
+  > strong {
+  font-size: 0.94em;
+  line-height: 1.08;
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
