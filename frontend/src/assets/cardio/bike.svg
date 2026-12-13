@@ -1,41 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="84" height="84" viewBox="0 0 84 84" stroke-linecap="round" stroke-linejoin="round">
-  <defs>
-    <linearGradient id="ice" x2="0.26" y2="1">
-      <stop stop-color="#efffff"/>
-      <stop offset=".31" stop-color="#80ffff"/>
-      <stop offset=".68" stop-color="#34dcff"/>
-      <stop offset="1" stop-color="#129cff"/>
-    </linearGradient>
-    <linearGradient id="blue" x2="0" y2="1">
-      <stop stop-color="#1dcfff"/>
-      <stop offset="1" stop-color="#0570db"/>
-    </linearGradient>
-  </defs>
-  <circle cx="19.5" cy="57.5" r="16.1" fill="#123d5b" stroke="#108ee0" stroke-width="6.6"/>
-  <circle cx="19.5" cy="57.5" r="16.1" fill="none" stroke="url(#ice)" stroke-width="4"/>
-  <path d="M8.5 57a11 11 0 0 1 11-11" stroke="#3886ac" stroke-width="1.6" fill="none"/>
-  <circle cx="64.5" cy="57.5" r="16.1" fill="#123d5b" stroke="#108ee0" stroke-width="6.6"/>
-  <circle cx="64.5" cy="57.5" r="16.1" fill="none" stroke="url(#ice)" stroke-width="4"/>
-  <path d="M53.5 57a11 11 0 0 1 11-11" stroke="#3886ac" stroke-width="1.6" fill="none"/>
-  <path d="M19.5 57.5 32 32H55L40 57.5H19.5M40 57.5 27 23M64.5 57.5 52 22Q50 16 55 16H68" stroke="#0987de" stroke-width="5.7" fill="none"/>
-  <path d="M19.5 57.5 32 32H55L40 57.5H19.5M40 57.5 27 23M64.5 57.5 52 22Q50 16 55 16H68" stroke="#4eeaff" stroke-width="4.2" fill="none"/>
-  <path d="M19.5 57.5 32 32H55L40 57.5H19.5M40 57.5 27 23M64.5 57.5 52 22Q50 16 55 16H68" stroke="#ceffff" stroke-width="1.554" fill="none"/>
-  <path d="M17 19Q16 15 21 15L36 17Q41 17 40 21Q39 24 34 24H22Q18 24 17 19Z" stroke="#1dc6ff" stroke-width="1.7" fill="url(#ice)"/>
-  <path d="M21 17.5 29 18.5" stroke="#efffff" stroke-width="2.3" fill="none"/>
-  <path d="M61 15H68Q76 15 74 21Q73 25 69 25" stroke="#14caff" stroke-width="6" fill="none"/>
-  <path d="M62 14H69Q74 14 74 19" stroke="#efffff" stroke-width="2.3" fill="none"/>
-  <circle cx="40" cy="57.5" r="6" fill="#098dde" stroke="#90ffff" stroke-width="2.5"/>
-  <path d="M40 57.5 45 68H51" stroke="#dfffff" stroke-width="3.1" fill="none"/>
-  <path d="M42 69H51" stroke="#4eefff" stroke-width="4" fill="none"/>
-  <circle cx="19.5" cy="57.5" r="3.1" fill="#e1ffff"/>
-  <circle cx="64.5" cy="57.5" r="3.1" fill="#e1ffff"/>
-  <path d="M29 31Q29 26 35 26H51Q57 26 57 31V37Q57 43 50 43H36Q29 43 29 36Z" stroke="#1dc6ff" stroke-width="1.7" fill="url(#ice)"/>
-  <g transform="translate(43,34) scale(0.82)">
-    <g fill="#ff91ba">
-      <ellipse cx="-10" cy="3" rx="2.7" ry="1.6"/>
-      <ellipse cx="10" cy="3" rx="2.7" ry="1.6"/>
-    </g>
-    <path d="M-9 0q2.5-5.5 5 0M4 0q2.5-5.5 5 0" stroke="#083557" stroke-width="2.45" fill="none"/>
-    <path d="M-2 2H2Q1.8 7 0 7T-2 2Z" stroke="#083557" stroke-width="1" fill="#083557"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#61f5ff" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">
+  <circle cx="4.3" cy="13.6" r="3.35"/>
+  <circle cx="15.7" cy="13.6" r="3.35"/>
+  <path d="m4.3 13.6 3-6.4h6l-3.4 6.4H4.3Zm5.6 0L6.4 5m9.3 8.6L12.2 3h3.7" stroke="#bfffff"/>
+  <path d="M4.7 4.7H8" stroke-width="2"/>
 </svg>
