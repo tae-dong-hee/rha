@@ -13,6 +13,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { homeViewLabels, type HomeView } from "@/features/dashboard/viewState";
+import { pendingEmail } from "../pendingEmail";
 import { AuthField, AuthLayout } from "../components/AuthLayout";
 import {
   authPreview,
@@ -40,6 +41,7 @@ export function LoginPage({
   onReset: () => void;
   initialEmail?: string;
 }) {
+  const [pending] = useState(() => pendingEmail()?.screen);
   const [error, setError] = useState("");
   const [homeView, setHomeView] = useState<HomeView>("normal");
   const {
@@ -160,11 +162,18 @@ export function LoginPage({
               onReset();
             }}
           >
-            비밀번호를 잊으셨나요?
+            {pending === "reset-request" || pending === "new-password"
+              ? "비밀번호 재설정 이어하기"
+              : "비밀번호를 잊으셨나요?"}
           </a>
         </div>
         {error && (
-          <p role="alert" className="auth-notice text-destructive">{error}</p>
+          <p
+            role="alert"
+            className="auth-notice text-destructive"
+          >
+            {error}
+          </p>
         )}
         <Button
           type="submit"
@@ -183,7 +192,7 @@ export function LoginPage({
             onVerify();
           }}
         >
-          이메일 인증 후 회원가입
+          {pending === "verify" ? "회원가입 이어하기" : "이메일 인증 후 회원가입"}
         </a>
       </p>
     </AuthLayout>

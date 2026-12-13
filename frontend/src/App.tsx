@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import * as api from "@/api/generated/api";
 import { configureSession, renewSession, setAccessToken } from "@/api/session";
 import { mocksEnabled } from "@/api/runtime";
@@ -19,6 +19,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { clearPendingEmail, pendingEmail, rememberEmail } from "@/features/auth/pendingEmail";
 import { LoginPage } from "@/features/auth/pages/LoginPage";
 import { EmailVerificationPage } from "@/features/auth/pages/EmailVerificationPage";
 import { SignUpPage } from "@/features/auth/pages/SignUpPage";
@@ -42,6 +43,14 @@ export function App({ initialEmailToken = "" }: { initialEmailToken?: string }) 
     "login",
     !member && !restoring,
   );
+  const checkedEmail = useRef(false);
+  useLayoutEffect(() => {
+    if (restoring || checkedEmail.current) return;
+    checkedEmail.current = true;
+    if (member || initialEmailToken) return;
+    const saved = pendingEmail();
+    if (saved) setScreen(saved.screen);
+  }, [restoring, member, initialEmailToken, setScreen]);
   const login = api.useLogin(),
     refresh = api.useRefreshToken(),
     logout = api.useLogout();
@@ -88,6 +97,7 @@ export function App({ initialEmailToken = "" }: { initialEmailToken?: string }) 
     setLogoutOpen(true);
   };
   const loginScreen = () => {
+    clearPendingEmail();
     setVerified(null);
     setResetToken("");
     setScreen("login");
@@ -98,6 +108,7 @@ export function App({ initialEmailToken = "" }: { initialEmailToken?: string }) 
     window.scrollTo(0, 0);
   };
   const showMember = (user: PreviewMember, view: HomeView = "normal") => {
+    clearPendingEmail();
     if (mocksEnabled) authPreview.session = user;
     queryClient.clear();
     setHomeView(view);
@@ -117,6 +128,7 @@ export function App({ initialEmailToken = "" }: { initialEmailToken?: string }) 
     }
   };
   const endSession = () => {
+    if (member?.role === "ADMIN") clearPendingEmail(member.id);
     setAccessToken(null);
     authPreview.logout();
     queryClient.clear();
@@ -170,6 +182,7 @@ export function App({ initialEmailToken = "" }: { initialEmailToken?: string }) 
       <PasswordResetRequestPage
         onLogin={loginScreen}
         onReset={(token) => {
+          rememberEmail({ screen: "new-password" });
           setResetToken(token);
           navigate("new-password");
         }}
@@ -184,6 +197,7 @@ export function App({ initialEmailToken = "" }: { initialEmailToken?: string }) 
           loginScreen();
         }}
         onRequest={() => {
+          clearPendingEmail();
           setEmailToken("");
           navigate("reset-request");
         }}

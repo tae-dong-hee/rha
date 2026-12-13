@@ -73,12 +73,14 @@ export function useAdminDashboard(enabled: boolean) {
   };
 }
 export function AdminWorkspace({
+  adminId,
   screen,
   directory,
   changeDirectory,
   id,
   onNavigate,
 }: {
+  adminId: number;
   screen: Screen;
   directory: DirectoryView;
   changeDirectory: (view: DirectoryView, replace?: boolean) => void;
@@ -113,7 +115,7 @@ export function AdminWorkspace({
       );
       break;
     case "admin-instructor-register":
-      content = <InstructorRegistration onNavigate={onNavigate} />;
+      content = <InstructorRegistration adminId={adminId} onNavigate={onNavigate} />;
       break;
     case "admin-instructor-profiles":
       content = <InstructorProfiles editable />;
