@@ -93,6 +93,7 @@ export function CardioMeter({
     <span
       className="cardio-meter"
       data-count={active.size}
+      data-summary={summary}
     >
       <span className="cardio-status">
         {summary ? (

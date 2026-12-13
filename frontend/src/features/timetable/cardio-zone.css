@@ -63,14 +63,20 @@
 .cardio-machine img {
   width: 18px;
   height: 18px;
-  filter: drop-shadow(0 0 3px color-mix(in srgb, var(--equipment-on) 30%, transparent));
+}
+/* Keep the same blue on every light surface. Use cyan on dark panels. */
+.cardio-meter[data-summary="false"] .cardio-machine[data-active="true"] img,
+.cardio-meter[data-count="3"] .cardio-machine img,
+.dark .lesson-equipment img,
+.dark .cardio-machine[data-active="true"] img {
+  filter: brightness(2) saturate(0.85);
 }
 .cardio-machine[data-active="false"] {
   color: var(--equipment-idle);
 }
 .cardio-machine[data-active="false"] img {
   filter: grayscale(1);
-  opacity: 0.64;
+  opacity: 0.55;
 }
 .week-zone-open {
   cursor: pointer;
@@ -230,9 +236,7 @@
 }
 .zone-slot .cardio-machine img {
   width: 16px;
-}
-.zone-slot .cardio-meter:not([data-count="3"]) [data-active="true"] img {
-  filter: saturate(4) hue-rotate(23deg) brightness(0.65);
+  height: 16px;
 }
 .zone-slot .cardio-meter[data-count="0"] {
   background: var(--muted);
@@ -289,10 +293,6 @@
   .studio-list-table .zone-time > span {
     display: none;
   }
-}
-.zone-slot .cardio-machine[data-active="false"] img {
-  opacity: 0.55;
-  filter: grayscale(1) brightness(0.5);
 }
 @container (width < 6.5rem) {
   .timetable-event .zone-suffix {
