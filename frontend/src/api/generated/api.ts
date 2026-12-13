@@ -73,6 +73,78 @@ export interface HistoricalPassBalance {
   remainingCount: number;
 }
 
+export type DirectoryMoveFrom = typeof DirectoryMoveFrom[keyof typeof DirectoryMoveFrom];
+
+
+export const DirectoryMoveFrom = {
+  CURRENT: 'CURRENT',
+  ENDED: 'ENDED',
+} as const;
+
+export type DirectoryMoveTo = typeof DirectoryMoveTo[keyof typeof DirectoryMoveTo];
+
+
+export const DirectoryMoveTo = {
+  CURRENT: 'CURRENT',
+  ENDED: 'ENDED',
+} as const;
+
+export interface DirectoryMove {
+  from: DirectoryMoveFrom;
+  to: DirectoryMoveTo;
+}
+
+export interface HistoricalPassEntry {
+  /** @nullable */
+  saleId: number | null;
+  product: string;
+  /** @nullable */
+  paidAt: string | null;
+  status: string;
+  category: string;
+  /** @nullable */
+  amount: number | null;
+  /** 환불 또는 취소로 입력 제외 */
+  excluded: boolean;
+  /**
+     * 상품명에서 단일 횟수가 명확한 경우에만 표시
+     * @nullable
+     */
+  totalCount: number | null;
+  ended: boolean;
+  /** @nullable */
+  remainingCount: number | null;
+  /** @nullable */
+  endDate: string | null;
+}
+
+export interface HistoricalPassForm {
+  /** @minimum 0 */
+  revision: number;
+  entries: HistoricalPassEntry[];
+}
+
+export interface HistoricalPassInput {
+  /**
+     * @minimum 1
+     * @nullable
+     */
+  saleId: number | null;
+  ended: boolean;
+  /**
+     * @minimum 1
+     * @maximum 2147483647
+     */
+  remainingCount?: number;
+  endDate?: string;
+}
+
+export interface HistoricalPassSubmission {
+  /** @minimum 0 */
+  revision: number;
+  entries: HistoricalPassInput[];
+}
+
 export interface DirectoryMember {
   /** 목록 행 식별자. 계정 없는 기존 회원은 음수 */
   id: number;
@@ -105,6 +177,10 @@ export interface DirectoryMember {
      * @nullable
      */
   historicalRemainingCount?: number | null;
+  /** 결제별 입력을 완료했는지 여부 */
+  entriesConfirmed?: boolean;
+  /** 실제 이용권과 다른 탭에 직접 분류한 회원 */
+  manuallyGrouped?: boolean;
 }
 
 export type DirectoryPageCounts = {
@@ -1770,6 +1846,10 @@ export type ImportHistoricalPassBalances200 = {
   unchanged: number;
 };
 
+export type SaveHistoricalPassEntries200 = {
+  group: DirectoryGroup;
+};
+
 export type GetHistoricalSalesParams = {
   /**
    * 조회할 페이지 번호 (1부터 시작)
@@ -3411,6 +3491,8 @@ export const getGetMemberDirectoryUrl = (params: GetMemberDirectoryParams,) => {
 /**
  * 활성 관리자 전용. 현재는 서울 날짜 기준 만료일이 지나지 않은 미환불 이용권에 잔여 횟수가 있는 회원이다.
  * 관리자가 입력한 기존 이용권과 계정에 발급된 이용권을 함께 평가한다. 모두 만료, 소진 또는 환불된 회원은 종료, 어느 쪽에도 기록이 없는 회원은 확인 필요이다.
+ * 결제별 입력을 완료하면 기존 일괄 입력값 대신 유효한 결제별 잔여 횟수만 합산한다.
+ * 관리자가 현재와 종료 사이에서 직접 옮긴 경우 분류만 우선 적용하며 잔여 횟수와 만료일은 실제 값으로 표시한다.
  * 기존 판매 회원과 이름, 연락처가 일치하는 단일 가입 회원은 한 번만 표시한다.
  * counts는 검색 조건에 해당하는 단계별 회원 수다.
  * @summary 이용권 상태별 회원 목록
@@ -3462,6 +3544,8 @@ export type GetMemberDirectoryQueryError = BadRequestErrorResponse | Unauthorize
 /**
  * 활성 관리자 전용. 현재는 서울 날짜 기준 만료일이 지나지 않은 미환불 이용권에 잔여 횟수가 있는 회원이다.
  * 관리자가 입력한 기존 이용권과 계정에 발급된 이용권을 함께 평가한다. 모두 만료, 소진 또는 환불된 회원은 종료, 어느 쪽에도 기록이 없는 회원은 확인 필요이다.
+ * 결제별 입력을 완료하면 기존 일괄 입력값 대신 유효한 결제별 잔여 횟수만 합산한다.
+ * 관리자가 현재와 종료 사이에서 직접 옮긴 경우 분류만 우선 적용하며 잔여 횟수와 만료일은 실제 값으로 표시한다.
  * 기존 판매 회원과 이름, 연락처가 일치하는 단일 가입 회원은 한 번만 표시한다.
  * counts는 검색 조건에 해당하는 단계별 회원 수다.
  * @summary 이용권 상태별 회원 목록
@@ -3479,6 +3563,8 @@ export function useGetMemberDirectory<TData = Awaited<ReturnType<typeof getMembe
 /**
  * 활성 관리자 전용. 현재는 서울 날짜 기준 만료일이 지나지 않은 미환불 이용권에 잔여 횟수가 있는 회원이다.
  * 관리자가 입력한 기존 이용권과 계정에 발급된 이용권을 함께 평가한다. 모두 만료, 소진 또는 환불된 회원은 종료, 어느 쪽에도 기록이 없는 회원은 확인 필요이다.
+ * 결제별 입력을 완료하면 기존 일괄 입력값 대신 유효한 결제별 잔여 횟수만 합산한다.
+ * 관리자가 현재와 종료 사이에서 직접 옮긴 경우 분류만 우선 적용하며 잔여 횟수와 만료일은 실제 값으로 표시한다.
  * 기존 판매 회원과 이름, 연락처가 일치하는 단일 가입 회원은 한 번만 표시한다.
  * counts는 검색 조건에 해당하는 단계별 회원 수다.
  * @summary 이용권 상태별 회원 목록
@@ -3496,6 +3582,8 @@ export function useGetMemberDirectory<TData = Awaited<ReturnType<typeof getMembe
 /**
  * 활성 관리자 전용. 현재는 서울 날짜 기준 만료일이 지나지 않은 미환불 이용권에 잔여 횟수가 있는 회원이다.
  * 관리자가 입력한 기존 이용권과 계정에 발급된 이용권을 함께 평가한다. 모두 만료, 소진 또는 환불된 회원은 종료, 어느 쪽에도 기록이 없는 회원은 확인 필요이다.
+ * 결제별 입력을 완료하면 기존 일괄 입력값 대신 유효한 결제별 잔여 횟수만 합산한다.
+ * 관리자가 현재와 종료 사이에서 직접 옮긴 경우 분류만 우선 적용하며 잔여 횟수와 만료일은 실제 값으로 표시한다.
  * 기존 판매 회원과 이름, 연락처가 일치하는 단일 가입 회원은 한 번만 표시한다.
  * counts는 검색 조건에 해당하는 단계별 회원 수다.
  * @summary 이용권 상태별 회원 목록
@@ -3507,6 +3595,8 @@ export function useGetMemberDirectory<TData = Awaited<ReturnType<typeof getMembe
 /**
  * 활성 관리자 전용. 현재는 서울 날짜 기준 만료일이 지나지 않은 미환불 이용권에 잔여 횟수가 있는 회원이다.
  * 관리자가 입력한 기존 이용권과 계정에 발급된 이용권을 함께 평가한다. 모두 만료, 소진 또는 환불된 회원은 종료, 어느 쪽에도 기록이 없는 회원은 확인 필요이다.
+ * 결제별 입력을 완료하면 기존 일괄 입력값 대신 유효한 결제별 잔여 횟수만 합산한다.
+ * 관리자가 현재와 종료 사이에서 직접 옮긴 경우 분류만 우선 적용하며 잔여 횟수와 만료일은 실제 값으로 표시한다.
  * 기존 판매 회원과 이름, 연락처가 일치하는 단일 가입 회원은 한 번만 표시한다.
  * counts는 검색 조건에 해당하는 단계별 회원 수다.
  * @summary 이용권 상태별 회원 목록
@@ -3528,6 +3618,89 @@ export function useGetMemberDirectory<TData = Awaited<ReturnType<typeof getMembe
 
 
 
+
+export const getMoveDirectoryMemberUrl = (id: number,) => {
+
+
+
+
+  return `/member-directory/${id}/group`
+}
+
+/**
+ * 활성 관리자 전용. 목록의 id를 사용한다. 계정이 없는 기존 회원의 id는 음수다.
+ * 잔여 횟수, 이용 기간, 예약, 계정 상태를 변경하지 않는다. 자동 분류와 같은 탭으로 옮기면 수동 분류를 해제한다.
+ * 기존 이용권을 다시 저장하거나 계정 이용권이 발급 또는 변경되면 자동 분류를 적용한다.
+ * 확인 필요 회원이거나 출발 탭이 변경된 경우 409 DIRECTORY_CONFLICT.
+ * @summary 현재 회원과 종료 회원 사이에서 목록 분류 변경
+ */
+export const moveDirectoryMember = async (id: number,
+    directoryMove: DirectoryMove, options?: Parameters<typeof apiRequest>[1]): Promise<void> => {
+
+  return apiRequest<void>(getMoveDirectoryMemberUrl(id),
+  {
+    ...options,
+    method: 'PUT',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(directoryMove)
+  }
+);}
+
+
+
+
+
+export const getMoveDirectoryMemberMutationKey = () => ['moveDirectoryMember'] as const;
+
+export const getMoveDirectoryMemberMutationOptions = <TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse | ConflictErrorResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof moveDirectoryMember>>, TError,MoveDirectoryMemberMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof moveDirectoryMember>>, TError,MoveDirectoryMemberMutationVariables, TContext> => {
+
+const mutationKey = getMoveDirectoryMemberMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof moveDirectoryMember>>, MoveDirectoryMemberMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  moveDirectoryMember(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type MoveDirectoryMemberMutationResult = NonNullable<Awaited<ReturnType<typeof moveDirectoryMember>>>
+    export type MoveDirectoryMemberMutationBody = DirectoryMove
+    export type MoveDirectoryMemberMutationError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse | ConflictErrorResponse
+    export type MoveDirectoryMemberMutationVariables = {id: number;data: DirectoryMove}
+
+    /**
+ * 활성 관리자 전용. 목록의 id를 사용한다. 계정이 없는 기존 회원의 id는 음수다.
+ * 잔여 횟수, 이용 기간, 예약, 계정 상태를 변경하지 않는다. 자동 분류와 같은 탭으로 옮기면 수동 분류를 해제한다.
+ * 기존 이용권을 다시 저장하거나 계정 이용권이 발급 또는 변경되면 자동 분류를 적용한다.
+ * 확인 필요 회원이거나 출발 탭이 변경된 경우 409 DIRECTORY_CONFLICT.
+ * @summary 현재 회원과 종료 회원 사이에서 목록 분류 변경
+ */
+export const useMoveDirectoryMember = <TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse | ConflictErrorResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof moveDirectoryMember>>, TError,MoveDirectoryMemberMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof moveDirectoryMember>>,
+        TError,
+        MoveDirectoryMemberMutationVariables,
+        TContext
+      > => {
+      return useMutation(getMoveDirectoryMemberMutationOptions(options), queryClient);
+    }
 
 export const getGetHistoricalMembersUrl = (params?: GetHistoricalMembersParams,) => {
   const normalizedParams = new URLSearchParams();
@@ -3726,6 +3899,205 @@ export const useImportHistoricalPassBalances = <TError = BadRequestErrorResponse
       return useMutation(getImportHistoricalPassBalancesMutationOptions(options), queryClient);
     }
 
+export const getGetHistoricalPassEntriesUrl = (id: number,) => {
+
+
+
+
+  return `/historical-members/${id}/pass-entries`
+}
+
+/**
+ * 활성 관리자 전용. 판매 원본 전체를 최신순으로 저장된 값과 함께 반환한다. 환불, 취소는 조회 전용이다. 판매 기록이 없으면 saleId가 null인 입력 한 칸을 반환한다.
+ * @summary 한 회원의 결제별 기존 이용권 입력 양식 조회
+ */
+export const getHistoricalPassEntries = async (id: number, options?: Parameters<typeof apiRequest>[1]): Promise<HistoricalPassForm> => {
+
+  return apiRequest<HistoricalPassForm>(getGetHistoricalPassEntriesUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetHistoricalPassEntriesQueryKey = (id: number,) => {
+    return [
+    `/historical-members/${id}/pass-entries`
+    ] as const;
+    }
+
+
+export const getGetHistoricalPassEntriesQueryOptions = <TData = Awaited<ReturnType<typeof getHistoricalPassEntries>>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse>(id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHistoricalPassEntries>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetHistoricalPassEntriesQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getHistoricalPassEntries>>> = ({ signal }) => getHistoricalPassEntries(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getHistoricalPassEntries>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetHistoricalPassEntriesQueryResult = NonNullable<Awaited<ReturnType<typeof getHistoricalPassEntries>>>
+export type GetHistoricalPassEntriesQueryError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse
+
+
+/**
+ * 활성 관리자 전용. 판매 원본 전체를 최신순으로 저장된 값과 함께 반환한다. 환불, 취소는 조회 전용이다. 판매 기록이 없으면 saleId가 null인 입력 한 칸을 반환한다.
+ * @summary 한 회원의 결제별 기존 이용권 입력 양식 조회
+ */
+export function useGetHistoricalPassEntries<TData = Awaited<ReturnType<typeof getHistoricalPassEntries>>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse>(
+ id: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHistoricalPassEntries>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getHistoricalPassEntries>>,
+          TError,
+          Awaited<ReturnType<typeof getHistoricalPassEntries>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 활성 관리자 전용. 판매 원본 전체를 최신순으로 저장된 값과 함께 반환한다. 환불, 취소는 조회 전용이다. 판매 기록이 없으면 saleId가 null인 입력 한 칸을 반환한다.
+ * @summary 한 회원의 결제별 기존 이용권 입력 양식 조회
+ */
+export function useGetHistoricalPassEntries<TData = Awaited<ReturnType<typeof getHistoricalPassEntries>>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHistoricalPassEntries>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getHistoricalPassEntries>>,
+          TError,
+          Awaited<ReturnType<typeof getHistoricalPassEntries>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 활성 관리자 전용. 판매 원본 전체를 최신순으로 저장된 값과 함께 반환한다. 환불, 취소는 조회 전용이다. 판매 기록이 없으면 saleId가 null인 입력 한 칸을 반환한다.
+ * @summary 한 회원의 결제별 기존 이용권 입력 양식 조회
+ */
+export function useGetHistoricalPassEntries<TData = Awaited<ReturnType<typeof getHistoricalPassEntries>>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHistoricalPassEntries>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 활성 관리자 전용. 판매 원본 전체를 최신순으로 저장된 값과 함께 반환한다. 환불, 취소는 조회 전용이다. 판매 기록이 없으면 saleId가 null인 입력 한 칸을 반환한다.
+ * @summary 한 회원의 결제별 기존 이용권 입력 양식 조회
+ */
+export function useGetHistoricalPassEntries<TData = Awaited<ReturnType<typeof getHistoricalPassEntries>>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHistoricalPassEntries>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetHistoricalPassEntriesQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getSaveHistoricalPassEntriesUrl = (id: number,) => {
+
+
+
+
+  return `/historical-members/${id}/pass-entries`
+}
+
+/**
+ * 활성 관리자 전용. 조회 전용 행을 제외한 모든 결제를 한 번씩 전송한다. 환불, 취소만 있으면 빈 배열이다.
+ * 이용 종료는 ended=true만으로 확인하며 나머지는 1 이상의 남은 횟수와 만료일이 모두 필요하다.
+ * 구매 횟수가 명확하면 그 값을 초과할 수 없다. 서울 기준 만료 당일까지 유효하다.
+ * 판매 원본은 변경하지 않는다. 입력 전체를 한 트랜잭션으로 저장하고 자동 분류를 반환한다.
+ * 조회 이후 입력값이 바뀌었으면 409 DIRECTORY_CONFLICT.
+ * @summary 결제별 기존 이용권 일괄 확인 및 자동 분류
+ */
+export const saveHistoricalPassEntries = async (id: number,
+    historicalPassSubmission: HistoricalPassSubmission, options?: Parameters<typeof apiRequest>[1]): Promise<SaveHistoricalPassEntries200> => {
+
+  return apiRequest<SaveHistoricalPassEntries200>(getSaveHistoricalPassEntriesUrl(id),
+  {
+    ...options,
+    method: 'PUT',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(historicalPassSubmission)
+  }
+);}
+
+
+
+
+
+export const getSaveHistoricalPassEntriesMutationKey = () => ['saveHistoricalPassEntries'] as const;
+
+export const getSaveHistoricalPassEntriesMutationOptions = <TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse | ConflictErrorResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveHistoricalPassEntries>>, TError,SaveHistoricalPassEntriesMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof saveHistoricalPassEntries>>, TError,SaveHistoricalPassEntriesMutationVariables, TContext> => {
+
+const mutationKey = getSaveHistoricalPassEntriesMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof saveHistoricalPassEntries>>, SaveHistoricalPassEntriesMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  saveHistoricalPassEntries(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SaveHistoricalPassEntriesMutationResult = NonNullable<Awaited<ReturnType<typeof saveHistoricalPassEntries>>>
+    export type SaveHistoricalPassEntriesMutationBody = HistoricalPassSubmission
+    export type SaveHistoricalPassEntriesMutationError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse | ConflictErrorResponse
+    export type SaveHistoricalPassEntriesMutationVariables = {id: number;data: HistoricalPassSubmission}
+
+    /**
+ * 활성 관리자 전용. 조회 전용 행을 제외한 모든 결제를 한 번씩 전송한다. 환불, 취소만 있으면 빈 배열이다.
+ * 이용 종료는 ended=true만으로 확인하며 나머지는 1 이상의 남은 횟수와 만료일이 모두 필요하다.
+ * 구매 횟수가 명확하면 그 값을 초과할 수 없다. 서울 기준 만료 당일까지 유효하다.
+ * 판매 원본은 변경하지 않는다. 입력 전체를 한 트랜잭션으로 저장하고 자동 분류를 반환한다.
+ * 조회 이후 입력값이 바뀌었으면 409 DIRECTORY_CONFLICT.
+ * @summary 결제별 기존 이용권 일괄 확인 및 자동 분류
+ */
+export const useSaveHistoricalPassEntries = <TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse | ConflictErrorResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveHistoricalPassEntries>>, TError,SaveHistoricalPassEntriesMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof saveHistoricalPassEntries>>,
+        TError,
+        SaveHistoricalPassEntriesMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSaveHistoricalPassEntriesMutationOptions(options), queryClient);
+    }
+
 export const getSaveHistoricalPassBalanceUrl = (id: number,) => {
 
 
@@ -3756,7 +4128,7 @@ export const saveHistoricalPassBalance = async (id: number,
 
 export const getSaveHistoricalPassBalanceMutationKey = () => ['saveHistoricalPassBalance'] as const;
 
-export const getSaveHistoricalPassBalanceMutationOptions = <TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse,
+export const getSaveHistoricalPassBalanceMutationOptions = <TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse | ErrorResponse,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveHistoricalPassBalance>>, TError,SaveHistoricalPassBalanceMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
 ): UseMutationOptions<Awaited<ReturnType<typeof saveHistoricalPassBalance>>, TError,SaveHistoricalPassBalanceMutationVariables, TContext> => {
 
@@ -3785,14 +4157,14 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type SaveHistoricalPassBalanceMutationResult = NonNullable<Awaited<ReturnType<typeof saveHistoricalPassBalance>>>
     export type SaveHistoricalPassBalanceMutationBody = HistoricalPassBalance
-    export type SaveHistoricalPassBalanceMutationError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse
+    export type SaveHistoricalPassBalanceMutationError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse | ErrorResponse
     export type SaveHistoricalPassBalanceMutationVariables = {id: number;data: HistoricalPassBalance}
 
     /**
  * 활성 관리자가 확인한 기존 이용권의 만료일과 잔여 횟수를 등록하거나 수정한다. 만료일은 서울 날짜 기준으로 당일까지 유효하며, 가입 계정에 별도 발급한 이용권도 회원 분류에 포함한다.
  * @summary 기존 회원의 이용권 잔여 정보 저장
  */
-export const useSaveHistoricalPassBalance = <TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse,
+export const useSaveHistoricalPassBalance = <TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | NotFoundErrorResponse | ErrorResponse,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveHistoricalPassBalance>>, TError,SaveHistoricalPassBalanceMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof saveHistoricalPassBalance>>,
