@@ -91,6 +91,7 @@ export function WeekCards({
   onSelect,
 }: Props) {
   const calendar = useWeekFit();
+  const [selectedRatio, setSelectedRatio] = useState<number | null>(null);
   const [zoneTime, setZoneTime] = useState<string | null>(null);
   const canManage = (lesson: Lesson) =>
     user.role === "ADMIN" || (user.role === "INSTRUCTOR" && lesson.instructor.id === user.id);
@@ -110,6 +111,25 @@ export function WeekCards({
       rosters.set(id, names);
     }
   }
+  const renderRoster = (lesson: Lesson) => {
+    if (user.role === "ADMIN")
+      return (
+        <MemberNames
+          query={reservations}
+          bookings={rosters.get(lesson.id)}
+          canRead={canReadMembers}
+        />
+      );
+    if (user.role !== "INSTRUCTOR" || lesson.instructor.id !== user.id) return null;
+    return lesson.reservedCount > 0 ? (
+      <InstructorRoster
+        lessonId={lesson.id}
+        canRead={canReadMembers}
+      />
+    ) : (
+      <MemberNames canRead={false} />
+    );
+  };
   const [openDay, setOpenDay] = useState<string | null>(null);
   const focus = dailyDate ?? openDay;
   const dates = weekdays.map((_, day) => shiftDate(start, day));
@@ -118,6 +138,8 @@ export function WeekCards({
     lessons.every(
       (item) => item.title.startsWith(testPrefix) && item.title.length > testPrefix.length,
     );
+  const titleFor = (lesson: Lesson) =>
+    testSchedule ? lesson.title.slice(testPrefix.length) : lesson.title;
   const allDays = dates.map((date) => {
     const events = layoutDay(lessons, date);
     const slots = new Map<number, Lesson[]>();
@@ -131,8 +153,33 @@ export function WeekCards({
   });
   // Keep the same time rows across all seven days, including empty half hours.
   const days = allDays.filter(({ date }) => !focus || date === focus);
+  // Keep the same instructor columns when moving between days of a week.
+  const instructors = focus
+    ? Array.from(
+        new Map(
+          allDays.flatMap((day) =>
+            day.events.map(({ lesson }) => [lesson.instructor.id, lesson.instructor] as const),
+          ),
+        ).values(),
+      ).sort((a, b) => a.id - b.id)
+    : [];
+  const byInstructor = instructors.length > 1 && instructors.length <= 5;
+  const columns = byInstructor ? instructors.length : instructors.length === 1 ? 1 : 3;
+  const columnFor = (lesson: Lesson, index: number) =>
+    byInstructor
+      ? instructors.findIndex(({ id }) => id === lesson.instructor.id) + 1
+      : (index % columns) + 1;
+  const showZone = !!focus && user.role !== "MEMBER";
   const total = days.reduce((n, day) => n + day.events.length, 0);
   const starts = new Set(days.flatMap(({ slots }) => [...slots.keys()]));
+  const selectedDays = selectedRatio
+    ? days
+        .map(({ date, events }) => ({
+          date,
+          events: events.filter(({ lesson }) => lesson.capacity === selectedRatio),
+        }))
+        .filter((day) => day.events.length)
+    : [];
   const first = Math.floor(Math.min(480, ...starts) / 30) * 30;
   const last = Math.max(1320, ...starts);
   const ticks = new Set(starts);
@@ -161,10 +208,17 @@ export function WeekCards({
           );
           if (!count) return null;
           return (
-            <span key={size}>
+            <button
+              key={size}
+              type="button"
+              className="ratio-summary"
+              aria-haspopup="dialog"
+              aria-label={"1:" + size + " 수업 " + count + "개 보기"}
+              onClick={() => setSelectedRatio(size)}
+            >
               <small data-ratio={size}>1:{size}</small>
               {count}개
-            </span>
+            </button>
           );
         })}
         {user.role !== "MEMBER" && (
@@ -186,32 +240,71 @@ export function WeekCards({
       <div
         className="week-cards-calendar"
         ref={calendar}
+        data-zone={showZone}
+        data-lanes={byInstructor}
+        style={
+          focus
+            ? ({
+                "--day-columns": columns,
+              } as CSSProperties)
+            : undefined
+        }
       >
-        <div className="week-cards-head">
-          <b>시간</b>
-          {allDays.map(({ date, events }, i) => (
-            <button
-              key={date}
-              type="button"
-              className="week-cards-date"
-              disabled={!focus && !events.length}
-              onClick={() => showDay(date)}
-              aria-current={date === today ? "date" : undefined}
-              aria-pressed={date === focus}
-              aria-label={date + " " + weekdays[i] + "요일 수업 " + events.length + "개"}
-            >
-              <b>
-                {Number(date.slice(8))} {weekdays[i]}
-              </b>
-              <span>{events.length}개</span>
-            </button>
-          ))}
+        <div className="week-cards-header">
+          <div className="week-cards-head">
+            <b>{focus ? "날짜" : "시간"}</b>
+            {allDays.map(({ date, events }, i) => (
+              <button
+                key={date}
+                type="button"
+                className="week-cards-date"
+                disabled={!focus && !events.length}
+                onClick={() => showDay(date)}
+                aria-current={date === today ? "date" : undefined}
+                aria-pressed={date === focus}
+                aria-label={date + " " + weekdays[i] + "요일 수업 " + events.length + "개"}
+              >
+                <b>
+                  {Number(date.slice(8))} {weekdays[i]}
+                </b>
+                <span>{events.length}개</span>
+              </button>
+            ))}
+          </div>
+          {focus && (
+            <div className="daily-columns">
+              <b>시간</b>
+              {byInstructor ? (
+                instructors.map(({ id, name }) => (
+                  <span
+                    key={id}
+                    className="instructor-tone"
+                    style={{ "--instructor-color": colors[id] } as CSSProperties}
+                  >
+                    <b>{name} 강사</b>
+                    <small>
+                      {days[0]?.events.filter(({ lesson }) => lesson.instructor.id === id).length ??
+                        0}
+                      개
+                    </small>
+                  </span>
+                ))
+              ) : (
+                <b className="daily-all">수업</b>
+              )}
+              {showZone && <b>유산소존</b>}
+            </div>
+          )}
         </div>
         <div
           className="week-cards-body"
           style={{
             gridTemplateRows: times
-              .map((minute) => (starts.has(minute) ? "auto" : "max-content"))
+              .map((minute) => {
+                if (!focus) return starts.has(minute) ? "auto" : "max-content";
+                if (starts.size < 7) return starts.has(minute) ? "minmax(3.5em,auto)" : "1fr";
+                return starts.has(minute) ? "var(--daily-row, auto)" : "max-content";
+              })
               .join(" "),
           }}
         >
@@ -252,14 +345,6 @@ export function WeekCards({
                         key={minute}
                         className="week-cards-lessons"
                         data-parallel={group.length > 1}
-                        style={
-                          focus && group.length
-                            ? {
-                                gridTemplateColumns:
-                                  "repeat(" + Math.min(3, group.length) + ",minmax(0,1fr))",
-                              }
-                            : undefined
-                        }
                         data-hour={minute % 60 === 0}
                       >
                         {startAt && used.length > 0 && (
@@ -281,7 +366,7 @@ export function WeekCards({
                             />
                           </button>
                         )}
-                        {group.map((lesson) => {
+                        {group.map((lesson, index) => {
                           const count = used.filter((a) => a.lessonId === lesson.id).length;
                           const time =
                             dateInSeoul(lesson.startAt) < date
@@ -302,6 +387,7 @@ export function WeekCards({
                               style={
                                 {
                                   "--instructor-color": colors[lesson.instructor.id],
+                                  "--day-column": focus ? columnFor(lesson, index) : undefined,
                                 } as CSSProperties
                               }
                             >
@@ -323,12 +409,8 @@ export function WeekCards({
                                   <span> 강사</span>
                                 </span>
                               </span>
-                              <span className="week-cards-title">
-                                {testSchedule
-                                  ? lesson.title.slice(testPrefix.length)
-                                  : lesson.title}
-                              </span>
-                              {count > 0 && group.length > 1 && (
+                              <span className="week-cards-title">{titleFor(lesson)}</span>
+                              {count > 0 && (focus || group.length > 1) && (
                                 <span className="zone-person">
                                   <Activity
                                     size={14}
@@ -337,23 +419,7 @@ export function WeekCards({
                                   {count}명
                                 </span>
                               )}
-                              {user.role === "ADMIN" && (
-                                <MemberNames
-                                  query={reservations}
-                                  bookings={rosters.get(lesson.id)}
-                                  canRead={canReadMembers}
-                                />
-                              )}
-                              {user.role === "INSTRUCTOR" &&
-                                lesson.instructor.id === user.id &&
-                                (lesson.reservedCount > 0 ? (
-                                  <InstructorRoster
-                                    lessonId={lesson.id}
-                                    canRead={canReadMembers}
-                                  />
-                                ) : (
-                                  <MemberNames canRead={false} />
-                                ))}
+                              {renderRoster(lesson)}
                             </div>
                           );
                         })}
@@ -366,6 +432,45 @@ export function WeekCards({
           </div>
         </div>
       </div>
+      {selectedRatio && (
+        <Dialog
+          dialog={{
+            title:
+              "1:" +
+              selectedRatio +
+              " 수업 " +
+              selectedDays.reduce((n, day) => n + day.events.length, 0) +
+              "개",
+            body: "선택한 수업 유형의 일정과 담당 강사입니다.",
+          }}
+          onClose={() => setSelectedRatio(null)}
+        >
+          <div className="ratio-schedule">
+            {selectedDays.map(({ date, events }) => (
+              <section key={date}>
+                <h3>
+                  {Number(date.slice(5, 7))}월 {Number(date.slice(8))}일{" "}
+                  {weekdays[dates.indexOf(date)]}요일
+                </h3>
+                {events.map(({ lesson }) => (
+                  <div
+                    key={lesson.id}
+                    className="ratio-lesson instructor-tone"
+                    style={{ "--instructor-color": colors[lesson.instructor.id] } as CSSProperties}
+                  >
+                    <strong>
+                      {dateInSeoul(lesson.startAt) < date ? "계속" : timeInSeoul(lesson.startAt)}
+                    </strong>
+                    <b>{titleFor(lesson)}</b>
+                    <span>{lesson.instructor.name} 강사</span>
+                    {renderRoster(lesson)}
+                  </div>
+                ))}
+              </section>
+            ))}
+          </div>
+        </Dialog>
+      )}
       {zoneTime && (
         <Dialog
           dialog={{ title: "유산소존 사용 현황", body: "수업 시작 후 30분간 배정되는 기구입니다." }}
