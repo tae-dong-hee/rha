@@ -110,6 +110,7 @@ Table members {
   birth_date date [not null]
   address varchar(200)
   role member_role [not null]
+  system_activity_access boolean [not null, default: false, note: 'ADMIN의 인증 이력 조회 권한. 로그인, 로그인 실패, 로그아웃, 비밀번호 변경과 재설정에만 적용']
   status member_status [not null, default: 'ACTIVE']
   resignation_date date [note: '강사 퇴사일. 등록 전이거나 강사가 아니면 null. ACTIVE로 복구하면 지운다']
   withdrawn_at timestamp
