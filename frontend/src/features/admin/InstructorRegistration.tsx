@@ -13,7 +13,13 @@ import type { VerifiedEmail } from "@/features/auth/preview";
 import { AdminPage, Facts, errorMessage } from "./AdminUI";
 import type { Navigate } from "./MemberPages";
 
-export function InstructorRegistration({ onNavigate }: { onNavigate: Navigate }) {
+export function InstructorRegistration({
+  adminId,
+  onNavigate,
+}: {
+  adminId: number;
+  onNavigate: Navigate;
+}) {
   const client = useQueryClient();
   const [verified, setVerified] = useState<VerifiedEmail>();
   const [member, setMember] = useState<api.Member>();
@@ -61,7 +67,7 @@ export function InstructorRegistration({ onNavigate }: { onNavigate: Navigate })
             />
           ) : (
             <div className="menu-stack">
-              <EmailVerificationPage onVerified={setVerified} />
+              <EmailVerificationPage adminId={adminId} onVerified={setVerified} />
               <p className="menu-note">
                 이미 가입했다면 회원 상세에서 권한을 부여하세요. 이용권이 없는 신규 회원은 회원
                 관리의 ‘확인 필요’에서 찾을 수 있습니다.

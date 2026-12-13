@@ -65,6 +65,9 @@ test("이메일 인증과 비밀번호 설정 후 강사를 선택해 저장해�
   await expect(checkbox(page)).toHaveCount(0);
   await page.getByLabel("이메일", { exact: true }).fill(email);
   await button(page, "인증 코드 받기").click();
+  await expect(page.getByLabel("인증 코드", { exact: true })).toBeVisible();
+  await page.reload();
+  await expect(page.getByLabel("이메일", { exact: true })).toHaveValue(email);
   await page.getByLabel("인증 코드", { exact: true }).fill("012345");
   await button(page, "인증 코드 확인").click();
   await expect(page.getByLabel("인증된 이메일")).toHaveValue(email);

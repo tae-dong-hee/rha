@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { FieldGroup } from "@/components/ui/field";
+import { clearPendingEmail, pendingEmail, rememberEmail } from "../pendingEmail";
 import { AuthField, AuthLayout } from "../components/AuthLayout";
 import { authPreview, emailRule, errorMessage, passwordRule, previewDelay } from "../preview";
 
@@ -16,7 +17,10 @@ export function PasswordResetRequestPage({
 }) {
   const request = api.useRequestPasswordReset();
   const [error, setError] = useState("");
-  const [requested, setRequested] = useState(false);
+  const [requested, setRequested] = useState(() => {
+    const saved = pendingEmail();
+    return saved?.screen === "reset-request" || saved?.screen === "new-password";
+  });
   const [token, setToken] = useState("");
   const {
     register,
@@ -46,7 +50,10 @@ export function PasswordResetRequestPage({
           <Button
             variant="outline"
             className="auth-preview-button"
-            onClick={() => setRequested(false)}
+            onClick={() => {
+              clearPendingEmail();
+              setRequested(false);
+            }}
           >
             안내 다시 요청하기
           </Button>
@@ -64,6 +71,7 @@ export function PasswordResetRequestPage({
                 await previewDelay();
                 setToken(authPreview.requestReset(email.trim()));
               } else await request.mutateAsync({ data: { email: email.trim() } });
+              rememberEmail({ screen: "reset-request" });
               setRequested(true);
             } catch (error) {
               setError(errorMessage(error));
@@ -153,6 +161,7 @@ export function NewPasswordPage({
                   await resetPassword.mutateAsync({
                     data: { token: enteredToken.trim(), newPassword: password },
                   });
+                clearPendingEmail();
                 setComplete(true);
               } catch (error) {
                 setError(errorMessage(error));

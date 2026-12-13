@@ -75,6 +75,7 @@ import { PassDetailPage, PassesPage } from "../features/member/pages/PassesPage"
 import { ReservationsPage, ReservationDetailPage } from "../features/member/pages/ReservationsPage";
 import { NOTIFICATION_POLL_MS } from "../features/member/pages/NotificationDetail";
 import { NotificationsPage } from "../features/member/pages/NotificationsPage";
+import { pendingEmail } from "@/features/auth/pendingEmail";
 import { useScreenHistory } from "./useScreenHistory";
 import { initialDirectory, type DirectoryView } from "@/features/admin/MemberDirectory";
 import type { Screen } from "./routes";
@@ -139,13 +140,18 @@ function App({
   initialHomeView?: HomeView;
 }) {
   const [homeView, setHomeView] = useState(initialHomeView);
+  const [resumeInstructor] = useState(
+    () => user.role === "ADMIN" && pendingEmail(user.id)?.screen === "verify",
+  );
   const history = useScreenHistory<{
     screen: Screen;
     selectedId: number;
     timetableInstructorId?: number;
     directory: DirectoryView;
   }>({
-    screen: user.role === "MEMBER" && isSchedulePreviewLink() ? "timetable" : "home",
+    screen: resumeInstructor
+      ? "admin-instructor-register"
+      : user.role === "MEMBER" && isSchedulePreviewLink() ? "timetable" : "home",
     selectedId: 101,
     directory: initialDirectory,
   });
@@ -368,6 +374,7 @@ function App({
               </QueryState>
             ) : (
               <AdminWorkspace
+                adminId={user.id}
                 key={`${screen}-${selectedId}-${screen === "admin-members" ? history.position : ""}`}
                 screen={screen}
                 id={selectedId}
