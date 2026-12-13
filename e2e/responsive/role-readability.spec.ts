@@ -486,12 +486,15 @@ test("주간 시간표는 다음 페이지의 수업과 전날 시작한 수업�
   await page.goto("/");
   await expect(page.locator(".studio-home-heading")).toBeVisible();
   await openMenuItem(page, /^수업 조회/);
+  // Wait for both pages to render before querying the accessible tab and day labels.
+  const busyDay = page.locator('.week-cards-cell[data-date="2026-12-06"]');
+  await expect(busyDay.locator(".week-cards-lesson:visible")).toHaveCount(99, {
+    timeout: browserName === "webkit" ? 30_000 : undefined,
+  });
   // The admin already opens on the week. Another click switches to expanded mode.
   await expect(page.getByRole("tab", { name: "주간", exact: true })).toHaveAttribute("aria-selected", "true");
   await expect(page.getByRole("button", { name: /11-30 월요일 수업 1개/ })).toBeEnabled();
   await expect(page.getByRole("button", { name: /12-06 일요일 수업 99개/ })).toBeEnabled();
-  const busyDay = page.locator('.week-cards-cell[data-date="2026-12-06"]');
-  await expect(busyDay.locator(".week-cards-lesson:visible")).toHaveCount(99);
   await page.getByRole("button", { name: /12-05 토요일 수업 1개/ }).click();
   await expect(page.getByRole("region", { name: "일간 수업 카드" })).toContainText("토요일 수업");
 });
