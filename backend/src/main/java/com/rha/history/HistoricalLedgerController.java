@@ -5,8 +5,11 @@ import com.rha.common.paging.PageInfo;
 import com.rha.member.AdminGuard;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import java.time.Instant;
+import java.time.YearMonth;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -34,6 +37,9 @@ public class HistoricalLedgerController {
                        String category, String method, Long paymentAmount, Long refundAmount) {}
     public record Members(List<Member> content, PageInfo pageInfo) {}
     public record Sales(List<Sale> content, PageInfo pageInfo, long paymentTotal, long refundTotal) {}
+    public record SalesMonth(String sourceMonth, long rowCount, long paymentTotal, long refundTotal,
+                             long receivablePaymentTotal) {}
+    public record SalesSummary(List<SalesMonth> months) {}
     record Totals(long count, long paymentTotal, long refundTotal) {}
 
     private PageInfo pageInfo(int page, int size, long count) {
@@ -60,14 +66,40 @@ public class HistoricalLedgerController {
         return new Members(rows, pageInfo(page, size, count));
     }
 
+    @GetMapping("/historical-sales/summary")
+    public SalesSummary salesSummary(@AuthenticationPrincipal AuthenticatedMember me) {
+        guard.requireAdmin(me.id());
+        // 결제분류가 미수금인 행도 원본 결제액에 포함된다. 판매상태와 무관하게 환불지급액만 집계한다.
+        return new SalesSummary(jdbc.sql("""
+                SELECT to_char(source_month, 'YYYY-MM') AS source_month, count(*) AS row_count,
+                       coalesce(sum(payment_amount), 0) AS payment_total,
+                       coalesce(sum(refund_amount), 0) AS refund_total,
+                       coalesce(sum(payment_amount) FILTER (WHERE category = '미수금'), 0) AS receivable_payment_total
+                FROM historical_sales
+                GROUP BY 1 ORDER BY 1 DESC
+                """).query(SalesMonth.class).list());
+    }
+
     @GetMapping("/historical-sales")
     public Sales sales(@AuthenticationPrincipal AuthenticatedMember me,
                        @RequestParam(required = false) @Min(1) Long memberId,
+                       @RequestParam(required = false) @Pattern(regexp = "[1-9][0-9]{3}-(0[1-9]|1[0-2])")
+                       String sourceMonth,
                        @RequestParam(defaultValue = "1") @Min(1) int page,
                        @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
         guard.requireAdmin(me.id());
-        String filter = memberId == null ? "" : " WHERE s.member_id = :memberId ";
-        Map<String, ?> params = memberId == null ? Map.of() : Map.of("memberId", memberId);
+        String filter = " WHERE TRUE";
+        Map<String, Object> params = new HashMap<>();
+        if (memberId != null) {
+            filter += " AND s.member_id = :memberId";
+            params.put("memberId", memberId);
+        }
+        if (sourceMonth != null) {
+            YearMonth month = YearMonth.parse(sourceMonth);
+            filter += " AND s.source_month BETWEEN :firstDay AND :lastDay";
+            params.put("firstDay", month.atDay(1));
+            params.put("lastDay", month.atEndOfMonth());
+        }
         Totals totals = jdbc.sql("""
                 SELECT count(*) AS count, coalesce(sum(payment_amount),0) AS payment_total,
                        coalesce(sum(refund_amount),0) AS refund_total FROM historical_sales s
