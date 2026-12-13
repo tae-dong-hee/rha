@@ -28,12 +28,14 @@ export function useWeekFit(fit: boolean) {
       const available = height - (head?.clientHeight ?? 0) - 4;
       body.style.removeProperty("height");
       body.style.removeProperty("--week-scale");
-      body.removeAttribute("data-compact-zone");
       body.removeAttribute("data-tight");
       if (!fit) {
         body.removeAttribute("data-snug");
         if (body.getBoundingClientRect().height > available) {
-          body.setAttribute("data-snug", "");
+          body.setAttribute("data-snug", "spacing");
+          if (body.getBoundingClientRect().height > available) {
+            body.setAttribute("data-snug", "dense");
+          }
           // Wider columns at a smaller scale can also remove a line of wrapping.
           if (root.clientWidth >= 960 && body.getBoundingClientRect().height > available) {
             for (const scale of [0.98, 0.95, 0.9, 0.85, 0.8, 0.75]) {
@@ -52,9 +54,6 @@ export function useWeekFit(fit: boolean) {
         body.style.setProperty("--week-font", size + "px");
         return body.getBoundingClientRect().height;
       };
-      if (body.querySelector(".cardio-meter") && measure(13) > available) {
-        body.setAttribute("data-compact-zone", "");
-      }
       // Preserve a gap for empty slots, but give lessons priority on a packed day.
       if (measure(low) > available && body.querySelector(".week-cards-lesson")) {
         body.setAttribute("data-tight", "");
@@ -103,7 +102,6 @@ export function useWeekFit(fit: boolean) {
       body.removeAttribute("data-snug");
       body.style.removeProperty("--week-font");
       body.style.removeProperty("--week-scale");
-      body.removeAttribute("data-compact-zone");
       body.removeAttribute("data-tight");
     };
   }, [fit]);
