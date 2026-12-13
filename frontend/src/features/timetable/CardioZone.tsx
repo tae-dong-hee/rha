@@ -52,6 +52,35 @@ export function cardioAvailability(assignments: CardioAssignment[]) {
   return free === 0 ? "마감" : free + "대 남음";
 }
 
+export function LessonEquipment({
+  assignments,
+  lessonId,
+}: {
+  assignments: CardioAssignment[];
+  lessonId: number;
+}) {
+  const assigned = machines.filter((key) =>
+    assignments.some((item) => item.lessonId === lessonId && item.equipment === key),
+  );
+  if (!assigned.length) return null;
+  return (
+    <span className="lesson-equipment">
+      {assigned.map((key) => {
+        const [name, icon] = equipment[key];
+        return (
+          <img
+            key={key}
+            src={icon}
+            alt={name}
+            width={16}
+            height={16}
+          />
+        );
+      })}
+    </span>
+  );
+}
+
 export function CardioMeter({
   assignments,
   summary = false,

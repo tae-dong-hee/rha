@@ -2,7 +2,7 @@ import { useState, type CSSProperties } from "react";
 import type { Lesson, Reservation } from "@/api/generated/api";
 import type { DashboardUser } from "@/features/dashboard/model";
 import { useAllLessonReservations, useAllReservations } from "@/features/admin/queries";
-import { Activity, UserRound, UsersRound } from "lucide-react";
+import { UserRound, UsersRound } from "lucide-react";
 import { Dialog } from "@/components/ui/Dialog";
 import { dateInSeoul, layoutDay, shiftDate, scheduleRange, timeInSeoul } from "./model";
 import { GroupContacts } from "./GroupContacts";
@@ -11,6 +11,7 @@ import {
   BookingDetails,
   cardioAvailability,
   CardioMeter,
+  LessonEquipment,
   type ZoneState,
 } from "./CardioZone";
 import { useWeekFit } from "./useWeekFit";
@@ -367,7 +368,6 @@ export function WeekCards({
                           </button>
                         )}
                         {group.map((lesson, index) => {
-                          const count = used.filter((a) => a.lessonId === lesson.id).length;
                           const time =
                             dateInSeoul(lesson.startAt) < date
                               ? "계속"
@@ -410,14 +410,11 @@ export function WeekCards({
                                 </span>
                               </span>
                               <span className="week-cards-title">{titleFor(lesson)}</span>
-                              {count > 0 && (focus || group.length > 1) && (
-                                <span className="zone-person">
-                                  <Activity
-                                    size={14}
-                                    aria-hidden
-                                  />
-                                  {count}명
-                                </span>
+                              {(focus || group.length > 1) && (
+                                <LessonEquipment
+                                  assignments={used}
+                                  lessonId={lesson.id}
+                                />
                               )}
                               {renderRoster(lesson)}
                             </div>
