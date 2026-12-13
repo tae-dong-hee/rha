@@ -106,21 +106,9 @@
   font-size: clamp(17px, 1.12cqi, 21px);
 }
 .ratio-summary {
-  display: inline-flex;
-  align-items: center;
-  gap: calc(3 * var(--space-tight));
-  background: var(--card);
-  padding: var(--space-tight) var(--space-control) var(--space-tight) var(--space-tight);
   font-weight: 650;
   font-size: 0.95em;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  cursor: pointer;
-}
-.ratio-summary:hover,
-.ratio-summary:focus-visible {
-  border-color: var(--primary);
-  background: var(--accent);
+  white-space: nowrap;
 }
 .week-cards-summary .ratio-summary [data-ratio] {
   background: color-mix(in srgb, var(--ratio-color) 12%, var(--card));
@@ -428,10 +416,6 @@
     gap: calc(2 * var(--space-tight));
     font-size: clamp(14px, 2.5cqi, 16px);
   }
-  .ratio-summary {
-    padding-inline: var(--space-tight) calc(2 * var(--space-tight));
-    gap: calc(2 * var(--space-tight));
-  }
   .week-cards:not([data-daily="true"]) .week-cards-calendar {
     --week-axis-width: 2.4rem;
   }
@@ -632,57 +616,5 @@
     content: "날짜를 눌러 크게 보기";
     margin-left: auto;
     color: var(--muted-foreground);
-  }
-}
-
-.menu-dialog:has(.ratio-schedule) {
-  max-width: min(29rem, calc(100vw - 2 * var(--space-detail)));
-  max-height: min(36rem, 85dvh);
-}
-.ratio-schedule {
-  font-size: var(--font-size-body);
-  font-variant-numeric: tabular-nums;
-}
-.ratio-schedule h3 {
-  position: sticky;
-  top: 0;
-  z-index: 1;
-  background: var(--muted);
-  color: var(--muted-foreground);
-  font-weight: 700;
-  padding: var(--space-control);
-  border-radius: var(--radius-sm);
-}
-.ratio-lesson {
-  display: grid;
-  align-items: baseline;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  gap: calc(2 * var(--space-tight)) var(--space-control);
-  padding: var(--space-control);
-  overflow-wrap: anywhere;
-}
-.ratio-lesson + .ratio-lesson {
-  border-top: 1px solid var(--border);
-}
-.ratio-lesson > strong {
-  color: var(--primary);
-}
-.ratio-lesson > span:not(.week-cards-roster) {
-  font-weight: 650;
-  color: color-mix(in srgb, var(--instructor-ink) 60%, var(--foreground));
-}
-.ratio-lesson .week-cards-roster {
-  grid-column: 2/-1;
-}
-@media (max-width: 30rem) {
-  .ratio-lesson {
-    grid-template-columns: auto minmax(0, 1fr);
-  }
-  .ratio-lesson > span:not(.week-cards-roster) {
-    grid-column: 2;
-  }
-  .ratio-lesson .week-cards-roster {
-    grid-row: auto;
-    grid-column: 1/-1;
   }
 }

@@ -31,7 +31,7 @@ import {
   UsersRound,
   type LucideIcon,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import * as api from "@/api/generated/api";
 import type { CSSProperties } from "react";
 import { AppFooter } from "../components/layout/AppFooter";
@@ -487,6 +487,34 @@ function LessonViews({
     if (screen === "classes" || (user.role === "INSTRUCTOR" && initialLessonId > 0)) return "list";
     return user.role === "ADMIN" ? "cards" : "day";
   });
+  const [expanded, setExpanded] = useState(false);
+  const pressedView = useRef<LessonView | null>(null);
+  function expandableTab(value: "cards" | "day", label: string) {
+    const active = view === value;
+    return (
+      <TabsTrigger
+        value={value}
+        title={active ? (expanded ? "다시 눌러 기본 보기" : "다시 눌러 크게 보기") : undefined}
+        onPointerDown={() => {
+          // Radix selects a different tab on mouse down, before its click arrives.
+          pressedView.current = view;
+        }}
+        onClick={(event) => {
+          if (active && (event.detail === 0 || pressedView.current === value))
+            setExpanded((current) => !current);
+          pressedView.current = null;
+        }}
+        onKeyDown={(event) => {
+          if (active && (event.key === "Enter" || event.key === " ")) {
+            event.preventDefault();
+            if (!event.repeat) setExpanded((current) => !current);
+          }
+        }}
+      >
+        {label}
+      </TabsTrigger>
+    );
+  }
   const adminList = user.role === "ADMIN" && view === "list" && fixedInstructorId === undefined;
   const compact = narrow && !adminList;
   const [selectedLessonId, setSelectedLessonId] = useState<number | null>(
@@ -512,19 +540,24 @@ function LessonViews({
     <div
       className="lesson-workspace"
       data-compact={compact}
+      onKeyDown={(event) => {
+        if (event.key === "Escape" && !event.defaultPrevented && event.currentTarget.contains(event.target as Node))
+          setExpanded(false);
+      }}
     >
       <Tabs
         value={view}
         onValueChange={(value) => {
           setSelectedLessonId(null);
+          setExpanded(false);
           setView(value as LessonView);
         }}
         className="lesson-views"
       >
         <div className="lesson-view-header">
           <TabsList aria-label="수업 보기 방식">
-            <TabsTrigger value="cards">주간</TabsTrigger>
-            <TabsTrigger value="day">일간</TabsTrigger>
+            {expandableTab("cards", "주간")}
+            {expandableTab("day", "일간")}
             <TabsTrigger value="week">시간표</TabsTrigger>
             <TabsTrigger value="list">목록</TabsTrigger>
           </TabsList>
@@ -548,6 +581,8 @@ function LessonViews({
             />
           ) : (
             <TimetablePage
+              expanded={expanded}
+              onCollapse={() => setExpanded(false)}
               compact={compact}
               compactRoster={compact && roster}
               user={user}
