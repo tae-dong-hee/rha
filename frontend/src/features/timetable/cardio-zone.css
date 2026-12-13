@@ -13,7 +13,7 @@
   color: var(--zone-ink);
   background: var(--zone-paper);
   display: flex;
-  flex-flow: row nowrap;
+  flex-flow: row wrap;
   align-items: center;
   justify-content: flex-start;
   gap: var(--space-control);
@@ -22,8 +22,8 @@
   font-weight: 730;
 }
 .cardio-status b {
-  font-weight: 820;
-  font-size: 1.1em;
+  margin-left: auto;
+  font-weight: 750;
 }
 .cardio-meter[data-count="2"] {
   --zone-ink: var(--equipment-limited);

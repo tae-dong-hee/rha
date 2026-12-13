@@ -34,7 +34,18 @@ export function assignmentsFor(assignments: CardioAssignment[], startAt: string)
   );
 }
 
-export function CardioMeter({ assignments }: { assignments: CardioAssignment[] }) {
+export function cardioAvailability(assignments: CardioAssignment[]) {
+  const free = machines.length - new Set(assignments.map((item) => item.equipment)).size;
+  return free === 0 ? "마감" : free + "대 남음";
+}
+
+export function CardioMeter({
+  assignments,
+  summary = false,
+}: {
+  assignments: CardioAssignment[];
+  summary?: boolean;
+}) {
   const active = new Set(assignments.map((item) => item.equipment));
   return (
     <span
@@ -42,8 +53,16 @@ export function CardioMeter({ assignments }: { assignments: CardioAssignment[] }
       data-count={active.size}
     >
       <span className="cardio-status">
-        <span>유산소존</span> <b>{active.size}/3</b>
-        <strong>{active.size === 3 ? "마감" : 3 - active.size + "대 남음"}</strong>
+        {summary ? (
+          <strong>{cardioAvailability(assignments)}</strong>
+        ) : (
+          <>
+            <span>유산소존</span>
+            <b>
+              {machines.length}대 중 {active.size}대 사용 중
+            </b>
+          </>
+        )}
       </span>
       <span className="cardio-machines">
         {machines.map((key) => {
@@ -62,7 +81,7 @@ export function CardioMeter({ assignments }: { assignments: CardioAssignment[] }
                 height={18}
                 alt={label}
               />
-              <span aria-hidden="true">{name}</span>
+              {!summary && <span aria-hidden="true">{name}</span>}
             </span>
           );
         })}
