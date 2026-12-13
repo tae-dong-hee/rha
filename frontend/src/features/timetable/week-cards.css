@@ -376,8 +376,11 @@
   --week-row-height: 0;
   .week-cards-calendar {
     --week-head-height: var(--space-panel);
+    height: var(--week-height);
   }
   .week-cards-body {
+    zoom: var(--week-scale, 1);
+    grid-template-columns: calc(var(--week-axis-width) / var(--week-scale, 1)) minmax(0, 1fr);
     font-size: var(--week-font, var(--font-size-caption));
     align-content: stretch;
   }
@@ -569,5 +572,49 @@
   .week-cards-head,
   .week-cards-body {
     min-width: calc(700cqi - 6 * var(--week-axis-width));
+  }
+}
+
+.week-cards-body[data-tight] {
+  .week-cards-axis span[data-empty="true"] {
+    font-size: 0;
+    line-height: 0;
+    min-height: var(--space-tight);
+  }
+  .week-cards-lesson {
+    column-gap: var(--space-tight);
+  }
+  .cardio-status {
+    font-size: var(--week-font);
+  }
+  .cardio-machine img {
+    width: 1.3em;
+  }
+}
+@container (60rem <= width < 78rem) {
+  .week-cards[data-fit="true"] {
+    .week-day-switch {
+      display: none;
+    }
+    .week-cards-head,
+    .week-cards-body {
+      min-width: 0;
+    }
+    .week-cards-date {
+      padding-inline: var(--space-tight);
+    }
+    .cardio-status {
+      font-size: 0.68rem;
+      padding-inline: var(--space-tight);
+    }
+    .cardio-machines {
+      padding-inline: 0;
+    }
+    [data-compact-zone] .cardio-machine img {
+      width: 0.875rem;
+    }
+    .cardio-machine {
+      font-size: 0.72rem;
+    }
   }
 }
