@@ -391,7 +391,7 @@ for (const role of ["MEMBER", "INSTRUCTOR", "ADMIN"] as const) {
     await expect(page.getByRole("button", { name: /계정 메뉴/ })).toBeVisible();
     await openMenuItem(page, role === "ADMIN" ? /^수업 조회/ : /^수업$/);
     const tabs = page.getByRole("tablist", { name: "수업 보기 방식" });
-    await expect(tabs.getByRole("tab")).toHaveText(["시간표", "주간", "일간", "목록"]);
+    await expect(tabs.getByRole("tab")).toHaveText(["주간", "일간", "시간표", "목록"]);
     const cards = tabs.getByRole("tab", { name: "주간", exact: true });
     if (role === "ADMIN" && (page.viewportSize()?.width ?? 0) >= 1200)
       await expect(cards).toHaveAttribute("aria-selected", "true");
@@ -605,4 +605,33 @@ test("일간 수업의 폭을 유지하고 비율별 명단에서 선택한 수�
   const contacts = page.getByRole("dialog", { name: "예약 회원 연락처" });
   await expect(contacts.locator("a")).toHaveText(["010-0000-0001", "010-0000-0002"]);
   expect(lookups.sort()).toEqual(["1", "2"]);
+});
+
+test("시간표와 목록에서 정오 두 대 사용 후 12시 반에 세 대가 비는 것을 표시한다", async ({ page }) => {
+  await fixture(page, "ADMIN");
+  const content = ["12:00", "12:30"].map((time, i) => {
+    const startAt = "2026-12-06T" + time + ":00+09:00";
+    return { ...lesson, id: i + 1, title: i ? "Chair" : "Mat", startAt,
+      endAt: new Date(Date.parse(startAt) + 50 * 60000).toISOString(),
+      instructor: { ...lesson.instructor, id: 40 + i } };
+  });
+  await page.route("**/v1/lessons?**", route => route.fulfill({ json: {
+    content, pageInfo: { page: 1, size: 100, totalElements: 2, totalPages: 1 },
+  }}));
+  await page.route("**/v1/cardio-schedules?**", route => route.fulfill({ json: {
+    assignments: ["BIKE", "CLIMB"].map((equipment, i) => ({
+      equipment, lessonId: 1, reservationId: 100 + i,
+      startAt: content[0].startAt, endAt: content[1].startAt,
+    })),
+  }}));
+  await page.goto("/");
+  await expect(page.locator(".studio-home-heading")).toBeVisible();
+  await openMenuItem(page, /^수업 조회/);
+  await page.getByRole("tab", { name: "시간표", exact: true }).click();
+  await expect(page.locator(".timetable-event .zone-mini")).toHaveText(["1대 남음", "3대 남음"]);
+  await page.getByRole("tab", { name: "목록", exact: true }).click();
+  await expect(page.locator(".studio-list-table .cardio-status")).toHaveText(["1대 남음", "3대 남음"]);
+  await expect(page.locator(".studio-list-table .zone-time")).toHaveText([
+    "유산소존 12:00–12:30", "유산소존 12:30–13:00",
+  ]);
 });
