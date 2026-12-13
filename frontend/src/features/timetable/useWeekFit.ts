@@ -16,12 +16,18 @@ export function useWeekFit() {
         workspace.getBoundingClientRect().top +
         workspace.scrollTop +
         (panel?.scrollTop ?? 0);
-      const height = Math.max(180, Math.floor(workspace.clientHeight - top) - 3);
+      const height = Math.max(96, Math.floor(workspace.clientHeight - top) - 3);
       root.style.setProperty("--week-height", height + "px");
       const available = height - (head?.clientHeight ?? 0) - 6;
       const daily = root.parentElement?.dataset.daily === "true";
       body.style.removeProperty("height");
       body.removeAttribute("data-tight");
+      // A single phone column must keep readable names even for simultaneous lessons.
+      if (daily && root.clientWidth < 960) {
+        body.style.removeProperty("--week-scale");
+        body.style.removeProperty("--week-font");
+        return;
+      }
       const measure = (size: number) => {
         body.style.setProperty("--week-font", size + "px");
         return body.getBoundingClientRect().height;
