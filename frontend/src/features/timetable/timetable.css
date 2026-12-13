@@ -1008,6 +1008,28 @@
 
 /* The weekly list uses the same instructor ink as the daily agenda. */
 .studio-list-table { width: 100%; min-width: 0; }
+.studio-list-table tbody .lesson-date-row {
+  height: auto;
+  padding: 0;
+  border: none;
+  background: var(--card);
+}
+.studio-list-table .lesson-date-row th {
+  padding: 0;
+  text-align: start;
+}
+.studio-list-table tbody + tbody .lesson-date-row th {
+  padding-top: var(--space-detail);
+}
+.studio-list-table .lesson-date-row time {
+  display: block;
+  padding: var(--space-control) var(--space-detail);
+  background: color-mix(in srgb, var(--primary) 11%, var(--card));
+  color: var(--primary);
+  font-size: var(--font-size-body);
+  font-weight: 750;
+  line-height: 1.45;
+}
 .studio-list-table tbody tr td {
   background: var(--card);
   padding: .55rem .75rem;

@@ -15,7 +15,12 @@ import { fallbackInstructorColor } from "@/features/instructor/colors";
 import { CardioSlot, type ZoneState } from "./CardioZone";
 import { dateInSeoul, timeInSeoul } from "./model";
 
-const weekdays = ["월", "화", "수", "목", "금", "토", "일"];
+const dateLabel = new Intl.DateTimeFormat("ko-KR", {
+  timeZone: "Asia/Seoul",
+  month: "long",
+  day: "numeric",
+  weekday: "long",
+});
 
 export function WeekLessonList({
   lessons,
@@ -33,8 +38,19 @@ export function WeekLessonList({
   zone?: ZoneState;
   paginate?: boolean;
 }) {
-  const sorted = [...lessons].sort((a, b) => a.startAt.localeCompare(b.startAt));
+  const sorted = [...lessons].sort((a, b) => Date.parse(a.startAt) - Date.parse(b.startAt));
+  const columns = ["시간", "수업", "담당 강사 / 룸", "예약 / 정원"];
+  if (zone) columns.push("유산소존");
+  if (showStatus) columns.push("상태");
+
   function renderTable(pageLessons: Lesson[]) {
+    const days = new Map<string, Lesson[]>();
+    for (const lesson of pageLessons) {
+      const date = dateInSeoul(lesson.startAt);
+      const group = days.get(date);
+      if (group) group.push(lesson);
+      else days.set(date, [lesson]);
+    }
     return (
       <Table
         variant="management"
@@ -43,18 +59,22 @@ export function WeekLessonList({
       >
         <TableHeader>
           <TableRow>
-            {["일시", "수업", "담당 강사 / 룸", "예약 / 정원", ...(zone ? ["유산소존"] : []), ...(showStatus ? ["상태"] : [])].map(
-              (label) => (
-                <TableHead key={label}>{label}</TableHead>
-              ),
-            )}
+            {columns.map((label) => (
+              <TableHead key={label}>{label}</TableHead>
+            ))}
           </TableRow>
         </TableHeader>
-        <TableBody>
-          {pageLessons.map((lesson) => {
-            const day = dateInSeoul(lesson.startAt);
-            const weekday = weekdays[(new Date(`${day}T00:00:00Z`).getUTCDay() + 6) % 7];
-            return (
+        {Array.from(days, ([day, entries]) => (
+          <TableBody key={day}>
+            <TableRow className="lesson-date-row">
+              <th
+                scope="rowgroup"
+                colSpan={columns.length}
+              >
+                <time dateTime={day}>{dateLabel.format(new Date(entries[0].startAt))}</time>
+              </th>
+            </TableRow>
+            {entries.map((lesson) => (
               <TableRow
                 key={lesson.id}
                 className="instructor-tone"
@@ -82,9 +102,6 @@ export function WeekLessonList({
                 <TableCell>
                   <div className="timetable-list-primary">
                     <strong className="studio-list-time">{timeInSeoul(lesson.startAt)}</strong>
-                    <span>
-                      {day.slice(5).replace("-", ".")} ({weekday})
-                    </span>
                   </div>
                 </TableCell>
                 <TableCell>
@@ -92,7 +109,10 @@ export function WeekLessonList({
                     <strong>{lesson.title}</strong>
                     <span className="studio-list-description">
                       <span>{lesson.lessonType.name}</span>{" "}
-                      <span>{dateInSeoul(lesson.endAt) !== day ? "익일 " : ""}{timeInSeoul(lesson.endAt)} 종료</span>
+                      <span>
+                        {dateInSeoul(lesson.endAt) !== day ? "익일 " : ""}
+                        {timeInSeoul(lesson.endAt)} 종료
+                      </span>
                     </span>
                   </div>
                 </TableCell>
@@ -108,7 +128,14 @@ export function WeekLessonList({
                 </TableCell>
                 {zone && (
                   <TableCell>
-                    {lesson.status === "CANCELED" ? "—" : <CardioSlot zone={zone} startAt={lesson.startAt} />}
+                    {lesson.status === "CANCELED" ? (
+                      "—"
+                    ) : (
+                      <CardioSlot
+                        zone={zone}
+                        startAt={lesson.startAt}
+                      />
+                    )}
                   </TableCell>
                 )}
                 {showStatus && (
@@ -120,9 +147,9 @@ export function WeekLessonList({
                   </TableCell>
                 )}
               </TableRow>
-            );
-          })}
-        </TableBody>
+            ))}
+          </TableBody>
+        ))}
       </Table>
     );
   }
