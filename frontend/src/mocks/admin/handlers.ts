@@ -248,6 +248,44 @@ const permissions = () => [
 
 const archiveMember = { id: 1, name: "기존 예시회원", phone: "01000000000" };
 let archiveBalance: API.HistoricalPassBalance | undefined;
+const moves = new Map<number, API.DirectoryMoveTo>();
+let confirmed = false;
+const passForm: API.HistoricalPassForm = {
+  revision: 0,
+  entries: [10, 24, 8].map((totalCount, i) => ({
+    saleId: 3 - i,
+    product: (i ? "그룹 레슨 " : "개인 레슨 ") + totalCount + "회",
+    status: i === 2 ? "환불" : "판매",
+    paidAt: addDays(previewToday, -i * 30) + "T01:00:00Z",
+    category: "결제",
+    amount: [600000, 480000, -160000][i],
+    excluded: i === 2,
+    totalCount,
+    ended: false,
+    remainingCount: null,
+    endDate: null,
+  })),
+};
+function archiveTotals() {
+  const balances = confirmed
+    ? passForm.entries.filter((e) => !e.excluded && !e.ended)
+    : archiveBalance
+      ? [archiveBalance]
+      : [];
+  const usable = balances.filter((e) => e.endDate && e.endDate >= previewToday && e.remainingCount);
+  return {
+    remainingCount:
+      confirmed || archiveBalance ? usable.reduce((sum, e) => sum + e.remainingCount!, 0) : null,
+    endDate:
+      usable
+        .map((e) => e.endDate!)
+        .sort()
+        .pop() ?? null,
+  };
+}
+function groupFor({ remainingCount }: { remainingCount: number | null }): API.DirectoryGroup {
+  return remainingCount === null ? "UNKNOWN" : remainingCount ? "CURRENT" : "ENDED";
+}
 
 export const adminHandlers = [
   http.all("*/v1/*", async ({ request }) => {
@@ -289,7 +327,11 @@ export const adminHandlers = [
         try {
           authPreview.signUp(input, member.id);
         } catch (error) {
-          fail("INVALID_INPUT", error instanceof Error ? error.message : "가입 정보를 확인해 주세요.", 400);
+          fail(
+            "INVALID_INPUT",
+            error instanceof Error ? error.message : "가입 정보를 확인해 주세요.",
+            400,
+          );
         }
         db.members.unshift(member);
         return HttpResponse.json(member, { status: 201 });
@@ -316,13 +358,16 @@ export const adminHandlers = [
           const valid = passes.filter(
             (p) => p.status !== "REFUNDED" && p.remainingCount > 0 && p.endDate >= previewToday,
           );
-          const group = valid.length ? "CURRENT" : passes.length ? "ENDED" : "UNKNOWN";
+          const group =
+            moves.get(member.id) ??
+            (valid.length ? "CURRENT" : passes.length ? "ENDED" : "UNKNOWN");
           counts[group]++;
           if (group === q.get("group"))
             rows.push({
               id: member.id,
               memberId: member.id,
               historicalId: null,
+              manuallyGrouped: moves.has(member.id),
               name: member.name,
               phone: member.phoneNumber,
               email: member.email,
@@ -338,11 +383,8 @@ export const adminHandlers = [
             });
         }
         if (keyword(archiveMember.name) || (digits && archiveMember.phone.includes(digits))) {
-          const current =
-            archiveBalance &&
-            archiveBalance.endDate >= previewToday &&
-            archiveBalance.remainingCount > 0;
-          const group = current ? "CURRENT" : archiveBalance ? "ENDED" : "UNKNOWN";
+          const totals = archiveTotals();
+          const group = moves.get(-archiveMember.id) ?? groupFor(totals);
           counts[group]++;
           if (q.get("group") === group)
             rows.push({
@@ -351,19 +393,66 @@ export const adminHandlers = [
               memberId: null,
               historicalId: archiveMember.id,
               email: null,
-              saleCount: 0,
-              remainingCount: current ? archiveBalance!.remainingCount : archiveBalance ? 0 : null,
-              endDate: current ? archiveBalance!.endDate : null,
-              historicalEndDate: archiveBalance?.endDate ?? null,
-              historicalRemainingCount: archiveBalance?.remainingCount ?? null,
+              saleCount: passForm.entries.length,
+              ...totals,
+              manuallyGrouped: moves.has(-archiveMember.id),
+              entriesConfirmed: confirmed,
+              historicalEndDate: confirmed ? null : (archiveBalance?.endDate ?? null),
+              historicalRemainingCount: confirmed ? null : (archiveBalance?.remainingCount ?? null),
             });
         }
         rows.sort((a, b) => a.name.localeCompare(b.name) || a.id - b.id);
         result = { ...page(rows, url), counts };
+      } else if (parts[0] === "member-directory" && parts[2] === "group" && method === "PUT") {
+        if (authPreview.session?.role !== "ADMIN")
+          fail("PERMISSION_DENIED", "관리자 권한이 필요합니다.", 403);
+        const { from, to } = payload<API.DirectoryMove>();
+        const passes = db.passes.filter((p) => p.member.id === id);
+        const natural =
+          id === -archiveMember.id
+            ? groupFor(archiveTotals())
+            : passes.some(
+                  (p) => p.status !== "REFUNDED" && p.remainingCount && p.endDate >= previewToday,
+                )
+              ? "CURRENT"
+              : passes.length
+                ? "ENDED"
+                : "UNKNOWN";
+        if ((moves.get(id) ?? natural) !== from || to === from)
+          fail("DIRECTORY_CONFLICT", "회원 분류를 확인해 주세요.");
+        if (to === natural) moves.delete(id);
+        else moves.set(id, to);
+      } else if (parts[0] === "historical-members" && parts[2] === "pass-entries") {
+        if (authPreview.session?.role !== "ADMIN")
+          fail("PERMISSION_DENIED", "관리자 권한이 필요합니다.", 403);
+        if (id !== archiveMember.id) fail("NOT_FOUND", "회원을 찾을 수 없습니다.", 404);
+        if (method === "GET") result = passForm;
+        else {
+          const input = payload<API.HistoricalPassSubmission>();
+          if (input.revision !== passForm.revision)
+            fail("DIRECTORY_CONFLICT", "최신 정보를 다시 확인해 주세요.");
+          passForm.entries = passForm.entries.map((e) => {
+            if (e.excluded) return e;
+            const value =
+              input.entries.find((v) => v.saleId === e.saleId) ??
+              fail("INVALID_INPUT", "결제 내역을 확인해 주세요.", 400);
+            return {
+              ...e,
+              ended: value.ended,
+              remainingCount: value.remainingCount ?? null,
+              endDate: value.endDate ?? null,
+            };
+          });
+          confirmed = true;
+          passForm.revision++;
+          moves.delete(-id);
+          result = { group: groupFor(archiveTotals()) };
+        }
       } else if (path === "/historical-members/pass-balance-imports" && method === "POST") {
         if (authPreview.session?.role !== "ADMIN")
           fail("PERMISSION_DENIED", "관리자 권한이 필요합니다.", 403);
         const { rows } = payload<{ rows: API.HistoricalBalanceImportRow[] }>();
+        if (confirmed) fail("PASS_IMPORT_CONFLICT", "이미 이용권 정보가 있는 회원입니다.");
         if (rows.length !== 1)
           fail("INVALID_INPUT", "모의 양식의 회원 한 명만 입력해 주세요.", 400);
         const [row] = rows;
@@ -381,6 +470,7 @@ export const adminHandlers = [
           fail("PASS_IMPORT_CONFLICT", "이미 이용권 정보가 있는 회원입니다.");
         result = { saved: archiveBalance ? 0 : 1, unchanged: archiveBalance ? 1 : 0 };
         archiveBalance = { endDate: row.endDate, remainingCount: row.remainingCount };
+        passForm.revision++;
       } else if (
         parts[0] === "historical-members" &&
         parts[2] === "pass-balance" &&
@@ -390,6 +480,7 @@ export const adminHandlers = [
           fail("PERMISSION_DENIED", "관리자 권한이 필요합니다.", 403);
         if (id !== archiveMember.id) fail("NOT_FOUND", "회원을 찾을 수 없습니다.", 404);
         const balance = payload<API.HistoricalPassBalance>();
+        if (confirmed) fail("DIRECTORY_CONFLICT", "결제별 이용권을 확인해 주세요.");
         if (
           !/^\d{4}-\d{2}-\d{2}$/.test(balance.endDate) ||
           !Number.isInteger(balance.remainingCount) ||
@@ -398,10 +489,24 @@ export const adminHandlers = [
         )
           fail("INVALID_INPUT", "만료일과 남은 횟수를 확인해 주세요.", 400);
         archiveBalance = balance;
+        passForm.revision++;
+        moves.delete(-id);
       } else if (path === "/historical-sales" && method === "GET") {
         if (authPreview.session?.role !== "ADMIN")
           fail("PERMISSION_DENIED", "관리자 권한이 필요합니다.", 403);
-        result = { ...page([], url), paymentTotal: 0, refundTotal: 0 };
+        const sales = passForm.entries.map((entry) => ({
+          ...archiveMember,
+          ...entry,
+          id: entry.saleId,
+          memberId: archiveMember.id,
+          method: "카드",
+          paymentAmount: entry.excluded ? null : entry.amount,
+          refundAmount: entry.excluded ? entry.amount : null,
+          sourceMonth: entry.paidAt!.slice(0, 7),
+          sourceRow: entry.saleId! + 1,
+          saleNumber: entry.saleId,
+        }));
+        result = { ...page(sales, url), paymentTotal: 1080000, refundTotal: -160000 };
       } else if (path === "/members" && method === "GET")
         result = page(
           db.members.filter(

@@ -1040,6 +1040,17 @@
   color: var(--foreground);
   background: var(--accent);
 }
+.member-directory tr[draggable="true"] {
+  cursor: grab;
+}
+.directory-toolbar [role="tab"][data-drop-target="true"] {
+  outline: 2px dashed var(--primary);
+  background: var(--accent);
+  color: var(--primary);
+}
+.menu-dialog:has(#historical-pass-form) {
+  --menu-dialog-width: var(--menu-dialog-edit-width);
+}
 .directory-toolbar [role="tab"][aria-selected="true"] {
   background: var(--primary);
   border-color: var(--primary);

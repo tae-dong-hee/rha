@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useState, type DragEvent, type ReactNode } from "react";
 import type { PageInfo } from "@/api/generated/api";
 import { MenuEmpty, MenuPanel } from "@/components/layout/MenuPanel";
 import { PAGE_SIZE, Pagination } from "@/components/ui/Pagination";
@@ -24,6 +24,8 @@ export function DataTable<T extends { id: number }>({
   paginate = true,
   selectedId,
   onRowClick,
+  onRowDragStart,
+  onRowDragEnd,
   title,
   titleAction,
   tableClassName,
@@ -44,6 +46,8 @@ export function DataTable<T extends { id: number }>({
   paginate?: boolean;
   selectedId?: number | null;
   onRowClick?: (row: T) => void;
+  onRowDragStart?: (row: T, event: DragEvent<HTMLTableRowElement>) => void;
+  onRowDragEnd?: () => void;
   title?: string;
   titleAction?: ReactNode;
   tableClassName?: string;
@@ -64,7 +68,9 @@ export function DataTable<T extends { id: number }>({
       {rows.length ? (
         <Table
           variant="management"
-          className={[tableClassName, selectedId === undefined ? null : "timetable-list-table"].filter(Boolean).join(" ")}
+          className={[tableClassName, selectedId === undefined ? null : "timetable-list-table"]
+            .filter(Boolean)
+            .join(" ")}
         >
           <TableHeader>
             <TableRow>
@@ -92,6 +98,9 @@ export function DataTable<T extends { id: number }>({
             {visibleRows.map((row) => (
               <TableRow
                 key={row.id}
+                draggable={onRowDragStart ? true : undefined}
+                onDragStart={onRowDragStart ? (event) => onRowDragStart(row, event) : undefined}
+                onDragEnd={onRowDragEnd}
                 data-selected={selectedId === row.id}
                 data-selectable={onRowClick ? "true" : undefined}
                 aria-selected={onRowClick ? selectedId === row.id : undefined}
