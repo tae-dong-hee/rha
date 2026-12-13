@@ -5,7 +5,7 @@ import {
   useAllMyReservations,
 } from "@/features/admin/queries";
 import { SchedulePreview, isSchedulePreviewLink } from "./SchedulePreview";
-import { BookingDetails, CardioSlot, useCardioZone } from "./CardioZone";
+import { BookingDetails, LessonEquipment, CardioSlot, useCardioZone } from "./CardioZone";
 import { WeekCards } from "./WeekCards";
 import { MemberDaySchedule } from "./MemberDaySchedule";
 import { AdminWeekSchedule } from "./AdminWeekSchedule";
@@ -55,6 +55,16 @@ import {
   weekStart,
 } from "./model";
 import "./timetable.css";
+import "./simultaneous.css";
+
+function isTriple(lessons: Lesson[]) {
+  if (lessons.length !== 3) return false;
+  const { startAt, endAt } = lessons[0];
+  return (
+    Date.parse(endAt) - Date.parse(startAt) >= 45 * 60_000 &&
+    lessons.every((lesson) => lesson.startAt === startAt && lesson.endAt === endAt)
+  );
+}
 
 const weekdays = ["월", "화", "수", "목", "금", "토", "일"];
 
@@ -472,6 +482,7 @@ function Schedule({
   const testGrid = showGrid && visibleRows.every((row) => row.title.startsWith("[Test] ") && row.title.length > 7);
   const days = showGrid ? dates.map((date) => layoutDayItems(visibleRows, date)) : [];
   const events = days.flat();
+  const hasTriple = events.some((item) => item.kind === "group" && isTriple(item.lessons));
   const fromHour = Math.min(9, ...events.map((event) => Math.floor(event.start / 60)));
   const toHour = Math.max(21, ...events.map((event) => Math.ceil(event.end / 60)));
   const hours = Array.from({ length: toHour - fromHour }, (_, i) => fromHour + i);
@@ -494,7 +505,8 @@ function Schedule({
         tab.scrollTop;
       const borders = scroll.offsetHeight - scroll.clientHeight;
       const available = workspace.clientHeight - top - header.offsetHeight - borders;
-      const hourHeight = Math.max(token("--timetable-fit-hour-min"), available / hours.length);
+      const minimum = token(hasTriple ? "--triple-hour-min" : "--timetable-fit-hour-min");
+      const hourHeight = Math.max(minimum, available / hours.length);
       const value = `${hourHeight}px`;
       if (layout.style.getPropertyValue("--timetable-hour-height") !== value)
         layout.style.setProperty("--timetable-hour-height", value);
@@ -931,6 +943,43 @@ function Schedule({
                         top: `${((eventStart - fromHour * 60) / (hours.length * 60)) * 100}%`,
                         "--timetable-event-height": `${((end - eventStart) / (hours.length * 60)) * 100}%`,
                       } as CSSProperties;
+                      if (item.kind === "group" && isTriple(item.lessons)) {
+                        const { startAt } = item.lessons[0];
+                        const time = timeInSeoul(startAt);
+                        return (
+                          <div className="triple" style={position} key={`triple-${eventStart}`}>
+                            <div className="triple-head">
+                              <b>{time}</b>
+                              {showZone && <CardioSlot zone={zone} startAt={startAt} compact />}
+                            </div>
+                            {item.lessons.map((lesson) => {
+                              const { id, instructor, capacity, status } = lesson;
+                              const title = testGrid ? lesson.title.slice(7) : lesson.title;
+                              const label = `${time} ${instructor.name} 강사 / 1:${capacity} / ${title} / ${lesson.room.name}`;
+                              return (
+                                <button
+                                  key={id}
+                                  type="button"
+                                  className="triple-row instructor-tone"
+                                  style={{ "--instructor-color": instructorColors[instructor.id] } as CSSProperties}
+                                  onClick={() => onSelect(id)}
+                                  aria-pressed={selectedId === id}
+                                  aria-label={`${dates[i]} ${label} 예약 ${lesson.reservedCount}/${capacity} ${getStatusLabel({ domain: "lesson", status })}`}
+                                  data-status={status}
+                                  title={label}
+                                >
+                                  <b>{instructor.name}</b>
+                                  <small>1:{capacity}</small>
+                                  <span className="triple-name">{title}</span>
+                                  {showZone && !zone.isError && status !== "CANCELED" && (
+                                    <LessonEquipment assignments={zone.assignments ?? []} lessonId={id} />
+                                  )}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        );
+                      }
                       if (item.kind === "group")
                         return (
                           <button
