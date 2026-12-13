@@ -47,7 +47,8 @@ public class HistoricalPassBalanceController {
     public record BalanceRequest(@NotNull LocalDate endDate,
                                  @NotNull @Min(0) @Max(Integer.MAX_VALUE) @Digits(integer = 10, fraction = 0)
                                  BigDecimal remainingCount) {}
-    private record Balance(LocalDate endDate, Integer remainingCount, String name, String phoneSuffix) {}
+    private record Balance(LocalDate endDate, Integer remainingCount, String name, String phoneSuffix,
+                           boolean entriesConfirmed) {}
     public record ImportRow(@NotNull @Min(5) Integer rowNumber, @NotNull @Min(1) Long historicalId,
                             @NotBlank String name, @NotNull @Pattern(regexp = "[0-9]{4}") String phoneSuffix,
                             @NotNull LocalDate endDate,
@@ -75,6 +76,7 @@ public class HistoricalPassBalanceController {
                 throw rowError(row, ErrorCode.PASS_IMPORT_CONFLICT, "이름 또는 연락처가 회원번호와 일치하지 않습니다.");
             }
             int count = row.remainingCount().intValueExact();
+            if (before.entriesConfirmed()) throw rowError(row, ErrorCode.PASS_IMPORT_CONFLICT, "결제별 확인을 완료한 회원입니다.");
             if (row.endDate().equals(before.endDate()) && Objects.equals(count, before.remainingCount())) continue;
             boolean unknown = jdbc.sql("""
                     SELECT EXISTS (SELECT 1 FROM member_directory WHERE historical_id=:id AND pass_group='UNKNOWN')
@@ -97,6 +99,7 @@ public class HistoricalPassBalanceController {
                      @Valid @RequestBody BalanceRequest request) {
         guard.requireAdmin(admin.id());
         var before = lockedBalance(id).orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND));
+        if (before.entriesConfirmed()) throw new ApiException(ErrorCode.DIRECTORY_CONFLICT);
         int count = request.remainingCount().intValueExact();
         if (request.endDate().equals(before.endDate()) && Objects.equals(count, before.remainingCount())) return;
         writeBalance(admin, id, before, request.endDate(), count);
@@ -104,15 +107,18 @@ public class HistoricalPassBalanceController {
 
     private java.util.Optional<Balance> lockedBalance(long id) {
         return jdbc.sql("""
-                SELECT pass_end_date AS end_date, pass_remaining_count AS remaining_count, name, right(phone,4) AS phone_suffix
+                SELECT pass_end_date AS end_date, pass_remaining_count AS remaining_count, name, right(phone,4) AS phone_suffix,
+                       entries_confirmed
                 FROM historical_members WHERE id = :id FOR UPDATE
                 """).param("id", id).query(Balance.class).optional();
     }
 
     private void writeBalance(AuthenticatedMember admin, long id, Balance before, LocalDate endDate, int count) {
         jdbc.sql("""
-                UPDATE historical_members SET pass_end_date = :endDate, pass_remaining_count = :count WHERE id = :id
+                UPDATE historical_members SET pass_end_date = :endDate, pass_remaining_count = :count,
+                    balance_revision = balance_revision + 1 WHERE id = :id
                 """).param("endDate", endDate).param("count", count).param("id", id).update();
+        jdbc.sql("DELETE FROM directory_classifications WHERE historical_id=:id").param("id", id).update();
         activity.record(ActivityAction.PASS_UPDATED, admin.id(), null, "HISTORICAL_MEMBER", id,
                 "기존 회원 이용권 잔여 정보 저장",
                 ActivityChange.ifChanged("endDate", before.endDate(), endDate),

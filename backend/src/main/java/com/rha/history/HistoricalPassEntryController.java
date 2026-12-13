@@ -1,0 +1,164 @@
+package com.rha.history;
+
+import com.rha.activity.ActivityAction;
+import com.rha.activity.ActivityChange;
+import com.rha.activity.ActivityLogRecorder;
+import com.rha.auth.AuthenticatedMember;
+import com.rha.common.error.ApiException;
+import com.rha.common.error.ErrorCode;
+import com.rha.member.AdminGuard;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Digits;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotNull;
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.regex.Pattern;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.transaction.annotation.Isolation;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+@RequestMapping("/historical-members/{id}/pass-entries")
+public class HistoricalPassEntryController {
+    private static final Pattern COUNT = Pattern.compile("(?<![0-9.,])([1-9][0-9]{0,5})\\s*회");
+    private final JdbcClient jdbc;
+    private final AdminGuard guard;
+    private final ActivityLogRecorder activity;
+
+    public HistoricalPassEntryController(JdbcClient jdbc, AdminGuard guard, ActivityLogRecorder activity) {
+        this.jdbc = jdbc;
+        this.guard = guard;
+        this.activity = activity;
+    }
+
+    public record Entry(Long saleId, String product, Instant paidAt, String status, String category,
+                        Long amount, boolean excluded, Integer totalCount, boolean ended,
+                        Integer remainingCount, LocalDate endDate) {}
+    public record Form(long revision, List<Entry> entries) {}
+    public record Input(@Min(1) Long saleId, @NotNull Boolean ended,
+                        @Min(1) @Max(Integer.MAX_VALUE) @Digits(integer = 10, fraction = 0)
+                        BigDecimal remainingCount, LocalDate endDate) {}
+    public record Submission(@NotNull @Min(0) Long revision, @NotNull List<@NotNull @Valid Input> entries) {}
+    public record Result(String group) {}
+    private record MemberState(long balanceRevision, boolean entriesConfirmed, Integer passRemainingCount,
+                               LocalDate passEndDate) {}
+
+    @GetMapping
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
+    public Form form(@AuthenticationPrincipal AuthenticatedMember admin, @PathVariable @Min(1) long id) {
+        guard.requireAdmin(admin.id());
+        var member = state(id, false);
+        var rows = entries(id);
+        // A single old balance cannot be allocated across multiple purchases without confirmation.
+        if (!member.entriesConfirmed() && member.passEndDate() != null
+                && rows.stream().filter(e -> !e.excluded()).count() == 1) {
+            rows = rows.stream().map(e -> e.excluded() ? e : new Entry(e.saleId(), e.product(), e.paidAt(),
+                    e.status(), e.category(), e.amount(), false, e.totalCount(), member.passRemainingCount() == 0,
+                    member.passRemainingCount() == 0 ? null : member.passRemainingCount(), member.passEndDate())).toList();
+        }
+        return new Form(member.balanceRevision(), rows);
+    }
+
+    @PutMapping
+    @Transactional
+    public Result save(@AuthenticationPrincipal AuthenticatedMember admin, @PathVariable @Min(1) long id,
+                       @Valid @RequestBody Submission request) {
+        guard.requireAdmin(admin.id());
+        var member = state(id, true);
+        if (member.balanceRevision() != request.revision()) throw new ApiException(ErrorCode.DIRECTORY_CONFLICT);
+        var before = entries(id).stream().filter(e -> !e.excluded()).toList();
+        var inputs = new HashMap<Long, Input>();
+        for (var input : request.entries()) {
+            if (inputs.put(input.saleId(), input) != null) throw new ApiException(ErrorCode.INVALID_INPUT);
+        }
+        if (before.size() != inputs.size()) throw new ApiException(ErrorCode.INVALID_INPUT);
+        var changes = new ArrayList<ActivityChange>();
+        for (var entry : before) {
+            var input = inputs.get(entry.saleId());
+            if (input == null || (input.ended()
+                    ? input.remainingCount() != null || input.endDate() != null
+                    : input.remainingCount() == null || input.endDate() == null
+                        || (entry.totalCount() != null && input.remainingCount().intValueExact() > entry.totalCount()))) {
+                throw new ApiException(ErrorCode.INVALID_INPUT);
+            }
+            String field = entry.saleId() == null ? "pass" : "sale[" + entry.saleId() + "]";
+            changes.add(ActivityChange.ifChanged(field + ".ended", entry.ended(), input.ended()));
+            changes.add(ActivityChange.ifChanged(field + ".remainingCount", entry.remainingCount(),
+                    input.ended() ? null : input.remainingCount().intValueExact()));
+            changes.add(ActivityChange.ifChanged(field + ".endDate", entry.endDate(), input.endDate()));
+        }
+        jdbc.sql("DELETE FROM historical_pass_entries WHERE member_id=:id").param("id", id).update();
+        for (var input : request.entries()) {
+            jdbc.sql("""
+                    INSERT INTO historical_pass_entries(member_id, sale_id, ended, remaining_count, end_date)
+                    VALUES (:member, :sale, :ended, :remaining, :end)
+                    """).param("member", id).param("sale", input.saleId()).param("ended", input.ended())
+                    .param("remaining", input.ended() ? null : input.remainingCount().intValueExact())
+                    .param("end", input.endDate()).update();
+        }
+        jdbc.sql("""
+                UPDATE historical_members SET entries_confirmed=true, balance_revision=balance_revision+1 WHERE id=:id
+                """).param("id", id).update();
+        jdbc.sql("DELETE FROM directory_classifications WHERE historical_id=:id").param("id", id).update();
+        String group = jdbc.sql("SELECT pass_group FROM member_directory WHERE historical_id=:id")
+                .param("id", id).query(String.class).single();
+        changes.add(ActivityChange.ifChanged("entriesConfirmed", member.entriesConfirmed(), true));
+        activity.record(ActivityAction.PASS_UPDATED, admin.id(), null, "HISTORICAL_MEMBER", id,
+                "기존 회원 결제별 이용권 저장", changes.toArray(ActivityChange[]::new));
+        return new Result(group);
+    }
+
+    private MemberState state(long id, boolean lock) {
+        return jdbc.sql("""
+                SELECT balance_revision, entries_confirmed, pass_remaining_count, pass_end_date
+                FROM historical_members WHERE id=:id
+                """ + (lock ? " FOR UPDATE" : "")).param("id", id).query(MemberState.class).optional()
+                .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND));
+    }
+
+    private List<Entry> entries(long id) {
+        // Left join also yields a single input for a member with no sales.
+        return jdbc.sql("""
+                SELECT s.id, coalesce(s.product,'기존 이용권') AS product, s.paid_at,
+                       coalesce(s.status,'') AS status, coalesce(s.category,'') AS category,
+                       coalesce(s.refund_amount, s.payment_amount) AS amount, s.refund_amount IS NOT NULL AS refund,
+                       e.ended, e.remaining_count, e.end_date
+                FROM historical_members h
+                LEFT JOIN historical_sales s ON s.member_id=h.id
+                LEFT JOIN historical_pass_entries e ON e.member_id=h.id AND e.sale_id IS NOT DISTINCT FROM s.id
+                WHERE h.id=:id ORDER BY s.paid_at DESC, s.id DESC
+                """).param("id", id).query((rs, index) -> {
+                    String product = rs.getString("product");
+                    String status = rs.getString("status");
+                    String category = rs.getString("category");
+                    var paidAt = rs.getTimestamp("paid_at");
+                    boolean excluded = rs.getBoolean("refund") || status.contains("환불") || status.contains("취소")
+                            || category.contains("환불") || category.contains("취소");
+                    return new Entry(rs.getObject("id", Long.class), product, paidAt == null ? null : paidAt.toInstant(),
+                            status, category, rs.getObject("amount", Long.class), excluded, totalCount(product),
+                            rs.getBoolean("ended"), rs.getObject("remaining_count", Integer.class),
+                            rs.getObject("end_date", LocalDate.class));
+                }).list();
+    }
+
+    private static Integer totalCount(String product) {
+        if (product.contains("+") || product.contains("/")) return null;
+        var match = COUNT.matcher(product);
+        if (!match.find()) return null;
+        int count = Integer.parseInt(match.group(1));
+        return match.find() ? null : count;
+    }
+}
