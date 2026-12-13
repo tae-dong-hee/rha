@@ -92,7 +92,6 @@ export function WeekCards({
   onSelect,
 }: Props) {
   const calendar = useWeekFit();
-  const [selectedRatio, setSelectedRatio] = useState<number | null>(null);
   const [zoneTime, setZoneTime] = useState<string | null>(null);
   const canManage = (lesson: Lesson) =>
     user.role === "ADMIN" || (user.role === "INSTRUCTOR" && lesson.instructor.id === user.id);
@@ -173,14 +172,6 @@ export function WeekCards({
   const showZone = !!focus && user.role !== "MEMBER";
   const total = days.reduce((n, day) => n + day.events.length, 0);
   const starts = new Set(days.flatMap(({ slots }) => [...slots.keys()]));
-  const selectedDays = selectedRatio
-    ? days
-        .map(({ date, events }) => ({
-          date,
-          events: events.filter(({ lesson }) => lesson.capacity === selectedRatio),
-        }))
-        .filter((day) => day.events.length)
-    : [];
   const first = Math.floor(Math.min(480, ...starts) / 30) * 30;
   const last = Math.max(1320, ...starts);
   const ticks = new Set(starts);
@@ -197,11 +188,7 @@ export function WeekCards({
       data-daily={!!focus}
     >
       <div className="week-cards-summary">
-        <strong>
-          {focus && !total
-            ? "이날 예정된 수업이 없습니다."
-            : (testSchedule ? "테스트 수업 " : "전체 수업 ") + total + "개"}
-        </strong>
+        {focus && !total && <strong>이날 예정된 수업이 없습니다.</strong>}
         {[1, 2, 4].map((size) => {
           const count = days.reduce(
             (n, d) => n + d.events.filter(({ lesson }) => lesson.capacity === size).length,
@@ -209,17 +196,10 @@ export function WeekCards({
           );
           if (!count) return null;
           return (
-            <button
-              key={size}
-              type="button"
-              className="ratio-summary"
-              aria-haspopup="dialog"
-              aria-label={"1:" + size + " 수업 " + count + "개 보기"}
-              onClick={() => setSelectedRatio(size)}
-            >
+            <span key={size} className="ratio-summary">
               <small data-ratio={size}>1:{size}</small>
               {count}개
-            </button>
+            </span>
           );
         })}
         {user.role !== "MEMBER" && (
@@ -429,45 +409,6 @@ export function WeekCards({
           </div>
         </div>
       </div>
-      {selectedRatio && (
-        <Dialog
-          dialog={{
-            title:
-              "1:" +
-              selectedRatio +
-              " 수업 " +
-              selectedDays.reduce((n, day) => n + day.events.length, 0) +
-              "개",
-            body: "선택한 수업 유형의 일정과 담당 강사입니다.",
-          }}
-          onClose={() => setSelectedRatio(null)}
-        >
-          <div className="ratio-schedule">
-            {selectedDays.map(({ date, events }) => (
-              <section key={date}>
-                <h3>
-                  {Number(date.slice(5, 7))}월 {Number(date.slice(8))}일{" "}
-                  {weekdays[dates.indexOf(date)]}요일
-                </h3>
-                {events.map(({ lesson }) => (
-                  <div
-                    key={lesson.id}
-                    className="ratio-lesson instructor-tone"
-                    style={{ "--instructor-color": colors[lesson.instructor.id] } as CSSProperties}
-                  >
-                    <strong>
-                      {dateInSeoul(lesson.startAt) < date ? "계속" : timeInSeoul(lesson.startAt)}
-                    </strong>
-                    <b>{titleFor(lesson)}</b>
-                    <span>{lesson.instructor.name} 강사</span>
-                    {renderRoster(lesson)}
-                  </div>
-                ))}
-              </section>
-            ))}
-          </div>
-        </Dialog>
-      )}
       {zoneTime && (
         <Dialog
           dialog={{ title: "유산소존 사용 현황", body: "수업 시작 후 30분간 배정되는 기구입니다." }}
