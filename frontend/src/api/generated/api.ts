@@ -873,7 +873,20 @@ export interface ActivityLog {
   changes: ActivityChange[];
 }
 
+/**
+ * 현재 관리자의 활동 이력 조회 범위. SYSTEM은 전체, OPERATIONS는 로그인과 비밀번호 관련 다섯 행위를 제외한 운영 이력
+ */
+export type ActivityLogPageResponseScope = typeof ActivityLogPageResponseScope[keyof typeof ActivityLogPageResponseScope];
+
+
+export const ActivityLogPageResponseScope = {
+  SYSTEM: 'SYSTEM',
+  OPERATIONS: 'OPERATIONS',
+} as const;
+
 export interface ActivityLogPageResponse {
+  /** 현재 관리자의 활동 이력 조회 범위. SYSTEM은 전체, OPERATIONS는 로그인과 비밀번호 관련 다섯 행위를 제외한 운영 이력 */
+  scope?: ActivityLogPageResponseScope;
   content: ActivityLog[];
   pageInfo: PageInfo;
 }
@@ -10609,6 +10622,9 @@ export const getGetActivityLogsUrl = (params?: GetActivityLogsParams,) => {
 /**
  * 관리자 전용. 발생 시각 기준으로 정렬하며 방향은 `order`로 지정한다 (기본 DESC, 최신순).
  * 카테고리, 행위 코드, 행위자, 대상, 기간 등 필터를 함께 사용할 수 있다.
+ * - 시스템 관리자(SYSTEM)는 전체 이력을 조회한다. 관리자(OPERATIONS)는 행위자에 관계없이 LOGIN, LOGIN_FAILED, LOGOUT, PASSWORD_CHANGED, PASSWORD_RESET을 제외한 이력을 조회한다.
+ * - 현재 관리자의 조회 범위를 모든 검색 조건과 페이지 집계에 먼저 적용한다. 범위 밖의 행위를 지정하면 일치하는 결과가 없다. 회원가입, 회원탈퇴, 권한 변경은 두 범위에 모두 포함된다.
+ * - 이 구분은 활동 이력 조회에만 적용되며, 두 계정 유형의 회원 역할은 모두 ADMIN이다.
  * - 사용 가능한 카테고리와 행위 코드는 `GET /activity-log-actions`로 조회한다.
  * - 특정 이용권의 이력은 `targetType=PASS&targetId={passId}`로, 특정 수업의 이력은 `targetType=LESSON&targetId={lessonId}`로 조회한다.
  * - `actorId`는 행동을 한 사람, `subjectMemberId`는 그 행동의 영향을 받은 회원이다. 예를 들어 강사 A가 수업을 변경했다면 `actorId`가 A이다.
@@ -10678,6 +10694,9 @@ export type GetActivityLogsQueryError = BadRequestErrorResponse | UnauthorizedEr
 /**
  * 관리자 전용. 발생 시각 기준으로 정렬하며 방향은 `order`로 지정한다 (기본 DESC, 최신순).
  * 카테고리, 행위 코드, 행위자, 대상, 기간 등 필터를 함께 사용할 수 있다.
+ * - 시스템 관리자(SYSTEM)는 전체 이력을 조회한다. 관리자(OPERATIONS)는 행위자에 관계없이 LOGIN, LOGIN_FAILED, LOGOUT, PASSWORD_CHANGED, PASSWORD_RESET을 제외한 이력을 조회한다.
+ * - 현재 관리자의 조회 범위를 모든 검색 조건과 페이지 집계에 먼저 적용한다. 범위 밖의 행위를 지정하면 일치하는 결과가 없다. 회원가입, 회원탈퇴, 권한 변경은 두 범위에 모두 포함된다.
+ * - 이 구분은 활동 이력 조회에만 적용되며, 두 계정 유형의 회원 역할은 모두 ADMIN이다.
  * - 사용 가능한 카테고리와 행위 코드는 `GET /activity-log-actions`로 조회한다.
  * - 특정 이용권의 이력은 `targetType=PASS&targetId={passId}`로, 특정 수업의 이력은 `targetType=LESSON&targetId={lessonId}`로 조회한다.
  * - `actorId`는 행동을 한 사람, `subjectMemberId`는 그 행동의 영향을 받은 회원이다. 예를 들어 강사 A가 수업을 변경했다면 `actorId`가 A이다.
@@ -10713,6 +10732,9 @@ export function useGetActivityLogs<TData = Awaited<ReturnType<typeof getActivity
 /**
  * 관리자 전용. 발생 시각 기준으로 정렬하며 방향은 `order`로 지정한다 (기본 DESC, 최신순).
  * 카테고리, 행위 코드, 행위자, 대상, 기간 등 필터를 함께 사용할 수 있다.
+ * - 시스템 관리자(SYSTEM)는 전체 이력을 조회한다. 관리자(OPERATIONS)는 행위자에 관계없이 LOGIN, LOGIN_FAILED, LOGOUT, PASSWORD_CHANGED, PASSWORD_RESET을 제외한 이력을 조회한다.
+ * - 현재 관리자의 조회 범위를 모든 검색 조건과 페이지 집계에 먼저 적용한다. 범위 밖의 행위를 지정하면 일치하는 결과가 없다. 회원가입, 회원탈퇴, 권한 변경은 두 범위에 모두 포함된다.
+ * - 이 구분은 활동 이력 조회에만 적용되며, 두 계정 유형의 회원 역할은 모두 ADMIN이다.
  * - 사용 가능한 카테고리와 행위 코드는 `GET /activity-log-actions`로 조회한다.
  * - 특정 이용권의 이력은 `targetType=PASS&targetId={passId}`로, 특정 수업의 이력은 `targetType=LESSON&targetId={lessonId}`로 조회한다.
  * - `actorId`는 행동을 한 사람, `subjectMemberId`는 그 행동의 영향을 받은 회원이다. 예를 들어 강사 A가 수업을 변경했다면 `actorId`가 A이다.
@@ -10748,6 +10770,9 @@ export function useGetActivityLogs<TData = Awaited<ReturnType<typeof getActivity
 /**
  * 관리자 전용. 발생 시각 기준으로 정렬하며 방향은 `order`로 지정한다 (기본 DESC, 최신순).
  * 카테고리, 행위 코드, 행위자, 대상, 기간 등 필터를 함께 사용할 수 있다.
+ * - 시스템 관리자(SYSTEM)는 전체 이력을 조회한다. 관리자(OPERATIONS)는 행위자에 관계없이 LOGIN, LOGIN_FAILED, LOGOUT, PASSWORD_CHANGED, PASSWORD_RESET을 제외한 이력을 조회한다.
+ * - 현재 관리자의 조회 범위를 모든 검색 조건과 페이지 집계에 먼저 적용한다. 범위 밖의 행위를 지정하면 일치하는 결과가 없다. 회원가입, 회원탈퇴, 권한 변경은 두 범위에 모두 포함된다.
+ * - 이 구분은 활동 이력 조회에만 적용되며, 두 계정 유형의 회원 역할은 모두 ADMIN이다.
  * - 사용 가능한 카테고리와 행위 코드는 `GET /activity-log-actions`로 조회한다.
  * - 특정 이용권의 이력은 `targetType=PASS&targetId={passId}`로, 특정 수업의 이력은 `targetType=LESSON&targetId={lessonId}`로 조회한다.
  * - `actorId`는 행동을 한 사람, `subjectMemberId`는 그 행동의 영향을 받은 회원이다. 예를 들어 강사 A가 수업을 변경했다면 `actorId`가 A이다.
@@ -10777,6 +10802,9 @@ export function useGetActivityLogs<TData = Awaited<ReturnType<typeof getActivity
 /**
  * 관리자 전용. 발생 시각 기준으로 정렬하며 방향은 `order`로 지정한다 (기본 DESC, 최신순).
  * 카테고리, 행위 코드, 행위자, 대상, 기간 등 필터를 함께 사용할 수 있다.
+ * - 시스템 관리자(SYSTEM)는 전체 이력을 조회한다. 관리자(OPERATIONS)는 행위자에 관계없이 LOGIN, LOGIN_FAILED, LOGOUT, PASSWORD_CHANGED, PASSWORD_RESET을 제외한 이력을 조회한다.
+ * - 현재 관리자의 조회 범위를 모든 검색 조건과 페이지 집계에 먼저 적용한다. 범위 밖의 행위를 지정하면 일치하는 결과가 없다. 회원가입, 회원탈퇴, 권한 변경은 두 범위에 모두 포함된다.
+ * - 이 구분은 활동 이력 조회에만 적용되며, 두 계정 유형의 회원 역할은 모두 ADMIN이다.
  * - 사용 가능한 카테고리와 행위 코드는 `GET /activity-log-actions`로 조회한다.
  * - 특정 이용권의 이력은 `targetType=PASS&targetId={passId}`로, 특정 수업의 이력은 `targetType=LESSON&targetId={lessonId}`로 조회한다.
  * - `actorId`는 행동을 한 사람, `subjectMemberId`는 그 행동의 영향을 받은 회원이다. 예를 들어 강사 A가 수업을 변경했다면 `actorId`가 A이다.
@@ -10829,6 +10857,7 @@ export const getGetActivityLogActionsUrl = () => {
  * 관리자 전용. 이력 조회 화면의 필터를 그리기 위한 카테고리별 행위 코드 목록을 반환한다. 카테고리는 이력을 묶어 보는 태그 역할을 한다.
  * 새로운 기능이 추가되면 카테고리나 행위 코드가 늘어날 수 있으므로, 클라이언트는 이 목록을 기준으로 필터를 구성하고 알 수 없는 값도 그대로 표시할 수 있어야 한다.
  * 페이징을 사용하지 않는다. 카테고리와 행위 코드는 아래 순서로 반환하며, 아직 기록된 적 없는 행위 코드도 포함한다.
+ * GET /activity-logs와 동일한 조회 범위를 적용하여 현재 관리자가 조회할 수 있는 행위만 표시한다.
  *
  * | 카테고리 | 행위 코드 |
  * |---|---|
@@ -10899,6 +10928,7 @@ export type GetActivityLogActionsQueryError = UnauthorizedErrorResponse | Forbid
  * 관리자 전용. 이력 조회 화면의 필터를 그리기 위한 카테고리별 행위 코드 목록을 반환한다. 카테고리는 이력을 묶어 보는 태그 역할을 한다.
  * 새로운 기능이 추가되면 카테고리나 행위 코드가 늘어날 수 있으므로, 클라이언트는 이 목록을 기준으로 필터를 구성하고 알 수 없는 값도 그대로 표시할 수 있어야 한다.
  * 페이징을 사용하지 않는다. 카테고리와 행위 코드는 아래 순서로 반환하며, 아직 기록된 적 없는 행위 코드도 포함한다.
+ * GET /activity-logs와 동일한 조회 범위를 적용하여 현재 관리자가 조회할 수 있는 행위만 표시한다.
  *
  * | 카테고리 | 행위 코드 |
  * |---|---|
@@ -10935,6 +10965,7 @@ export function useGetActivityLogActions<TData = Awaited<ReturnType<typeof getAc
  * 관리자 전용. 이력 조회 화면의 필터를 그리기 위한 카테고리별 행위 코드 목록을 반환한다. 카테고리는 이력을 묶어 보는 태그 역할을 한다.
  * 새로운 기능이 추가되면 카테고리나 행위 코드가 늘어날 수 있으므로, 클라이언트는 이 목록을 기준으로 필터를 구성하고 알 수 없는 값도 그대로 표시할 수 있어야 한다.
  * 페이징을 사용하지 않는다. 카테고리와 행위 코드는 아래 순서로 반환하며, 아직 기록된 적 없는 행위 코드도 포함한다.
+ * GET /activity-logs와 동일한 조회 범위를 적용하여 현재 관리자가 조회할 수 있는 행위만 표시한다.
  *
  * | 카테고리 | 행위 코드 |
  * |---|---|
@@ -10971,6 +11002,7 @@ export function useGetActivityLogActions<TData = Awaited<ReturnType<typeof getAc
  * 관리자 전용. 이력 조회 화면의 필터를 그리기 위한 카테고리별 행위 코드 목록을 반환한다. 카테고리는 이력을 묶어 보는 태그 역할을 한다.
  * 새로운 기능이 추가되면 카테고리나 행위 코드가 늘어날 수 있으므로, 클라이언트는 이 목록을 기준으로 필터를 구성하고 알 수 없는 값도 그대로 표시할 수 있어야 한다.
  * 페이징을 사용하지 않는다. 카테고리와 행위 코드는 아래 순서로 반환하며, 아직 기록된 적 없는 행위 코드도 포함한다.
+ * GET /activity-logs와 동일한 조회 범위를 적용하여 현재 관리자가 조회할 수 있는 행위만 표시한다.
  *
  * | 카테고리 | 행위 코드 |
  * |---|---|
@@ -11001,6 +11033,7 @@ export function useGetActivityLogActions<TData = Awaited<ReturnType<typeof getAc
  * 관리자 전용. 이력 조회 화면의 필터를 그리기 위한 카테고리별 행위 코드 목록을 반환한다. 카테고리는 이력을 묶어 보는 태그 역할을 한다.
  * 새로운 기능이 추가되면 카테고리나 행위 코드가 늘어날 수 있으므로, 클라이언트는 이 목록을 기준으로 필터를 구성하고 알 수 없는 값도 그대로 표시할 수 있어야 한다.
  * 페이징을 사용하지 않는다. 카테고리와 행위 코드는 아래 순서로 반환하며, 아직 기록된 적 없는 행위 코드도 포함한다.
+ * GET /activity-logs와 동일한 조회 범위를 적용하여 현재 관리자가 조회할 수 있는 행위만 표시한다.
  *
  * | 카테고리 | 행위 코드 |
  * |---|---|

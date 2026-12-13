@@ -31,6 +31,9 @@ import org.springframework.transaction.annotation.Transactional;
 public class ActivityLogService {
 
     private static final int MAX_SIZE = 100;
+    private static final Set<String> SYSTEM_ACTIONS = Set.of(
+            ActivityAction.LOGIN.name(), ActivityAction.LOGIN_FAILED.name(), ActivityAction.LOGOUT.name(),
+            ActivityAction.PASSWORD_CHANGED.name(), ActivityAction.PASSWORD_RESET.name());
 
     private final ActivityLogRepository activityLogRepository;
     private final MemberRepository memberRepository;
@@ -51,7 +54,7 @@ public class ActivityLogService {
     @Transactional(readOnly = true)
     public ActivityLogPageResponse getActivityLogs(Long callerId, Filter filter, String pageValue,
             String sizeValue) {
-        adminGuard.requireAdmin(callerId);
+        boolean systemAccess = adminGuard.requireAdmin(callerId).hasSystemActivityAccess();
 
         List<Detail> invalid = new ArrayList<>();
         Integer parsedPage = parseInt("page", pageValue, invalid);
@@ -81,6 +84,9 @@ public class ActivityLogService {
 
         Specification<ActivityLog> spec = (root, query, cb) -> {
             List<Predicate> predicates = new ArrayList<>();
+            if (!systemAccess) {
+                predicates.add(cb.not(root.get("action").in(SYSTEM_ACTIONS)));
+            }
             if (!isBlank(filter.category())) {
                 predicates.add(cb.equal(root.get("category"), filter.category().strip()));
             }
@@ -115,17 +121,19 @@ public class ActivityLogService {
                 : Sort.by(Sort.Order.desc("occurredAt"), Sort.Order.desc("id"));
         Page<ActivityLog> result = activityLogRepository.findAll(spec,
                 PageRequest.of(parsedPage - 1, parsedSize, sort));
-        return new ActivityLogPageResponse(toResponses(result.getContent()), PageInfo.of(result));
+        return new ActivityLogPageResponse(toResponses(result.getContent()), PageInfo.of(result),
+                systemAccess ? ActivityLogPageResponse.Scope.SYSTEM : ActivityLogPageResponse.Scope.OPERATIONS);
     }
 
     @Transactional(readOnly = true)
     public ActivityLogActionCatalogResponse getActivityLogActions(Long callerId) {
-        adminGuard.requireAdmin(callerId);
+        boolean systemAccess = adminGuard.requireAdmin(callerId).hasSystemActivityAccess();
         List<ActivityLogActionCatalogResponse.Category> categories = Arrays.stream(ActivityCategory.values())
                 .map(category -> new ActivityLogActionCatalogResponse.Category(category.name(),
                         category.displayName(),
                         Arrays.stream(ActivityAction.values())
                                 .filter(action -> action.category() == category)
+                                .filter(action -> systemAccess || !SYSTEM_ACTIONS.contains(action.name()))
                                 .map(action -> new ActivityLogActionCatalogResponse.Action(action.name(),
                                         action.displayName()))
                                 .toList()))

@@ -1542,7 +1542,10 @@ export const adminHandlers = [
             match("targetId", l.targetId) &&
             range(l.occurredAt),
         );
-        result = page(q.get("order") === "ASC" ? [...rows].reverse() : rows, url);
+        result = {
+          ...page(q.get("order") === "ASC" ? [...rows].reverse() : rows, url),
+          scope: "SYSTEM",
+        };
       } else fail("RESOURCE_NOT_FOUND", "아직 연결되지 않은 요청입니다.", 404);
       // Body-less contract operations must return 204, irrespective of the updated mock row.
       const noContent = method === "DELETE" || (parts[0] === "notifications" && method !== "GET");
