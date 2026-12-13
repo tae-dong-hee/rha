@@ -78,6 +78,8 @@ export function ActivityList({
     page,
     size,
   });
+  const isPermissionNotice = (row: api.ActivityLog) =>
+    query.data?.scope === "OPERATIONS" && row.action === "PERMISSIONS_UPDATED";
   const links: Record<string, Screen> = {
     MEMBER: "admin-member-detail",
     LESSON: "admin-lesson-detail",
@@ -206,12 +208,14 @@ export function ActivityList({
           description={
             query.data?.scope === "SYSTEM" ? (
               <>
-                <strong>시스템 관리자</strong> 계정 인증과 운영 이력을 모두 조회할 수 있습니다.
+                <strong>시스템 관리자</strong> 계정 인증, 권한 변경 상세와 운영 이력을 모두 조회할
+                수 있습니다.
               </>
             ) : query.data?.scope === "OPERATIONS" ? (
               <>
                 <strong>관리자</strong> 로그인, 로그인 실패, 로그아웃, 비밀번호 변경과 재설정 이력은
-                시스템 관리자만 볼 수 있습니다.
+                시스템 관리자만 볼 수 있습니다. 권한 변경은 본인 계정의 변경 사실과 시각만
+                표시합니다.
               </>
             ) : undefined
           }
@@ -233,30 +237,36 @@ export function ActivityList({
               },
               render: (r) => dateTime(r.occurredAt),
             },
-            { label: "행위자", render: (r) => r.actor?.name ?? "시스템" },
+            {
+              label: "행위자",
+              render: (r) => (isPermissionNotice(r) ? "—" : (r.actor?.name ?? "시스템")),
+            },
             { label: "행위", render: (r) => r.actionName },
             { label: "내용", render: (r) => r.summary },
             { label: "영향받은 회원", render: (r) => r.subjectMember?.name ?? "—" },
             {
               label: "상세",
-              render: (r) => (
-                <div className="menu-actions">
-                  <Button
-                    variant="ghost"
-                    onClick={() => setSelected(r)}
-                  >
-                    변경 내역
-                  </Button>
-                  {r.targetType === "RESERVATION" && r.targetId != null && (
+              render: (r) =>
+                isPermissionNotice(r) ? (
+                  "—"
+                ) : (
+                  <div className="menu-actions">
                     <Button
-                      variant="outline"
-                      onClick={() => setReservationId(r.targetId!)}
+                      variant="ghost"
+                      onClick={() => setSelected(r)}
                     >
-                      해당 예약 보기
+                      변경 내역
                     </Button>
-                  )}
-                </div>
-              ),
+                    {r.targetType === "RESERVATION" && r.targetId != null && (
+                      <Button
+                        variant="outline"
+                        onClick={() => setReservationId(r.targetId!)}
+                      >
+                        해당 예약 보기
+                      </Button>
+                    )}
+                  </div>
+                ),
             },
           ]}
         />
@@ -320,6 +330,7 @@ export function ActivityList({
                         unpaidAmount: "미수금",
                         refundedAmount: "환불 금액",
                         permissions: "권한",
+                        role: "계정 역할",
                         instructor: "강사",
                         title: "수업명",
                       }) as Record<string, string>
