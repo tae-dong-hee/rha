@@ -131,7 +131,11 @@ for (const role of ["MEMBER", "INSTRUCTOR"]) {
     const rows = panel.locator('[data-slot="table-container"]');
     await panel.getByRole("button", { name: "다음" }).click();
     await panel.getByRole("button", { name: "다음" }).click();
-    await expect(rows.locator("tbody tr")).toHaveCount(10);
+    const lessons = rows.locator('tbody tr[data-selectable="true"]');
+    await expect(rows.locator('th[scope="rowgroup"] time')).toHaveText(["12월 6일 일요일"]);
+    await expect(lessons).toHaveCount(10);
+    await expect(lessons.first()).toContainText("수업 21");
+    await expect(lessons.last()).toContainText("수업 30");
     for (const [width, height] of [[834, 1112], [390, 844], [844, 390]]) {
       await page.setViewportSize({ width, height });
       await expect.poll(() => panel.evaluate(el =>
@@ -139,8 +143,8 @@ for (const role of ["MEMBER", "INSTRUCTOR"]) {
       )).toBeLessThan(2);
       const tabTop = (await tab.boundingBox())!.y;
       await rows.evaluate(el => { el.scrollTop = el.scrollHeight; });
-      await expect(rows.locator("tbody tr").last()).toBeInViewport();
-      const lastRow = rows.locator("tbody tr").last();
+      const lastRow = lessons.last();
+      await expect(lastRow).toBeInViewport();
       expect(await lastRow.evaluate(el => {
         const row = el.getBoundingClientRect();
         const table = el.closest('[data-slot="table-container"]')!.getBoundingClientRect();
