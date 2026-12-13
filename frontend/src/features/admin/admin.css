@@ -437,6 +437,57 @@
     font-size: var(--font-size-body);
     font-weight: var(--font-weight-heading);
   }
+  .sales-reports,
+  .sales-reports [data-slot="tabs-content"] {
+    gap: var(--menu-gap);
+  }
+  .sales-reports [data-slot="tabs-content"] {
+    padding: var(--focus-ring-space);
+  }
+  .report-choice[data-slot="button"] {
+    height: auto;
+    min-width: 0;
+    padding: var(--space-detail) var(--space-control);
+    flex-direction: column;
+    gap: var(--space-control);
+  }
+  .report-choice[aria-pressed="true"] {
+    border-color: var(--primary);
+  }
+  .report-year strong {
+    font-size: var(--font-size-title);
+    font-weight: var(--font-weight-heading);
+  }
+  .sales-total {
+    background: var(--secondary);
+  }
+  .sales-months > [data-slot="card-content"] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sales-month[data-slot="button"] {
+    display: grid;
+    grid-template-columns: 2.5em minmax(0, 1fr) minmax(8em, auto) 3em;
+    gap: var(--space-detail);
+    justify-content: stretch;
+    font-variant-numeric: tabular-nums;
+  }
+  @media (max-width: 639px) {
+    .report-year[data-slot="button"] {
+      flex-direction: row;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      padding: var(--space-control) var(--space-detail);
+    }
+    .report-year strong {
+      font-size: var(--font-size-body);
+    }
+    .sales-month[data-slot="button"] {
+      padding-inline: 0;
+      gap: var(--space-control);
+      grid-template-columns: 2em minmax(0, 1fr) auto 2.5em;
+    }
+  }
   .admin-stats-layout {
     display: grid;
     gap: var(--menu-gap);

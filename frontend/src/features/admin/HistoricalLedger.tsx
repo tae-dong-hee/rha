@@ -34,13 +34,19 @@ export function HistoricalLedgerTabs({ children }: { children: ReactNode }) {
   );
 }
 
-export function HistoricalSales({ member }: { member?: HistoricalMember }) {
+export function HistoricalSales({
+  member,
+  sourceMonth,
+}: {
+  member?: HistoricalMember;
+  sourceMonth?: string;
+}) {
   const [page, setPage] = useState(1);
-  const query = useGetHistoricalSales({ memberId: member?.id, page, size: pageSize });
+  const query = useGetHistoricalSales({ memberId: member?.id, sourceMonth, page, size: pageSize });
   const data = query.data;
   return (
     <section
-      aria-label={member ? "회원별 판매내역" : "전체 판매내역"}
+      aria-label={member ? "회원별 판매내역" : sourceMonth ? "월별 판매내역" : "전체 판매내역"}
       className="grid min-w-0 gap-5 pt-2"
     >
       <Card className="gap-0 py-0">

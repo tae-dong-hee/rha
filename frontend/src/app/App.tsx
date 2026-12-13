@@ -380,7 +380,10 @@ function App({
                 id={selectedId}
                 directory={directory}
                 changeDirectory={(view, replace) =>
-                  history.navigate({ ...history.route, directory: view }, replace)
+                  history.navigate(
+                    { ...history.route, screen: "admin-members", directory: view },
+                    replace,
+                  )
                 }
                 onNavigate={go}
               />

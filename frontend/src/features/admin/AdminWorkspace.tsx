@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import type { Screen } from "@/app/routes";
 import type { DashboardData } from "@/features/dashboard/model";
 import { InstructorProfiles } from "@/features/member/pages/InstructorProfiles";
-import { MemberDirectory, type DirectoryView } from "./MemberDirectory";
+import { MemberDirectory, initialDirectory, type DirectoryView } from "./MemberDirectory";
 import { InstructorRegistration } from "./InstructorRegistration";
 import { MembersPage, MemberDetail, type Navigate } from "./MemberPages";
 import { AbsencesPage, AbsenceDetail, ResignationsPage } from "./InstructorPages";
@@ -222,7 +222,9 @@ export function AdminWorkspace({
       content = <PaymentsPage onNavigate={onNavigate} />;
       break;
     case "admin-statistics":
-      content = <StatisticsPage />;
+      content = (
+        <StatisticsPage onOpenGroup={(group) => changeDirectory({ ...initialDirectory, group })} />
+      );
       break;
     case "admin-sales-statistics":
       content = <SalesStatisticsPage />;

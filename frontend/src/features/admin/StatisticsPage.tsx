@@ -1,6 +1,10 @@
 import { useAllMembers, useAllPayments, useAllPasses } from "./queries";
 import * as api from "@/api/generated/api";
 import { MenuPanel } from "@/components/layout/MenuPanel";
+import { Button } from "@/components/ui/button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { directoryLabels } from "./MemberDirectory";
+import { HistoricalSalesReport } from "./HistoricalSalesReport";
 import { AdminPage, QueryState, money } from "./AdminUI";
 
 const seoulMonth = () =>
@@ -189,7 +193,18 @@ function SalesColumns({ bars }: { bars: (Bar & { period: string })[] }) {
   );
 }
 
-export function StatisticsPage() {
+export function StatisticsPage({
+  onOpenGroup,
+}: {
+  onOpenGroup: (group: api.DirectoryGroup) => void;
+}) {
+  const directory = api.useGetMemberDirectory(
+    { group: "UNKNOWN", page: 1, size: 1 },
+    {
+      query: { refetchInterval: 60_000, refetchOnWindowFocus: true },
+    },
+  );
+  const counts = directory.data?.counts;
   const month = seoulMonth(),
     from = localStart(month),
     to = localStart(shiftMonth(month, 1));
@@ -240,8 +255,34 @@ export function StatisticsPage() {
   return (
     <AdminPage
       title="운영 통계"
-      description={`${month}에 시작하는 수업과 회원, 이용권 현황입니다.`}
+      description="회원 수를 누르면 해당 명단에서 이용권을 입력하거나 수정할 수 있습니다."
     >
+      <QueryState query={directory}>
+        {counts && (
+          <section
+            aria-label="회원 현황"
+            className="grid gap-3"
+          >
+            <h2 className="font-semibold">
+              전체 회원 {number(counts.CURRENT + counts.ENDED + counts.UNKNOWN)}명
+            </h2>
+            <div className="grid grid-cols-3 gap-2 sm:gap-4">
+              {(Object.keys(directoryLabels) as api.DirectoryGroup[]).map((group) => (
+                <Button
+                  key={group}
+                  variant={group === "UNKNOWN" && counts.UNKNOWN > 0 ? "secondary" : "outline"}
+                  className="report-choice"
+                  onClick={() => onOpenGroup(group)}
+                >
+                  <span>{directoryLabels[group]}</span>
+                  <strong className="admin-stat-value">{number(counts[group])}명</strong>
+                </Button>
+              ))}
+            </div>
+          </section>
+        )}
+      </QueryState>
+      <h2 className="font-semibold">{month} 운영 현황</h2>
       <QueryState
         query={{
           isPending: queries.some((query) => query.isPending),
@@ -253,11 +294,9 @@ export function StatisticsPage() {
         <div className="admin-stats-layout">
           <div className="admin-stats-grid">
             <StatisticCard
-              title="회원 등록"
+              title="신규 가입"
               value={registered === undefined ? "—" : `${number(registered)}명`}
-              note={
-                registered === undefined ? "이번 달 등록 회원 집계 불가" : "이번 달 등록 회원"
-              }
+              note={registered === undefined ? "가입 계정 집계 불가" : "이번 달 가입한 회원 계정"}
             />
             <StatisticCard
               title="이용권 발급"
@@ -280,15 +319,15 @@ export function StatisticsPage() {
             <ComparisonBars
               title="이번 달 활동 규모"
               bars={[
-                { label: "회원 등록", value: registered, tone: 1 },
+                { label: "신규 가입", value: registered, tone: 1 },
                 { label: "이용권 발급", value: passCount, tone: 2 },
                 { label: "수업 운영", value: lessonCount, tone: 3 },
               ]}
             />
           </div>
           <p className="admin-stats-footnote">
-            예약 상태는 이번 달 수업에 연결된 현재 기록 기준입니다. 신청일이나 취소일 기준 발생 건수와
-            재등록 건수는 별도 집계 API가 필요합니다.
+            회원 현황에는 엑셀로 등록한 회원도 포함됩니다. 이번 달 운영 현황은 시스템에서 기록한
+            내역입니다.
           </p>
         </div>
       </QueryState>
@@ -297,6 +336,31 @@ export function StatisticsPage() {
 }
 
 export function SalesStatisticsPage() {
+  return (
+    <AdminPage
+      title="매출 통계"
+      description="엑셀로 등록한 매출과 새 이용권 결제를 구분해 보여줍니다."
+    >
+      <Tabs
+        defaultValue="history"
+        className="sales-reports"
+      >
+        <TabsList aria-label="매출 구분">
+          <TabsTrigger value="history">엑셀 매출</TabsTrigger>
+          <TabsTrigger value="current">이용권 결제</TabsTrigger>
+        </TabsList>
+        <TabsContent value="history">
+          <HistoricalSalesReport />
+        </TabsContent>
+        <TabsContent value="current">
+          <PaymentSalesReport />
+        </TabsContent>
+      </Tabs>
+    </AdminPage>
+  );
+}
+
+function PaymentSalesReport() {
   const month = seoulMonth(),
     last = shiftMonth(month, -1),
     lastYear = shiftMonth(month, -12);
@@ -339,57 +403,50 @@ export function SalesStatisticsPage() {
     { label: "기타 매출", method: "OTHER" },
   ];
   return (
-    <AdminPage
-      title="매출 통계"
-      description="이번 달 결제 수단별 매출과 월별 매출을 확인합니다."
+    <QueryState
+      query={{
+        isPending: queries.some((query) => query.isPending),
+        isError: queries.some((query) => query.isError),
+        error: queries.find((query) => query.isError)?.error,
+        refetch: () => Promise.all(queries.map((query) => query.refetch())),
+      }}
     >
-      <QueryState
-        query={{
-          isPending: queries.some((query) => query.isPending),
-          isError: queries.some((query) => query.isError),
-          error: queries.find((query) => query.isError)?.error,
-          refetch: () => Promise.all(queries.map((query) => query.refetch())),
-        }}
-      >
-        <div className="admin-stats-layout">
-          <div className="admin-stats-grid admin-sales-summary-grid">
-            <StatisticCard
-              title="이번 달 매출"
-              value={thisSales === undefined ? "—" : money(thisSales)}
-              note={
-                payments === undefined || thisRefunds === undefined
-                  ? `${month} 집계 불가`
-                  : `결제 ${number(payments.length)}건 환불 ${money(thisRefunds)} 차감`
-              }
-              featured
-            />
-            {methods.map(({ label, method }) => (
-              <StatisticCard
-                key={method}
-                title={label}
-                value={methodSales === undefined ? "—" : money(methodSales[method])}
-                note={
-                  payments === undefined
-                    ? "환불 차감 전 결제 집계 불가"
-                    : "환불 차감 전 결제 금액"
-                }
-              />
-            ))}
-          </div>
-          <SalesColumns
-            bars={[
-              { label: "지난해 같은 달", period: lastYear, value: yearSales, tone: 3 },
-              { label: "지난달", period: last, value: lastSales, tone: 2 },
-              { label: "이번 달", period: month, value: thisSales, tone: 1 },
-            ]}
+      <div className="admin-stats-layout">
+        <div className="admin-stats-grid admin-sales-summary-grid">
+          <StatisticCard
+            title="이번 달 매출"
+            value={thisSales === undefined ? "—" : money(thisSales)}
+            note={
+              payments === undefined || thisRefunds === undefined
+                ? `${month} 집계 불가`
+                : `결제 ${number(payments.length)}건 환불 ${money(thisRefunds)} 차감`
+            }
+            featured
           />
-          <p className="admin-stats-footnote">
-            매출은 결제일이 해당 월인 결제 합계에서 환불일이 해당 월인 이용권 환불 금액을 뺀
-            금액입니다. 환불은 환불한 달에 차감되며 지난 달의 매출은 바뀌지 않습니다. 수단별 금액은
-            환불 차감 전 결제 금액이고, 이전 방식으로 환불 표시된 결제 기록은 제외합니다.
-          </p>
+          {methods.map(({ label, method }) => (
+            <StatisticCard
+              key={method}
+              title={label}
+              value={methodSales === undefined ? "—" : money(methodSales[method])}
+              note={
+                payments === undefined ? "환불 차감 전 결제 집계 불가" : "환불 차감 전 결제 금액"
+              }
+            />
+          ))}
         </div>
-      </QueryState>
-    </AdminPage>
+        <SalesColumns
+          bars={[
+            { label: "지난해 같은 달", period: lastYear, value: yearSales, tone: 3 },
+            { label: "지난달", period: last, value: lastSales, tone: 2 },
+            { label: "이번 달", period: month, value: thisSales, tone: 1 },
+          ]}
+        />
+        <p className="admin-stats-footnote">
+          매출은 결제일이 해당 월인 결제 합계에서 환불일이 해당 월인 이용권 환불 금액을 뺀
+          금액입니다. 환불은 환불한 달에 차감되며 지난 달의 매출은 바뀌지 않습니다. 수단별 금액은
+          환불 차감 전 결제 금액이고, 이전 방식으로 환불 표시된 결제 기록은 제외합니다.
+        </p>
+      </div>
+    </QueryState>
   );
 }
