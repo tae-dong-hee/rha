@@ -459,7 +459,9 @@ for (const role of ["MEMBER", "INSTRUCTOR", "ADMIN"] as const) {
   });
 }
 
-test("주간 시간표는 다음 페이지의 수업과 전날 시작한 수업까지 표시하고 취소 수업은 제외한다", async ({ page }) => {
+test("주간 시간표는 다음 페이지의 수업과 전날 시작한 수업까지 표시하고 취소 수업은 제외한다", async ({ page, browserName }) => {
+  // WebKit lays out 99 concurrent cards while loading both pages in this stress case.
+  if (browserName === "webkit") test.setTimeout(60_000);
   await fixture(page, "ADMIN");
   const overnight = {
     ...lesson, id: 1000,
@@ -484,7 +486,8 @@ test("주간 시간표는 다음 페이지의 수업과 전날 시작한 수업�
   await page.goto("/");
   await expect(page.locator(".studio-home-heading")).toBeVisible();
   await openMenuItem(page, /^수업 조회/);
-  await page.getByRole("tab", { name: "주간", exact: true }).click();
+  // The admin already opens on the week. Another click switches to expanded mode.
+  await expect(page.getByRole("tab", { name: "주간", exact: true })).toHaveAttribute("aria-selected", "true");
   await expect(page.getByRole("button", { name: /11-30 월요일 수업 1개/ })).toBeEnabled();
   await expect(page.getByRole("button", { name: /12-06 일요일 수업 99개/ })).toBeEnabled();
   const busyDay = page.locator('.week-cards-cell[data-date="2026-12-06"]');
