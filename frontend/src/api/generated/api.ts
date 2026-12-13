@@ -239,6 +239,23 @@ export interface HistoricalMemberPage {
   pageInfo: PageInfo;
 }
 
+export interface HistoricalSalesMonth {
+  /** 원본 엑셀 기준 월 */
+  sourceMonth: string;
+  /** 환불을 포함한 원본 행 수 */
+  rowCount: number;
+  /** 원본 결제금액 합계 */
+  paymentTotal: number;
+  /** 원본 부호의 환불지급액 합계 */
+  refundTotal: number;
+  /** 결제금액에 포함된 미수금 분류의 결제액 */
+  receivablePaymentTotal: number;
+}
+
+export interface HistoricalSalesSummary {
+  months: HistoricalSalesMonth[];
+}
+
 export interface HistoricalSalePage {
   content: HistoricalSale[];
   pageInfo: PageInfo;
@@ -1867,6 +1884,11 @@ export type GetHistoricalSalesParams = {
    * @minimum 1
    */
   memberId?: number;
+  /**
+   * 원본 엑셀의 기준 월. 생략 시 전체 기간.
+   * @pattern ^[1-9][0-9]{3}-(0[1-9]|1[0-2])$
+   */
+  sourceMonth?: string;
 };
 
 export type CreateInstructorProfileBody = {
@@ -4191,7 +4213,7 @@ export const getGetHistoricalSalesUrl = (params?: GetHistoricalSalesParams,) => 
 }
 
 /**
- * 활성 관리자 전용. 원본 월과 행 번호로 구별되는 기존 거래를 기준으로 조회한다.
+ * 활성 관리자 전용. 회원과 원본 월을 함께 지정하면 두 조건에 모두 맞는 거래만 조회하며 합계에도 같은 조건을 적용한다.
  * @summary 기존 판매내역 목록
  */
 export const getHistoricalSales = async (params?: GetHistoricalSalesParams, options?: Parameters<typeof apiRequest>[1]): Promise<HistoricalSalePage> => {
@@ -4239,7 +4261,7 @@ export type GetHistoricalSalesQueryError = BadRequestErrorResponse | Unauthorize
 
 
 /**
- * 활성 관리자 전용. 원본 월과 행 번호로 구별되는 기존 거래를 기준으로 조회한다.
+ * 활성 관리자 전용. 회원과 원본 월을 함께 지정하면 두 조건에 모두 맞는 거래만 조회하며 합계에도 같은 조건을 적용한다.
  * @summary 기존 판매내역 목록
  */
 export function useGetHistoricalSales<TData = Awaited<ReturnType<typeof getHistoricalSales>>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse>(
@@ -4253,7 +4275,7 @@ export function useGetHistoricalSales<TData = Awaited<ReturnType<typeof getHisto
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * 활성 관리자 전용. 원본 월과 행 번호로 구별되는 기존 거래를 기준으로 조회한다.
+ * 활성 관리자 전용. 회원과 원본 월을 함께 지정하면 두 조건에 모두 맞는 거래만 조회하며 합계에도 같은 조건을 적용한다.
  * @summary 기존 판매내역 목록
  */
 export function useGetHistoricalSales<TData = Awaited<ReturnType<typeof getHistoricalSales>>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse>(
@@ -4267,7 +4289,7 @@ export function useGetHistoricalSales<TData = Awaited<ReturnType<typeof getHisto
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * 활성 관리자 전용. 원본 월과 행 번호로 구별되는 기존 거래를 기준으로 조회한다.
+ * 활성 관리자 전용. 회원과 원본 월을 함께 지정하면 두 조건에 모두 맞는 거래만 조회하며 합계에도 같은 조건을 적용한다.
  * @summary 기존 판매내역 목록
  */
 export function useGetHistoricalSales<TData = Awaited<ReturnType<typeof getHistoricalSales>>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse>(
@@ -4275,7 +4297,7 @@ export function useGetHistoricalSales<TData = Awaited<ReturnType<typeof getHisto
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * 활성 관리자 전용. 원본 월과 행 번호로 구별되는 기존 거래를 기준으로 조회한다.
+ * 활성 관리자 전용. 회원과 원본 월을 함께 지정하면 두 조건에 모두 맞는 거래만 조회하며 합계에도 같은 조건을 적용한다.
  * @summary 기존 판매내역 목록
  */
 export function useGetHistoricalSales<TData = Awaited<ReturnType<typeof getHistoricalSales>>, TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse>(
@@ -4284,6 +4306,130 @@ export function useGetHistoricalSales<TData = Awaited<ReturnType<typeof getHisto
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getGetHistoricalSalesQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetHistoricalSalesSummaryUrl = () => {
+
+
+
+
+  return `/historical-sales/summary`
+}
+
+/**
+ * 활성 관리자 전용. 판매내역 엑셀이 있는 월의 합계를 최신 월부터 반환한다.
+ * 결제금액은 미수금 분류와 재결제를 포함한 원본 기재액이다. 환불은 기재된 환불지급액만 원본 부호로 집계한다.
+ * 회원 정보와 신규 이용권 결제는 포함하지 않는다. 원본 내역이 없으면 months는 빈 배열이다.
+ * @summary 기존 판매내역 월별 합계
+ */
+export const getHistoricalSalesSummary = async ( options?: Parameters<typeof apiRequest>[1]): Promise<HistoricalSalesSummary> => {
+
+  return apiRequest<HistoricalSalesSummary>(getGetHistoricalSalesSummaryUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetHistoricalSalesSummaryQueryKey = () => {
+    return [
+    `/historical-sales/summary`
+    ] as const;
+    }
+
+
+export const getGetHistoricalSalesSummaryQueryOptions = <TData = Awaited<ReturnType<typeof getHistoricalSalesSummary>>, TError = UnauthorizedErrorResponse | ForbiddenErrorResponse>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHistoricalSalesSummary>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetHistoricalSalesSummaryQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getHistoricalSalesSummary>>> = ({ signal }) => getHistoricalSalesSummary({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getHistoricalSalesSummary>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetHistoricalSalesSummaryQueryResult = NonNullable<Awaited<ReturnType<typeof getHistoricalSalesSummary>>>
+export type GetHistoricalSalesSummaryQueryError = UnauthorizedErrorResponse | ForbiddenErrorResponse
+
+
+/**
+ * 활성 관리자 전용. 판매내역 엑셀이 있는 월의 합계를 최신 월부터 반환한다.
+ * 결제금액은 미수금 분류와 재결제를 포함한 원본 기재액이다. 환불은 기재된 환불지급액만 원본 부호로 집계한다.
+ * 회원 정보와 신규 이용권 결제는 포함하지 않는다. 원본 내역이 없으면 months는 빈 배열이다.
+ * @summary 기존 판매내역 월별 합계
+ */
+export function useGetHistoricalSalesSummary<TData = Awaited<ReturnType<typeof getHistoricalSalesSummary>>, TError = UnauthorizedErrorResponse | ForbiddenErrorResponse>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHistoricalSalesSummary>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getHistoricalSalesSummary>>,
+          TError,
+          Awaited<ReturnType<typeof getHistoricalSalesSummary>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 활성 관리자 전용. 판매내역 엑셀이 있는 월의 합계를 최신 월부터 반환한다.
+ * 결제금액은 미수금 분류와 재결제를 포함한 원본 기재액이다. 환불은 기재된 환불지급액만 원본 부호로 집계한다.
+ * 회원 정보와 신규 이용권 결제는 포함하지 않는다. 원본 내역이 없으면 months는 빈 배열이다.
+ * @summary 기존 판매내역 월별 합계
+ */
+export function useGetHistoricalSalesSummary<TData = Awaited<ReturnType<typeof getHistoricalSalesSummary>>, TError = UnauthorizedErrorResponse | ForbiddenErrorResponse>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHistoricalSalesSummary>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getHistoricalSalesSummary>>,
+          TError,
+          Awaited<ReturnType<typeof getHistoricalSalesSummary>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 활성 관리자 전용. 판매내역 엑셀이 있는 월의 합계를 최신 월부터 반환한다.
+ * 결제금액은 미수금 분류와 재결제를 포함한 원본 기재액이다. 환불은 기재된 환불지급액만 원본 부호로 집계한다.
+ * 회원 정보와 신규 이용권 결제는 포함하지 않는다. 원본 내역이 없으면 months는 빈 배열이다.
+ * @summary 기존 판매내역 월별 합계
+ */
+export function useGetHistoricalSalesSummary<TData = Awaited<ReturnType<typeof getHistoricalSalesSummary>>, TError = UnauthorizedErrorResponse | ForbiddenErrorResponse>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHistoricalSalesSummary>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * 활성 관리자 전용. 판매내역 엑셀이 있는 월의 합계를 최신 월부터 반환한다.
+ * 결제금액은 미수금 분류와 재결제를 포함한 원본 기재액이다. 환불은 기재된 환불지급액만 원본 부호로 집계한다.
+ * 회원 정보와 신규 이용권 결제는 포함하지 않는다. 원본 내역이 없으면 months는 빈 배열이다.
+ * @summary 기존 판매내역 월별 합계
+ */
+export function useGetHistoricalSalesSummary<TData = Awaited<ReturnType<typeof getHistoricalSalesSummary>>, TError = UnauthorizedErrorResponse | ForbiddenErrorResponse>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHistoricalSalesSummary>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetHistoricalSalesSummaryQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

@@ -684,7 +684,7 @@ paths:
       tags: [MemberAdmin]
       operationId: getHistoricalSales
       summary: 기존 판매내역 목록
-      description: 활성 관리자 전용. 원본 월과 행 번호로 구별되는 기존 거래를 기준으로 조회한다.
+      description: 활성 관리자 전용. 회원과 원본 월을 함께 지정하면 두 조건에 모두 맞는 거래만 조회하며 합계에도 같은 조건을 적용한다.
       parameters:
         - $ref: '#/components/parameters/PageQuery'
         - $ref: '#/components/parameters/SizeQuery'
@@ -692,6 +692,10 @@ paths:
           in: query
           description: 기존 회원 목록에서 받은 회원 ID
           schema: { type: integer, format: int64, minimum: 1 }
+        - name: sourceMonth
+          in: query
+          description: 원본 엑셀의 기준 월. 생략 시 전체 기간.
+          schema: { type: string, pattern: '^[1-9][0-9]{3}-(0[1-9]|1[0-2])$', example: '2026-10' }
       responses:
         '200':
           description: 기존 판매내역 목록 조회 성공
@@ -701,6 +705,29 @@ paths:
                 $ref: '#/components/schemas/HistoricalSalePage'
         '400':
           $ref: '#/components/responses/BadRequestError'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '403':
+          $ref: '#/components/responses/ForbiddenError'
+
+  /historical-sales/summary:
+    get:
+      tags: [MemberAdmin]
+      operationId: getHistoricalSalesSummary
+      summary: 기존 판매내역 월별 합계
+      description: |
+        활성 관리자 전용. 판매내역 엑셀이 있는 월의 합계를 최신 월부터 반환한다.
+        결제금액은 미수금 분류와 재결제를 포함한 원본 기재액이다. 환불은 기재된 환불지급액만 원본 부호로 집계한다.
+        회원 정보와 신규 이용권 결제는 포함하지 않는다. 원본 내역이 없으면 months는 빈 배열이다.
+      responses:
+        '200':
+          description: 기존 판매내역 월별 합계 조회 성공
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/HistoricalSalesSummary' }
+              example:
+                months:
+                  - { sourceMonth: '2026-10', rowCount: 3, paymentTotal: 440000, refundTotal: -22000, receivablePaymentTotal: 40000 }
         '401':
           $ref: '#/components/responses/UnauthorizedError'
         '403':
@@ -4370,6 +4397,22 @@ components:
             $ref: '#/components/schemas/HistoricalMember'
         pageInfo:
           $ref: '#/components/schemas/PageInfo'
+    HistoricalSalesSummary:
+      type: object
+      required: [months]
+      properties:
+        months:
+          type: array
+          items: { $ref: '#/components/schemas/HistoricalSalesMonth' }
+    HistoricalSalesMonth:
+      type: object
+      required: [sourceMonth, rowCount, paymentTotal, refundTotal, receivablePaymentTotal]
+      properties:
+        sourceMonth: { type: string, description: 원본 엑셀 기준 월, example: '2026-10' }
+        rowCount: { type: integer, format: int64, description: 환불을 포함한 원본 행 수, example: 3 }
+        paymentTotal: { type: integer, format: int64, description: 원본 결제금액 합계, example: 440000 }
+        refundTotal: { type: integer, format: int64, description: 원본 부호의 환불지급액 합계, example: -22000 }
+        receivablePaymentTotal: { type: integer, format: int64, description: 결제금액에 포함된 미수금 분류의 결제액, example: 40000 }
     HistoricalSalePage:
       type: object
       required: [content, pageInfo, paymentTotal, refundTotal]
