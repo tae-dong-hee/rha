@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import type { Screen } from "@/app/routes";
 import type { Lesson } from "@/api/generated/api";
 import { todayInSeoul } from "@/api/runtime";
+import { showAbsences } from "@/config/access";
 import { QueryState, dayStart, dayEnd } from "../admin/AdminUI";
 import { useAllLessons, useAllAbsences, useAllLessonReservations } from "../admin/queries";
 import { DashboardPage } from "../dashboard/DashboardPage";
@@ -31,7 +32,10 @@ export function InstructorHomePage({
     },
     !empty,
   );
-  const absences = useAllAbsences({ instructorId: user.id, status: "REQUESTED" }, !empty);
+  const absences = useAllAbsences(
+    { instructorId: user.id, status: "REQUESTED" },
+    !empty && showAbsences,
+  );
   const ownLessons = (lessons.data?.content ?? []).filter(
     (lesson) => lesson.instructor.id === user.id && lesson.status !== "CANCELED",
   );
@@ -41,7 +45,7 @@ export function InstructorHomePage({
   }, []);
   const queries = [
     lessons,
-    absences,
+    ...(showAbsences ? [absences] : []),
     ...ownLessons.flatMap((lesson) => (rosters[lesson.id] ? [rosters[lesson.id]] : [])),
   ];
   const error = queries.find((query) => query.isError);

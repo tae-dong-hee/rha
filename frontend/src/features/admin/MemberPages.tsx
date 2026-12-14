@@ -38,6 +38,7 @@ import { PassList, PaymentsList } from "./PassPages";
 import { SettlementsPage } from "./SettlementPages";
 import { ReservationsList } from "./LessonPages";
 import { AbsenceList } from "./InstructorPages";
+import { showAbsences } from "@/config/access";
 import { fallbackInstructorColor } from "@/features/instructor/colors";
 export type Navigate = (screen: Screen, id?: number) => void;
 const memberStates = [
@@ -516,15 +517,17 @@ export function MemberDetail({
               <Tabs defaultValue="settings" className="menu-tabs">
                 <TabsList>
                   <TabsTrigger value="settings">운영 설정</TabsTrigger>
-                  <TabsTrigger value="absences">부재 내역</TabsTrigger>
+                  {showAbsences && <TabsTrigger value="absences">부재 내역</TabsTrigger>}
                   <TabsTrigger value="settlements">정산 내역</TabsTrigger>
                 </TabsList>
                 <TabsContent value="settings" className="instructor-settings-tab">
                   <InstructorSettings member={p} />
                 </TabsContent>
-                <TabsContent value="absences">
-                  <AbsenceList instructorId={id} onNavigate={onNavigate} />
-                </TabsContent>
+                {showAbsences && (
+                  <TabsContent value="absences">
+                    <AbsenceList instructorId={id} onNavigate={onNavigate} />
+                  </TabsContent>
+                )}
                 <TabsContent value="settlements">
                   <SettlementsPage instructorId={id} onNavigate={onNavigate} embedded />
                 </TabsContent>

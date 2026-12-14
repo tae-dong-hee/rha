@@ -2,7 +2,7 @@ import { Fragment, useEffect, useRef } from "react";
 import { ChevronRight } from "lucide-react";
 import { useGetMyNotificationsInfinite, type Notification } from "@/api/generated/api";
 import { QueryState } from "@/features/admin/AdminUI";
-import { NOTIFICATION_POLL_MS } from "@/features/member/pages/NotificationDetail";
+import { NOTIFICATION_POLL_MS, visibleNotice } from "@/features/member/pages/NotificationDetail";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { seoulDate, seoulTime } from "./model";
@@ -39,11 +39,12 @@ export function NotificationFeed({ onOpen }: { onOpen: (item: Notification) => v
   const items = query.data.pages
     .flatMap((page) => page.content)
     .filter((item) => {
-      if (seen.has(item.id)) return false;
+      if (!visibleNotice(item) || seen.has(item.id)) return false;
       seen.add(item.id);
       return true;
     });
-  if (!items.length) return <p className="notification-feed-empty">새로운 알림이 없습니다.</p>;
+  if (!items.length && !hasNextPage)
+    return <p className="notification-feed-empty">새로운 알림이 없습니다.</p>;
   let previousDate = "";
   return (
     <div

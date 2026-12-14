@@ -1,4 +1,5 @@
 import { todayInSeoul } from "@/api/runtime";
+import { showAbsences } from "@/config/access";
 import { seoulDate } from "@/features/dashboard/model";
 import { dayStart, dayEnd } from "./AdminUI";
 import { useAllLessons, useAllReservations, useAllAbsences } from "./queries";
@@ -30,7 +31,7 @@ export function useAdminDashboard(enabled: boolean) {
     to = dayEnd(todayInSeoul());
   const lessons = useAllLessons({ from, to, order: "ASC" }, enabled);
   const reservations = useAllReservations({ lessonFrom: from, lessonTo: to }, enabled);
-  const absences = useAllAbsences({ status: "REQUESTED" }, enabled);
+  const absences = useAllAbsences({ status: "REQUESTED" }, enabled && showAbsences);
   const data: DashboardData = {
     lessons: (lessons.data?.content ?? []).map((l) => ({
       id: l.id,
@@ -63,7 +64,7 @@ export function useAdminDashboard(enabled: boolean) {
     })),
     notifications: [],
   };
-  const queries = [lessons, reservations, absences];
+  const queries = showAbsences ? [lessons, reservations, absences] : [lessons, reservations];
   return {
     data,
     isPending: enabled && queries.some((q) => q.isPending),

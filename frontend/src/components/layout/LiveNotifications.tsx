@@ -7,6 +7,7 @@ import type { UserRole } from "@/config/access";
 import { seoulTime } from "@/features/dashboard/model";
 import {
   notificationCategories,
+  visibleNotice,
   useNotificationDetail,
 } from "@/features/member/pages/NotificationDetail";
 import { Button } from "@/components/ui/button";
@@ -118,7 +119,7 @@ export function LiveNotifications({
     );
   });
   useEffect(() => {
-    if (data) receive(data.content);
+    if (data) receive(data.content.filter(visibleNotice));
   }, [data]);
 
   const active = showPopup && !detail.dialog ? stack[0] : undefined;

@@ -16,8 +16,13 @@ import {
 } from "@/features/admin/AdminUI";
 import { Pagination, PAGE_SIZE } from "@/components/ui/Pagination";
 import type { Screen } from "@/app/routes";
-import type { UserRole } from "@/config/access";
-import { adminBooking, notificationCategories, useNotificationDetail } from "./NotificationDetail";
+import { showAbsences, type UserRole } from "@/config/access";
+import {
+  adminBooking,
+  notificationCategories,
+  useNotificationDetail,
+  visibleNotice,
+} from "./NotificationDetail";
 
 type Navigate = (screen: Screen, id?: number) => void;
 
@@ -51,12 +56,16 @@ export function NotificationsPage({ role, onNavigate }: { role: UserRole; onNavi
   const [action, setAction] = useState<Action | null>(null);
   const detail = useNotificationDetail(role, onNavigate);
   const query = useAllMyNotifications();
-  const unread = api.useGetMyUnreadNotificationCount();
   const readAll = api.useReadAllNotifications();
-  const unreadCount = unread.data?.unreadCount ?? 0;
-  const notifications = query.data?.content ?? [];
+  const read = api.useReadNotification();
+  const all = query.data?.content ?? [];
+  const notifications = all.filter(visibleNotice);
+  const unread = notifications.filter((item) => !item.read && !item.readAt);
   const types = [
-    ...new Set([...pinnedTypes[role], ...notifications.map((notification) => notification.type)]),
+    ...new Set([
+      ...pinnedTypes[role].filter((type) => showAbsences || !type.startsWith("ABSENCE_")),
+      ...notifications.map((notification) => notification.type),
+    ]),
   ];
   const filtered = notifications.filter(
     (notification) =>
@@ -116,13 +125,17 @@ export function NotificationsPage({ role, onNavigate }: { role: UserRole; onNavi
         </Field>
         <Button
           variant="outline"
-          disabled={!unreadCount}
+          disabled={!unread.length}
           onClick={() =>
             setAction({
               title: "모든 알림 읽음으로 표시",
               description: "내 계정의 읽지 않은 알림을 모두 읽음으로 표시합니다.",
               submitLabel: "모두 읽음 처리",
-              onSubmit: () => readAll.mutateAsync(),
+              onSubmit: async () => {
+                if (!all.some((item) => !item.read && !visibleNotice(item)))
+                  return readAll.mutateAsync();
+                for (const item of unread) await read.mutateAsync({ notificationId: item.id });
+              },
             })
           }
         >

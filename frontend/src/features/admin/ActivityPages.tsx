@@ -23,6 +23,8 @@ import {
 } from "./AdminUI";
 import type { Navigate } from "./MemberPages";
 import type { Screen } from "@/app/routes";
+import { showAbsences } from "@/config/access";
+import { displayCancelReason } from "./adminUtils";
 import {
   Select,
   SelectContent,
@@ -44,7 +46,9 @@ const moneyFields = new Set([
 const changeValue = (field: string, value?: string | null) =>
   value != null && moneyFields.has(field) && /^-?\d+$/.test(value)
     ? money(Number(value))
-    : (value ?? "—");
+    : field === "reason" && value
+      ? displayCancelReason(value)
+      : (value ?? "—");
 
 export function ActivityList({
   targetType,
@@ -80,6 +84,24 @@ export function ActivityList({
   });
   const isPermissionNotice = (row: api.ActivityLog) =>
     query.data?.scope === "OPERATIONS" && row.action === "PERMISSIONS_UPDATED";
+  const categories = (catalog.data?.categories ?? []).filter(
+    (c) => showAbsences || c.code !== "ABSENCE",
+  );
+  const rows = (query.data?.content ?? [])
+    .filter(
+      (row) =>
+        showAbsences ||
+        (row.category !== "ABSENCE" &&
+          row.targetType !== "ABSENCE" &&
+          !row.action.startsWith("ABSENCE_")),
+    )
+    .map((row) => {
+      if (showAbsences) return row;
+      const summary = row.summary
+        .replace(/^부재 승인으로 수업 /, "강사 일정 변경으로 수업 ")
+        .replace(/ \(부재 (\d+)건 자동 취소\)$/, " (일정 $1건 자동 취소)");
+      return summary === row.summary ? row : { ...row, summary };
+    });
   const links: Record<string, Screen> = {
     MEMBER: "admin-member-detail",
     LESSON: "admin-lesson-detail",
@@ -132,10 +154,7 @@ export function ActivityList({
               name: "category",
               label: "카테고리",
               type: "select",
-              options: [
-                ALL,
-                ...(catalog.data?.categories ?? []).map((c) => ({ value: c.code, label: c.name })),
-              ],
+              options: [ALL, ...categories.map((c) => ({ value: c.code, label: c.name }))],
             },
             {
               name: "action",
@@ -145,7 +164,7 @@ export function ActivityList({
                 ALL,
                 ...Array.from(
                   new Map(
-                    (catalog.data?.categories ?? []).flatMap((c) =>
+                    categories.flatMap((c) =>
                       c.actions.map((a) => [a.code, { value: a.code, label: a.name }] as const),
                     ),
                   ).values(),
@@ -187,7 +206,7 @@ export function ActivityList({
                   RESERVATION: "예약",
                   PASS: "이용권",
                   SETTLEMENT: "정산",
-                  ABSENCE: "부재",
+                  ...(showAbsences ? { ABSENCE: "부재" } : {}),
                   ROOM: "룸",
                   PASS_PRODUCT: "상품",
                 }).map(([value, label]) => ({ value, label })),
@@ -219,7 +238,7 @@ export function ActivityList({
               </>
             ) : undefined
           }
-          rows={query.data?.content ?? []}
+          rows={rows}
           pageInfo={query.data?.pageInfo}
           onPage={setPage}
           columns={[

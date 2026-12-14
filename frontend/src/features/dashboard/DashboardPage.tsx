@@ -5,7 +5,7 @@ import { fallbackInstructorColor } from "../instructor/colors";
 import { currentTime } from "@/api/runtime";
 import { useState, type ReactNode } from "react";
 import { NotificationFeed } from "./NotificationFeed";
-import * as api from "@/api/generated/api";
+import { showAbsences } from "@/config/access";
 import { PaginatedList } from "@/components/ui/PaginatedList";
 import type { Screen } from "@/app/routes";
 import { Button } from "@/components/ui/button";
@@ -31,7 +31,7 @@ import { MemberHomePage } from "./MemberHomePage";
 import { ReservationRoster } from "./ReservationRoster";
 import { NotificationsPage } from "@/features/member/pages/NotificationsPage";
 import {
-  NOTIFICATION_POLL_MS,
+  useVisibleUnreadCount,
   useNotificationDetail,
 } from "@/features/member/pages/NotificationDetail";
 import { AttendanceActions, type RecordAttendance } from "../instructor/AttendanceActions";
@@ -93,12 +93,7 @@ export function DashboardPage({
   empty = false,
 }: Props) {
   const snapshot = getDashboardSnapshot(data, user, currentTime());
-  const unreadQuery = api.useGetMyUnreadNotificationCount({
-    query: {
-      enabled: screen === "home" && user.role !== "MEMBER" && !empty,
-      refetchInterval: NOTIFICATION_POLL_MS,
-    },
-  });
+  const unreadCount = useVisibleUnreadCount(screen === "home" && user.role !== "MEMBER" && !empty);
   const detail = useNotificationDetail(user.role, onNavigate);
   const member = user.role === "MEMBER";
   const admin = user.role === "ADMIN";
@@ -410,7 +405,7 @@ export function DashboardPage({
     {
       icon: Bell,
       label: "읽지 않은 알림",
-      value: `${empty ? 0 : (unreadQuery.data?.unreadCount ?? 0)}건`,
+      value: `${empty ? 0 : unreadCount}건`,
       target: "notifications" as const,
     },
   ];
@@ -454,7 +449,7 @@ export function DashboardPage({
           {lessonList(snapshot.todayLessons, true)}
         </DashboardPanel>
         <div className="dashboard-side">
-          {!admin && (
+          {!admin && showAbsences && (
             <DashboardPanel
               title="내 부재 승인 대기"
               action={
