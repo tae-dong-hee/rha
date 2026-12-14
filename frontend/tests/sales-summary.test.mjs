@@ -49,3 +49,24 @@ test("환불만 있는 월도 포함하고 자료가 없는 달은 만들지 않
   assert.equal(salesTotals([years[0].entries[1]]).net, -35000);
   assert.deepEqual(salesByYear([]), []);
 });
+
+test("연도별 차액은 전년 합계와 비교하고 이전 연도가 빠지면 생략한다", () => {
+  const sample = (year, paymentTotal) => ({
+    ...months[0],
+    sourceMonth: year + "-03",
+    paymentTotal,
+    refundTotal: 0,
+  });
+  const years = salesByYear([
+    sample(2026, 100),
+    sample(2025, 150),
+    sample(2024, 120),
+    sample(2023, 120),
+    sample(2021, 10),
+  ]);
+  assert.deepEqual(
+    years.map((year) => year.difference),
+    [-50, 30, 0, null, null],
+  );
+  assert.equal(salesByYear(months)[0].period, "2개월");
+});
