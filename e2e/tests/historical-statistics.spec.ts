@@ -122,12 +122,18 @@ test("엑셀 매출의 연도별 비교와 월별 조회, 운영 통계에서 �
     page.getByRole("group", { name: "월별 매출 추이와 판매내역" }),
   ).toBeVisible();
   await expect(btn(/2025년.*50,000원/)).toBeVisible();
+  await expect(btn(/2026년/).locator(".sales-difference")).toHaveText(
+    "+350,000원",
+  );
+  await expect(btn(/2025년/).locator(".sales-difference")).toHaveText("—");
   await btn(/2025년/).click();
   await expect(
     page.getByRole("heading", { name: "2025년 월별 매출" }),
   ).toBeVisible();
   expect(requested).toEqual([]);
   await expect(page.locator(".sales-trend-footer")).toContainText("25,000원");
+  await expect(page.locator(".sales-amount")).toHaveCount(2);
+  await expect(page.locator(".sales-amount").last()).toBeVisible();
   await expect(page.locator(".sales-readout")).toContainText(
     "전월 대비 -150.0%",
   );
