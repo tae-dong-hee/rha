@@ -450,7 +450,7 @@
   }
   @container (min-width: 49rem) {
     .sales-overview {
-      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+      grid-template-columns: minmax(0, 35fr) minmax(0, 65fr);
       grid-template-rows: auto 1fr;
     }
     .sales-comparison {
@@ -475,19 +475,6 @@
   }
   .report-choice[aria-pressed="true"] {
     border-color: var(--primary);
-  }
-  .report-year[data-slot="button"] {
-    flex-direction: row;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    padding: var(--space-detail);
-  }
-  .report-year strong {
-    font-size: var(--font-size-body);
-    font-weight: var(--font-weight-heading);
-  }
-  .sales-total {
-    background: var(--secondary);
   }
   .sales-months {
     display: grid;

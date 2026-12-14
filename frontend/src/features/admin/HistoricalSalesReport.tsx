@@ -38,57 +38,60 @@ function Report({ months }: { months: HistoricalSalesMonth[] }) {
   return (
     <div className="admin-stats-layout sales-overview">
       <MenuPanel className="sales-total">
-        <div className="grid gap-3">
-          <div className="sales-total-heading grid gap-1">
-            <span className="admin-stat-label">환불 차감 후 누적 매출</span>
-            <strong className="admin-stat-value">{money(total.net)}</strong>
-            <Button
-              variant="outline"
-              className="sales-toggle-totals"
-              aria-expanded={showTotals}
-              aria-controls="sales-totals"
-              onClick={() => setShowTotals(!showTotals)}
-            >
-              {showTotals ? "접기" : "집계 기준"}
-            </Button>
-            <span className="admin-stat-note">
-              {months[months.length - 1].sourceMonth} ~ {months[0].sourceMonth} / {months.length}
-              개월 / {total.rows.toLocaleString("ko-KR")}건
-            </span>
-          </div>
-          <div
-            id="sales-totals"
-            data-expanded={showTotals}
+        <div className="sales-summary-title">
+          <span>환불 차감 후 누적 매출</span>
+          <Button
+            variant="ghost"
+            className="sales-toggle-totals"
+            aria-haspopup="dialog"
+            onClick={() => setShowTotals(true)}
           >
-            <dl className="grid gap-2 tabular-nums">
-              <div className="flex flex-wrap justify-between gap-1">
-                <dt>결제금액</dt>
-                <dd>{money(total.paid)}</dd>
-              </div>
-              <div className="flex flex-wrap justify-between gap-1">
-                <dt>환불지급액</dt>
-                <dd>{money(Math.abs(total.refunds))}</dd>
-              </div>
-            </dl>
-            <p className="admin-stats-footnote mt-3 border-t pt-3">
-              결제금액에 ‘미수금’ 분류 {money(total.receivables)}이 포함됩니다. 환불은 지급액이 적힌
-              건만 반영합니다.
-            </p>
-          </div>
+            집계 기준
+          </Button>
+        </div>
+        <strong className="sales-summary-value">{money(total.net)}</strong>
+        <div className="sales-summary-period">
+          {months[months.length - 1].sourceMonth.replace("-", ".")} –{" "}
+          {months[0].sourceMonth.replace("-", ".")}
+          <span>{months.length}개월</span>
+          <span>{total.rows.toLocaleString("ko-KR")}건</span>
         </div>
       </MenuPanel>
-      <section
-        aria-label="연도별 매출"
-        className="sales-years grid content-start gap-2"
-      >
+      {showTotals && (
+        <Dialog
+          dialog={{ title: "누적 매출 집계 기준", body: "엑셀에 기재된 결제금액과 환불지급액" }}
+          onClose={() => setShowTotals(false)}
+        >
+          <dl className="grid gap-3 tabular-nums">
+            <div className="flex flex-wrap justify-between gap-1">
+              <dt>결제금액</dt>
+              <dd>{money(total.paid)}</dd>
+            </div>
+            <div className="flex flex-wrap justify-between gap-1">
+              <dt>환불지급액</dt>
+              <dd>{money(Math.abs(total.refunds))}</dd>
+            </div>
+            <div className="flex flex-wrap justify-between gap-1 border-t pt-3 font-semibold">
+              <dt>매출 합계</dt>
+              <dd>{money(total.net)}</dd>
+            </div>
+          </dl>
+          <p className="admin-stats-footnote mt-3">
+            결제금액에 ‘미수금’ 분류 {money(total.receivables)}이 포함됩니다. 환불은 지급액이 적힌
+            건만 반영합니다.
+          </p>
+          <p className="admin-stats-footnote mt-3">
+            전년 대비 차액은 각 연도에 등록된 기간의 매출 합계를 비교합니다. 집계 기간이 다를 수
+            있습니다.
+          </p>
+        </Dialog>
+      )}
+      <MenuPanel className="sales-years">
         <div className="sales-year-heading">
-          <h2 className="font-semibold">
-            연도<span>별 매출</span>
-          </h2>
+          <h2 className="font-semibold">연도별 매출</h2>
           <span>매출 합계</span>
-          <span>전년 대비 차액</span>
         </div>
-        <div className="sales-year-list grid gap-2">
+        <div className="sales-year-list">
           {years.map(({ year, period, difference, net }) => (
             <Button
               key={year}
@@ -104,27 +107,29 @@ function Report({ months }: { months: HistoricalSalesMonth[] }) {
                   : " 전년 대비 차액 " + (difference > 0 ? "+" : "") + money(difference))
               }
               aria-pressed={active.year === year}
-              variant={active.year === year ? "secondary" : "outline"}
+              variant="ghost"
               onClick={() => setSelectedYear(year)}
             >
               <span className="sales-year-label">
                 {year}년 <span className="text-xs text-muted-foreground">{period}</span>
               </span>
-              <strong className="tabular-nums">{money(net)}</strong>
-              <span
-                className="sales-difference"
-                data-direction={Math.sign(difference ?? 0)}
-              >
-                {difference === null ? "—" : (difference > 0 ? "+" : "") + money(difference)}
+              <span className="sales-year-values">
+                <strong>{money(net)}</strong>
+                <span className="sales-year-caption">
+                  {difference === null ? "전년 자료 없음" : "전년 대비 차액"}
+                  <span
+                    className="sales-difference"
+                    data-direction={Math.sign(difference ?? 0)}
+                  >
+                    {difference === null ? "" : (difference > 0 ? "+" : "") + money(difference)}
+                  </span>
+                </span>
               </span>
             </Button>
           ))}
         </div>
-      </section>
-      <section
-        className="sales-comparison grid content-start gap-2"
-        aria-label="월별 매출"
-      >
+      </MenuPanel>
+      <MenuPanel className="sales-comparison">
         <Tabs
           defaultValue="chart"
           className="sales-presentation"
@@ -139,7 +144,7 @@ function Report({ months }: { months: HistoricalSalesMonth[] }) {
             </TabsList>
           </div>
           <TabsContent value="chart">
-            <MenuPanel className="sales-chart-panel">
+            <div className="sales-chart-panel">
               <SalesTrendChart
                 key={active.year}
                 entries={active.entries}
@@ -148,18 +153,16 @@ function Report({ months }: { months: HistoricalSalesMonth[] }) {
                 )}
                 onOpen={setDetail}
               />
-            </MenuPanel>
+            </div>
           </TabsContent>
           <TabsContent value="list">
-            <MenuPanel>
-              <SalesMonthList
-                entries={active.entries}
-                onOpen={setDetail}
-              />
-            </MenuPanel>
+            <SalesMonthList
+              entries={active.entries}
+              onOpen={setDetail}
+            />
           </TabsContent>
         </Tabs>
-      </section>
+      </MenuPanel>
       {detail && (
         <Dialog
           dialog={{
