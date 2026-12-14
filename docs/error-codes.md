@@ -60,6 +60,7 @@
 |---|---|---|
 | `PASS_IMPORT_CONFLICT` | 기존 회원 식별 정보 또는 이용권 상태가 변경됨 | 기존 이용권 일괄 입력 |
 | `DIRECTORY_CONFLICT` | 회원 분류 또는 이용권 정보 변경으로 재확인 필요 | 결제별 이용권 저장, 기존 잔여 정보 저장, 회원 목록 이동 |
+| `DIRECTORY_PHONE_EXISTS` | 이미 회원 명단에 있는 전화번호 | 회원 직접 등록 |
 | `ABSENCE_HAS_RESERVATIONS` | 부재 기간에 예약이 있는 수업이 있어 승인할 수 없음 | `approveAbsence` |
 | `ABSENCE_PERIOD_OVERLAP` | 같은 강사의 승인 대기 또는 승인된 부재와 기간이 겹침 | `createAbsence` |
 | `ALREADY_RESERVED` | 이미 같은 수업을 예약 중 | `createReservation` |
