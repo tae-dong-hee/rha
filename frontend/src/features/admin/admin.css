@@ -438,10 +438,10 @@
     font-weight: var(--font-weight-heading);
   }
   .sales-reports,
-  .sales-reports [data-slot="tabs-content"] {
+  .sales-reports > [data-slot="tabs-content"] {
     gap: var(--menu-gap);
   }
-  .sales-reports [data-slot="tabs-content"] {
+  .sales-reports > [data-slot="tabs-content"] {
     padding: var(--focus-ring-space);
     container-type: inline-size;
   }
@@ -489,7 +489,7 @@
   .sales-total {
     background: var(--secondary);
   }
-  .sales-months > [data-slot="card-content"] {
+  .sales-months {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
   }
