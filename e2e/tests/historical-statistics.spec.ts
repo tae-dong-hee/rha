@@ -112,12 +112,31 @@ test("엑셀 매출의 연도별 비교와 월별 조회, 운영 통계에서 �
   await expect(btn(/계정 메뉴/)).toBeVisible();
   await openReport(page, "매출 통계");
   await expect(page.getByText("450,000원", { exact: true })).toBeVisible();
+  const toggle = btn("집계 기준");
+  if (await toggle.isVisible()) {
+    await toggle.click();
+    await expect(page.getByText(/‘미수금’ 분류 20,000원/)).toBeVisible();
+    await btn("접기").click();
+  }
+  await expect(
+    page.getByRole("group", { name: "월별 매출 추이와 판매내역" }),
+  ).toBeVisible();
   await expect(btn(/2025년.*50,000원/)).toBeVisible();
   await btn(/2025년/).click();
   await expect(
     page.getByRole("heading", { name: "2025년 월별 매출" }),
   ).toBeVisible();
   expect(requested).toEqual([]);
+  await expect(page.locator(".sales-trend-footer")).toContainText("25,000원");
+  await expect(page.locator(".sales-readout")).toContainText(
+    "전월 대비 -150.0%",
+  );
+  await btn(/^11월.*-50,000원/).focus();
+  await page.keyboard.press("ArrowLeft");
+  await expect(page.locator(".sales-readout")).toContainText("100,000원");
+  await page.getByRole("tab", { name: "목록", exact: true }).click();
+  await expect(btn(/^11월.*-50,000원/)).toBeVisible();
+  await page.getByRole("tab", { name: "그래프", exact: true }).click();
   await btn(/^11월.*-50,000원/).click();
   const modal = page.locator(".menu-dialog");
   await expect(modal).toContainText("예시회원");
