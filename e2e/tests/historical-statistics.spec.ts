@@ -112,6 +112,8 @@ test("엑셀 매출의 연도별 비교와 월별 조회, 운영 통계에서 �
   await expect(btn(/계정 메뉴/)).toBeVisible();
   await openReport(page, "매출 통계");
   await expect(page.getByText("450,000원", { exact: true })).toBeVisible();
+  await expect(page.getByText("매출 합계", { exact: true })).toBeVisible();
+  await expect(page.getByText("전년 대비 차액", { exact: true })).toBeVisible();
   const toggle = btn("집계 기준");
   if (await toggle.isVisible()) {
     await toggle.click();
