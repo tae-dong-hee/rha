@@ -65,15 +65,35 @@ export function HistoricalSales({
         <QueryState query={query}>
           {data && (
             <dl className="grid grid-cols-1 gap-4 px-5 py-5 min-[420px]:grid-cols-2 sm:px-6">
+              {sourceMonth && (
+                <div className="col-span-full border-b pb-3">
+                  <dt className="text-sm text-muted-foreground">환불 차감 후 매출</dt>
+                  <dd className="mt-1 text-2xl font-semibold tracking-tight text-primary tabular-nums">
+                    {money(data.paymentTotal + data.refundTotal)}
+                  </dd>
+                </div>
+              )}
               <div>
                 <dt className="text-sm text-muted-foreground">결제액 합계</dt>
-                <dd className="mt-1 text-2xl font-semibold tracking-tight text-primary tabular-nums">
+                <dd
+                  className={
+                    sourceMonth
+                      ? "tabular-nums"
+                      : "mt-1 text-2xl font-semibold tracking-tight text-primary tabular-nums"
+                  }
+                >
                   {money(data.paymentTotal)}
                 </dd>
               </div>
               <div>
                 <dt className="text-sm text-muted-foreground">기재된 환불지급액 합계</dt>
-                <dd className="mt-1 text-2xl font-semibold tracking-tight tabular-nums">
+                <dd
+                  className={
+                    sourceMonth
+                      ? "tabular-nums"
+                      : "mt-1 text-2xl font-semibold tracking-tight tabular-nums"
+                  }
+                >
                   {money(Math.abs(data.refundTotal))}
                 </dd>
               </div>

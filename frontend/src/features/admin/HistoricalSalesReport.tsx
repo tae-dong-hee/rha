@@ -35,9 +35,9 @@ function Report({ months }: { months: HistoricalSalesMonth[] }) {
   const total = salesTotals(months);
   const peak = Math.max(1, ...active.entries.map((item) => Math.abs(monthNet(item))));
   return (
-    <div className="admin-stats-layout">
+    <div className="admin-stats-layout sales-overview">
       <MenuPanel className="sales-total">
-        <div className="grid gap-3 sm:grid-cols-2 sm:items-center">
+        <div className="grid gap-3">
           <div className="grid gap-1">
             <span className="admin-stat-label">환불 차감 후 누적 매출</span>
             <strong className="admin-stat-value">{money(total.net)}</strong>
@@ -58,16 +58,16 @@ function Report({ months }: { months: HistoricalSalesMonth[] }) {
           </dl>
         </div>
         <p className="admin-stats-footnote mt-3 border-t pt-3">
-          엑셀 결제금액에 포함된 ‘미수금’ {money(total.receivables)}도 한 번만 합산했습니다. 환불은
-          지급액이 적힌 건만 반영합니다.
+          결제금액에 ‘미수금’ 분류 {money(total.receivables)}이 포함됩니다. 환불은 지급액이 적힌
+          건만 반영합니다.
         </p>
       </MenuPanel>
       <section
         aria-label="연도별 매출"
-        className="grid gap-2"
+        className="grid content-start gap-2"
       >
         <h2 className="font-semibold">연도별 매출</h2>
-        <div className="grid gap-2 sm:grid-cols-3">
+        <div className="grid gap-2">
           {years.map(({ year, entries, net }) => (
             <Button
               key={year}
@@ -86,7 +86,7 @@ function Report({ months }: { months: HistoricalSalesMonth[] }) {
         </div>
       </section>
       <section
-        className="grid gap-2"
+        className="sales-comparison grid content-start gap-2"
         aria-label="월별 매출"
       >
         <div className="flex flex-wrap items-baseline justify-between gap-1">
