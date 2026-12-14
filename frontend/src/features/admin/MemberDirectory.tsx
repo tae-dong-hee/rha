@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Dialog } from "@/components/ui/Dialog";
 import { Input } from "@/components/ui/input";
 import { HistoricalPassEditor } from "./HistoricalPassEditor";
+import { DirectoryRegistrationDialog } from "./DirectoryRegistrationDialog";
 import { PassBalance } from "@/components/ui/PassBalance";
 import { PassBalanceImport } from "./PassBalanceImport";
 import { useEffect, useState } from "react";
@@ -43,6 +44,7 @@ export function MemberDirectory({
   onNavigate: Navigate;
 }) {
   const { group, keyword, page, saleMember } = view;
+  const [registering, setRegistering] = useState(false);
   const [editing, setEditing] = useState<DirectoryMember | null>(null);
   const client = useQueryClient();
   const [dragging, setDragging] = useState<DirectoryMember | null>(null);
@@ -57,6 +59,10 @@ export function MemberDirectory({
   });
   const totalPages = query.data?.pageInfo.totalPages;
   const refresh = () => client.invalidateQueries({ queryKey: getGetMemberDirectoryQueryKey() });
+  function findRegistered(phone: string, group: DirectoryGroup) {
+    setRegistering(false);
+    onChange({ group, keyword: phone, page: 1 });
+  }
   function requestMove(row: DirectoryMember) {
     if (group === "UNKNOWN") return;
     setDragging(null);
@@ -114,7 +120,22 @@ export function MemberDirectory({
     <AdminPage
       title="회원 관리"
       description="회원별 이용권과 판매 내역을 확인합니다."
+      action={!saleMember && <Button onClick={() => setRegistering(true)}>회원 등록</Button>}
     >
+      {registering && (
+        <DirectoryRegistrationDialog
+          onClose={() => setRegistering(false)}
+          onFind={findRegistered}
+          onSaved={(name, phone, target) => {
+            setRegistering(false);
+            void refresh();
+            onChange({ ...initialDirectory, group: target }, true);
+            toast.success(name + "님을 " + directoryLabels[target] + "으로 등록했습니다.", {
+              action: { label: "회원 보기", onClick: () => findRegistered(phone, target) },
+            });
+          }}
+        />
+      )}
       {saleMember ? (
         <HistoricalSales member={saleMember} />
       ) : (
@@ -211,6 +232,11 @@ export function MemberDirectory({
                     render: (row) => (
                       <div className="flex flex-wrap items-center justify-center gap-2">
                         <strong>{row.name}</strong>
+                        {row.manualProduct && (
+                          <span className="basis-full text-xs text-muted-foreground">
+                            {row.manualProduct} / 총 {row.manualTotalCount}회
+                          </span>
+                        )}
                         {row.manuallyGrouped && <Badge variant="outline">직접 분류</Badge>}
                       </div>
                     ),
@@ -256,7 +282,7 @@ export function MemberDirectory({
                               : "이용권 입력"}
                           </Button>
                         )}
-                        {row.historicalId !== null && (
+                        {row.historicalId !== null && row.saleCount > 0 && (
                           <Button
                             variant="outline"
                             onClick={() =>

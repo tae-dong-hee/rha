@@ -287,6 +287,17 @@ function groupFor({ remainingCount }: { remainingCount: number | null }): API.Di
   return remainingCount === null ? "UNKNOWN" : remainingCount ? "CURRENT" : "ENDED";
 }
 
+const directMembers = new Map<number, API.DirectoryRegistration & { revision: number }>();
+function directTotals(pass?: API.HistoricalPassInput) {
+  const active = pass && !pass.ended && pass.endDate && pass.endDate >= previewToday;
+  return {
+    manualProduct: pass?.product ?? null,
+    manualTotalCount: pass?.totalCount ?? null,
+    remainingCount: active ? pass.remainingCount! : pass ? 0 : null,
+    endDate: active ? pass.endDate! : null,
+  };
+}
+
 export const adminHandlers = [
   http.all("*/v1/*", async ({ request }) => {
     await delay(100);
@@ -338,6 +349,26 @@ export const adminHandlers = [
       } else if (path === "/auth/password-reset-requests" && method === "POST") {
         authPreview.requestReset(payload<API.PasswordResetRequest>().email);
         return new HttpResponse(null, { status: 204 });
+      } else if (path === "/member-directory" && method === "POST") {
+        if (authPreview.session?.role !== "ADMIN")
+          fail("PERMISSION_DENIED", "관리자 권한이 필요합니다.", 403);
+        const input = payload<API.DirectoryRegistration>();
+        if (
+          input.phone === archiveMember.phone ||
+          db.members.some((m) => m.role === "MEMBER" && m.phoneNumber === input.phone) ||
+          [...directMembers.values()].some((m) => m.phone === input.phone)
+        )
+          fail(
+            "DIRECTORY_PHONE_EXISTS",
+            "이미 등록된 전화번호입니다. 기존 회원을 확인해 주세요.",
+            409,
+          );
+        const historicalId = archiveMember.id + 1 + directMembers.size;
+        directMembers.set(historicalId, { ...input, revision: input.pass ? 1 : 0 });
+        return HttpResponse.json(
+          { historicalId, group: groupFor(directTotals(input.pass)) },
+          { status: 201 },
+        );
       } else if (path === "/member-directory" && method === "GET") {
         if (authPreview.session?.role !== "ADMIN")
           fail("PERMISSION_DENIED", "관리자 권한이 필요합니다.", 403);
@@ -401,6 +432,25 @@ export const adminHandlers = [
               historicalRemainingCount: confirmed ? null : (archiveBalance?.remainingCount ?? null),
             });
         }
+        for (const [historicalId, { name, phone, pass }] of directMembers) {
+          if (!keyword(name) && !(digits && phone.includes(digits))) continue;
+          const totals = directTotals(pass);
+          const group = moves.get(-historicalId) ?? groupFor(totals);
+          counts[group]++;
+          if (group === q.get("group"))
+            rows.push({
+              id: -historicalId,
+              historicalId,
+              memberId: null,
+              name,
+              phone,
+              email: null,
+              saleCount: 0,
+              manuallyGrouped: moves.has(-historicalId),
+              entriesConfirmed: !!pass,
+              ...totals,
+            });
+        }
         rows.sort((a, b) => a.name.localeCompare(b.name) || a.id - b.id);
         result = { ...page(rows, url), counts };
       } else if (parts[0] === "member-directory" && parts[2] === "group" && method === "PUT") {
@@ -408,8 +458,9 @@ export const adminHandlers = [
           fail("PERMISSION_DENIED", "관리자 권한이 필요합니다.", 403);
         const { from, to } = payload<API.DirectoryMove>();
         const passes = db.passes.filter((p) => p.member.id === id);
-        const natural =
-          id === -archiveMember.id
+        const natural = directMembers.has(-id)
+          ? groupFor(directTotals(directMembers.get(-id)?.pass))
+          : id === -archiveMember.id
             ? groupFor(archiveTotals())
             : passes.some(
                   (p) => p.status !== "REFUNDED" && p.remainingCount && p.endDate >= previewToday,
@@ -425,6 +476,37 @@ export const adminHandlers = [
       } else if (parts[0] === "historical-members" && parts[2] === "pass-entries") {
         if (authPreview.session?.role !== "ADMIN")
           fail("PERMISSION_DENIED", "관리자 권한이 필요합니다.", 403);
+        const direct = directMembers.get(id);
+        if (direct) {
+          if (method === "GET") {
+            return HttpResponse.json({
+              revision: direct.revision,
+              entries: [
+                {
+                  saleId: null,
+                  product: "기존 이용권",
+                  totalCount: null,
+                  ended: false,
+                  remainingCount: null,
+                  endDate: null,
+                  paidAt: null,
+                  amount: null,
+                  status: "",
+                  category: "",
+                  excluded: false,
+                  ...direct.pass,
+                },
+              ],
+            });
+          }
+          const input = payload<API.HistoricalPassSubmission>();
+          if (input.revision !== direct.revision)
+            fail("DIRECTORY_CONFLICT", "최신 정보를 다시 확인해 주세요.");
+          direct.pass = input.entries[0];
+          direct.revision++;
+          moves.delete(-id);
+          return HttpResponse.json({ group: groupFor(directTotals(direct.pass)) });
+        }
         if (id !== archiveMember.id) fail("NOT_FOUND", "회원을 찾을 수 없습니다.", 404);
         if (method === "GET") result = passForm;
         else {
