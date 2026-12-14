@@ -9,13 +9,26 @@
 .sales-chart-panel {
   container-type: inline-size;
 }
+.sales-years {
+  container: sales-years / inline-size;
+}
+.sales-year-heading,
 .sales-year-list .report-year[data-slot="button"] {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-columns: minmax(0, 1fr) 7.5rem 7.5rem;
   gap: var(--space-detail);
   align-items: center;
   font-variant-numeric: tabular-nums;
-  padding-block: var(--space-control);
+  padding-inline: var(--space-detail);
+}
+.sales-year-heading > span {
+  color: var(--muted-foreground);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-heading);
+  text-align: right;
+}
+.sales-year-heading > span:last-child {
+  text-align: center;
 }
 .sales-year-label {
   display: flex;
@@ -28,25 +41,23 @@
 .sales-year-label > span {
   white-space: nowrap;
 }
-@container (max-width: 20rem) {
-  .sales-year-label {
-    flex-direction: column;
-  }
-}
 .sales-difference {
   font-size: var(--font-size-caption);
-  text-align: right;
+  text-align: center;
+  padding-block: calc(2 * var(--space-tight));
+  border-radius: var(--radius-sm);
   font-weight: var(--font-weight-heading);
   color: var(--muted-foreground);
 }
 .sales-difference[data-direction="1"] {
   color: var(--sales-increase);
+  background: color-mix(in srgb, var(--sales-increase) 10%, var(--card));
 }
 .sales-difference[data-direction="-1"] {
   color: var(--sales-decrease);
+  background: color-mix(in srgb, var(--sales-decrease) 10%, var(--card));
 }
 .sales-year-list strong {
-  min-width: 7.4em;
   text-align: right;
 }
 .sales-trend {
@@ -249,8 +260,11 @@
     padding: var(--space-control);
   }
 }
-@container (max-width: 23rem) {
+@container sales-years (max-width: 25rem) {
+  .sales-year-heading,
   .sales-year-list .report-year[data-slot="button"] {
+    grid-template-columns: minmax(0, 1fr) 6.5rem 6.5rem;
+    padding-inline: var(--space-control);
     gap: var(--space-control);
   }
   .sales-year-list strong {
@@ -259,6 +273,18 @@
   .sales-year-label {
     font-size: var(--font-size-caption);
     row-gap: var(--space-tight);
+  }
+}
+@container sales-years (max-width: 21rem) {
+  .sales-year-heading h2 span {
+    display: none;
+  }
+  .sales-year-label {
+    flex-direction: column;
+  }
+  .sales-year-heading,
+  .sales-year-list .report-year[data-slot="button"] {
+    grid-template-columns: minmax(0, 1fr) 6rem 6.25rem;
   }
 }
 .sales-trend-footer {

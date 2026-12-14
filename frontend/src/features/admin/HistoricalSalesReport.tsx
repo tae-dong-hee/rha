@@ -81,9 +81,12 @@ function Report({ months }: { months: HistoricalSalesMonth[] }) {
         aria-label="연도별 매출"
         className="sales-years grid content-start gap-2"
       >
-        <div className="flex items-baseline justify-between gap-1">
-          <h2 className="font-semibold">연도별 매출</h2>
-          <span className="admin-stat-note">전년도 합계 대비</span>
+        <div className="sales-year-heading">
+          <h2 className="font-semibold">
+            연도<span>별 매출</span>
+          </h2>
+          <span>매출 합계</span>
+          <span>전년 대비 차액</span>
         </div>
         <div className="sales-year-list grid gap-2">
           {years.map(({ year, period, difference, net }) => (
@@ -98,7 +101,7 @@ function Report({ months }: { months: HistoricalSalesMonth[] }) {
                 money(net) +
                 (difference === null
                   ? " 전년도 자료 없음"
-                  : " 전년 대비 " + (difference > 0 ? "+" : "") + money(difference))
+                  : " 전년 대비 차액 " + (difference > 0 ? "+" : "") + money(difference))
               }
               aria-pressed={active.year === year}
               variant={active.year === year ? "secondary" : "outline"}
@@ -107,13 +110,13 @@ function Report({ months }: { months: HistoricalSalesMonth[] }) {
               <span className="sales-year-label">
                 {year}년 <span className="text-xs text-muted-foreground">{period}</span>
               </span>
+              <strong className="tabular-nums">{money(net)}</strong>
               <span
                 className="sales-difference"
                 data-direction={Math.sign(difference ?? 0)}
               >
                 {difference === null ? "—" : (difference > 0 ? "+" : "") + money(difference)}
               </span>
-              <strong className="tabular-nums">{money(net)}</strong>
             </Button>
           ))}
         </div>
