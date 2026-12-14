@@ -131,6 +131,8 @@
   --success: #3f7056;
   --warning: #93611e;
   --info: #4e7885;
+  --sales-increase: #175dcc;
+  --sales-decrease: #c52d39;
   --pass-available: #297253;
 }
 .dark {
@@ -154,6 +156,8 @@
   --success: #96d9af;
   --warning: #efc17a;
   --info: #9acdde;
+  --sales-increase: #8bc0ff;
+  --sales-decrease: #ff959a;
   --border: #455f53;
   --input: #718d80;
   --ring: #a4d8be;

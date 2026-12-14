@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { salesTrend, changePercent } from "../src/features/admin/salesTrend.ts";
+import { salesTrend, changePercent, placeAmounts } from "../src/features/admin/salesTrend.ts";
 
 const month = (sourceMonth, paymentTotal, refundTotal = 0) => ({
   sourceMonth,
@@ -47,4 +47,27 @@ test("전월 금액이 양수인 경우만 증감률을 표시한다", () => {
   assert.equal(changePercent(200, 0), null);
   assert.equal(changePercent(200), null);
   assert.equal(changePercent(200, -200), null);
+});
+
+test("비슷한 금액이 이어지더라도 월별 금액이 겹치지 않는다", () => {
+  for (const [width, labelWidth] of [
+    [540, 84],
+    [250, 34],
+  ]) {
+    const labels = Array.from({ length: 12 }, (_, i) => ({
+      x: ((i + 0.5) * width) / 12,
+      y: 80,
+      width: labelWidth,
+      height: 18,
+    }));
+    const placed = placeAmounts(labels, width, 165);
+    for (const [i, a] of placed.entries()) {
+      assert.ok(a.x >= a.width / 2 && a.x <= width - a.width / 2);
+      assert.ok(
+        placed
+          .slice(0, i)
+          .every((b) => Math.abs(b.x - a.x) >= a.width || Math.abs(b.y - a.y) >= a.height),
+      );
+    }
+  }
 });

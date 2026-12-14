@@ -1,36 +1,14 @@
-import { useId, useState } from "react";
+import { useId, useLayoutEffect, useRef, useState } from "react";
 import type { HistoricalSalesMonth } from "@/api/generated/api";
 import { Button } from "@/components/ui/button";
 import { money } from "./AdminUI";
-import { changePercent, monthLabel, monthNet, salesTrend } from "./salesTrend";
+import { changePercent, monthLabel, monthNet, placeAmounts, salesTrend } from "./salesTrend";
 import "./sales-trend.css";
 
 type ChartProps = {
   entries: HistoricalSalesMonth[];
   onOpen: (month: string) => void;
 };
-
-export function YearSparkline({ entries }: Pick<ChartProps, "entries">) {
-  if (entries.length < 2) return null;
-  const { line } = salesTrend(entries);
-  return (
-    <svg
-      className="sales-spark"
-      viewBox="0 0 100 100"
-      preserveAspectRatio="none"
-      aria-hidden="true"
-    >
-      <path
-        d={line}
-        fill="none"
-        stroke="currentColor"
-        vectorEffect="non-scaling-stroke"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
-}
 
 export function SalesTrendChart({
   entries,
@@ -39,6 +17,30 @@ export function SalesTrendChart({
 }: ChartProps & { priorDecember?: HistoricalSalesMonth }) {
   const [selected, setSelected] = useState(entries[0].sourceMonth);
   const gradient = useId();
+  const plot = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const canvas = plot.current!;
+    const labels = Array.from(canvas.querySelectorAll<HTMLElement>(".sales-amount"));
+    const layout = () => {
+      const bounds = canvas.getBoundingClientRect();
+      if (!bounds.width) return;
+      const metrics = labels.map((label) => {
+        const mark = label.parentElement!.getBoundingClientRect();
+        const { width, height } = label.getBoundingClientRect();
+        return { x: mark.x - bounds.x, y: mark.y - bounds.y, width, height };
+      });
+      placeAmounts(metrics, bounds.width, bounds.height).forEach(({ x, y }, i) => {
+        const style = labels[i].parentElement!.style;
+        style.setProperty("--shift-x", x - metrics[i].x + "px");
+        style.setProperty("--shift-y", y - metrics[i].y + "px");
+      });
+    };
+    const observer = new ResizeObserver(layout);
+    observer.observe(canvas);
+    labels.forEach((element) => observer.observe(element));
+    layout();
+    return () => observer.disconnect();
+  }, [entries]);
   const { points, line, area, slots, ticks, unit, average, averageY, peak } = salesTrend(entries);
   const active = points.find((p) => p.entry.sourceMonth === selected) ?? points[points.length - 1];
   const previous =
@@ -71,6 +73,7 @@ export function SalesTrendChart({
         </Button>
       </div>
       <div
+        ref={plot}
         className="sales-plot"
         role="group"
         aria-label="월별 매출 추이와 판매내역"
@@ -168,9 +171,18 @@ export function SalesTrendChart({
             }}
           >
             <span
-              className="sales-marker"
+              className="sales-anchor"
               style={{ top: p.y + "%" }}
-            />
+              aria-hidden="true"
+            >
+              <span className="sales-marker" />
+              <span className="sales-amount">
+                <span>{money(p.value)}</span>
+                <span>
+                  {(p.value / unit).toLocaleString("ko-KR", { maximumFractionDigits: 0 })}
+                </span>
+              </span>
+            </span>
             <span className="sales-month-label">
               {p.month}
               <span>월</span>

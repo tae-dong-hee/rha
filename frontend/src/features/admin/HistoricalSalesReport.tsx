@@ -8,7 +8,7 @@ import { HistoricalSales } from "./HistoricalLedger";
 import { salesByYear, salesTotals } from "./salesSummary";
 
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import { SalesTrendChart, YearSparkline, SalesMonthList } from "./SalesTrendChart";
+import { SalesTrendChart, SalesMonthList } from "./SalesTrendChart";
 import { monthLabel } from "./salesTrend";
 
 export function HistoricalSalesReport() {
@@ -81,22 +81,38 @@ function Report({ months }: { months: HistoricalSalesMonth[] }) {
         aria-label="연도별 매출"
         className="sales-years grid content-start gap-2"
       >
-        <h2 className="font-semibold">연도별 매출</h2>
+        <div className="flex items-baseline justify-between gap-1">
+          <h2 className="font-semibold">연도별 매출</h2>
+          <span className="admin-stat-note">전년도 합계 대비</span>
+        </div>
         <div className="sales-year-list grid gap-2">
-          {years.map(({ year, entries, net }) => (
+          {years.map(({ year, period, difference, net }) => (
             <Button
               key={year}
               className="report-choice report-year"
-              aria-label={year + "년 " + entries.length + "개월 " + money(net)}
+              aria-label={
+                year +
+                "년 " +
+                period +
+                " 매출 " +
+                money(net) +
+                (difference === null
+                  ? " 전년도 자료 없음"
+                  : " 전년 대비 " + (difference > 0 ? "+" : "") + money(difference))
+              }
               aria-pressed={active.year === year}
               variant={active.year === year ? "secondary" : "outline"}
               onClick={() => setSelectedYear(year)}
             >
-              <span>
-                {year}년{" "}
-                <span className="text-xs text-muted-foreground">({entries.length}개월)</span>
+              <span className="sales-year-label">
+                {year}년 <span className="text-xs text-muted-foreground">{period}</span>
               </span>
-              <YearSparkline entries={entries} />
+              <span
+                className="sales-difference"
+                data-direction={Math.sign(difference ?? 0)}
+              >
+                {difference === null ? "—" : (difference > 0 ? "+" : "") + money(difference)}
+              </span>
               <strong className="tabular-nums">{money(net)}</strong>
             </Button>
           ))}
@@ -113,9 +129,6 @@ function Report({ months }: { months: HistoricalSalesMonth[] }) {
           <div className="flex flex-wrap items-center justify-between gap-1">
             <div>
               <h2 className="font-semibold">{active.year}년 월별 매출</h2>
-              <span className="sales-annual-sum admin-stat-note">
-                {active.entries.length}개월 합계 {money(active.net)}
-              </span>
             </div>
             <TabsList aria-label="월별 매출 보기 방식">
               <TabsTrigger value="chart">그래프</TabsTrigger>
