@@ -491,7 +491,10 @@ export const adminHandlers = [
         archiveBalance = balance;
         passForm.revision++;
         moves.delete(-id);
-      } else if (path === "/historical-sales" && method === "GET") {
+      } else if (
+        (path === "/historical-sales" || path === "/historical-sales/summary") &&
+        method === "GET"
+      ) {
         if (authPreview.session?.role !== "ADMIN")
           fail("PERMISSION_DENIED", "관리자 권한이 필요합니다.", 403);
         const sales = passForm.entries.map((entry) => ({
@@ -506,7 +509,26 @@ export const adminHandlers = [
           sourceRow: entry.saleId! + 1,
           saleNumber: entry.saleId,
         }));
-        result = { ...page(sales, url), paymentTotal: 1080000, refundTotal: -160000 };
+        if (path === "/historical-sales/summary") {
+          result = {
+            months: sales.map((s) => ({
+              sourceMonth: s.sourceMonth,
+              rowCount: 1,
+              paymentTotal: s.paymentAmount ?? 0,
+              refundTotal: s.refundAmount ?? 0,
+              receivablePaymentTotal: 0,
+            })),
+          };
+        } else {
+          const rows = sales.filter(
+            (s) => match("sourceMonth", s.sourceMonth) && match("memberId", s.memberId),
+          );
+          result = {
+            ...page(rows, url),
+            paymentTotal: rows.reduce((sum, s) => sum + (s.paymentAmount ?? 0), 0),
+            refundTotal: rows.reduce((sum, s) => sum + (s.refundAmount ?? 0), 0),
+          };
+        }
       } else if (path === "/members" && method === "GET")
         result = page(
           db.members.filter(

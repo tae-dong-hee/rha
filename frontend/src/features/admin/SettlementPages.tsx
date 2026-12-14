@@ -143,10 +143,12 @@ export function SettlementsPage({
       </QueryState>
     </>
   );
-  return embedded ? <div className="menu-stack">{content}</div> : (
+  return embedded ? (
+    <div className="menu-stack">{content}</div>
+  ) : (
     <AdminPage
       title={instructorId ? `${instructorName ?? "강사"} 정산 내역` : "정산 내역"}
-      description="수업별 수당을 검토하고 확정한 후 외부 지급 내역을 기록합니다."
+      description="강사 정산은 수업별 출결과 단가를 기준으로 계산합니다. 엑셀 매출은 매출 통계에서 확인하세요."
     >
       {content}
     </AdminPage>

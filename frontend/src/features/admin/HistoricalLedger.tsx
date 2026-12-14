@@ -34,13 +34,19 @@ export function HistoricalLedgerTabs({ children }: { children: ReactNode }) {
   );
 }
 
-export function HistoricalSales({ member }: { member?: HistoricalMember }) {
+export function HistoricalSales({
+  member,
+  sourceMonth,
+}: {
+  member?: HistoricalMember;
+  sourceMonth?: string;
+}) {
   const [page, setPage] = useState(1);
-  const query = useGetHistoricalSales({ memberId: member?.id, page, size: pageSize });
+  const query = useGetHistoricalSales({ memberId: member?.id, sourceMonth, page, size: pageSize });
   const data = query.data;
   return (
     <section
-      aria-label={member ? "회원별 판매내역" : "전체 판매내역"}
+      aria-label={member ? "회원별 판매내역" : sourceMonth ? "월별 판매내역" : "전체 판매내역"}
       className="grid min-w-0 gap-5 pt-2"
     >
       <Card className="gap-0 py-0">
@@ -59,15 +65,35 @@ export function HistoricalSales({ member }: { member?: HistoricalMember }) {
         <QueryState query={query}>
           {data && (
             <dl className="grid grid-cols-1 gap-4 px-5 py-5 min-[420px]:grid-cols-2 sm:px-6">
+              {sourceMonth && (
+                <div className="col-span-full border-b pb-3">
+                  <dt className="text-sm text-muted-foreground">환불 차감 후 매출</dt>
+                  <dd className="mt-1 text-2xl font-semibold tracking-tight text-primary tabular-nums">
+                    {money(data.paymentTotal + data.refundTotal)}
+                  </dd>
+                </div>
+              )}
               <div>
                 <dt className="text-sm text-muted-foreground">결제액 합계</dt>
-                <dd className="mt-1 text-2xl font-semibold tracking-tight text-primary tabular-nums">
+                <dd
+                  className={
+                    sourceMonth
+                      ? "tabular-nums"
+                      : "mt-1 text-2xl font-semibold tracking-tight text-primary tabular-nums"
+                  }
+                >
                   {money(data.paymentTotal)}
                 </dd>
               </div>
               <div>
                 <dt className="text-sm text-muted-foreground">기재된 환불지급액 합계</dt>
-                <dd className="mt-1 text-2xl font-semibold tracking-tight tabular-nums">
+                <dd
+                  className={
+                    sourceMonth
+                      ? "tabular-nums"
+                      : "mt-1 text-2xl font-semibold tracking-tight tabular-nums"
+                  }
+                >
                   {money(Math.abs(data.refundTotal))}
                 </dd>
               </div>

@@ -31,7 +31,7 @@ export type DirectoryView = {
   saleMember?: HistoricalMember;
 };
 export const initialDirectory: DirectoryView = { group: "CURRENT", keyword: "", page: 1 };
-const labels = { CURRENT: "현재 회원", ENDED: "종료 회원", UNKNOWN: "확인 필요" };
+export const directoryLabels = { CURRENT: "현재 회원", ENDED: "종료 회원", UNKNOWN: "확인 필요" };
 
 export function MemberDirectory({
   view,
@@ -72,7 +72,7 @@ export function MemberDirectory({
         onSuccess: async () => {
           await refresh();
           setMoving(null);
-          toast.success(row.name + "님을 " + labels[change.to] + "으로 옮겼습니다.");
+          toast.success(row.name + "님을 " + directoryLabels[change.to] + "으로 옮겼습니다.");
         },
         onError: () => void refresh(),
       },
@@ -125,7 +125,7 @@ export function MemberDirectory({
         >
           <div className="directory-toolbar">
             <TabsList aria-label="회원 이용권 상태">
-              {(Object.keys(labels) as DirectoryGroup[]).map((key) => (
+              {(Object.keys(directoryLabels) as DirectoryGroup[]).map((key) => (
                 <TabsTrigger
                   key={key}
                   value={key}
@@ -143,7 +143,7 @@ export function MemberDirectory({
                     }
                   }}
                 >
-                  {labels[key]}
+                  {directoryLabels[key]}
                   {query.data && <span className="directory-count">{query.data.counts[key]}</span>}
                 </TabsTrigger>
               ))}
@@ -182,7 +182,7 @@ export function MemberDirectory({
               {group === "UNKNOWN"
                 ? "기존 이용권을 입력하면 남은 횟수와 만료일에 따라 자동 분류됩니다."
                 : "회원을 ‘" +
-                  labels[destination] +
+                  directoryLabels[destination] +
                   "’ 탭으로 끌거나 이동 버튼을 누르면 목록 분류만 바뀝니다."}
             </p>
             {group === "UNKNOWN" && <PassBalanceImport />}
@@ -279,7 +279,7 @@ export function MemberDirectory({
                             variant="ghost"
                             onClick={() => requestMove(row)}
                           >
-                            {labels[destination]}으로 이동
+                            {directoryLabels[destination]}으로 이동
                           </Button>
                         )}
                       </div>
@@ -309,7 +309,7 @@ export function MemberDirectory({
       {moving && (
         <Dialog
           dialog={{
-            title: labels[moving.change.to] + "으로 이동할까요?",
+            title: directoryLabels[moving.change.to] + "으로 이동할까요?",
             body: "회원 목록의 분류만 변경됩니다.",
             details: [
               { label: "회원", value: moving.row.name + " / " + displayPhone(moving.row.phone) },
