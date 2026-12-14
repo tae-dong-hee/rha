@@ -150,4 +150,7 @@ test("강사 목록에서 선택한 강사의 수업만 시간표와 목록에 �
   await expect(
     page.getByRole("heading", { name: "이봄 강사 상세" }),
   ).toBeVisible();
+  await expect(tab("운영 설정")).toBeVisible();
+  await expect(tab("정산 내역")).toBeVisible();
+  await expect(tab("부재 내역")).toHaveCount(0);
 });

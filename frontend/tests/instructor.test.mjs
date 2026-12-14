@@ -77,20 +77,48 @@ test("본인의 승인 대기 부재만 철회할 수 있다", () => {
   assert.equal(canWithdrawAbsence({ ...absences[0], instructorId: 4 }, user), false);
 });
 
-test("강사 업무 메뉴는 강사에게만 노출되고 관리자 수업 상세·부재 접근을 유지한다", () => {
+test("강사 업무 메뉴는 강사에게만 노출되고 관리자 수업 상세 접근을 유지한다", () => {
   const permissions = new Set([
     "lesson.read",
     "reservation.read",
     "profile.read",
     "notification.read",
   ]);
-  for (const screen of ["attendees", "attendance", "attendance-corrections", "absences"]) {
+  for (const screen of ["attendees", "attendance", "attendance-corrections"]) {
     assert.equal(canAccessScreen(screen, "INSTRUCTOR", permissions), true);
     assert.equal(canAccessScreen(screen, "MEMBER", permissions), false);
     assert.equal(canAccessScreen(screen, "ADMIN", permissions), false);
   }
-  assert.ok(canAccessScreen("admin-absences", "ADMIN", permissions));
   assert.ok(canAccessScreen("admin-lesson-detail", "ADMIN", permissions));
+});
+
+test("부재 메뉴와 이전 상세 경로를 숨기고 강사 관리의 다른 메뉴는 유지한다", () => {
+  const permissions = new Set(["profile.read", "lesson.read", "member.read", "notification.read"]);
+  for (const role of ["INSTRUCTOR", "ADMIN", "MEMBER"]) {
+    const nav = getNavigation(role, permissions);
+    for (const screen of [
+      "absences",
+      "absence-requests",
+      "admin-absences",
+      "admin-absence-detail",
+    ]) {
+      assert.equal(canAccessScreen(screen, role, permissions), false);
+      assert.equal(
+        nav.some(
+          (item) =>
+            item.screen === screen || item.children?.some((c) => c.activeScreens.includes(screen)),
+        ),
+        false,
+      );
+    }
+  }
+  const instructors = getNavigation("ADMIN", permissions).find(
+    (item) => item.screen === "admin-instructors",
+  );
+  assert.deepEqual(
+    instructors.children.map((item) => item.screen),
+    ["admin-instructors", "admin-instructor-profiles", "admin-resignations"],
+  );
 });
 
 test("첫 출결은 사유 없이 기록하고, 수정은 다른 상태와 정정 사유가 필요하다", () => {
@@ -126,7 +154,7 @@ test("강사는 하나의 수업 메뉴에서 예약자·출결에 접근한다"
     "notification.read",
   ]);
   const screens = getNavigation("INSTRUCTOR", permissions).map((item) => item.screen);
-  for (const screen of ["timetable", "absences"]) assert.equal(screens.includes(screen), true);
+  assert.ok(screens.includes("timetable"));
   for (const screen of ["today-lessons", "attendees", "attendance"])
     assert.equal(screens.includes(screen), false);
   assert.equal(canAccessScreen("attendees", "INSTRUCTOR", permissions), true);

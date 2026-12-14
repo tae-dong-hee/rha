@@ -1,5 +1,11 @@
 import type { ReactNode } from "react";
 import { ApiError } from "@/api/client";
+import { showAbsences } from "@/config/access";
+
+export const displayCancelReason = (reason: string) =>
+  !showAbsences && reason === "강사 부재 승인으로 자동 취소"
+    ? "강사 일정 변경으로 자동 취소"
+    : reason;
 
 export const money = (n: number) => `${n.toLocaleString("ko-KR")}원`;
 export const dateTime = (value?: string | null) =>
@@ -72,7 +78,9 @@ export const errorMessage = (error: unknown) =>
       ? "로그인이 만료되었습니다. 다시 로그인해 주세요."
       : error.problem.status === 403
         ? "이 작업을 처리할 권한이 없습니다."
-        : error.message
+        : error.problem.code === "INSTRUCTOR_ABSENT"
+          ? "해당 시간에는 강사를 배정할 수 없습니다."
+          : error.message
     : error instanceof Error
       ? error.message
       : "요청을 처리하지 못했습니다. 다시 시도해 주세요.";

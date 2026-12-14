@@ -3,6 +3,7 @@ import type { Lesson } from "@/api/generated/api";
 import { MenuPanel } from "@/components/layout/MenuPanel";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { Facts, dateTime } from "@/features/admin/AdminUI";
+import { displayCancelReason } from "@/features/admin/adminUtils";
 import "./timetable.css";
 
 export function LessonInfoCard({ lesson, action }: { lesson: Lesson; action?: ReactNode }) {
@@ -31,7 +32,9 @@ export function LessonInfoCard({ lesson, action }: { lesson: Lesson; action?: Re
         ]}
       />
       {lesson.publishAt && <p className="menu-note">공개 예정: {dateTime(lesson.publishAt)}</p>}
-      {lesson.cancelReason && <p className="menu-note">취소 사유: {lesson.cancelReason}</p>}
+      {lesson.cancelReason && (
+        <p className="menu-note">취소 사유: {displayCancelReason(lesson.cancelReason)}</p>
+      )}
     </MenuPanel>
   );
 }

@@ -139,11 +139,11 @@ export function useAllMyReservations(params: api.GetMyReservationsParams = {}, e
     ),
   );
 }
-export function useAllMyNotifications() {
+export function useAllMyNotifications(params: api.GetMyNotificationsParams = {}, enabled = true) {
   return useAllPages<api.NotificationPageResponse>(
     api.useGetMyNotificationsInfinite<
       InfiniteData<api.NotificationPageResponse, number | undefined>
-    >({ size: 100 }, { query: paging }),
+    >({ ...params, size: 100 }, { query: { ...paging, enabled } }),
   );
 }
 

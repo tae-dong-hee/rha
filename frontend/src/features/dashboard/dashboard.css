@@ -564,6 +564,6 @@
   }
 }
 
-.dashboard-page[data-admin="true"] .dashboard-side {
+.dashboard-page .dashboard-side:has(> :only-child) {
   grid-template-rows: minmax(0, 1fr);
 }

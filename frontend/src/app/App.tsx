@@ -45,6 +45,7 @@ import {
   canAccessScreen,
   getMenuScreen,
   getNavigation,
+  hiddenScreen,
   type MenuScreen,
   type NavigationItem,
   type Permission,
@@ -73,7 +74,7 @@ import { LessonDetailPage } from "../features/member/pages/LessonsPage";
 import { roleLabels, seoulDate, type DashboardUser } from "@/features/dashboard/model";
 import { PassDetailPage, PassesPage } from "../features/member/pages/PassesPage";
 import { ReservationsPage, ReservationDetailPage } from "../features/member/pages/ReservationsPage";
-import { NOTIFICATION_POLL_MS } from "../features/member/pages/NotificationDetail";
+import { useVisibleUnreadCount } from "../features/member/pages/NotificationDetail";
 import { NotificationsPage } from "../features/member/pages/NotificationsPage";
 import { pendingEmail } from "@/features/auth/pendingEmail";
 import { useScreenHistory } from "./useScreenHistory";
@@ -164,10 +165,8 @@ function App({
   const touchDevice = useMediaQuery("(hover: none) and (pointer: coarse)");
   const narrowScreen = useMediaQuery("(max-width: 767px)");
   const desktop = useDesktopNotifications(user.id, user.role === "ADMIN" && !touchDevice);
-  const unread = api.useGetMyUnreadNotificationCount({
-    query: { refetchInterval: NOTIFICATION_POLL_MS },
-  });
-  const unreadCount = homeView === "empty" ? 0 : (unread.data?.unreadCount ?? 0);
+  const unread = useVisibleUnreadCount();
+  const unreadCount = homeView === "empty" ? 0 : unread;
   const profile = api.useGetMyProfile({
     query: {
       enabled: user.role === "INSTRUCTOR",
@@ -185,8 +184,12 @@ function App({
     permissions.add("member.read");
   }
   const navigation = getNavigation(user.role, permissions);
-  const screen = requestedScreen === "instructor-members" &&
-    !canAccessScreen(requestedScreen, user.role, permissions) ? "home" : requestedScreen;
+  const screen =
+    hiddenScreen(requestedScreen) ||
+    (requestedScreen === "instructor-members" &&
+      !canAccessScreen(requestedScreen, user.role, permissions))
+      ? "home"
+      : requestedScreen;
 
   const fixedInstructorId =
     user.role === "ADMIN" && screen === "admin-instructor-timetable" ? selectedId : undefined;

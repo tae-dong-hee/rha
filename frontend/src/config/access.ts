@@ -1,5 +1,18 @@
 export type UserRole = "MEMBER" | "INSTRUCTOR" | "ADMIN";
 
+// 임시 숨김은 화면에만 적용한다. 승인된 일정의 수업 배정 제한은 유지한다.
+export const showAbsences = false;
+
+export function hiddenScreen(screen: Screen) {
+  return (
+    !showAbsences &&
+    (screen === "absences" ||
+      screen === "absence-requests" ||
+      screen === "admin-absences" ||
+      screen === "admin-absence-detail")
+  );
+}
+
 export type Permission =
   | "member.read"
   | "lesson.read"
@@ -155,7 +168,7 @@ const instructorSubmenus = [
 ] as const satisfies NonNullable<NavigationItem["children"]>;
 
 const submenus: Partial<Record<MenuScreen, NonNullable<NavigationItem["children"]>>> = {
-  "admin-instructors": instructorSubmenus,
+  "admin-instructors": instructorSubmenus.filter((item) => !hiddenScreen(item.screen)),
   "admin-passes": [
     {
       screen: "admin-passes",
@@ -204,6 +217,7 @@ export function getNavigation(
   permissions: ReadonlySet<Permission>,
 ): NavigationItem[] {
   return menuItems
+    .filter((item) => !hiddenScreen(item.screen))
     .filter((item: MenuDefinition) => item.roles.includes(role) && permissions.has(item.permission))
     .map((item: MenuDefinition & { screen: MenuScreen }) => ({
       screen: item.screen,
@@ -217,6 +231,7 @@ export function canAccessScreen(
   role: UserRole,
   permissions: ReadonlySet<Permission>,
 ) {
+  if (hiddenScreen(screen)) return false;
   if (screen === "notifications") return permissions.has("notification.read");
   if (screen === "attendees" || screen === "attendance" || screen === "attendance-corrections")
     return (

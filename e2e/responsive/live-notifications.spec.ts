@@ -141,12 +141,18 @@ test("다른 기기에서 읽은 알림은 팝업에서 제거한다", async ({ 
   );
   await page.clock.fastForward(10_500);
   await expect(popup).toContainText(latest.title);
-  await expect(popup).toContainText("외 2건");
+  await expect(popup).toContainText("외 1건");
+  await expect(popup).not.toContainText("부재");
+  await expect(page.getByRole("button", { name: /알림함, 읽지 않은 알림 3건/ })).toBeVisible();
   items.forEach((item) => (item.read = true));
   await page.clock.fastForward(10_500);
   await expect(page.getByRole("button", { name: /알림함, 읽지 않은 알림 0건/ })).toBeVisible();
   await expect(popup).toHaveCount(0);
   expect(reads).toEqual([]);
+  await page.getByRole("button", { name: /알림함, 읽지 않은/ }).click();
+  await expect(page.locator(".notification-inbox-table")).toContainText("수업이 취소되었습니다");
+  await expect(page.getByRole("radiogroup", { name: "알림 유형" })).not.toContainText("부재");
+  await expect(page.locator(".notification-inbox-table")).not.toContainText("부재");
 });
 
 test("알림함을 보고 있을 때도 새 알림과 진동은 한 번만 전달한다", async ({ page }) => {

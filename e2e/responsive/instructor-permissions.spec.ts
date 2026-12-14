@@ -42,6 +42,7 @@ test("관리자는 강사별 권한만 따로 부여하고 회수한다", async 
   const instructors = nav.getByRole("button", { name: "강사 관리" }).first();
   if (!(await instructors.isVisible())) await page.getByRole("button", { name: "메뉴 열기" }).click();
   await instructors.click();
+  await expect(nav.getByRole("button", { name: "부재 관리" })).toHaveCount(0);
   await nav.getByRole("button", { name: "강사 목록" }).first().click();
   const list = page.locator(".table-container:has(.instructor-directory)");
   await expect(list).toBeVisible();
@@ -120,7 +121,9 @@ test("전체 회원 조회 권한이 있는 강사에게만 읽기 전용 메뉴
   const openNavigation = async () => {
     await expect(page.getByRole("button", { name: /계정 메뉴/ })).toBeVisible();
     if (!(await nav.first().isVisible())) await page.getByRole("button", { name: "메뉴 열기" }).click();
-    await expect(nav.getByRole("button", { name: "부재 신청" }).first()).toBeVisible();
+    await expect(nav.getByRole("button", { name: "수업", exact: true }).first()).toBeVisible();
+    await expect(nav.getByRole("button", { name: "부재 신청" })).toHaveCount(0);
+    await expect(page.getByText("내 부재 승인 대기")).toHaveCount(0);
   };
   await page.goto("/");
   await openNavigation();

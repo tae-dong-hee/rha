@@ -7,6 +7,7 @@ import {
 } from "./queries";
 import { overlappingLessons } from "./absenceLessons";
 import { sortAbsences } from "./absenceOrder";
+import { showAbsences } from "@/config/access";
 import { assertLessonTime, lessonTimeField } from "./LessonTimeField";
 import { todayInSeoul } from "@/api/runtime";
 import { PAGE_SIZE } from "@/components/ui/Pagination";
@@ -555,8 +556,9 @@ export function ResignationsPage({ onNavigate }: { onNavigate: Navigate }) {
                               onSelect={() =>
                                 setAction({
                                   title: "퇴사 처리",
-                                  description:
-                                    "퇴사일 도래 및 시작 전 수업이 없어야 합니다. 계정 로그인과 권한이 해제되고 대기 중인 부재와 예정된 부재가 취소됩니다.",
+                                  description: showAbsences
+                                    ? "퇴사일 도래 및 시작 전 수업이 없어야 합니다. 계정 로그인과 권한이 해제되고 대기 중인 부재와 예정된 부재가 취소됩니다."
+                                    : "퇴사일이 지났거나 오늘이고 시작 전 수업이 없어야 합니다. 계정 로그인과 권한이 해제되며 대기 중이거나 예정된 일정은 취소됩니다.",
                                   submitLabel: "퇴사 처리",
                                   submitVariant: "destructive",
                                   danger: true,

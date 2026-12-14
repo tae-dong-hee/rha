@@ -9,7 +9,8 @@ import { Badge } from "@/components/ui/badge";
 import { Dialog } from "@/components/ui/Dialog";
 import { dateTime, errorMessage } from "@/features/admin/AdminUI";
 import type { Screen } from "@/app/routes";
-import type { UserRole } from "@/config/access";
+import { showAbsences, type UserRole } from "@/config/access";
+import { useAllMyNotifications } from "@/features/admin/queries";
 
 type Navigate = (screen: Screen, id?: number) => void;
 
@@ -100,6 +101,34 @@ export function adminBooking(role: UserRole, notice: api.Notification) {
 // 알림은 실시간 전송이 없어 클라이언트가 주기적으로 조회한다 (getMyUnreadNotificationCount).
 export const NOTIFICATION_POLL_MS = 30_000;
 
+export function visibleNotice(item: api.Notification) {
+  return (
+    showAbsences ||
+    (!item.type.startsWith("ABSENCE_") && item.relatedType?.toUpperCase() !== "ABSENCE")
+  );
+}
+
+export function useVisibleUnreadCount(enabled = true) {
+  const count =
+    api.useGetMyUnreadNotificationCount({
+      query: { enabled, refetchInterval: NOTIFICATION_POLL_MS },
+    }).data?.unreadCount ?? 0;
+  // Reuse the live feed. Only fetch older unread items if the first page cannot account for them.
+  const latest = api.useGetMyNotifications(
+    { page: 1, size: 20 },
+    { query: { enabled: false } },
+  ).data;
+  const unread = latest?.content.filter((item) => !item.read && !item.readAt) ?? [];
+  const needOlder =
+    !showAbsences && (latest?.pageInfo.totalPages ?? 0) > 1 && unread.length < count;
+  const older = useAllMyNotifications({ unread: true }, enabled && needOlder);
+  const items = needOlder && older.data ? older.data.content : unread;
+  return Math.max(
+    0,
+    count - items.filter((item) => !item.read && !item.readAt && !visibleNotice(item)).length,
+  );
+}
+
 export function useNotificationDetail(role: UserRole, onNavigate: Navigate) {
   const [selected, setSelected] = useState<api.Notification | null>(null);
   const client = useQueryClient();
@@ -111,6 +140,7 @@ export function useNotificationDetail(role: UserRole, onNavigate: Navigate) {
   });
 
   const open = async (notification: api.Notification) => {
+    if (!visibleNotice(notification)) return false;
     try {
       if (!notification.read) {
         await read.mutateAsync({ notificationId: notification.id });

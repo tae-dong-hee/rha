@@ -72,7 +72,7 @@ export function blockedPeriods({
     periods.push({
       start: Date.parse(absence.startAt),
       end: Date.parse(absence.endAt),
-      reason: "강사 부재",
+      reason: "강사 배정 불가",
     });
   if (availability) {
     // 영업시간 중 가능시간이 아닌 구간을 막는다.
