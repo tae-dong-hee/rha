@@ -13,6 +13,7 @@ public enum ActivityAction {
     ACCOUNT_WITHDRAWN(AUTH, "회원탈퇴"),
 
     MEMBER_CREATED(MEMBER, "강사/관리자 등록"),
+    DIRECTORY_MEMBER_CREATED(MEMBER, "회원 직접 등록"),
     MEMBER_PROFILE_UPDATED(MEMBER, "내 정보 수정"),
     MEMBER_UPDATED(MEMBER, "회원 정보 수정"),
     MEMBER_STATUS_CHANGED(MEMBER, "회원 상태 변경"),

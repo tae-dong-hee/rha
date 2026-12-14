@@ -591,6 +591,8 @@ Table historical_sales {
 Table historical_pass_entries {
   member_id bigint [not null, ref: > historical_members.id]
   sale_id bigint [ref: > historical_sales.id, note: '판매 원본이 없는 경우에만 NULL']
+  manual_product varchar(100) [note: '판매 원본 없이 직접 입력한 이용권 이름']
+  manual_total_count integer [note: '직접 입력한 총 횟수, 남은 횟수 이상인 양수']
   ended boolean [not null]
   remaining_count integer [note: '이용 종료 시 NULL']
   end_date date [note: '이용 종료 시 NULL']

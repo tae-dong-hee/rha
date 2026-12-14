@@ -48,6 +48,50 @@ export const DirectoryGroup = {
   UNKNOWN: 'UNKNOWN',
 } as const;
 
+export interface HistoricalPassInput {
+  /**
+     * @minimum 1
+     * @nullable
+     */
+  saleId: number | null;
+  /**
+     * 판매 원본이 없는 이용권 이름
+     * @minLength 1
+     * @maxLength 100
+     */
+  product?: string;
+  /**
+     * 판매 원본이 없는 이용권의 총 횟수
+     * @minimum 1
+     * @maximum 2147483647
+     */
+  totalCount?: number;
+  ended: boolean;
+  /**
+     * @minimum 1
+     * @maximum 2147483647
+     */
+  remainingCount?: number;
+  endDate?: string;
+}
+
+export interface DirectoryRegistration {
+  /**
+     * @minLength 1
+     * @maxLength 50
+     */
+  name: string;
+  /** @pattern ^01[0-9]{8,9}$ */
+  phone: string;
+  pass?: HistoricalPassInput;
+}
+
+export interface DirectoryRegistrationResult {
+  /** @minimum 1 */
+  historicalId: number;
+  group: DirectoryGroup;
+}
+
 export interface HistoricalBalanceImportRow {
   /** @minimum 5 */
   rowNumber: number;
@@ -107,7 +151,7 @@ export interface HistoricalPassEntry {
   /** 환불 또는 취소로 입력 제외 */
   excluded: boolean;
   /**
-     * 상품명에서 단일 횟수가 명확한 경우에만 표시
+     * 직접 등록한 총 횟수 또는 판매 상품명에서 식별한 단일 횟수
      * @nullable
      */
   totalCount: number | null;
@@ -122,21 +166,6 @@ export interface HistoricalPassForm {
   /** @minimum 0 */
   revision: number;
   entries: HistoricalPassEntry[];
-}
-
-export interface HistoricalPassInput {
-  /**
-     * @minimum 1
-     * @nullable
-     */
-  saleId: number | null;
-  ended: boolean;
-  /**
-     * @minimum 1
-     * @maximum 2147483647
-     */
-  remainingCount?: number;
-  endDate?: string;
 }
 
 export interface HistoricalPassSubmission {
@@ -181,6 +210,16 @@ export interface DirectoryMember {
   entriesConfirmed?: boolean;
   /** 실제 이용권과 다른 탭에 직접 분류한 회원 */
   manuallyGrouped?: boolean;
+  /**
+     * 직접 입력한 이용권 이름
+     * @nullable
+     */
+  manualProduct?: string | null;
+  /**
+     * 직접 입력한 이용권 총 횟수
+     * @nullable
+     */
+  manualTotalCount?: number | null;
 }
 
 export type DirectoryPageCounts = {
@@ -3495,6 +3534,90 @@ export const useChangeMyPassword = <TError = BadRequestErrorResponse | Unauthori
       return useMutation(getChangeMyPasswordMutationOptions(options), queryClient);
     }
 
+export const getRegisterDirectoryMemberUrl = () => {
+
+
+
+
+  return `/member-directory`
+}
+
+/**
+ * 활성 관리자 전용. 이메일이나 로그인 계정 없이 회원과 선택한 관리용 이용권을 한 번에 저장한다.
+ * 기존 명단 또는 회원 계정에 같은 전화번호가 있으면 이름과 관계없이 409 DIRECTORY_PHONE_EXISTS.
+ * 이용권을 생략하면 확인 필요다. 이용권은 saleId가 null이어야 하며 상품명과 총 횟수를 기록한다.
+ * 이용 중이면 만료일과 총 횟수 이내의 양수 잔여 횟수를 입력한다. 종료 시에는 잔여 횟수와 만료일을 보내지 않는다.
+ * 결제, 매출, 예약용 이용권은 생성하지 않는다.
+ * @summary 이름과 휴대폰 번호로 회원 명단에 직접 등록
+ */
+export const registerDirectoryMember = async (directoryRegistration: DirectoryRegistration, options?: Parameters<typeof apiRequest>[1]): Promise<DirectoryRegistrationResult> => {
+
+  return apiRequest<DirectoryRegistrationResult>(getRegisterDirectoryMemberUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(directoryRegistration)
+  }
+);}
+
+
+
+
+
+export const getRegisterDirectoryMemberMutationKey = () => ['registerDirectoryMember'] as const;
+
+export const getRegisterDirectoryMemberMutationOptions = <TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | ConflictErrorResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof registerDirectoryMember>>, TError,RegisterDirectoryMemberMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof registerDirectoryMember>>, TError,RegisterDirectoryMemberMutationVariables, TContext> => {
+
+const mutationKey = getRegisterDirectoryMemberMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof registerDirectoryMember>>, RegisterDirectoryMemberMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  registerDirectoryMember(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RegisterDirectoryMemberMutationResult = NonNullable<Awaited<ReturnType<typeof registerDirectoryMember>>>
+    export type RegisterDirectoryMemberMutationBody = DirectoryRegistration
+    export type RegisterDirectoryMemberMutationError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | ConflictErrorResponse
+    export type RegisterDirectoryMemberMutationVariables = {data: DirectoryRegistration}
+
+    /**
+ * 활성 관리자 전용. 이메일이나 로그인 계정 없이 회원과 선택한 관리용 이용권을 한 번에 저장한다.
+ * 기존 명단 또는 회원 계정에 같은 전화번호가 있으면 이름과 관계없이 409 DIRECTORY_PHONE_EXISTS.
+ * 이용권을 생략하면 확인 필요다. 이용권은 saleId가 null이어야 하며 상품명과 총 횟수를 기록한다.
+ * 이용 중이면 만료일과 총 횟수 이내의 양수 잔여 횟수를 입력한다. 종료 시에는 잔여 횟수와 만료일을 보내지 않는다.
+ * 결제, 매출, 예약용 이용권은 생성하지 않는다.
+ * @summary 이름과 휴대폰 번호로 회원 명단에 직접 등록
+ */
+export const useRegisterDirectoryMember = <TError = BadRequestErrorResponse | UnauthorizedErrorResponse | ForbiddenErrorResponse | ConflictErrorResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof registerDirectoryMember>>, TError,RegisterDirectoryMemberMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof registerDirectoryMember>>,
+        TError,
+        RegisterDirectoryMemberMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRegisterDirectoryMemberMutationOptions(options), queryClient);
+    }
+
 export const getGetMemberDirectoryUrl = (params: GetMemberDirectoryParams,) => {
   const normalizedParams = new URLSearchParams();
 
@@ -4047,6 +4170,7 @@ export const getSaveHistoricalPassEntriesUrl = (id: number,) => {
  * 활성 관리자 전용. 조회 전용 행을 제외한 모든 결제를 한 번씩 전송한다. 환불, 취소만 있으면 빈 배열이다.
  * 이용 종료는 ended=true만으로 확인하며 나머지는 1 이상의 남은 횟수와 만료일이 모두 필요하다.
  * 구매 횟수가 명확하면 그 값을 초과할 수 없다. 서울 기준 만료 당일까지 유효하다.
+ * 판매 원본이 없는 행(saleId가 null)에서만 상품명과 총 횟수를 함께 입력하거나 변경할 수 있다. 생략하면 기존 값을 유지한다.
  * 판매 원본은 변경하지 않는다. 입력 전체를 한 트랜잭션으로 저장하고 자동 분류를 반환한다.
  * 조회 이후 입력값이 바뀌었으면 409 DIRECTORY_CONFLICT.
  * @summary 결제별 기존 이용권 일괄 확인 및 자동 분류
@@ -4105,6 +4229,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
  * 활성 관리자 전용. 조회 전용 행을 제외한 모든 결제를 한 번씩 전송한다. 환불, 취소만 있으면 빈 배열이다.
  * 이용 종료는 ended=true만으로 확인하며 나머지는 1 이상의 남은 횟수와 만료일이 모두 필요하다.
  * 구매 횟수가 명확하면 그 값을 초과할 수 없다. 서울 기준 만료 당일까지 유효하다.
+ * 판매 원본이 없는 행(saleId가 null)에서만 상품명과 총 횟수를 함께 입력하거나 변경할 수 있다. 생략하면 기존 값을 유지한다.
  * 판매 원본은 변경하지 않는다. 입력 전체를 한 트랜잭션으로 저장하고 자동 분류를 반환한다.
  * 조회 이후 입력값이 바뀌었으면 409 DIRECTORY_CONFLICT.
  * @summary 결제별 기존 이용권 일괄 확인 및 자동 분류
@@ -11390,7 +11515,7 @@ export const getGetActivityLogActionsUrl = () => {
  * | 카테고리 | 행위 코드 |
  * |---|---|
  * | AUTH 인증 | SIGN_UP 회원가입, LOGIN 로그인, LOGIN_FAILED 로그인 실패, LOGOUT 로그아웃, PASSWORD_CHANGED 비밀번호 변경, PASSWORD_RESET 비밀번호 재설정, ACCOUNT_WITHDRAWN 회원탈퇴 |
- * | MEMBER 회원 | MEMBER_CREATED 강사/관리자 등록, MEMBER_PROFILE_UPDATED 내 정보 수정, MEMBER_UPDATED 회원 정보 수정, MEMBER_STATUS_CHANGED 회원 상태 변경 |
+ * | MEMBER 회원 | MEMBER_CREATED 강사/관리자 등록, DIRECTORY_MEMBER_CREATED 회원 직접 등록, MEMBER_PROFILE_UPDATED 내 정보 수정, MEMBER_UPDATED 회원 정보 수정, MEMBER_STATUS_CHANGED 회원 상태 변경 |
  * | PERMISSION 권한 | PERMISSIONS_UPDATED 권한 설정 |
  * | LESSON 수업 | LESSON_CREATED 수업 개설, LESSON_UPDATED 수업 수정, LESSON_STATUS_CHANGED 수업 공개 상태 변경, LESSON_CANCELED 수업 취소, LESSON_PUBLISHED 수업 자동 공개 |
  * | RESERVATION 예약 | RESERVATION_CREATED 예약 생성, RESERVATION_CANCELED 예약 취소, RESERVATION_CANCELLATION_REVIEW 취소 신청 처리 |
@@ -11461,7 +11586,7 @@ export type GetActivityLogActionsQueryError = UnauthorizedErrorResponse | Forbid
  * | 카테고리 | 행위 코드 |
  * |---|---|
  * | AUTH 인증 | SIGN_UP 회원가입, LOGIN 로그인, LOGIN_FAILED 로그인 실패, LOGOUT 로그아웃, PASSWORD_CHANGED 비밀번호 변경, PASSWORD_RESET 비밀번호 재설정, ACCOUNT_WITHDRAWN 회원탈퇴 |
- * | MEMBER 회원 | MEMBER_CREATED 강사/관리자 등록, MEMBER_PROFILE_UPDATED 내 정보 수정, MEMBER_UPDATED 회원 정보 수정, MEMBER_STATUS_CHANGED 회원 상태 변경 |
+ * | MEMBER 회원 | MEMBER_CREATED 강사/관리자 등록, DIRECTORY_MEMBER_CREATED 회원 직접 등록, MEMBER_PROFILE_UPDATED 내 정보 수정, MEMBER_UPDATED 회원 정보 수정, MEMBER_STATUS_CHANGED 회원 상태 변경 |
  * | PERMISSION 권한 | PERMISSIONS_UPDATED 권한 설정 |
  * | LESSON 수업 | LESSON_CREATED 수업 개설, LESSON_UPDATED 수업 수정, LESSON_STATUS_CHANGED 수업 공개 상태 변경, LESSON_CANCELED 수업 취소, LESSON_PUBLISHED 수업 자동 공개 |
  * | RESERVATION 예약 | RESERVATION_CREATED 예약 생성, RESERVATION_CANCELED 예약 취소, RESERVATION_CANCELLATION_REVIEW 취소 신청 처리 |
@@ -11498,7 +11623,7 @@ export function useGetActivityLogActions<TData = Awaited<ReturnType<typeof getAc
  * | 카테고리 | 행위 코드 |
  * |---|---|
  * | AUTH 인증 | SIGN_UP 회원가입, LOGIN 로그인, LOGIN_FAILED 로그인 실패, LOGOUT 로그아웃, PASSWORD_CHANGED 비밀번호 변경, PASSWORD_RESET 비밀번호 재설정, ACCOUNT_WITHDRAWN 회원탈퇴 |
- * | MEMBER 회원 | MEMBER_CREATED 강사/관리자 등록, MEMBER_PROFILE_UPDATED 내 정보 수정, MEMBER_UPDATED 회원 정보 수정, MEMBER_STATUS_CHANGED 회원 상태 변경 |
+ * | MEMBER 회원 | MEMBER_CREATED 강사/관리자 등록, DIRECTORY_MEMBER_CREATED 회원 직접 등록, MEMBER_PROFILE_UPDATED 내 정보 수정, MEMBER_UPDATED 회원 정보 수정, MEMBER_STATUS_CHANGED 회원 상태 변경 |
  * | PERMISSION 권한 | PERMISSIONS_UPDATED 권한 설정 |
  * | LESSON 수업 | LESSON_CREATED 수업 개설, LESSON_UPDATED 수업 수정, LESSON_STATUS_CHANGED 수업 공개 상태 변경, LESSON_CANCELED 수업 취소, LESSON_PUBLISHED 수업 자동 공개 |
  * | RESERVATION 예약 | RESERVATION_CREATED 예약 생성, RESERVATION_CANCELED 예약 취소, RESERVATION_CANCELLATION_REVIEW 취소 신청 처리 |
@@ -11535,7 +11660,7 @@ export function useGetActivityLogActions<TData = Awaited<ReturnType<typeof getAc
  * | 카테고리 | 행위 코드 |
  * |---|---|
  * | AUTH 인증 | SIGN_UP 회원가입, LOGIN 로그인, LOGIN_FAILED 로그인 실패, LOGOUT 로그아웃, PASSWORD_CHANGED 비밀번호 변경, PASSWORD_RESET 비밀번호 재설정, ACCOUNT_WITHDRAWN 회원탈퇴 |
- * | MEMBER 회원 | MEMBER_CREATED 강사/관리자 등록, MEMBER_PROFILE_UPDATED 내 정보 수정, MEMBER_UPDATED 회원 정보 수정, MEMBER_STATUS_CHANGED 회원 상태 변경 |
+ * | MEMBER 회원 | MEMBER_CREATED 강사/관리자 등록, DIRECTORY_MEMBER_CREATED 회원 직접 등록, MEMBER_PROFILE_UPDATED 내 정보 수정, MEMBER_UPDATED 회원 정보 수정, MEMBER_STATUS_CHANGED 회원 상태 변경 |
  * | PERMISSION 권한 | PERMISSIONS_UPDATED 권한 설정 |
  * | LESSON 수업 | LESSON_CREATED 수업 개설, LESSON_UPDATED 수업 수정, LESSON_STATUS_CHANGED 수업 공개 상태 변경, LESSON_CANCELED 수업 취소, LESSON_PUBLISHED 수업 자동 공개 |
  * | RESERVATION 예약 | RESERVATION_CREATED 예약 생성, RESERVATION_CANCELED 예약 취소, RESERVATION_CANCELLATION_REVIEW 취소 신청 처리 |
@@ -11566,7 +11691,7 @@ export function useGetActivityLogActions<TData = Awaited<ReturnType<typeof getAc
  * | 카테고리 | 행위 코드 |
  * |---|---|
  * | AUTH 인증 | SIGN_UP 회원가입, LOGIN 로그인, LOGIN_FAILED 로그인 실패, LOGOUT 로그아웃, PASSWORD_CHANGED 비밀번호 변경, PASSWORD_RESET 비밀번호 재설정, ACCOUNT_WITHDRAWN 회원탈퇴 |
- * | MEMBER 회원 | MEMBER_CREATED 강사/관리자 등록, MEMBER_PROFILE_UPDATED 내 정보 수정, MEMBER_UPDATED 회원 정보 수정, MEMBER_STATUS_CHANGED 회원 상태 변경 |
+ * | MEMBER 회원 | MEMBER_CREATED 강사/관리자 등록, DIRECTORY_MEMBER_CREATED 회원 직접 등록, MEMBER_PROFILE_UPDATED 내 정보 수정, MEMBER_UPDATED 회원 정보 수정, MEMBER_STATUS_CHANGED 회원 상태 변경 |
  * | PERMISSION 권한 | PERMISSIONS_UPDATED 권한 설정 |
  * | LESSON 수업 | LESSON_CREATED 수업 개설, LESSON_UPDATED 수업 수정, LESSON_STATUS_CHANGED 수업 공개 상태 변경, LESSON_CANCELED 수업 취소, LESSON_PUBLISHED 수업 자동 공개 |
  * | RESERVATION 예약 | RESERVATION_CREATED 예약 생성, RESERVATION_CANCELED 예약 취소, RESERVATION_CANCELLATION_REVIEW 취소 신청 처리 |

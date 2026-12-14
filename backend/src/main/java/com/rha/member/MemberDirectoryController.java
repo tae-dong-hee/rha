@@ -43,7 +43,8 @@ public class MemberDirectoryController {
     public record Entry(long id, Long memberId, Long historicalId, String name, String phone,
                         String email, int saleCount, Long remainingCount, LocalDate endDate,
                         LocalDate historicalEndDate, Integer historicalRemainingCount,
-                        boolean entriesConfirmed, boolean manuallyGrouped) {}
+                        boolean entriesConfirmed, boolean manuallyGrouped, String manualProduct,
+                        Integer manualTotalCount) {}
     public record DirectoryPage(List<Entry> content, PageInfo pageInfo, Map<Group, Long> counts) {}
 
     @GetMapping("/member-directory")
@@ -57,7 +58,8 @@ public class MemberDirectoryController {
         String phone = search.matches("[0-9\\s-]+") ? search.replaceAll("[^0-9]", "") : "";
         Map<String, ?> args = Map.of("keyword", search, "phone", phone);
         String filter = """
-                 FROM member_directory
+                 FROM member_directory d
+                 LEFT JOIN historical_pass_entries e ON e.member_id=d.historical_id AND e.sale_id IS NULL
                  WHERE (strpos(lower(name),lower(:keyword)) > 0
                         OR strpos(lower(email),lower(:keyword)) > 0
                         OR (:phone <> '' AND strpos(phone,:phone) > 0))
@@ -68,8 +70,9 @@ public class MemberDirectoryController {
                 .query((rs, i) -> Map.entry(Group.valueOf(rs.getString(1)), rs.getLong(2)))
                 .list().forEach(row -> counts.put(row.getKey(), row.getValue()));
         var rows = jdbc.sql("""
-                SELECT id, member_id, historical_id, name, phone, email, sale_count, remaining_count, end_date,
-                       historical_end_date, historical_remaining_count, entries_confirmed, manually_grouped
+                SELECT id, d.member_id, historical_id, name, phone, email, sale_count, d.remaining_count, d.end_date,
+                       historical_end_date, historical_remaining_count, entries_confirmed, manually_grouped,
+                       e.manual_product, e.manual_total_count
                 """ + filter + " AND pass_group=:group ORDER BY name, id LIMIT :size OFFSET :offset")
                 .params(args).param("group", group.name()).param("size", size)
                 .param("offset", (long) (page - 1) * size).query(Entry.class).list();

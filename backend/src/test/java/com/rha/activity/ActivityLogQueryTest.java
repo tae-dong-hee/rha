@@ -427,8 +427,8 @@ class ActivityLogQueryTest extends ActivityLogTestSupport {
         assertThat(lessonActions).containsExactly("LESSON_CREATED", "LESSON_UPDATED", "LESSON_STATUS_CHANGED",
                 "LESSON_CANCELED", "LESSON_PUBLISHED");
         List<String> allActions = JsonPath.read(body, "$.categories[*].actions[*].code");
-        assertThat(allActions).hasSize(62).doesNotHaveDuplicates()
-                .contains("RESIGNED_INSTRUCTOR_DELETED")
+        assertThat(allActions).hasSize(63).doesNotHaveDuplicates()
+                .contains("RESIGNED_INSTRUCTOR_DELETED", "DIRECTORY_MEMBER_CREATED")
                 .contains("RESERVATION_CANCELLATION_REVIEW", "INSTRUCTOR_PROFILE_CREATED", "INSTRUCTOR_PHOTO_CHANGED", "INSTRUCTOR_PROFILE_ORDERED", "INSTRUCTOR_PROFILE_DELETED");
         List<String> passActions = JsonPath.read(body, "$.categories[?(@.code=='PASS')].actions[*].code");
         assertThat(passActions).containsExactly("PASS_ISSUED", "PASS_UPDATED", "PASS_PAUSED",

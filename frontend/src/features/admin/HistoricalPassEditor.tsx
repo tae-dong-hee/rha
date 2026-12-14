@@ -18,6 +18,7 @@ import { Field, FieldLabel, FieldError } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { QueryState, dateTime, errorMessage, money } from "./AdminUI";
 import { displayPhone } from "./HistoricalLedger";
+import { ManualPassFields, manualInput, manualProblem } from "./ManualPassFields";
 
 type EditorProps = {
   member: DirectoryMember;
@@ -54,14 +55,21 @@ function PassForm({
   onClose,
   onSaved,
 }: EditorProps & { initial: HistoricalPassForm }) {
-  const [form, setForm] = useState(initial);
+  const [form, setForm] = useState(() => ({
+    ...initial,
+    entries: initial.entries.map((e) =>
+      e.saleId === null && e.totalCount == null ? { ...e, product: "" } : e,
+    ),
+  }));
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const save = useSaveHistoricalPassEntries();
   const editable = form.entries.filter((e) => !e.excluded);
   const today = todayInSeoul();
-  const missing = editable.filter(
-    (e) => !e.ended && (!e.endDate || e.remainingCount == null || countProblem(e)),
+  const missing = editable.filter((e) =>
+    e.saleId === null
+      ? manualProblem(e)
+      : !e.ended && (!e.endDate || e.remainingCount == null || countProblem(e)),
   ).length;
   const remaining = editable.reduce(
     (sum, e) =>
@@ -85,6 +93,15 @@ function PassForm({
     const entries: HistoricalPassInput[] = [];
     for (const entry of editable) {
       const { saleId, ended, remainingCount, endDate } = entry;
+      if (saleId === null) {
+        const issue = manualProblem(entry);
+        if (issue) {
+          setMessage(issue);
+          return;
+        }
+        entries.push(manualInput(entry));
+        continue;
+      }
       if (ended) {
         entries.push({ saleId, ended });
         continue;
@@ -123,8 +140,10 @@ function PassForm({
   return (
     <Dialog
       dialog={{
-        title: member.name + " 기존 이용권",
-        body: "결제별로 남은 횟수와 만료일을 입력하거나 이용 종료를 체크하세요.",
+        title: member.name + (member.saleCount ? " 기존 이용권" : " 이용권"),
+        body: member.saleCount
+          ? "결제별로 남은 횟수와 만료일을 입력하거나 이용 종료를 체크하세요."
+          : "회원 이용권, 총 횟수와 남은 횟수, 만료일을 입력하세요.",
       }}
       onClose={() => {
         if (!busy) onClose();
@@ -164,7 +183,7 @@ function PassForm({
             {displayPhone(member.phone)}
             {member.saleCount > 0 && " / 판매내역 " + member.saleCount + "건"}
           </p>
-          {editable.length ? (
+          {member.saleCount === 0 ? null : editable.length ? (
             <p>
               다 쓴 이용권은 <strong className="text-foreground">이용 종료</strong>만 체크해 주세요.
             </p>
@@ -181,7 +200,7 @@ function PassForm({
         </div>
         <fieldset
           disabled={busy}
-          className="min-w-0 divide-y border-y"
+          className={member.saleCount ? "min-w-0 divide-y border-y" : "min-w-0 border-t"}
         >
           {form.entries.map((entry, index) => (
             <PassEntry
@@ -193,18 +212,22 @@ function PassForm({
           ))}
         </fieldset>
       </form>
-      <div
-        className="sticky bottom-0 grid gap-1 bg-card pt-3 text-sm"
-        role="status"
-      >
-        {message && <FieldError>{message}</FieldError>}
-        <div className="flex flex-wrap justify-between gap-1">
-          <span className="text-muted-foreground">
-            {missing ? "입력 필요 " + missing + "건" : "입력 완료"}
-          </span>
-          <strong>사용 가능한 기존 이용권 {remaining}회</strong>
+      {(member.saleCount > 0 || message) && (
+        <div
+          className="sticky bottom-0 grid gap-1 bg-card pt-3 text-sm"
+          role="status"
+        >
+          {message && <FieldError>{message}</FieldError>}
+          {member.saleCount > 0 && (
+            <div className="flex flex-wrap justify-between gap-1">
+              <span className="text-muted-foreground">
+                {missing ? "입력 필요 " + missing + "건" : "입력 완료"}
+              </span>
+              <strong>사용 가능한 기존 이용권 {remaining}회</strong>
+            </div>
+          )}
         </div>
-      </div>
+      )}
     </Dialog>
   );
 }
@@ -242,6 +265,18 @@ function PassEntry({
   } = entry;
   const id = "entry-" + saleId;
   const problem = countProblem(entry);
+  if (saleId === null)
+    return (
+      <section
+        className="py-4"
+        aria-label="직접 입력 이용권"
+      >
+        <ManualPassFields
+          value={entry}
+          change={change}
+        />
+      </section>
+    );
   return (
     <section
       className="grid min-w-0 gap-3 py-4"
