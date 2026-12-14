@@ -113,13 +113,13 @@ test("엑셀 매출의 연도별 비교와 월별 조회, 운영 통계에서 �
   await openReport(page, "매출 통계");
   await expect(page.getByText("450,000원", { exact: true })).toBeVisible();
   await expect(page.getByText("매출 합계", { exact: true })).toBeVisible();
-  await expect(page.getByText("전년 대비 차액", { exact: true })).toBeVisible();
-  const toggle = btn("집계 기준");
-  if (await toggle.isVisible()) {
-    await toggle.click();
-    await expect(page.getByText(/‘미수금’ 분류 20,000원/)).toBeVisible();
-    await btn("접기").click();
-  }
+  await expect(btn(/2026년/).getByText(/전년 대비 차액/)).toBeVisible();
+  await btn("집계 기준").click();
+  await expect(page.getByText(/‘미수금’ 분류 20,000원/)).toBeVisible();
+  await page
+    .locator(".menu-dialog")
+    .getByRole("button", { name: "닫기" })
+    .click();
   await expect(
     page.getByRole("group", { name: "월별 매출 추이와 판매내역" }),
   ).toBeVisible();
@@ -127,7 +127,7 @@ test("엑셀 매출의 연도별 비교와 월별 조회, 운영 통계에서 �
   await expect(btn(/2026년/).locator(".sales-difference")).toHaveText(
     "+350,000원",
   );
-  await expect(btn(/2025년/).locator(".sales-difference")).toHaveText("—");
+  await expect(btn(/2025년/).getByText("전년 자료 없음")).toBeVisible();
   await btn(/2025년/).click();
   await expect(
     page.getByRole("heading", { name: "2025년 월별 매출" }),
