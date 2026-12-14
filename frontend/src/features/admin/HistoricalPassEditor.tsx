@@ -183,9 +183,7 @@ function PassForm({
             {displayPhone(member.phone)}
             {member.saleCount > 0 && " / 판매내역 " + member.saleCount + "건"}
           </p>
-          {member.saleCount === 0 ? (
-            <p>회원 관리용 이용권을 수정합니다.</p>
-          ) : editable.length ? (
+          {member.saleCount === 0 ? null : editable.length ? (
             <p>
               다 쓴 이용권은 <strong className="text-foreground">이용 종료</strong>만 체크해 주세요.
             </p>
@@ -202,7 +200,7 @@ function PassForm({
         </div>
         <fieldset
           disabled={busy}
-          className="min-w-0 divide-y border-y"
+          className={member.saleCount ? "min-w-0 divide-y border-y" : "min-w-0 border-t"}
         >
           {form.entries.map((entry, index) => (
             <PassEntry
@@ -214,18 +212,22 @@ function PassForm({
           ))}
         </fieldset>
       </form>
-      <div
-        className="sticky bottom-0 grid gap-1 bg-card pt-3 text-sm"
-        role="status"
-      >
-        {message && <FieldError>{message}</FieldError>}
-        <div className="flex flex-wrap justify-between gap-1">
-          <span className="text-muted-foreground">
-            {missing ? "입력 필요 " + missing + "건" : "입력 완료"}
-          </span>
-          <strong>사용 가능한 이용권 {remaining}회</strong>
+      {(member.saleCount > 0 || message) && (
+        <div
+          className="sticky bottom-0 grid gap-1 bg-card pt-3 text-sm"
+          role="status"
+        >
+          {message && <FieldError>{message}</FieldError>}
+          {member.saleCount > 0 && (
+            <div className="flex flex-wrap justify-between gap-1">
+              <span className="text-muted-foreground">
+                {missing ? "입력 필요 " + missing + "건" : "입력 완료"}
+              </span>
+              <strong>사용 가능한 기존 이용권 {remaining}회</strong>
+            </div>
+          )}
         </div>
-      </div>
+      )}
     </Dialog>
   );
 }

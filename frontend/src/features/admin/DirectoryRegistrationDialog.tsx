@@ -6,12 +6,18 @@ import {
 } from "@/api/generated/api";
 import { ApiError } from "@/api/client";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
+import { displayPhone } from "./HistoricalLedger";
 import { Dialog } from "@/components/ui/Dialog";
 import { Field, FieldLabel, FieldError } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { errorMessage } from "./AdminUI";
-import { ManualPassFields, blankPass, manualInput, manualProblem } from "./ManualPassFields";
+import {
+  ManualPassFields,
+  blankPass,
+  hasManualPass,
+  manualInput,
+  manualProblem,
+} from "./ManualPassFields";
 
 type Props = {
   onClose: () => void;
@@ -22,10 +28,11 @@ type Props = {
 export function DirectoryRegistrationDialog({ onClose, onSaved, onFind }: Props) {
   const [name, setName] = useState("");
   const [contact, setContact] = useState("");
-  const [withPass, setWithPass] = useState(false);
   const [pass, setPass] = useState(blankPass);
+  const withPass = hasManualPass(pass);
   const [problem, setProblem] = useState("");
   const register = useRegisterDirectoryMember();
+  const passError = withPass && problem === manualProblem(pass) ? problem : "";
   const phone = contact.replace(/[\s-]/g, "");
   const duplicate =
     register.error instanceof ApiError && register.error.problem.code === "DIRECTORY_PHONE_EXISTS";
@@ -68,10 +75,11 @@ export function DirectoryRegistrationDialog({ onClose, onSaved, onFind }: Props)
         ) : (
           <Button
             type="submit"
+            className="min-w-28 max-sm:flex-1"
             form="register-directory-member"
             disabled={register.isPending || duplicate}
           >
-            {register.isPending ? "등록 중" : "등록"}
+            {register.isPending ? "등록 중" : "회원 등록"}
           </Button>
         )
       }
@@ -88,73 +96,65 @@ export function DirectoryRegistrationDialog({ onClose, onSaved, onFind }: Props)
           disabled={register.isPending}
           className="grid min-w-0 gap-4"
         >
-          <Field>
-            <FieldLabel htmlFor="register-name">이름</FieldLabel>
-            <Input
-              id="register-name"
-              value={name}
-              maxLength={50}
-              required
-              autoComplete="off"
-              placeholder="회원 이름"
-              onChange={(e) => {
-                setName(e.target.value);
-                setProblem("");
-              }}
-            />
-          </Field>
-          <Field>
-            <FieldLabel htmlFor="register-phone">전화번호</FieldLabel>
-            <Input
-              id="register-phone"
-              type="tel"
-              autoComplete="off"
-              value={contact}
-              placeholder="010-0000-0000"
-              maxLength={15}
-              required
-              onChange={(e) => {
-                setContact(e.target.value);
-                setProblem("");
-                register.reset();
-              }}
-            />
-          </Field>
-          <div className="grid gap-2 border-t pt-4">
-            <FieldLabel
-              htmlFor="register-pass"
-              className="cursor-pointer py-1"
+          <div className="grid min-w-0 grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-3 max-[360px]:grid-cols-1">
+            <Field className="min-w-0">
+              <FieldLabel htmlFor="register-name">이름</FieldLabel>
+              <Input
+                id="register-name"
+                className="h-(--control-height)"
+                value={name}
+                maxLength={50}
+                required
+                autoComplete="off"
+                placeholder="회원 이름"
+                onChange={(e) => {
+                  setName(e.target.value);
+                  setProblem("");
+                }}
+              />
+            </Field>
+            <Field className="min-w-0">
+              <FieldLabel htmlFor="register-phone">전화번호</FieldLabel>
+              <Input
+                id="register-phone"
+                type="tel"
+                className="h-(--control-height) tabular-nums"
+                onBlur={() => setContact(displayPhone(phone))}
+                autoComplete="off"
+                value={contact}
+                placeholder="010-0000-0000"
+                maxLength={15}
+                required
+                onChange={(e) => {
+                  setContact(e.target.value);
+                  setProblem("");
+                  register.reset();
+                }}
+              />
+            </Field>
+          </div>
+          {!passError && (register.isError || problem) && (
+            <FieldError
+              role="alert"
+              ref={(el) => el?.scrollIntoView({ block: "nearest" })}
             >
-              <Checkbox
-                id="register-pass"
-                checked={withPass}
-                onCheckedChange={(v) => {
-                  setWithPass(v === true);
-                  setProblem("");
-                }}
-              />
-              이용권 함께 입력
-            </FieldLabel>
-            {withPass ? (
-              <ManualPassFields
-                value={pass}
-                change={(update) => {
-                  setPass((previous) => ({ ...previous, ...update }));
-                  setProblem("");
-                }}
-              />
-            ) : (
-              <p className="text-xs text-muted-foreground">
-                이용권은 등록 후 ‘확인 필요’에서 입력할 수 있습니다.
-              </p>
-            )}
+              {problem || errorMessage(register.error)}
+            </FieldError>
+          )}
+          <div className="min-w-0 border-t pt-4">
+            <ManualPassFields
+              optional
+              error={passError}
+              value={pass}
+              change={(update) => {
+                setPass((previous) => ({ ...previous, ...update }));
+                setProblem("");
+              }}
+            />
           </div>
           <p className="text-xs text-muted-foreground">
-            회원 관리용으로 등록합니다. 로그인 계정, 예약용 이용권, 결제 내역은 생성되지 않습니다.
+            명단에만 저장됩니다. 로그인 계정, 예약용 이용권, 매출은 생성되지 않습니다.
           </p>
-          {(register.isError || problem) && (
-            <FieldError role="alert">{problem || errorMessage(register.error)}</FieldError>
-          )}
           {duplicate && existing.isError && (
             <Button
               type="button"

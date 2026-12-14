@@ -130,7 +130,7 @@ export function MemberDirectory({
             setRegistering(false);
             void refresh();
             onChange({ ...initialDirectory, group: target }, true);
-            toast.success(name + "님을 " + directoryLabels[target] + "으로 등록했습니다.", {
+            toast.success(name + "님을 " + directoryLabels[target] + " 목록에 등록했습니다.", {
               action: { label: "회원 보기", onClick: () => findRegistered(phone, target) },
             });
           }}
@@ -230,7 +230,7 @@ export function MemberDirectory({
                   {
                     label: "이름",
                     render: (row) => (
-                      <div className="flex flex-wrap items-center justify-center gap-2">
+                      <div className="flex min-w-0 flex-wrap items-center justify-center gap-1 text-center wrap-anywhere">
                         <strong>{row.name}</strong>
                         {row.manualProduct && (
                           <span className="basis-full text-xs text-muted-foreground">
